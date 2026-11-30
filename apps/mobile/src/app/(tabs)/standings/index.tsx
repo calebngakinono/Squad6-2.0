@@ -19,6 +19,7 @@ import {
   loadMyStandingsPlace,
   loadSquadStandings,
 } from "@/features/standings/api";
+import { Podium } from "@/features/standings/podium";
 import { formatPoints, seasonYears, squadSubtitle } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
 import { layout } from "@/theme/tokens";
@@ -89,6 +90,10 @@ export default function StandingsScreen() {
   const people = current?.people ?? null;
   const ranked = squads?.filter((r) => r.is_ranked) ?? [];
   const unranked = squads?.filter((r) => !r.is_ranked) ?? [];
+  // The top three stand on a podium once there are three to show; the list carries on below it.
+  const squadPodium = ranked.length >= 3 ? ranked.filter((r): r is SquadStanding & { rank: number } => r.rank !== null && r.rank <= 3) : [];
+  const peoplePodium = (people ?? []).filter((x) => x.rank !== null && x.rank <= 3);
+  const showPeoplePodium = peoplePodium.length >= 3;
   const area = shownScope === "city" ? place?.city : shownScope === "country" ? place?.country : "the world";
   const empty = board === "squads" ? squads?.length === 0 : people?.filter((p) => !p.is_me || p.points > 0).length === 0;
 
@@ -164,9 +169,14 @@ export default function StandingsScreen() {
         />
       )}
 
-      {ranked.length > 0 && (
+      {squadPodium.length > 0 && (
+        <Podium
+          entries={squadPodium.map((r) => ({ key: r.squad_id, rank: r.rank, name: r.name, points: formatPoints(r.points), mine: r.is_mine, subtitle: squadSubtitle(r) }))}
+        />
+      )}
+      {ranked.length > squadPodium.length && (
         <ListGroup>
-          {ranked.map((r) => (
+          {ranked.filter((r) => !squadPodium.some((top) => top.squad_id === r.squad_id)).map((r) => (
             <StandingRow key={r.squad_id} rank={`${r.rank}`} squad={r} />
           ))}
         </ListGroup>
@@ -183,9 +193,21 @@ export default function StandingsScreen() {
         </View>
       )}
 
-      {people && people.length > 0 && !empty && (
+      {showPeoplePodium && !empty && (
+        <Podium
+          entries={peoplePodium.map((x, i) => ({
+            key: `${x.rank}-${i}`,
+            rank: x.rank!,
+            name: x.is_me ? "You" : x.display_name?.trim() || "Athlete",
+            points: formatPoints(x.points),
+            mine: x.is_me,
+            subtitle: x.city ?? undefined,
+          }))}
+        />
+      )}
+      {people && people.length > (showPeoplePodium ? peoplePodium.length : 0) && !empty && (
         <ListGroup>
-          {people.map((p, i) => (
+          {people.filter((x) => !(showPeoplePodium && peoplePodium.includes(x))).map((p, i) => (
             <PersonRow key={`${p.rank ?? "me"}-${i}`} person={p} />
           ))}
         </ListGroup>

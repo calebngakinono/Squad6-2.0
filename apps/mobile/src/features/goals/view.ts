@@ -57,6 +57,11 @@ export function weekSeats(rows: WeekGoalRow[], inSquad: boolean): Seat[] {
   return [...members, ...open];
 }
 
+/** How full a member's ring is: days over their goal, or over the 7 days of the week without one. */
+export function ringShare(days: number, goal: number | null): number {
+  return days / (goal ?? 7);
+}
+
 /** Marks under a seat: one per goal day, filled for days trained (all filled once reached). */
 export function pips(days: number, goal: number | null): boolean[] {
   const count = Math.min(7, goal ?? days);
