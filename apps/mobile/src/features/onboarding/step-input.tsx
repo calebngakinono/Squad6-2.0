@@ -202,8 +202,7 @@ const styles = StyleSheet.create({
     minHeight: size.control + space.xs,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.md,
-    borderCurve: "continuous",
+    borderRadius: radius.pill,
     borderWidth: borderWidth.thin,
   },
 });

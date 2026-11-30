@@ -18,7 +18,7 @@ export function Segmented<V extends string | number>({ label, options, value, on
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
-      style={[styles.track, { backgroundColor: t.color.surfaceSunken }]}
+      style={[styles.track, { backgroundColor: t.color.track }]}
     >
       {options.map((o) => {
         const selected = o.value === value;
@@ -33,11 +33,12 @@ export function Segmented<V extends string | number>({ label, options, value, on
             style={({ pressed }) => [
               styles.option,
               selected
-                ? { backgroundColor: t.color.surfaceRaised, ...elevationStyle(t.elevation.thumb, t.color) }
+                ? // The selected segment is a solid ink pill, like an active filter chip.
+                  { backgroundColor: t.color.accent, ...elevationStyle(t.elevation.thumb, t.color) }
                 : pressed && { backgroundColor: t.color.surfacePressed },
             ]}
           >
-            <T variant="label" tone={selected ? "text" : "textMuted"} numberOfLines={1}>
+            <T variant="label" tone={selected ? "onAccent" : "textMuted"} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {o.label}
             </T>
           </Pressable>
@@ -50,13 +51,12 @@ export function Segmented<V extends string | number>({ label, options, value, on
 const PAD = space.xxs + space.xxs;
 
 const styles = StyleSheet.create({
-  track: { flexDirection: "row", borderRadius: radius.md, borderCurve: "continuous", padding: PAD, gap: PAD },
+  track: { flexDirection: "row", borderRadius: radius.pill, padding: PAD, gap: PAD },
   option: {
     flex: 1,
     // With the track padding (and hitSlop) each option is a full minTouch tall.
     minHeight: minTouch - PAD * 2,
-    borderRadius: radius.md - PAD,
-    borderCurve: "continuous",
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space.sm,

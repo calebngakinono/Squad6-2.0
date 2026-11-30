@@ -6,7 +6,7 @@ import { Card } from "@/components/card";
 import { Progress } from "@/components/progress";
 import { T } from "@/components/screen-text";
 import { loadCity } from "@/features/cities/api";
-import { Blazes } from "@/features/goals/week-strip";
+import { WeekMarks } from "@/features/goals/week-strip";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, minTouch, radius, size, space } from "@/theme/tokens";
 import { gapView, planView } from "./view";
@@ -28,7 +28,7 @@ export function OnboardingHeader({ value, total, onBack }: { value: number; tota
           accessibilityLabel="Back"
           onPress={onBack}
           hitSlop={space.sm}
-          style={({ pressed }) => [styles.back, { borderColor: t.color.borderStrong, backgroundColor: pressed ? t.color.surfacePressed : "transparent" }]}
+          style={({ pressed }) => [styles.back, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface }]}
         >
           <View style={[styles.backChevron, { borderColor: t.color.text }]} />
         </Pressable>
@@ -55,15 +55,15 @@ export function StepHeading({ title, body, large = false }: { title: string; bod
 }
 
 /**
- * Six trails side by side: yours (brightest) and five teammates', each a short column of painted
- * blazes on one baseline. The app's one picture of what Squad Six is, drawn from the tokens.
+ * Six columns side by side: yours (brightest) and five teammates', each a short stack of week
+ * marks on one baseline. The app's one picture of what Squad Six is, drawn from the tokens.
  */
 export function SquadSeats() {
   const heights = [4, 3, 4, 2, 3, 4];
   return (
     <View style={styles.seats} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {heights.map((n, i) => (
-        <Blazes key={i} marks={Array.from({ length: n }, () => true)} bright={i === 0} vertical />
+        <WeekMarks key={i} marks={Array.from({ length: n }, () => true)} bright={i === 0} vertical />
       ))}
     </View>
   );
@@ -185,7 +185,8 @@ export function ProItems({ items }: { items: Item[] }) {
 
 const styles = StyleSheet.create({
   headerRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch },
-  back: { width: 40, height: 40, borderRadius: radius.sm, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  // A circular icon button on soft cloud.
+  back: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   backChevron: {
     width: size.chevron + 2,
     height: size.chevron + 2,
@@ -202,7 +203,7 @@ const styles = StyleSheet.create({
   figure: { gap: space.xxs },
   items: { gap: space.lg },
   item: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
-  index: { width: 32, height: 32, borderRadius: radius.sm, alignItems: "center", justifyContent: "center" },
+  index: { width: 32, height: 32, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   dot: { width: space.sm, height: space.sm, borderRadius: radius.pill, marginTop: space.sm, marginHorizontal: space.sm + space.xs },
   itemText: { flex: 1, gap: space.xxs },
   planRow: { gap: space.xxs, paddingVertical: space.sm + space.xs },

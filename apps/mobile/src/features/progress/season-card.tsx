@@ -3,14 +3,14 @@ import { StyleSheet, View } from "react-native";
 import { Card } from "@/components/card";
 import { T } from "@/components/screen-text";
 import { Stat } from "@/components/stat";
-import { Blazes } from "@/features/goals/week-strip";
+import { WeekMarks } from "@/features/goals/week-strip";
 import { formatPoints } from "@/features/standings/view";
 import { space } from "@/theme/tokens";
 
 type Props = { progress: Progress; season: number };
 
 // The person's own season, squad or no squad: counted points, every workout they finished, their goal
-// streak, the last 12 weeks as blazes, and the next milestone. Counts only; nothing here earns points.
+// streak, the last 12 weeks as bar segments, and the next milestone. Counts only; nothing here earns points.
 export function SeasonCard({ progress: p, season }: Props) {
   const reached = weeksReached(p);
   const next = nextMilestone(p);
@@ -41,8 +41,8 @@ export function SeasonCard({ progress: p, season }: Props) {
           accessible
           accessibilityLabel={`Weekly goal reached in ${reached} of the last ${p.weeks.length} weeks. Goal streak ${streak}.`}
         >
-          {/* One blaze per week, oldest on the left: painted when the goal was reached. */}
-          <Blazes marks={p.weeks.map((w) => w.days >= p.weekly_goal!)} bright />
+          {/* One segment per week, oldest on the left: filled when the goal was reached. */}
+          <WeekMarks marks={p.weeks.map((w) => w.days >= p.weekly_goal!)} bright />
           <T variant="small" tone="textMuted">
             {`Goal reached in ${reached} of the last ${p.weeks.length} weeks`}
           </T>

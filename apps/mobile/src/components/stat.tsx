@@ -24,6 +24,8 @@ type Props = {
 // A number that matters, with its label and where it came from. Numbers use tabular figures.
 export function Stat({ value, label, unit, source, size = "regular", align = "left", accessibilityLabel }: Props) {
   const center = align === "center";
+  // A value with no digits is a missing measurement ("Not recorded"): set it quietly, never as a billboard.
+  const missing = !/\d/.test(value);
   return (
     <View
       style={[styles.wrap, center && styles.center]}
@@ -31,7 +33,7 @@ export function Stat({ value, label, unit, source, size = "regular", align = "le
       accessibilityLabel={accessibilityLabel ?? [label, unit ? `${value} ${unit}` : value, source].filter(Boolean).join(", ")}
     >
       <View style={[styles.figure, center && styles.figureCenter]}>
-        <T variant={size === "large" ? "display" : "metric"} numeric>
+        <T variant={missing ? "headline" : size === "large" ? "display" : "metric"} tone={missing ? "textMuted" : "text"} numeric={!missing}>
           {value}
         </T>
         {unit ? (

@@ -8,7 +8,7 @@ import { T } from "@/components/screen-text";
 import { TextField, type TextFieldHandle } from "@/components/text-field";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/theme/theme";
-import { radius, size, space, state } from "@/theme/tokens";
+import { size, space, state } from "@/theme/tokens";
 import { emailAuthMessage } from "./messages";
 import { appleSignInAvailable, googleSignInAvailable, signInWithApple, signInWithGoogle, type SocialResult } from "./social";
 
@@ -80,7 +80,7 @@ export function AuthForm({ initialMode }: Props) {
               buttonStyle={
                 t.mode === "dark" ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
               }
-              cornerRadius={radius.md}
+              cornerRadius={size.control / 2}
               style={[styles.apple, busy !== null && styles.dimmed]}
               onPress={() => busy === null && social("apple", signInWithApple)}
             />

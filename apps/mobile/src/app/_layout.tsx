@@ -1,10 +1,9 @@
 // Per-weight imports, so only these six font files are bundled (each package index pulls in all 18).
-import { BarlowCondensed_500Medium } from "@expo-google-fonts/barlow-condensed/500Medium";
-import { BarlowCondensed_600SemiBold } from "@expo-google-fonts/barlow-condensed/600SemiBold";
-import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
-import { Overpass_400Regular } from "@expo-google-fonts/overpass/400Regular";
-import { Overpass_600SemiBold } from "@expo-google-fonts/overpass/600SemiBold";
-import { Overpass_700Bold } from "@expo-google-fonts/overpass/700Bold";
+import { BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
+import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
+import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
+import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
+import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -85,12 +84,11 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
 export default function RootLayout() {
   // The brand font loads at runtime (no native rebuild). If it fails, the app uses the system font.
   const [fontsLoaded, fontError] = useFonts({
-    [fontFaces.display["500"]]: BarlowCondensed_500Medium,
-    [fontFaces.display["600"]]: BarlowCondensed_600SemiBold,
-    [fontFaces.display["700"]]: BarlowCondensed_700Bold,
-    [fontFaces.text["400"]]: Overpass_400Regular,
-    [fontFaces.text["600"]]: Overpass_600SemiBold,
-    [fontFaces.text["700"]]: Overpass_700Bold,
+    [fontFaces.display["400"]]: BebasNeue_400Regular,
+    [fontFaces.text["400"]]: Inter_400Regular,
+    [fontFaces.text["500"]]: Inter_500Medium,
+    [fontFaces.text["600"]]: Inter_600SemiBold,
+    [fontFaces.text["700"]]: Inter_700Bold,
   });
   useEffect(() => {
     if (fontError) console.warn("Brand font failed to load; using the system font.", fontError);
