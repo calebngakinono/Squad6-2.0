@@ -63,7 +63,7 @@ export function SquadSeats() {
   return (
     <View style={styles.seats} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {heights.map((n, i) => (
-        <WeekMarks key={i} marks={Array.from({ length: n }, () => true)} bright={i === 0} vertical />
+        <WeekMarks key={i} marks={Array.from({ length: n }, () => true)} bright={i === 0} muted={i > 0} vertical />
       ))}
     </View>
   );

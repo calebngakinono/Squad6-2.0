@@ -112,7 +112,8 @@ function SeatView({ seat, loading, solo, fresh }: { seat: Seat; loading: boolean
 /**
  * The week marks: one flat bar segment per goal day, solid for days trained, a quiet track for days
  * left. Vertical on the week board (filled from the bottom, like a level meter), horizontal in rows.
- * Decorative: the seat or row speaks the numbers. `bright` marks your own; `onBoard` draws on the ink
+ * Decorative: the seat or row speaks the numbers. `bright` marks your own; `muted` sets someone else's
+ * in grey where they stand next to yours on a light surface (onboarding's welcome); `onBoard` draws on the ink
  * board instead of a light surface. `freshIndex` (index into `marks`) fills in once: the day a
  * just-finished workout added.
  */
@@ -121,16 +122,18 @@ export function WeekMarks({
   bright = false,
   vertical = false,
   onBoard = false,
+  muted = false,
   freshIndex,
 }: {
   marks: boolean[];
   bright?: boolean;
   vertical?: boolean;
   onBoard?: boolean;
+  muted?: boolean;
   freshIndex?: number;
 }) {
   const t = useTheme();
-  const fill = onBoard ? (bright ? t.color.onBoard : t.color.onBoardMuted) : bright ? t.color.text : t.color.accent;
+  const fill = onBoard ? (bright ? t.color.onBoard : t.color.onBoardMuted) : muted ? t.color.textMuted : bright ? t.color.text : t.color.accent;
   // Off the board, empty segments use the hairline grey: it shows on white, on soft-cloud cards and on a
   // highlighted row alike (the track grey matches the highlight and would vanish there).
   const empty = onBoard ? t.color.boardTrack : t.color.border;
