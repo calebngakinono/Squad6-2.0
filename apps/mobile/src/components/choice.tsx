@@ -1,51 +1,63 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Animated, { ZoomIn } from "react-native-reanimated";
+import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, radius, size, space } from "@/theme/tokens";
+import { borderWidth, motion, radius, size, space } from "@/theme/tokens";
 
 type Props = {
   label: string;
   selected: boolean;
   onPress: () => void;
-  /** radio: one of a set (a round mark). Otherwise a checkbox: any number of a set (a square mark). */
+  /** radio: one of a set. Otherwise a checkbox: any number of a set. */
   radio?: boolean;
   disabled?: boolean;
 };
 
-// A full-width answer row with a radio or checkbox mark: onboarding questions and other short
-// lists of written-out options. Use Pill for one-word options and Segmented to switch a view.
+// A full-width answer row: onboarding questions and other short lists of written-out options. Picked,
+// it lights up: a teal outline, a teal-tinted fill and a filled teal mark that pops in. Use Pill for
+// one-word options and Segmented to switch a view.
 export function Choice({ label, selected, onPress, radio = false, disabled = false }: Props) {
   const t = useTheme();
-  const markColor = selected ? t.color.onAccent : t.color.borderStrong;
   return (
-    <Pressable
+    <PressScale
       accessibilityRole={radio ? "radio" : "checkbox"}
       accessibilityLabel={label}
       accessibilityState={radio ? { selected, disabled } : { checked: selected, disabled }}
       disabled={disabled}
-      onPress={onPress}
+      scaleTo={0.98}
+      onPress={() => {
+        haptic.select();
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.row,
         {
-          // Selected flips to a solid ink pill, like an active filter chip.
-          backgroundColor: selected ? t.color.accent : pressed ? t.color.surfacePressed : t.color.surface,
+          backgroundColor: selected ? t.color.accentSoft : pressed ? t.color.surfacePressed : t.color.surface,
           // Same border width either way, so the label never shifts when selected.
           borderColor: selected ? t.color.accent : t.color.border,
         },
       ]}
     >
+      <T style={styles.label} variant="label">
+        {label}
+      </T>
       <View
-        style={[styles.mark, radio ? styles.round : styles.square, { borderColor: markColor, backgroundColor: selected && !radio ? t.color.onAccent : "transparent" }]}
+        style={[styles.mark, radio ? styles.round : styles.square, { borderColor: selected ? t.color.accent : t.color.borderStrong }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        {selected && radio ? <View style={[styles.dot, { backgroundColor: t.color.onAccent }]} /> : null}
-        {selected && !radio ? <View style={[styles.tick, { borderColor: t.color.accent }]} /> : null}
+        {selected ? (
+          <Animated.View
+            entering={ZoomIn.springify().damping(motion.spring.settle.damping).stiffness(motion.spring.settle.stiffness)}
+            style={[StyleSheet.absoluteFill, styles.filled, radio ? styles.round : styles.square, { backgroundColor: t.color.accent }]}
+          >
+            <View style={[styles.tick, { borderColor: t.color.onAccent }]} />
+          </Animated.View>
+        ) : null}
       </View>
-      <T style={styles.label} tone={selected ? "onAccent" : "text"}>
-        {label}
-      </T>
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -54,22 +66,24 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    minHeight: size.control,
-    paddingHorizontal: space.md,
+    minHeight: size.control + space.xs,
+    paddingHorizontal: space.md + space.xs,
     paddingVertical: space.sm + space.xs,
-    borderRadius: radius.pill,
-    borderWidth: borderWidth.thin,
+    borderRadius: radius.tile,
+    borderCurve: "continuous",
+    borderWidth: borderWidth.thick,
   },
-  mark: { width: size.mark, height: size.mark, borderWidth: borderWidth.thick, alignItems: "center", justifyContent: "center" },
+  mark: { width: size.mark + 2, height: size.mark + 2, borderWidth: borderWidth.thick, alignItems: "center", justifyContent: "center" },
   round: { borderRadius: radius.pill },
-  square: { borderRadius: radius.none },
-  dot: { width: size.markDot, height: size.markDot, borderRadius: radius.pill },
+  square: { borderRadius: 7 },
+  // Covers the outline too, so the mark reads as one solid teal disc.
+  filled: { margin: -borderWidth.thick, alignItems: "center", justifyContent: "center" },
   // A check drawn with two borders, rotated (no icon library yet).
   tick: {
-    width: size.markDot,
-    height: size.markDot / 2,
-    borderLeftWidth: borderWidth.thick,
-    borderBottomWidth: borderWidth.thick,
+    width: size.markDot + 1,
+    height: size.markDot / 2 + 1,
+    borderLeftWidth: borderWidth.thick + 0.5,
+    borderBottomWidth: borderWidth.thick + 0.5,
     transform: [{ translateY: -space.xxs / 2 }, { rotate: "-45deg" }],
   },
   label: { flex: 1 },

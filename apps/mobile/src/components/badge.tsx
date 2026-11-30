@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, minTouch, radius, size, space, state, type ColorRole } from "@/theme/tokens";
 
@@ -6,7 +7,7 @@ export type BadgeTone = "neutral" | "accent" | "success" | "warning" | "danger";
 
 const badgeColors: Record<BadgeTone, { bg: ColorRole; fg: ColorRole }> = {
   neutral: { bg: "surfaceSunken", fg: "textMuted" },
-  accent: { bg: "accentSoft", fg: "accent" },
+  accent: { bg: "accentSoft", fg: "accentText" },
   success: { bg: "successSoft", fg: "success" },
   warning: { bg: "warningSoft", fg: "warning" },
   danger: { bg: "dangerSoft", fg: "danger" },
@@ -49,7 +50,10 @@ export function Pill({ label, selected, onPress, disabled = false, accessibility
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected, disabled }}
       disabled={disabled}
-      onPress={onPress}
+      onPress={() => {
+        haptic.select();
+        onPress();
+      }}
       // The pill is drawn compact; the hit area extends it to the minimum touch size.
       hitSlop={(minTouch - size.controlCompact) / 2}
       style={({ pressed }) => [

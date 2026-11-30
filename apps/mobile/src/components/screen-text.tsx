@@ -17,7 +17,7 @@ type Props = TextProps & {
 const toneRole: Record<TextTone, ColorRole> = {
   text: "text",
   textMuted: "textMuted",
-  accent: "accent",
+  accent: "accentText",
   success: "success",
   warning: "warning",
   danger: "danger",

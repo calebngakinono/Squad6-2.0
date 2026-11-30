@@ -4,6 +4,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, RefreshControl, Share, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
+import { Enter } from "@/components/enter";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
@@ -146,24 +147,26 @@ export default function HomeScreen() {
         />
       }
     >
-      <View style={styles.intro}>
+      <Enter index={0} style={styles.intro}>
         <SectionHeader
           level="screen"
           title={squad?.name ?? "Squad Six"}
           subtitle={squad ? `${squad.city}${SEP}${squad.members.length} of 6 members` : undefined}
         />
         {squad?.description ? <T tone="textMuted">{squad.description}</T> : null}
-      </View>
+      </Enter>
 
       {loadError && <Notice message={loadError} action={{ label: "Try again", onPress: () => void load() }} />}
 
-      <WeekStrip
-        rows={goals}
-        inSquad={home?.kind !== "no-squad"}
-        error={goalsError}
-        onRetry={() => void loadGoals()}
-        onPress={squad ? () => router.navigate("/squad") : undefined}
-      />
+      <Enter index={1}>
+        <WeekStrip
+          rows={goals}
+          inSquad={home?.kind !== "no-squad"}
+          error={goalsError}
+          onRetry={() => void loadGoals()}
+          onPress={squad ? () => router.navigate("/squad") : undefined}
+        />
+      </Enter>
       {home === null && !loadError && <Loading label="Loading your squad" />}
 
       {/* Needs the captain's decision, so it comes before anything to browse. */}
@@ -210,7 +213,11 @@ export default function HomeScreen() {
       )}
 
       {/* My own season, squad or no squad: the app is useful from the first workout. */}
-      {progress && <SeasonCard progress={progress} season={season} />}
+      {progress && (
+        <Enter index={2}>
+          <SeasonCard progress={progress} season={season} />
+        </Enter>
+      )}
     </Screen>
   );
 }

@@ -12,7 +12,7 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ...surfaces.flatMap((bg): [ColorRole, ColorRole, number][] => [
     ["text", bg, TEXT],
     ["textMuted", bg, TEXT],
-    ["accent", bg, TEXT],
+    ["accentText", bg, TEXT],
     ["danger", bg, TEXT],
     ["success", bg, TEXT],
     ["warning", bg, TEXT],
@@ -27,8 +27,14 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ["onAccent", "accentPressed", TEXT],
   ["onDanger", "danger", TEXT],
   ["onDanger", "dangerPressed", TEXT],
-  ["accent", "accentSoft", TEXT],
-  ["accent", "accentSoftPressed", TEXT],
+  ["accentText", "accentSoft", TEXT],
+  ["accentText", "accentSoftPressed", TEXT],
+  // The week board: its text, and filled marks against the empty track.
+  ["onBoard", "board", TEXT],
+  ["onBoardMuted", "board", TEXT],
+  ["onBoard", "boardPressed", TEXT],
+  ["boardFill", "boardTrack", NON_TEXT],
+  ["onBoardMuted", "boardTrack", NON_TEXT],
   ["text", "accentSoftPressed", TEXT],
   ["text", "accentSoft", TEXT],
   // Highlighted list rows ("your squad") put secondary text on accentSoft.
@@ -67,8 +73,8 @@ test("resolveTextStyle swaps weight for a font face only when fonts loaded", () 
   const { family: _family, ...plain } = type.label;
   expect(resolveTextStyle(type.label, false)).toEqual(plain);
   const loaded = resolveTextStyle(type.label, true);
-  expect(loaded.fontFamily).toBe("Inter_500Medium");
-  expect(resolveTextStyle(type.metric, true).fontFamily).toBe("BebasNeue_400Regular");
+  expect(loaded.fontFamily).toBe("Inter_600SemiBold");
+  expect(resolveTextStyle(type.metric, true).fontFamily).toBe("Inter_800ExtraBold");
   expect(loaded.fontWeight).toBeUndefined();
   expect(loaded.fontSize).toBe(type.label.fontSize);
 });

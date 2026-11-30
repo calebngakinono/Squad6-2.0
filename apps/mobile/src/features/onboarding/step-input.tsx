@@ -1,13 +1,16 @@
 import type { AnswerValue, OnboardingStep } from "@squad-six/shared";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
+import Animated, { ZoomIn } from "react-native-reanimated";
 import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Choice } from "@/components/choice";
+import { PressScale } from "@/components/press-scale";
 import { CityPicker } from "@/components/city-picker";
 import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
+import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, radius, size, space } from "@/theme/tokens";
+import { borderWidth, motion, radius, size, space } from "@/theme/tokens";
 import { deviceTimeZone } from "./api";
 
 type Props = {
@@ -134,9 +137,12 @@ function NumberKeys({ values, value, onChange }: { values: number[]; value: numb
   return (
     <View style={styles.keysBlock}>
       <View style={styles.chosen} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <T variant="display" numeric align="center" tone={value === undefined ? "textMuted" : "text"}>
-          {value ?? "–"}
-        </T>
+        {/* The number pops in each time it changes. */}
+        <Animated.View key={String(value)} entering={ZoomIn.springify().damping(motion.spring.settle.damping).stiffness(motion.spring.settle.stiffness)}>
+          <T variant="display" numeric align="center" tone={value === undefined ? "textMuted" : "accent"} style={styles.big}>
+            {value ?? "–"}
+          </T>
+        </Animated.View>
         <T variant="small" tone="textMuted" align="center">
           {value === 1 ? "day a week" : "days a week"}
         </T>
@@ -145,12 +151,15 @@ function NumberKeys({ values, value, onChange }: { values: number[]; value: numb
         {values.map((v) => {
           const selected = v === value;
           return (
-            <Pressable
+            <PressScale
               key={v}
               accessibilityRole="radio"
               accessibilityLabel={v === 1 ? "1 day a week" : `${v} days a week`}
               accessibilityState={{ selected }}
-              onPress={() => onChange(v)}
+              onPress={() => {
+                haptic.select();
+                onChange(v);
+              }}
               style={({ pressed }) => [
                 styles.key,
                 {
@@ -162,7 +171,7 @@ function NumberKeys({ values, value, onChange }: { values: number[]; value: numb
               <T variant="headline" numeric tone={selected ? "onAccent" : "text"}>
                 {v}
               </T>
-            </Pressable>
+            </PressScale>
           );
         })}
       </View>
@@ -202,7 +211,9 @@ const styles = StyleSheet.create({
     minHeight: size.control + space.xs,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.pill,
+    borderRadius: radius.tile,
+    borderCurve: "continuous",
     borderWidth: borderWidth.thin,
   },
+  big: { fontSize: 88, lineHeight: 96, letterSpacing: -3 },
 });
