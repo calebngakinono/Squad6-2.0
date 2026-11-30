@@ -7,7 +7,7 @@ import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
 import { space } from "@/theme/tokens";
-import { ASKS_PLACE, evidenceTips, type TrainingPlace } from "./evidence-tips";
+import { ASKS_PLACE, evidenceTips, tooShortTip, type TrainingPlace } from "./evidence-tips";
 import { ScoreCard } from "./score-card";
 
 type Props = {
@@ -98,15 +98,23 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
       );
     }
 
-    case "not_counted":
+    case "not_counted": {
+      const tip = tooShortTip(outcome.reason);
       return (
         <Card>
           <T variant="headline" accessibilityRole="header">
             Saved. It counts for your week.
           </T>
           <T tone="textMuted">{outcome.reason ?? "This workout didn't earn points."}</T>
+          {tip && (
+            <View style={styles.block}>
+              <T variant="label">To earn points next time</T>
+              <T variant="small">{tip}</T>
+            </View>
+          )}
         </Card>
       );
+    }
 
     case "in_review":
       return (

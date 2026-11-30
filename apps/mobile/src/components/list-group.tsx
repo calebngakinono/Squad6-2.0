@@ -23,6 +23,6 @@ export function ListGroup({ children }: { children: ReactNode }) {
 }
 
 const styles = StyleSheet.create({
-  shape: { borderRadius: radius.lg, borderCurve: "continuous" },
+  shape: { borderRadius: radius.none },
   clip: { overflow: "hidden" },
 });

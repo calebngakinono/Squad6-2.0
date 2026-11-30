@@ -33,6 +33,7 @@ describe("squad progress", () => {
       "1 of 3 needed ∙ squad of 4 when the week started",
     );
     expect(squadProgress({ squad_roster: null, squad_required: null, squad_qualified: null })).toBeNull();
+    expect(squadProgress({ squad_roster: 0, squad_required: 0, squad_qualified: 0 })).toBeNull();
   });
 });
 

@@ -52,3 +52,6 @@ playwright/.cache/
 # Design skills: restore with `npx skills experimental_install` (versions pinned in skills-lock.json)
 /.claude/skills/design-taste-frontend/
 /.claude/skills/impeccable/
+
+# Local git worktrees made by Claude Code
+.claude/worktrees/

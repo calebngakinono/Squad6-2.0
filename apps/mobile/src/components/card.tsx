@@ -4,7 +4,7 @@ import { borderWidth, layout, radius } from "@/theme/tokens";
 
 type Props = ViewProps & {
   /**
-   * raised (default): a surface lifted off the background (soft shadow in light mode, hairline in dark).
+   * raised (default): a soft-cloud block on the background, flat (no shadow).
    * outlined: flat with a hairline, for content that sits inside a raised area or many cards in a row.
    * sunken: a recessed well for secondary information (notes, sources).
    */
@@ -23,7 +23,7 @@ export function Card({ variant = "raised", style, ...rest }: Props) {
   return (
     <View
       style={[
-        { borderRadius: radius.lg, borderCurve: "continuous", padding: layout.cardPadding, gap: layout.stackGap },
+        { borderRadius: radius.none, padding: layout.cardPadding, gap: layout.stackGap },
         look,
         style,
       ]}

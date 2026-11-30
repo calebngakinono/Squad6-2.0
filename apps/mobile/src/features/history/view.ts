@@ -28,7 +28,8 @@ export function outcomeLabel(status: string | null | undefined, points: number):
     case "merged":
       return "Merged";
     case "recorded":
-      return "0 pts";
+      // Too short, or nothing but the timer. It still counts for the week, so no "0 pts" figure.
+      return "No points";
     case "expired":
       return "Expired";
     default:
@@ -45,7 +46,7 @@ export function outcomeWord(kind: OutcomeKind, points: number): string {
     case "unverified":
       return "Unverified";
     case "not_counted":
-      return "0 pts";
+      return "No points";
     case "in_review":
       return "In review";
     case "merged":
