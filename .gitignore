@@ -55,3 +55,8 @@ playwright/.cache/
 
 # Local git worktrees made by Claude Code
 .claude/worktrees/
+
+# Local design references (screen recordings, screenshots of other apps). Large and personal: never
+# committed, and kept out of EAS build uploads (EAS skips everything ignored here).
+design videos/
+Onboarding example/
