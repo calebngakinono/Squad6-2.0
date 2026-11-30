@@ -23,7 +23,7 @@ export function Card({ variant = "raised", style, ...rest }: Props) {
   return (
     <View
       style={[
-        { borderRadius: radius.none, padding: layout.cardPadding, gap: layout.stackGap },
+        { borderRadius: radius.card, borderCurve: "continuous", padding: layout.cardPadding, gap: layout.stackGap },
         look,
         style,
       ]}

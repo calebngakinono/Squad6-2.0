@@ -1,5 +1,5 @@
-// Per-weight imports, so only these six font files are bundled (each package index pulls in all 18).
-import { BebasNeue_400Regular } from "@expo-google-fonts/bebas-neue";
+// Per-weight imports, so only these five font files are bundled (each package index pulls in all 18).
+import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
 import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
 import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
 import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
@@ -84,7 +84,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
 export default function RootLayout() {
   // The brand font loads at runtime (no native rebuild). If it fails, the app uses the system font.
   const [fontsLoaded, fontError] = useFonts({
-    [fontFaces.display["400"]]: BebasNeue_400Regular,
+    [fontFaces.display["800"]]: Inter_800ExtraBold,
     [fontFaces.text["400"]]: Inter_400Regular,
     [fontFaces.text["500"]]: Inter_500Medium,
     [fontFaces.text["600"]]: Inter_600SemiBold,

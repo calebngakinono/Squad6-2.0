@@ -1,4 +1,5 @@
 import { StyleSheet, View } from "react-native";
+import { useCountUp } from "@/components/count-up";
 import { T } from "@/components/screen-text";
 import { space } from "@/theme/tokens";
 
@@ -26,6 +27,8 @@ export function Stat({ value, label, unit, source, size = "regular", align = "le
   const center = align === "center";
   // A value with no digits is a missing measurement ("Not recorded"): set it quietly, never as a billboard.
   const missing = !/\d/.test(value);
+  // Plain numbers count up when they appear; the spoken label always has the real value.
+  const shown = useCountUp(value);
   return (
     <View
       style={[styles.wrap, center && styles.center]}
@@ -34,7 +37,7 @@ export function Stat({ value, label, unit, source, size = "regular", align = "le
     >
       <View style={[styles.figure, center && styles.figureCenter]}>
         <T variant={missing ? "headline" : size === "large" ? "display" : "metric"} tone={missing ? "textMuted" : "text"} numeric={!missing}>
-          {value}
+          {shown}
         </T>
         {unit ? (
           <T variant={size === "large" ? "headline" : "label"} tone="textMuted">

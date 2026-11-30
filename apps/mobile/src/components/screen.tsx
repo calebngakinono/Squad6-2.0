@@ -77,7 +77,6 @@ export function Screen({ children, footer, header = false, scroll = true, refres
             styles.footer,
             {
               backgroundColor: t.color.background,
-              borderTopColor: t.color.border,
               paddingBottom: Math.max(insets.bottom, space.md),
               paddingLeft: insets.left + layout.gutter,
               paddingRight: insets.right + layout.gutter,
@@ -94,5 +93,5 @@ export function Screen({ children, footer, header = false, scroll = true, refres
 const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flexGrow: 1, gap: layout.sectionGap },
-  footer: { gap: space.sm, paddingTop: space.md, borderTopWidth: StyleSheet.hairlineWidth },
+  footer: { gap: space.sm, paddingTop: space.md },
 });

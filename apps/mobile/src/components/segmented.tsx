@@ -1,7 +1,10 @@
+import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { T } from "@/components/screen-text";
+import { haptic } from "@/lib/haptics";
 import { elevationStyle, useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { minTouch, motion, radius, space } from "@/theme/tokens";
 
 type Props<V extends string | number> = {
   label: string;
@@ -11,15 +14,33 @@ type Props<V extends string | number> = {
 };
 
 // A row of 2–4 mutually exclusive choices (tabs, filters). Each option is a full-height tap target.
-// The selected option is a raised thumb on a sunken track, like the iOS segmented control.
+// The selected option is a teal thumb that slides along the track on a spring.
 export function Segmented<V extends string | number>({ label, options, value, onChange }: Props<V>) {
   const t = useTheme();
+  const reduced = useReducedMotion();
+  const [width, setWidth] = useState(0);
+  const index = Math.max(0, options.findIndex((o) => o.value === value));
+  const segment = width > 0 ? (width - PAD * 2 - PAD * (options.length - 1)) / options.length : 0;
+  const x = useSharedValue(0);
+  useEffect(() => {
+    const to = index * (segment + PAD);
+    x.value = reduced ? to : withSpring(to, motion.spring.press);
+  }, [index, segment, reduced, x]);
+  const thumb = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+
   return (
     <View
       accessibilityRole="tablist"
       accessibilityLabel={label}
+      onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
       style={[styles.track, { backgroundColor: t.color.track }]}
     >
+      {segment > 0 && (
+        <Animated.View
+          pointerEvents="none"
+          style={[styles.thumb, { width: segment, backgroundColor: t.color.accent }, elevationStyle(t.elevation.thumb, t.color), thumb]}
+        />
+      )}
       {options.map((o) => {
         const selected = o.value === value;
         return (
@@ -28,15 +49,12 @@ export function Segmented<V extends string | number>({ label, options, value, on
             accessibilityRole="tab"
             accessibilityLabel={o.label}
             accessibilityState={{ selected }}
-            onPress={() => onChange(o.value)}
+            onPress={() => {
+              if (!selected) haptic.select();
+              onChange(o.value);
+            }}
             hitSlop={{ top: PAD, bottom: PAD }}
-            style={({ pressed }) => [
-              styles.option,
-              selected
-                ? // The selected segment is a solid ink pill, like an active filter chip.
-                  { backgroundColor: t.color.accent, ...elevationStyle(t.elevation.thumb, t.color) }
-                : pressed && { backgroundColor: t.color.surfacePressed },
-            ]}
+            style={styles.option}
           >
             <T variant="label" tone={selected ? "onAccent" : "textMuted"} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {o.label}
@@ -48,10 +66,11 @@ export function Segmented<V extends string | number>({ label, options, value, on
   );
 }
 
-const PAD = space.xxs + space.xxs;
+const PAD = space.xs;
 
 const styles = StyleSheet.create({
   track: { flexDirection: "row", borderRadius: radius.pill, padding: PAD, gap: PAD },
+  thumb: { position: "absolute", top: PAD, bottom: PAD, left: PAD, borderRadius: radius.pill },
   option: {
     flex: 1,
     // With the track padding (and hitSlop) each option is a full minTouch tall.
