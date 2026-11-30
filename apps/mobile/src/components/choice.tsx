@@ -16,7 +16,7 @@ type Props = {
 // lists of written-out options. Use Pill for one-word options and Segmented to switch a view.
 export function Choice({ label, selected, onPress, radio = false, disabled = false }: Props) {
   const t = useTheme();
-  const markColor = selected ? t.color.accent : t.color.borderStrong;
+  const markColor = selected ? t.color.onAccent : t.color.borderStrong;
   return (
     <Pressable
       accessibilityRole={radio ? "radio" : "checkbox"}
@@ -27,21 +27,24 @@ export function Choice({ label, selected, onPress, radio = false, disabled = fal
       style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: selected ? t.color.accentSoft : pressed ? t.color.surfacePressed : t.color.surface,
+          // Selected flips to a solid ink pill, like an active filter chip.
+          backgroundColor: selected ? t.color.accent : pressed ? t.color.surfacePressed : t.color.surface,
           // Same border width either way, so the label never shifts when selected.
           borderColor: selected ? t.color.accent : t.color.border,
         },
       ]}
     >
       <View
-        style={[styles.mark, radio ? styles.round : styles.square, { borderColor: markColor, backgroundColor: selected && !radio ? t.color.accent : "transparent" }]}
+        style={[styles.mark, radio ? styles.round : styles.square, { borderColor: markColor, backgroundColor: selected && !radio ? t.color.onAccent : "transparent" }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
-        {selected && radio ? <View style={[styles.dot, { backgroundColor: t.color.accent }]} /> : null}
-        {selected && !radio ? <View style={[styles.tick, { borderColor: t.color.onAccent }]} /> : null}
+        {selected && radio ? <View style={[styles.dot, { backgroundColor: t.color.onAccent }]} /> : null}
+        {selected && !radio ? <View style={[styles.tick, { borderColor: t.color.accent }]} /> : null}
       </View>
-      <T style={styles.label}>{label}</T>
+      <T style={styles.label} tone={selected ? "onAccent" : "text"}>
+        {label}
+      </T>
     </Pressable>
   );
 }
@@ -54,13 +57,12 @@ const styles = StyleSheet.create({
     minHeight: size.control,
     paddingHorizontal: space.md,
     paddingVertical: space.sm + space.xs,
-    borderRadius: radius.md,
-    borderCurve: "continuous",
+    borderRadius: radius.pill,
     borderWidth: borderWidth.thin,
   },
   mark: { width: size.mark, height: size.mark, borderWidth: borderWidth.thick, alignItems: "center", justifyContent: "center" },
   round: { borderRadius: radius.pill },
-  square: { borderRadius: radius.sm - space.xxs },
+  square: { borderRadius: radius.none },
   dot: { width: size.markDot, height: size.markDot, borderRadius: radius.pill },
   // A check drawn with two borders, rotated (no icon library yet).
   tick: {

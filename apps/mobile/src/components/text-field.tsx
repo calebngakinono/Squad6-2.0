@@ -73,7 +73,7 @@ const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   input: {
     minHeight: size.control,
-    borderRadius: radius.md,
+    borderRadius: radius.field,
     borderCurve: "continuous",
     paddingVertical: space.sm + space.xs,
   },

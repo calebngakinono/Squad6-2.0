@@ -56,11 +56,16 @@ export default function PastWorkoutScreen() {
   const watchDistance = metric("distance_m", ["healthkit", "health_connect"]);
   const steps = metric("steps", ["pedometer"]);
   const heartRate = metric("avg_heart_rate", ["healthkit", "health_connect"]);
-  const shownDistance = distance
-    ? { ...splitUnit(formatDistance(distance.value, miles)), source: "Phone GPS" }
-    : watchDistance
-      ? { ...splitUnit(formatDistance(watchDistance.value, miles)), source: "Synced from Apple Health" }
-      : null;
+  // A GPS distance of zero means GPS recorded none (no signal, location off), not that the person covered
+  // zero: prefer Apple Health's distance then, and otherwise say "Not recorded" instead of "0.00 mi".
+  const shownDistance =
+    distance && distance.value > 0
+      ? { ...splitUnit(formatDistance(distance.value, miles)), source: "Phone GPS" }
+      : watchDistance && watchDistance.value > 0
+        ? { ...splitUnit(formatDistance(watchDistance.value, miles)), source: "Synced from Apple Health" }
+        : distance
+          ? { value: "Not recorded", unit: undefined, source: "Phone GPS" }
+          : null;
 
   return (
     <Screen header>

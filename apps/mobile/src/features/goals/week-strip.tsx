@@ -15,20 +15,20 @@ type Props = {
   onRetry: () => void;
   /** Opens the squad's week in detail. Absent without a squad. */
   onPress?: () => void;
-  /** Paints my newest blaze in (the finished-workout screen, when this workout added a day). */
+  /** Fills my newest mark in (the finished-workout screen, when this workout added a day). */
   freshDay?: boolean;
 };
 
-// "This week" at the top of Home: six seats (you first, then teammates, then open seats), each with
-// one mark per goal day. Counts only; nothing here earns or costs points.
+// "This week" at the top of Home: the week board. A solid ink block with six seats (you first, then
+// teammates, then open seats), each a column of bar segments, one per goal day. Counts only; nothing
+// here earns or costs points.
 export function WeekStrip({ rows, inSquad, error, onRetry, onPress, freshDay = false }: Props) {
   const t = useTheme();
   const seats = rows ? weekSeats(rows, inSquad) : null;
   const me = rows?.find((r) => r.is_me);
-  const reached = me?.weekly_goal != null && me.days_this_week >= me.weekly_goal;
   const list = seats ?? placeholderSeats(inSquad);
   const solo = list.length === 1;
-  // As a button, VoiceOver reads the strip as one element, so it carries the whole summary.
+  // As a button, VoiceOver reads the board as one element, so it carries the whole summary.
   const teammates = rows?.filter((r) => !r.is_me) ?? [];
   const summary = !rows
     ? "This week, loading"
@@ -47,19 +47,16 @@ export function WeekStrip({ rows, inSquad, error, onRetry, onPress, freshDay = f
       disabled={!onPress}
       onPress={onPress}
       style={({ pressed }) => [
-        styles.card,
-        // The trail sign: forest board with a routed edge.
-        { backgroundColor: pressed ? t.color.accentSoftPressed : t.color.accentSoft, borderColor: t.color.signEdge },
+        styles.board,
+        { backgroundColor: pressed ? t.color.boardPressed : t.color.board },
         pressed && { transform: [{ scale: state.pressedScale }] },
       ]}
     >
-      <View style={styles.head}>
-        {/* Same height while loading, so nothing jumps when the numbers arrive. */}
-        <T variant="headline" tone={reached ? "accent" : "text"} accessibilityLabel={seats ? undefined : "Loading this week"}>
-          {seats ? myGoalLine(me) || " " : " "}
-        </T>
-      </View>
-      <View style={[styles.seats, solo && styles.seatsSolo, styles.rule, { borderTopColor: t.color.border }]}>
+      {/* The goal line in billboard type. Same height while loading, so nothing jumps when it arrives. */}
+      <T variant="metric" tone="onBoard" accessibilityLabel={seats ? undefined : "Loading this week"}>
+        {seats ? myGoalLine(me) || " " : " "}
+      </T>
+      <View style={[styles.seats, solo && styles.seatsSolo, styles.rule, { borderTopColor: t.color.boardTrack }]}>
         {list.map((s) => (
           <SeatView key={s.key} seat={s} loading={!seats} solo={solo} fresh={freshDay} />
         ))}
@@ -75,19 +72,12 @@ function placeholderSeats(inSquad: boolean): Seat[] {
 function SeatView({ seat, loading, solo, fresh }: { seat: Seat; loading: boolean; solo: boolean; fresh: boolean }) {
   const t = useTheme();
   if (seat.kind === "open") {
-    // Open and loading seats are pictures only; the strip's line says what matters.
+    // Open and loading seats are pictures only; the board's line says what matters.
     return (
       <View style={[styles.seat, solo && styles.seatSolo]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {!loading && (
-          // Trail still to come: two quiet blazes. Solid, in the sign's edge colour: a dash breaks into
-          // specks at this size and reads as something that failed to load.
-          <View style={styles.blazesV}>
-            <View style={[styles.blazeV, { borderColor: t.color.signEdge }]} />
-            <View style={[styles.blazeV, { borderColor: t.color.signEdge }]} />
-          </View>
-        )}
-        <View style={[styles.face, loading ? { backgroundColor: t.color.track } : styles.openFace, !loading && { borderColor: t.color.textMuted }]} />
-        <T variant="caption" tone="textMuted" numberOfLines={1}>
+        {!loading && <WeekMarks marks={[false, false]} vertical onBoard />}
+        <View style={[styles.face, loading ? { backgroundColor: t.color.boardTrack } : [styles.openFace, { borderColor: t.color.onBoardMuted }]]} />
+        <T variant="caption" tone="onBoardMuted" numberOfLines={1}>
           {loading ? " " : "Open"}
         </T>
       </View>
@@ -95,23 +85,24 @@ function SeatView({ seat, loading, solo, fresh }: { seat: Seat; loading: boolean
   }
   return (
     <View style={[styles.seat, solo && styles.seatSolo]} accessible accessibilityLabel={seat.spoken}>
-      <T variant="label" tone={seat.reached || seat.isMe ? "accent" : "textMuted"} numeric>
+      <T variant="label" tone={seat.isMe ? "onBoard" : "onBoardMuted"} numeric>
         {seat.goal === null ? String(seat.days) : `${seat.days}/${seat.goal}`}
       </T>
-      <Blazes
+      <WeekMarks
         marks={pips(seat.days, seat.goal)}
         bright={seat.isMe}
         vertical
-        // Only when today's blaze is one of the marks (not past the goal, where all are already filled).
+        onBoard
+        // Only when today's mark is one of the marks (not past the goal, where all are already filled).
         freshIndex={fresh && seat.isMe && seat.days <= (seat.goal ?? seat.days) ? seat.days - 1 : undefined}
       />
-      <View style={[styles.face, { backgroundColor: seat.isMe ? t.color.accent : t.color.surfaceRaised }]}>
+      <View style={[styles.face, { backgroundColor: seat.isMe ? t.color.onBoard : t.color.boardTrack }]}>
         {/* The circle is fixed, so initials stop growing at 1.3x text size instead of spilling out. */}
-        <T variant="caption" tone={seat.isMe ? "onAccent" : "accent"} maxFontSizeMultiplier={1.3}>
+        <T variant="caption" style={{ color: seat.isMe ? t.color.board : t.color.onBoard }} maxFontSizeMultiplier={1.3}>
           {seat.initials}
         </T>
       </View>
-      <T variant="caption" tone="textMuted" numberOfLines={1}>
+      <T variant="caption" tone={seat.isMe ? "onBoard" : "onBoardMuted"} numberOfLines={1}>
         {seat.name}
       </T>
     </View>
@@ -119,60 +110,61 @@ function SeatView({ seat, loading, solo, fresh }: { seat: Seat; loading: boolean
 }
 
 /**
- * The trail blazes: one painted mark per goal day, filled for days trained, hollow for days left.
- * Vertical in the this-week sign (filled from the bottom, like a climbing trail), horizontal in rows.
- * Decorative: the seat or row speaks the numbers. `bright` marks your own trail. `freshIndex` (index
- * into `marks`) is painted in once: the blaze a just-finished workout added.
+ * The week marks: one flat bar segment per goal day, solid for days trained, a quiet track for days
+ * left. Vertical on the week board (filled from the bottom, like a level meter), horizontal in rows.
+ * Decorative: the seat or row speaks the numbers. `bright` marks your own; `onBoard` draws on the ink
+ * board instead of a light surface. `freshIndex` (index into `marks`) fills in once: the day a
+ * just-finished workout added.
  */
-export function Blazes({
+export function WeekMarks({
   marks,
   bright = false,
   vertical = false,
+  onBoard = false,
   freshIndex,
 }: {
   marks: boolean[];
   bright?: boolean;
   vertical?: boolean;
+  onBoard?: boolean;
   freshIndex?: number;
 }) {
   const t = useTheme();
-  const fill = bright ? t.color.text : t.color.accent;
+  const fill = onBoard ? (bright ? t.color.onBoard : t.color.onBoardMuted) : bright ? t.color.text : t.color.accent;
+  // Off the board, empty segments use the hairline grey: it shows on white, on soft-cloud cards and on a
+  // highlighted row alike (the track grey matches the highlight and would vanish there).
+  const empty = onBoard ? t.color.boardTrack : t.color.border;
   const ordered = vertical ? [...marks].reverse() : marks;
   return (
-    <View
-      style={vertical ? styles.blazesV : styles.blazesH}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
+    <View style={vertical ? styles.marksV : styles.marksH} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       {ordered.map((on, i) => {
         const index = vertical ? marks.length - 1 - i : i;
-        const shape = vertical ? styles.blazeV : styles.blazeH;
+        const shape = vertical ? styles.markV : styles.markH;
         if (on && index === freshIndex) {
-          // The hollow mark is already there; the paint lands on it. Reanimated skips this under Reduce Motion.
+          // The empty segment is already there; the fill lands on it. Reanimated skips this under Reduce Motion.
           return (
-            <View key={i} style={[shape, { borderColor: t.color.textMuted }]}>
+            <View key={i} style={[shape, { backgroundColor: empty }]}>
               <Animated.View
                 entering={ZoomIn.duration(motion.duration.slow).delay(motion.duration.base).easing(Easing.out(Easing.exp))}
-                style={[styles.paint, { backgroundColor: fill, borderColor: fill }]}
+                style={[StyleSheet.absoluteFill, { backgroundColor: fill }]}
               />
             </View>
           );
         }
-        return <View key={i} style={[shape, on ? { backgroundColor: fill, borderColor: fill } : { borderColor: t.color.textMuted }]} />;
+        return <View key={i} style={[shape, { backgroundColor: on ? fill : empty }]} />;
       })}
     </View>
   );
 }
 
-/** Kept for rows that show a member's week (Squad activity). */
-export const GoalPips = ({ marks }: { marks: boolean[] }) => <Blazes marks={marks} />;
+/** A member's week in a row (Squad tab). */
+export const GoalPips = ({ marks }: { marks: boolean[] }) => <WeekMarks marks={marks} />;
 
 const FACE = 34;
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.lg, borderCurve: "continuous", padding: layout.cardPadding, gap: space.lg, borderWidth: 1.5 },
-  head: { gap: space.xxs },
-  // Every seat stands on one shared baseline, so the six trails compare at a glance.
+  board: { borderRadius: radius.none, padding: layout.cardPadding, gap: space.md },
+  // Every seat stands on one shared baseline, so the six columns compare at a glance.
   seats: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-end", gap: space.xs },
   seatsSolo: { justifyContent: "flex-start" },
   rule: { borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.md },
@@ -180,10 +172,8 @@ const styles = StyleSheet.create({
   seatSolo: { flex: 0, minWidth: FACE + space.xl },
   face: { width: FACE, height: FACE, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: space.xs },
   openFace: { borderWidth: 1.5, borderStyle: "dashed" },
-  blazesV: { gap: 5, alignItems: "center" },
-  blazeV: { width: 18, height: 10, borderRadius: 2, borderWidth: 1.5 },
-  blazesH: { flexDirection: "row", gap: 4, alignItems: "center" },
-  blazeH: { width: 12, height: 8, borderRadius: 2, borderWidth: 1.5 },
-  // Covers the hollow outline exactly (the outline sits inside the mark's own box).
-  paint: { position: "absolute", top: -1.5, left: -1.5, right: -1.5, bottom: -1.5, borderRadius: 2, borderWidth: 1.5 },
+  marksV: { gap: 3, alignItems: "center" },
+  markV: { width: 22, height: 8, borderRadius: radius.none },
+  marksH: { flexDirection: "row", gap: 3, alignItems: "center" },
+  markH: { width: 14, height: 6, borderRadius: radius.none },
 });

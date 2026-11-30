@@ -66,7 +66,7 @@ const styles = StyleSheet.create({
     // Pull the tap area outward so the text lines up with the screen edge.
     marginRight: -space.sm,
     marginBottom: -space.sm,
-    borderRadius: radius.sm,
+    borderRadius: radius.pill,
   },
   // Centers the 48pt tap area on the title's first line.
   screenAction: { marginBottom: 0, marginTop: -(minTouch - type.sign.lineHeight) / 2 },

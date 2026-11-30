@@ -75,8 +75,8 @@ describe("isNewDay", () => {
 describe("finishTrailLine", () => {
   it("mentions the squad only when there are teammates, and says nothing when unknown", () => {
     expect(finishTrailLine(true, 3)).toMatch(/Your squad sees it/);
-    expect(finishTrailLine(true, 0)).toBe("Today's blaze is on your trail.");
-    expect(finishTrailLine(false, 3)).toBe("Today was already on your trail.");
+    expect(finishTrailLine(true, 0)).toBe("Today counts toward your week.");
+    expect(finishTrailLine(false, 3)).toBe("Today already counted toward your week.");
     expect(finishTrailLine(null, 3)).toBeNull();
   });
 });

@@ -67,8 +67,8 @@ test("resolveTextStyle swaps weight for a font face only when fonts loaded", () 
   const { family: _family, ...plain } = type.label;
   expect(resolveTextStyle(type.label, false)).toEqual(plain);
   const loaded = resolveTextStyle(type.label, true);
-  expect(loaded.fontFamily).toBe("Overpass_600SemiBold");
-  expect(resolveTextStyle(type.title, true).fontFamily).toBe("BarlowCondensed_700Bold");
+  expect(loaded.fontFamily).toBe("Inter_500Medium");
+  expect(resolveTextStyle(type.metric, true).fontFamily).toBe("BebasNeue_400Regular");
   expect(loaded.fontWeight).toBeUndefined();
   expect(loaded.fontSize).toBe(type.label.fontSize);
 });

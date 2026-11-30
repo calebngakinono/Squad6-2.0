@@ -2,7 +2,7 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { useUnread } from "@/features/chat/unread";
 import { useTheme } from "@/theme/theme";
 
-// The five places in the app, on the native iOS tab bar (Liquid Glass on iOS 26): sage tint, Overpass
+// The five places in the app, on the native iOS tab bar (Liquid Glass on iOS 26): ink tint, Inter
 // labels, SF Symbols. Screens that cover the tab bar (live workout, join, settings…) live in the root
 // Stack instead.
 export default function TabsLayout() {

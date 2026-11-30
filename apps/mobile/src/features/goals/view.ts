@@ -71,9 +71,9 @@ export function isNewDay(before: number | null, after: WeekGoalRow | undefined):
   return before !== null && !!after && after.days_this_week > before;
 }
 
-/** The line under the trail on the finished workout. Counts only; never a judgement. */
+/** The line under the week board on the finished workout. Counts only; never a judgement. */
 export function finishTrailLine(newDay: boolean | null, teammates: number): string | null {
-  if (newDay === true) return teammates > 0 ? "Today's blaze is on your trail. Your squad sees it on their Home screen." : "Today's blaze is on your trail.";
-  if (newDay === false) return "Today was already on your trail.";
+  if (newDay === true) return teammates > 0 ? "Today counts toward your week. Your squad sees it on their Home screen." : "Today counts toward your week.";
+  if (newDay === false) return "Today already counted toward your week.";
   return null;
 }
