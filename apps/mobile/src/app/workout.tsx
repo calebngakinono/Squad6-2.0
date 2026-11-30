@@ -76,12 +76,17 @@ export default function WorkoutScreen() {
   const steps = official.steps ?? tracking.steps;
   const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
   const rate = distance == null ? null : workout.activity === "cycle" ? formatSpeed(distance, seconds, miles) : formatPace(distance, seconds, miles);
+  // After the workout, no distance at all means GPS didn't record one (no usable signal, location off, or
+  // not moving), not that the person covered zero: say so instead of showing "0.00 mi".
+  const noDistance = !open && distance === 0;
   const stats = [
-    distance != null && { label: "Distance", text: formatDistance(distance, miles), source: "Phone GPS" },
+    distance != null &&
+      (noDistance
+        ? { label: "Distance", text: "Not recorded", source: "Phone GPS", plain: true }
+        : { label: "Distance", text: formatDistance(distance, miles), source: "Phone GPS" }),
     rate != null && { label: workout.activity === "cycle" ? "Average speed" : "Average pace", text: rate, source: "Phone GPS" },
     steps != null && { label: "Steps", text: steps.toLocaleString(), source: "Phone step counter" },
   ].filter((x) => x !== false);
-  const sources = [distance != null && "phone GPS", steps != null && "phone step counter"].filter((x) => x !== false).join(" and ");
 
   const gpsNote = !info.gps || !open
     ? null
@@ -102,7 +107,7 @@ export default function WorkoutScreen() {
     <Card>
       <Grid gap="lg">
         {stats.map((s) => {
-          const { value, unit } = splitUnit(s.text);
+          const { value, unit } = "plain" in s ? { value: s.text, unit: undefined } : splitUnit(s.text);
           return (
             <GridCell key={s.label}>
               <Stat value={value} unit={unit} label={s.label} source={confirmed ? s.source : `${s.source}, live`} />
@@ -110,9 +115,6 @@ export default function WorkoutScreen() {
           );
         })}
       </Grid>
-      <T variant="caption" tone="textMuted">
-        {confirmed ? `Measured by your ${sources}.` : `Live from your ${sources}.`}
-      </T>
     </Card>
   );
 
