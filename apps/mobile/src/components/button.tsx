@@ -1,5 +1,7 @@
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from "react-native";
-import { useTheme } from "@/theme/theme";
+import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { PressScale } from "@/components/press-scale";
+import { haptic } from "@/lib/haptics";
+import { elevationStyle, useTheme } from "@/theme/theme";
 import { radius, size, space, state, type ColorRole } from "@/theme/tokens";
 
 export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | "destructiveGhost";
@@ -22,16 +24,16 @@ type Props = {
   testID?: string;
 };
 
-// `underline`: text-only buttons read as links, so they carry an underline (the only underline in the app).
-type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; outline: boolean; underline?: boolean };
+type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; glow?: boolean };
 
 const looks: Record<ButtonVariant, Look> = {
-  primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", outline: false },
-  // A filled grey pill with ink text: the soft alternative beside a primary pill.
-  secondary: { bg: "accentSoft", pressedBg: "accentSoftPressed", fg: "text", outline: false },
-  ghost: { bg: null, pressedBg: "surfacePressed", fg: "accent", outline: false, underline: true },
-  destructive: { bg: "danger", pressedBg: "dangerPressed", fg: "onDanger", outline: false },
-  destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger", outline: false, underline: true },
+  // Electric teal with a soft teal light under it: the one thing on the screen to press.
+  primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
+  // A filled graphite (or white-on-grey) pill: the quiet alternative beside a primary.
+  secondary: { bg: "surfaceRaised", pressedBg: "surfacePressed", fg: "text" },
+  ghost: { bg: null, pressedBg: "surfacePressed", fg: "accentText" },
+  destructive: { bg: "danger", pressedBg: "dangerPressed", fg: "onDanger" },
+  destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger" },
 };
 
 export function Button({
@@ -48,28 +50,33 @@ export function Button({
   const look = looks[variant];
   const inactive = disabled || busy;
   const fg = t.color[look.fg];
+  // Secondary sits on the ground in dark mode, where graphite needs a hairline to read as a button.
+  const outlined = variant === "secondary";
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? label}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy }}
       disabled={inactive}
-      onPress={onPress}
+      onPress={() => {
+        if (variant === "primary" || variant === "destructive") haptic.tap();
+        onPress();
+      }}
       testID={testID}
       style={({ pressed }) => [
         styles.base,
         {
           backgroundColor: pressed && look.pressedBg ? t.color[look.pressedBg] : look.bg ? t.color[look.bg] : "transparent",
-          borderColor: t.color.borderStrong,
-          borderWidth: look.outline ? 1.5 : 0,
           opacity: disabled && !busy ? state.disabledOpacity : 1,
-          transform: [{ scale: pressed ? state.pressedScale : 1 }],
         },
+        outlined && { borderWidth: StyleSheet.hairlineWidth, borderColor: t.color.border },
+        outlined && elevationStyle(t.elevation.raised, t.color),
+        look.glow && !inactive && elevationStyle(t.elevation.glow, t.color),
       ]}
     >
       {/* The label stays in the layout while busy so the button does not change size. */}
-      <Text style={[t.text("button"), styles.label, { color: fg }, look.underline && styles.underline, busy && styles.hidden]}>{label}</Text>
+      <Text style={[t.text("button"), styles.label, { color: fg }, busy && styles.hidden]}>{label}</Text>
       {busy && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <View style={styles.spinner}>
@@ -77,7 +84,7 @@ export function Button({
           </View>
         </View>
       )}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -92,7 +99,6 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
   },
   label: { textAlign: "center" },
-  underline: { textDecorationLine: "underline" },
   hidden: { opacity: 0 },
   spinner: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

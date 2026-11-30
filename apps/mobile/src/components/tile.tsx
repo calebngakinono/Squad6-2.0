@@ -1,7 +1,9 @@
-import { Pressable, StyleSheet } from "react-native";
+import { StyleSheet } from "react-native";
+import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
+import { haptic } from "@/lib/haptics";
 import { elevationStyle, useTheme } from "@/theme/theme";
-import { layout, radius, size, space, state } from "@/theme/tokens";
+import { layout, radius, size, space } from "@/theme/tokens";
 
 type Props = {
   title: string;
@@ -17,16 +19,18 @@ type Props = {
 export function Tile({ title, caption, onPress, accessibilityLabel, accessibilityHint }: Props) {
   const t = useTheme();
   return (
-    <Pressable
+    <PressScale
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel ?? title}
       accessibilityHint={accessibilityHint}
-      onPress={onPress}
+      onPress={() => {
+        haptic.tap();
+        onPress();
+      }}
       style={({ pressed }) => [
         styles.tile,
         { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface },
         elevationStyle(t.elevation.raised, t.color),
-        pressed && { transform: [{ scale: state.pressedScale }] },
       ]}
     >
       <T variant="headline">{title}</T>
@@ -35,7 +39,7 @@ export function Tile({ title, caption, onPress, accessibilityLabel, accessibilit
           {caption}
         </T>
       ) : null}
-    </Pressable>
+    </PressScale>
   );
 }
 
@@ -45,7 +49,8 @@ const styles = StyleSheet.create({
     flexBasis: "45%",
     flexGrow: 1,
     minHeight: size.tile,
-    borderRadius: radius.none,
+    borderRadius: radius.tile,
+    borderCurve: "continuous",
     padding: layout.cardPadding - space.xs,
     justifyContent: "space-between",
     gap: space.sm,

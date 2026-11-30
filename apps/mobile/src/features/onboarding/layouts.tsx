@@ -1,14 +1,17 @@
 import type { Answers, OnboardingStep } from "@squad-six/shared";
 import { cityLabel } from "@squad-six/shared";
 import { useEffect, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Card } from "@/components/card";
+import { CelebrationRing } from "@/components/celebration-ring";
+import { useCountUp } from "@/components/count-up";
+import { PressScale } from "@/components/press-scale";
 import { Progress } from "@/components/progress";
 import { T } from "@/components/screen-text";
 import { loadCity } from "@/features/cities/api";
 import { WeekMarks } from "@/features/goals/week-strip";
-import { useTheme } from "@/theme/theme";
-import { borderWidth, minTouch, radius, size, space } from "@/theme/tokens";
+import { elevationStyle, useTheme } from "@/theme/theme";
+import { borderWidth, layout, minTouch, radius, size, space } from "@/theme/tokens";
 import { gapView, planView } from "./view";
 
 type InfoStep = Extract<OnboardingStep, { type: "info" }>;
@@ -23,7 +26,7 @@ export function OnboardingHeader({ value, total, onBack }: { value: number; tota
   return (
     <View style={styles.headerRow}>
       {onBack ? (
-        <Pressable
+        <PressScale
           accessibilityRole="button"
           accessibilityLabel="Back"
           onPress={onBack}
@@ -31,7 +34,7 @@ export function OnboardingHeader({ value, total, onBack }: { value: number; tota
           style={({ pressed }) => [styles.back, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface }]}
         >
           <View style={[styles.backChevron, { borderColor: t.color.text }]} />
-        </Pressable>
+        </PressScale>
       ) : (
         <View style={styles.backSpacer} />
       )}
@@ -55,15 +58,24 @@ export function StepHeading({ title, body, large = false }: { title: string; bod
 }
 
 /**
- * Six columns side by side: yours (brightest) and five teammates', each a short stack of week
- * marks on one baseline. The app's one picture of what Squad Six is, drawn from the tokens.
+ * The welcome picture: a small week board with six seats whose teal marks rise one seat after another,
+ * yours brightest. The app's one picture of what Squad Six is, drawn from the tokens. It shows no
+ * numbers or names, so it cannot be mistaken for real activity.
  */
 export function SquadSeats() {
-  const heights = [4, 3, 4, 2, 3, 4];
+  const t = useTheme();
+  const heights = [4, 3, 5, 2, 4, 3];
   return (
-    <View style={styles.seats} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View
+      style={[styles.seats, { backgroundColor: t.color.board }, elevationStyle(t.elevation.glow, t.color)]}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+    >
       {heights.map((n, i) => (
-        <WeekMarks key={i} marks={Array.from({ length: n }, () => true)} bright={i === 0} muted={i > 0} vertical />
+        <View key={i} style={styles.seatCol}>
+          <WeekMarks marks={Array.from({ length: 5 }, (_, k) => k < n)} bright={i === 0} vertical onBoard rise={i} />
+          <View style={[styles.seatFace, { backgroundColor: i === 0 ? t.color.boardFill : t.color.boardTrack }]} />
+        </View>
       ))}
     </View>
   );
@@ -87,9 +99,7 @@ export function GapLayout({ step, answers }: { step: InfoStep; answers: Answers 
       </T>
       {v.number !== null ? (
         <View style={styles.figure} accessible accessibilityLabel={`${v.number} ${v.unit}`}>
-          <T variant="display" numeric>
-            {v.number.toLocaleString()}
-          </T>
+          <GapNumber value={v.number.toLocaleString("en-US")} />
           <T variant="label" tone="textMuted">
             {v.unit}
           </T>
@@ -97,6 +107,16 @@ export function GapLayout({ step, answers }: { step: InfoStep; answers: Answers 
       ) : null}
       {v.body ? <T tone="textMuted">{v.body}</T> : null}
     </View>
+  );
+}
+
+/** The gap screen's figure: the person's own number, counting up in teal. */
+function GapNumber({ value }: { value: string }) {
+  const shown = useCountUp(value);
+  return (
+    <T variant="display" tone="accent" numeric style={styles.gapNumber}>
+      {shown}
+    </T>
   );
 }
 
@@ -142,6 +162,8 @@ export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers
   const v = planView(step, answers, cityName, new Date());
   return (
     <View style={styles.block}>
+      {/* The plan is the payoff of the questions: celebrate it. */}
+      <CelebrationRing size={112} />
       <StepHeading title={v.title} body={step.body} />
       <Card>
         {v.rows.map((row, i) => (
@@ -154,7 +176,7 @@ export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers
             <T variant="caption" tone="textMuted">
               {row.label}
             </T>
-            <T>{row.value}</T>
+            <T variant="headline">{row.value}</T>
           </View>
         ))}
       </Card>
@@ -199,7 +221,18 @@ const styles = StyleSheet.create({
   heading: { gap: space.sm + space.xs },
   block: { gap: space.lg },
   welcome: { flexGrow: 1, justifyContent: "flex-end", gap: space.xl, paddingBottom: space.lg },
-  seats: { flexDirection: "row", alignItems: "flex-end", gap: space.md },
+  seats: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    borderRadius: radius.card,
+    borderCurve: "continuous",
+    padding: layout.cardPadding,
+    paddingTop: space.xl,
+  },
+  seatCol: { alignItems: "center", gap: space.sm },
+  seatFace: { width: 28, height: 28, borderRadius: radius.pill },
+  gapNumber: { fontSize: 72, lineHeight: 80, letterSpacing: -2.5 },
   figure: { gap: space.xxs },
   items: { gap: space.lg },
   item: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },

@@ -1,6 +1,8 @@
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from "react-native-reanimated";
 import { useTheme } from "@/theme/theme";
-import { space } from "@/theme/tokens";
+import { motion, radius } from "@/theme/tokens";
 
 type Props = {
   /** Steps done so far, including the current one. */
@@ -10,11 +12,18 @@ type Props = {
   label: string;
 };
 
-// A thin bar showing where someone is in a short sequence of steps (onboarding). Only for counting
-// steps in the app itself, never for fitness goals or anything the app would have to estimate.
+// A thin bar showing where someone is in a short sequence of steps (onboarding). It glides to each new
+// step on a spring. Only for counting steps in the app itself, never for fitness goals or anything the
+// app would have to estimate.
 export function Progress({ value, total, label }: Props) {
   const t = useTheme();
+  const reduced = useReducedMotion();
   const share = total > 0 ? Math.min(1, Math.max(0, value / total)) : 0;
+  const width = useSharedValue(share);
+  useEffect(() => {
+    width.value = reduced ? share : withSpring(share, motion.spring.settle);
+  }, [share, reduced, width]);
+  const fill = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
   return (
     <View
       accessibilityRole="progressbar"
@@ -22,12 +31,12 @@ export function Progress({ value, total, label }: Props) {
       accessibilityValue={{ min: 0, max: total, now: value, text: `Step ${value} of ${total}` }}
       style={[styles.track, { backgroundColor: t.color.track }]}
     >
-      <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: t.color.accent }]} />
+      <Animated.View style={[styles.fill, { backgroundColor: t.color.accent }, fill]} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  track: { height: space.xs + 1, borderRadius: 2, overflow: "hidden" },
-  fill: { height: "100%", borderRadius: 2 },
+  track: { height: 6, borderRadius: radius.pill, overflow: "hidden" },
+  fill: { height: "100%", borderRadius: radius.pill },
 });

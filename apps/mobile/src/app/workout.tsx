@@ -10,6 +10,7 @@ import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { splitUnit, Stat } from "@/components/stat";
+import { CelebrationRing } from "@/components/celebration-ring";
 import { FinishTrail } from "@/features/goals/finish-trail";
 import { activityInfo, formatDuration, stateOf } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
@@ -164,6 +165,9 @@ export default function WorkoutScreen() {
   return (
     <Screen header footer={footer}>
       <Stack.Screen options={{ headerShown: true, title: info.label, headerBackVisible: !open, gestureEnabled: !open }} />
+
+      {/* Finished and safely on the server: the "you did it" moment, before the numbers. */}
+      {finished && synced && <CelebrationRing size={96} />}
 
       <View style={styles.timer}>
         <Badge label={badge.label} tone={badge.tone} />
