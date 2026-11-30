@@ -6,6 +6,7 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
+import { Icon } from "@/components/icon";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
@@ -26,7 +27,8 @@ import {
   visibleTiers,
 } from "@/features/challenges/view";
 import { formatPoints } from "@/features/standings/view";
-import { layout, space } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { layout, radius, space } from "@/theme/tokens";
 
 // This week's official challenges. Progress, tiers and points all come from the server
 // (my_challenges); this screen only shows them and sends Join.
@@ -129,10 +131,16 @@ function ChallengeCard({
   const action = joinAction(c);
   const note = joinNote(c);
   const squadLine = c.kind === "squad_participation" ? squadProgress(c) : null;
+  const t = useTheme();
+  const done = !!c.tier;
 
   return (
     <Card>
       <View style={styles.heading}>
+        {/* A medallion like a challenge badge: gold-teal once a level is reached. */}
+        <View style={[styles.medal, { backgroundColor: done ? t.color.accent : t.color.accentSoft }]}>
+          <Icon name={c.kind === "squad_participation" ? "person.3.fill" : "trophy.fill"} size={22} color={done ? t.color.onAccent : t.color.accentText} />
+        </View>
         <T variant="headline" accessibilityRole="header" style={styles.title}>
           {c.title}
         </T>
@@ -213,7 +221,7 @@ function ChallengeCard({
       {action && (
         <Button
           label={action.label}
-          variant="secondary"
+          variant="primary"
           busy={busy}
           disabled={busy}
           accessibilityHint={`Joins ${c.title}`}
@@ -225,7 +233,8 @@ function ChallengeCard({
 }
 
 const styles = StyleSheet.create({
-  heading: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  heading: { flexDirection: "row", alignItems: "center", gap: space.sm + space.xs },
+  medal: { width: 48, height: 48, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   title: { flex: 1 },
   stats: { flexDirection: "row", flexWrap: "wrap", gap: layout.stackGap },
   stat: { minWidth: space.xxl * 2, flexGrow: 1 },

@@ -5,7 +5,6 @@ import { Alert, RefreshControl, Share, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Enter } from "@/components/enter";
-import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
@@ -30,7 +29,10 @@ import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { SquadPanel } from "@/features/squads/squad-panel";
-import { space } from "@/theme/tokens";
+import { PressScale } from "@/components/press-scale";
+import { initials } from "@/features/goals/view";
+import { useTheme } from "@/theme/theme";
+import { radius, space } from "@/theme/tokens";
 
 // Home tab. Top to bottom: the squad's sign, this week's trail, anything waiting on you, your season
 // points. The one main action (start or return to a workout) is pinned at the bottom, in thumb reach.
@@ -147,13 +149,12 @@ export default function HomeScreen() {
         />
       }
     >
-      <Enter index={0} style={styles.intro}>
-        <SectionHeader
-          level="screen"
+      <Enter index={0}>
+        <HomeHeader
           title={squad?.name ?? "Squad Six"}
           subtitle={squad ? `${squad.city}${SEP}${squad.members.length} of 6 members` : undefined}
+          initials={initials(goals?.find((r) => r.is_me)?.display_name ?? null)}
         />
-        {squad?.description ? <T tone="textMuted">{squad.description}</T> : null}
       </Enter>
 
       {loadError && <Notice message={loadError} action={{ label: "Try again", onPress: () => void load() }} />}
@@ -174,14 +175,18 @@ export default function HomeScreen() {
 
       {/* While the squad has open seats, inviting comes first: the squad is the product. */}
       {squad?.inviteCode && inviteReason(squad.name, squad.members.length) ? (
-        <ListGroup>
-          <ListRow
-            title="Invite your squad"
-            subtitle={inviteReason(squad.name, squad.members.length)!}
+        <Card>
+          <View style={styles.cardText}>
+            <T variant="headline">Fill your squad</T>
+            <T tone="textMuted">{inviteReason(squad.name, squad.members.length)!}</T>
+          </View>
+          <Button
+            label="Invite friends"
+            variant="secondary"
             accessibilityHint="Opens the share sheet with your invite code"
             onPress={() => Share.share({ message: inviteMessage(squad.name, squad.inviteCode!) })}
           />
-        </ListGroup>
+        </Card>
       ) : null}
 
       {/* Without a squad, finding one comes right after the person's own week (not instead of it) and above
@@ -214,7 +219,7 @@ export default function HomeScreen() {
 
       {/* My own season, squad or no squad: the app is useful from the first workout. */}
       {progress && (
-        <Enter index={2}>
+        <Enter index={3}>
           <SeasonCard progress={progress} season={season} />
         </Enter>
       )}
@@ -231,7 +236,44 @@ const squadActions = {
   leave: squadApi.leave,
 };
 
+/** Today's date, the squad's name in big type, and my avatar (opens the Me tab). */
+function HomeHeader({ title, subtitle, initials: letters }: { title: string; subtitle?: string; initials: string }) {
+  const t = useTheme();
+  const date = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }).toUpperCase();
+  return (
+    <View style={styles.header}>
+      <View style={styles.headerText}>
+        <T variant="caption" tone="textMuted" style={styles.kicker}>
+          {date}
+        </T>
+        <T variant="sign" accessibilityRole="header" numberOfLines={2}>
+          {title}
+        </T>
+        {subtitle ? (
+          <T variant="small" tone="textMuted">
+            {subtitle}
+          </T>
+        ) : null}
+      </View>
+      <PressScale
+        accessibilityRole="button"
+        accessibilityLabel="Your profile and workouts"
+        onPress={() => router.navigate("/me")}
+        style={[styles.avatar, { backgroundColor: t.color.accent }]}
+      >
+        <T variant="label" tone="onAccent" maxFontSizeMultiplier={1.3}>
+          {letters}
+        </T>
+      </PressScale>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  intro: { gap: space.sm },
+  header: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
+  headerText: { flex: 1, gap: space.xxs },
+  kicker: { letterSpacing: 1 },
+  avatar: { width: 44, height: 44, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: space.md },
+  cardText: { gap: space.xs },
   actions: { gap: space.xs },
 });

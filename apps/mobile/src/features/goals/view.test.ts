@@ -1,6 +1,18 @@
 import type { WeekGoalRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { finishTrailLine, goalLabel, initials, isNewDay, myGoalLine, pips, weekSeats } from "./view";
+import { finishTrailLine, goalLabel, initials, isNewDay, myGoalLine, pips, ringShare, weekSeats } from "./view";
+
+describe("ringShare", () => {
+  it("is days over the goal, and can pass 1 once the goal is beaten", () => {
+    expect(ringShare(2, 4)).toBe(0.5);
+    expect(ringShare(5, 4)).toBe(1.25);
+  });
+
+  it("uses the 7 days of the week when there is no goal", () => {
+    expect(ringShare(0, null)).toBe(0);
+    expect(ringShare(7, null)).toBe(1);
+  });
+});
 
 const row = (over: Partial<WeekGoalRow>): WeekGoalRow => ({
   user_id: "u1",

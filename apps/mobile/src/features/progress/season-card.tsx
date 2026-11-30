@@ -1,69 +1,51 @@
-import { nextMilestone, SEP, weeksReached, type Progress } from "@squad-six/shared";
-import { StyleSheet, View } from "react-native";
-import { Card } from "@/components/card";
-import { T } from "@/components/screen-text";
-import { Stat } from "@/components/stat";
-import { WeekMarks } from "@/features/goals/week-strip";
+import { nextMilestone, weeksReached, type Progress } from "@squad-six/shared";
+import { router } from "expo-router";
+import { View } from "react-native";
+import { MetricTile, TileGrid } from "@/components/metric-tile";
+import { SectionHeader } from "@/components/section-header";
+import { WeekBars } from "@/components/week-bars";
 import { formatPoints } from "@/features/standings/view";
-import { space } from "@/theme/tokens";
+import { layout } from "@/theme/tokens";
 
 type Props = { progress: Progress; season: number };
 
-// The person's own season, squad or no squad: counted points, every workout they finished, their goal
-// streak, the last 12 weeks as bar segments, and the next milestone. Counts only; nothing here earns points.
+// The person's own season as tiles, squad or no squad: points, every workout they finished, their goal
+// streak, the next milestone, and the last 12 weeks as a bar chart. Counts only; nothing here earns points.
 export function SeasonCard({ progress: p, season }: Props) {
   const reached = weeksReached(p);
   const next = nextMilestone(p);
-  const streak = `${p.goal_streak} ${p.goal_streak === 1 ? "week" : "weeks"}`;
+  const weeksWord = (n: number) => (n === 1 ? "week" : "weeks");
 
   return (
-    <Card>
-      <T variant="headline" accessibilityRole="header">
-        {`Your ${season} season`}
-      </T>
-      <View style={styles.stats}>
-        <View style={styles.stat}>
-          <Stat value={formatPoints(p.season_points)} label="Points" source="Squad Six scoring" />
-        </View>
-        <View style={styles.stat}>
-          <Stat value={String(p.season_workouts)} label="Workouts" source="Verified or not" />
-        </View>
-        {p.weekly_goal !== null && (
-          <View style={styles.stat}>
-            <Stat value={String(p.goal_streak)} label="Goal streak" unit={p.goal_streak === 1 ? "week" : "weeks"} source="Weeks in a row" />
-          </View>
+    <View style={{ gap: layout.headingGap }}>
+      <SectionHeader title={`Your ${season} season`} />
+      <TileGrid>
+        <MetricTile icon="star.fill" title="Points" caption="This season" value={formatPoints(p.season_points)} source="Squad Six scoring" onPress={() => router.navigate("/standings")} accessibilityHint="Opens the standings" />
+        <MetricTile icon="figure.run" title="Workouts" caption="This season" value={String(p.season_workouts)} source="Verified or not" onPress={() => router.navigate("/me")} accessibilityHint="Opens your workouts" />
+        {p.weekly_goal !== null ? (
+          <MetricTile icon="flame.fill" title="Goal streak" caption="Weeks in a row" value={String(p.goal_streak)} unit={weeksWord(p.goal_streak)} source={`Best: ${p.best_streak} ${weeksWord(p.best_streak)}`} />
+        ) : (
+          <MetricTile icon="flame" title="Goal streak" caption="No weekly goal yet" value="–" source="Set one in Settings" onPress={() => router.push("/settings")} />
         )}
-      </View>
-
-      {p.weekly_goal !== null ? (
-        <View
-          style={styles.history}
-          accessible
-          accessibilityLabel={`Weekly goal reached in ${reached} of the last ${p.weeks.length} weeks. Goal streak ${streak}.`}
+        <MetricTile
+          icon="flag.checkered"
+          title="Next up"
+          caption={next ? next.label : "All milestones reached"}
+          value={next ? String(next.remaining) : String(p.all_time_workouts)}
+          unit={next ? "to go" : "workouts"}
+          source={p.all_time_workouts === 0 ? "Your first workout starts it" : `${p.all_time_workouts} workouts all time`}
+        />
+        <MetricTile
+          wide
+          icon="chart.bar.fill"
+          title="Last 12 weeks"
+          caption={p.weekly_goal !== null ? `Goal reached in ${reached} of ${p.weeks.length} weeks` : "Days trained each week"}
+          value={String(p.weeks[p.weeks.length - 1]?.days ?? 0)}
+          unit={(p.weeks[p.weeks.length - 1]?.days ?? 0) === 1 ? "day this week" : "days this week"}
         >
-          {/* One segment per week, oldest on the left: filled when the goal was reached. */}
-          <WeekMarks marks={p.weeks.map((w) => w.days >= p.weekly_goal!)} bright />
-          <T variant="small" tone="textMuted">
-            {`Goal reached in ${reached} of the last ${p.weeks.length} weeks`}
-          </T>
-        </View>
-      ) : (
-        <T variant="small" tone="textMuted">
-          Set a weekly goal in Settings to track your streak.
-        </T>
-      )}
-
-      {next ? (
-        <T variant="label">
-          {p.all_time_workouts === 0 ? "Next: your first workout" : `Next milestone: ${next.label}${SEP}${next.remaining} to go`}
-        </T>
-      ) : null}
-    </Card>
+          <WeekBars weeks={p.weeks} goal={p.weekly_goal} />
+        </MetricTile>
+      </TileGrid>
+    </View>
   );
 }
-
-const styles = StyleSheet.create({
-  stats: { flexDirection: "row", flexWrap: "wrap", gap: space.lg },
-  stat: { minWidth: space.xxl * 1.6, flexGrow: 1 },
-  history: { gap: space.xs },
-});

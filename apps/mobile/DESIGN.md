@@ -126,14 +126,14 @@ the phone setting unless the person picks Light or Dark in Settings > Appearance
 |---|---|---|---|
 | `background` | cool grey #F2F5F6 | night #0A0C0F | Screen ground. |
 | `surface` / `surfaceRaised` | white / white | graphite #15191E / #1D2228 | Cards, list groups, inputs / secondary buttons, sheets. |
-| `accent` / `onAccent` | #14D1AF / teal ink #03201B | teal #2EE6C5 / teal ink | **Fills only**: the primary button, selected pills, segments and answer marks, filled week marks, the progress bar. |
+| `accent` / `onAccent` | #14D1AF / teal ink #03201B | teal #2EE6C5 / teal ink | **Fills only**: the primary button, selected pills, segments and answer marks, ring arcs and bars, the progress bar. |
 | `accentText` | #00766A | #2EE6C5 | Teal **text**: links, ghost buttons, "You" badges, my rank, the chosen number in onboarding. (`T tone="accent"` maps here.) |
 | `accentSoft` | #DDF7F1 | #0D2A27 | Highlighted things: a chosen answer row, my row, my chat bubble. |
 | `glow` | teal 32% | teal 30% | Soft light under the primary button, the week board and the celebration ring. |
 | `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #0F2422 / #F4F7F8 / #8FB0AA / #24423D / teal | The week board: a deep teal-black card in both appearances. My marks are `boardFill`, teammates' `onBoardMuted`. |
 | `text` / `textMuted` | #0A0C0F / #56616B | #F4F7F8 / mist #98A3AE | Reading text / secondary text. |
 | `border` / `borderStrong` | #DDE3E7 / #77838D | #262D35 / #6C7884 | Dividers / control outlines (3:1). |
-| `track` | #DCE3E7 | #232930 | Segmented track, progress track, empty week marks off the board. |
+| `track` | #DCE3E7 | #232930 | Segmented track, progress track, ring tracks and empty bars off the board. |
 | `success`, `warning`, `danger` (+ `…Soft`) | #007D48, #8A5A00, #C8102E | #3DDC84, #F5B94A, #FF6B6B | Status only, never decoration. |
 
 `src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control outline and filled-vs-empty
@@ -178,18 +178,25 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
 - **Tab bar:** the native iOS tab bar (Liquid Glass, floating), teal tint, Inter labels, SF Symbols: Home ·
   Squad · Standings · Challenges · Me. Full-screen tasks and short detours open over the tabs from the root Stack.
-- **The week board** (`features/goals/week-strip.tsx`), top of Home and the workout summary: a `board` card
-  with `radius.card` and the teal glow. "THIS WEEK", the goal line in `metric`, a hairline, then one column per
-  member on one baseline: count, rounded week marks (filled from the bottom), initials, name. Mine are teal
-  with a teal initials disc; teammates' are `onBoardMuted`; open seats show two empty marks and a dashed
-  circle. When the board first appears the filled marks pop in from the bottom, seat after seat. No warning
-  colours on people.
-- **Week marks** (`WeekMarks`): rounded segments, one per goal day. Vertical on the board, horizontal in rows
-  (Squad tab, the season card's last 12 weeks). Off the board: `accent` filled, `track` empty.
-- **Home:** the blocks rise in one after another on first show (`Enter`): squad name in `sign` → the week
-  board (opens the Squad tab) → captain's Waiting to join → "Invite your squad" while there are open seats →
-  Find your squad (no squad) → **Your season** (numbers count up). Footer: "<last activity> again" (primary)
-  beside "Other workout" (secondary), or "Start a workout".
+- **The week rings** (`features/goals/week-strip.tsx`), top of Home and the workout summary: a `board` card
+  with the teal glow. A big ring for me (days this week over my goal, numbers inside) beside "THIS WEEK", my
+  goal line and how many teammates trained; under a hairline, a small ring per teammate with initials inside
+  (teal once their goal is reached, sage until then) and dashed rings for open seats. Rings sweep in, mine
+  first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning colours.
+- **Home** (Apple Fitness Summary layout): today's date as a kicker, the squad name in `sign` and my teal
+  avatar (opens Me) → the week rings (open the Squad tab) → captain's Waiting to join → a "Fill your squad"
+  card with an Invite button while there are open seats → Find your squad (no squad) → **Your season** as a
+  tile grid: Points, Workouts, Goal streak, Next up, and a wide Last 12 weeks tile with the bar chart. Blocks
+  rise in on first show (`Enter`); numbers count up. Footer: "<last activity> again" beside "Other workout".
+- **Squad tab** (Strava layout): a Squad chat card (icon, unread count) → invite while short of members → This
+  week as a sideways carousel of member cards (ring with initials, name, days) → Recent workouts as feed cards
+  (avatar, name, day, activity, time and result) → the squad itself.
+- **Me tab** (Strava profile): big teal avatar, name and city → stats row (all-time workouts, season points,
+  best streak) → This week tile with the 12-week bars → Activities.
+- **Standings:** the top three stand on a `Podium` (second, first, third; first on the glowing board colour)
+  once there are three to show; the list carries on below.
+- **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
+  a level is reached); Join is the primary button.
 - **Workout:** the timer is `T variant="timer"` under a state `Badge`; distance, pace and steps are `Stat`s each
   with its `source`. Once finished and synced, the summary opens with the `CelebrationRing` (and a success
   haptic), then `FinishTrail` (the week board with today's mark landing last), then the outcome.
@@ -216,7 +223,7 @@ Quick and physical. Tokens in `motion` (`tokens.ts`): `spring.press` (snappy, no
 | `useCountUp` / `Stat` | Plain numbers ("1,280", "5.24") count up from 0 (or their old value) and land exactly on the given text. Times and words are shown as they are. |
 | `Progress` | Glides to the new step on a spring. |
 | `Segmented` | The teal thumb slides between options. |
-| `WeekMarks` `rise` / `freshIndex` | Filled marks pop in seat by seat; today's new mark lands last. |
+| `Ring` / `WeekStrip` | Rings sweep to their value, mine first then teammates one after another; after a workout my ring fills last. |
 | `CelebrationRing` | The ring springs in, the check pops, two soft pulses go out, success haptic. |
 
 Everything honours Reduce Motion (Reanimated's `useReducedMotion` and layout animations): no movement, final
@@ -250,6 +257,11 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `PressScale` | Anything custom that is pressed (build new tappables on it). | Pressable props, `scaleTo` |
 | `Enter` | A block that should rise in on first show. | `index` |
 | `CelebrationRing` | A "you did it" moment. At most one per screen. | `size`, `buzz` |
+| `Ring` | An activity ring (SVG) that sweeps to its value; anything in the middle as children. | `size`, `stroke`, `progress`, `color`, `track`, `delay`, `dashed` |
+| `MetricTile` / `TileGrid` | Apple Fitness-style tiles, two to a row (`wide` for a full row): icon and teal title, period, big number, source, optional chart. | `title`, `icon`, `caption`, `value`, `unit`, `source`, `wide`, `onPress` |
+| `WeekBars` | The last weeks as rounded bars with a dashed goal line; this week outlined. | `weeks`, `goal` |
+| `Icon` | An SF Symbol (expo-symbols), decorative; draws nothing where symbols are unavailable. | `name`, `size`, `color` |
+| `Podium` (`features/standings`) | The top three of a leaderboard. | `entries` |
 | `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
 | `Segmented` | 2–4 options that switch a whole view. | `label`, `options`, `value`, `onChange` |
@@ -296,10 +308,11 @@ Button looks: `primary` is a teal pill with teal-ink text and a teal glow; `seco
 
 ## Not done yet
 
-- No icon library; chevrons and check marks are drawn with borders. The tab bar uses SF Symbols. Other
-  icons wait for the Figma designer.
-- **The app icon and splash image are still Expo's placeholder** (the blue "A" in `assets/images/`). A real
-  Squad Six icon is needed before the App Store release. The splash and Android icon backgrounds are night
-  #0A0C0F, which shows from the next native build.
-- Haptics need a native build that includes `expo-haptics` (the next EAS build).
+- Icons are SF Symbols (`Icon`, expo-symbols) on iPhone only; Android shows none yet. Chevrons and check
+  marks are still drawn with borders.
+- **App icon** (`assets/images/`, 2026-11-30): an "S6" monogram in white Inter ExtraBold inside a teal ring
+  that is five sixths closed, on night #0A0C0F with a soft teal glow. Splash: the same mark, transparent, on
+  night. Android: adaptive foreground and background layers plus a white monochrome layer. The files were
+  drawn from code (no stock or third-party artwork); a designer may refine them later.
+- Haptics, rings (`react-native-svg`) and icons (`expo-symbols`) need a native build that includes them.
 - Ideas from the references not built yet: a drag ruler for number answers, a floating hero on the welcome.
