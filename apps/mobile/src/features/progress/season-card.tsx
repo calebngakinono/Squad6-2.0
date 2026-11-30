@@ -54,7 +54,9 @@ export function SeasonCard({ progress: p, season }: Props) {
       )}
 
       {next ? (
-        <T variant="label">{`Next: ${next.label}${SEP}${next.remaining} to go`}</T>
+        <T variant="label">
+          {p.all_time_workouts === 0 ? "Next: your first workout" : `Next milestone: ${next.label}${SEP}${next.remaining} to go`}
+        </T>
       ) : null}
     </Card>
   );

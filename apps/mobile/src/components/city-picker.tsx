@@ -12,10 +12,12 @@ type Props = {
   /** The chosen city's id. */
   value: number | null;
   onChange: (cityId: number | null) => void;
+  /** Open the keyboard on the search field straight away (a screen that only asks for the city). */
+  autoFocus?: boolean;
 };
 
 // Search-and-pick city field. A city can only be chosen from the server's list, never typed in.
-export function CityPicker({ label, value, onChange }: Props) {
+export function CityPicker({ label, value, onChange, autoFocus = false }: Props) {
   const c = useTheme().color;
   const [chosen, setChosen] = useState<City | null>(null);
   const [query, setQuery] = useState("");
@@ -107,6 +109,7 @@ export function CityPicker({ label, value, onChange }: Props) {
         autoCapitalize="words"
         autoCorrect={false}
         textContentType="addressCity"
+        autoFocus={autoFocus}
       />
       {searching && <ActivityIndicator color={c.textMuted} accessibilityLabel="Searching cities" />}
       {failed && (

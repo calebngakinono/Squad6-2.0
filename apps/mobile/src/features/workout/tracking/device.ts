@@ -157,6 +157,10 @@ export async function collectSteps(session: string, intervals: readonly Interval
   collecting = true;
   let added = false;
   try {
+    // Only read steps the athlete already allowed. On iPhone the first pedometer query is what shows the
+    // motion prompt, so querying unasked would pop it up mid-workout, with the phone in a pocket.
+    // (startSteps asks at the start; a phone without a step counter, such as the simulator, never asks.)
+    if (!(await Pedometer.isAvailableAsync()) || !(await Pedometer.getPermissionsAsync()).granted) return false;
     const saved = readJson<{ session: string; cursor: number }>(CURSOR_KEY);
     let cursor = saved?.session === session ? saved.cursor : 0;
     for (const piece of stepPieces(intervals, cursor, now)) {

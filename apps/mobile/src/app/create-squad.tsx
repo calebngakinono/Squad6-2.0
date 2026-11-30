@@ -1,5 +1,5 @@
 import { router, Stack } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { CityPicker } from "@/components/city-picker";
@@ -7,16 +7,33 @@ import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
-import { squadApi } from "@/features/squads/api";
+import { loadMyCityId, squadApi } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
+import { useSession } from "@/lib/session";
 import { space } from "@/theme/tokens";
 
 export default function CreateSquadScreen() {
+  const { session } = useSession();
+  const userId = session?.user.id;
   const [name, setName] = useState("");
   const [cityId, setCityId] = useState<number | null>(null);
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  // Start from the city the person gave in onboarding; they can still pick another.
+  useEffect(() => {
+    if (!userId) return;
+    let active = true;
+    loadMyCityId(userId)
+      .then((id) => {
+        if (active && id !== null) setCityId((current) => current ?? id);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [userId]);
 
   const valid = name.trim().length >= 2 && cityId !== null;
 
@@ -54,6 +71,7 @@ export default function CreateSquadScreen() {
           onChangeText={setName}
           maxLength={40}
           autoCapitalize="words"
+          autoFocus
         />
         <View style={styles.field}>
           <CityPicker label="City" value={cityId} onChange={setCityId} />

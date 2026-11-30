@@ -181,10 +181,8 @@ export default function HomeScreen() {
         </ListGroup>
       ) : null}
 
-      {/* My own season, squad or no squad: the app is useful from the first workout. */}
-      {progress && <SeasonCard progress={progress} season={season} />}
-
-      {/* Without a squad, finding one comes after the person's own progress, not instead of it. */}
+      {/* Without a squad, finding one comes right after the person's own week (not instead of it) and above
+          the season card, so it is on the first screen: the squad is the product. */}
       {home?.kind === "no-squad" && (
         <Card>
           <SectionHeader title="Find your squad" subtitle="Train with up to five other people who are counting on you." />
@@ -211,6 +209,8 @@ export default function HomeScreen() {
         </Card>
       )}
 
+      {/* My own season, squad or no squad: the app is useful from the first workout. */}
+      {progress && <SeasonCard progress={progress} season={season} />}
     </Screen>
   );
 }

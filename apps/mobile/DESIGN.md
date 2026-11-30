@@ -271,7 +271,12 @@ Button looks: `primary` is a sage fill with forest-night text; `secondary` is tr
     time" tips for that activity. It counts for the weekly goal and history, never for points or rankings.
   - **Not scored**: started before points were being awarded ("It started before points were being awarded, so
     it isn't scored"). Only pre-launch test workouts see this.
+  - **Too short**: the server's reason ("under the 20-minute minimum") plus one "To earn points next time" tip
+    with the minimum read from that reason (`tooShortTip`).
   - Never punish: a workout that earned nothing still counts for the person's week, and the copy says so first.
+    In lists it reads "No points" (quiet text), never a "0 pts" figure.
+- **Missing measurements**: after a workout, a GPS distance of zero shows "Not recorded", not "0.00 mi".
+  (Simulator locations are flagged as simulated and never count, so the simulator always shows this.)
 
 ## Not done yet
 

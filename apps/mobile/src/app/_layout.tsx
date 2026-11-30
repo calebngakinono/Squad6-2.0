@@ -50,7 +50,10 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
 
   return (
     <Stack screenOptions={stackOptions}>
-      <Stack.Protected guard={signedIn && !needsOnboarding}>
+      {/* Signed out (or not set up yet), the app opens on onboarding's welcome screen, which has
+          "I already have an account". Without redirectTo the router picked Sign in, so brand-new
+          people were greeted with "Welcome back". */}
+      <Stack.Protected guard={signedIn && !needsOnboarding} redirectTo="/onboarding">
         {/* The five tabs. Everything below opens over them, without the tab bar: a live workout
             needs the whole screen, and the others are short tasks with their own way back. */}
         <Stack.Screen name="(tabs)" />
