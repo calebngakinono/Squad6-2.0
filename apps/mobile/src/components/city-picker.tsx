@@ -90,7 +90,8 @@ export function CityPicker({ label, value, onChange, autoFocus = false }: Props)
             }}
             style={styles.change}
           >
-            <T variant="label" tone="accent">
+            {/* Underlined like every text-only button, so it reads as tappable inside the box. */}
+            <T variant="label" tone="accent" style={{ textDecorationLine: "underline" }}>
               Change
             </T>
           </Pressable>

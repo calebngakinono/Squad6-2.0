@@ -115,6 +115,9 @@ export function AuthForm({ initialMode }: Props) {
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
+        // An address is not a word: no autocorrect and no red spell-check underline.
+        autoCorrect={false}
+        spellCheck={false}
         returnKeyType="next"
         submitBehavior="submit"
         onSubmitEditing={() => passwordRef.current?.focus()}
