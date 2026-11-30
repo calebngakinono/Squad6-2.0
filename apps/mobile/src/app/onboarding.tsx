@@ -11,7 +11,7 @@ import {
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import Animated, { FadeIn, FadeInLeft, FadeInRight, SlideInDown } from "react-native-reanimated";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
@@ -34,6 +34,7 @@ import { setRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { useOnboardingStatus } from "@/features/onboarding/status";
 import { StepInput } from "@/features/onboarding/step-input";
 import { routeAfterOnboarding } from "@/features/onboarding/view";
+import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { motion, space } from "@/theme/tokens";
 
@@ -53,6 +54,8 @@ export default function OnboardingScreen() {
   const [attempt, setAttempt] = useState(0);
   // A one-tap answer moves on by itself after a beat, so the choice is seen before the screen changes.
   const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  // Which way the last move went, so the next screen comes in from that side.
+  const [direction, setDirection] = useState<"forward" | "back">("forward");
   useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
   // The step to show after `from`, skipping the account step once signed in.
@@ -119,8 +122,9 @@ export default function OnboardingScreen() {
   const value = answers[stepId];
   const answered = validateAnswer(step, value) === null;
 
-  function go(id: string, a: Answers = answers) {
+  function go(id: string, a: Answers = answers, way: "forward" | "back" = "forward") {
     clearTimeout(advanceTimer.current);
+    setDirection(way);
     setError(null);
     setStepId(id);
     writeProgress(f.version, id, a);
@@ -142,7 +146,7 @@ export default function OnboardingScreen() {
   function back() {
     let i = index - 1;
     while (i > 0 && signedIn && f.steps.find((s) => s.id === path[i])?.type === "signup") i--;
-    if (i >= 0) go(path[i]);
+    if (i >= 0) go(path[i], answers, "back");
   }
 
   async function finish() {
@@ -162,8 +166,10 @@ export default function OnboardingScreen() {
       await completeOnboarding(f, answers);
       await clearProgress();
       setRouteAfterOnboarding(routeAfterOnboarding(answers));
+      haptic.success();
       await refresh(); // The navigator switches to the app.
     } catch (e) {
+      haptic.error();
       setError(onboardingErrorMessage(e));
       setBusy(false);
     }
@@ -186,13 +192,23 @@ export default function OnboardingScreen() {
   return (
     <Screen footer={<Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} />}>
       {showHeader && <OnboardingHeader value={index + 1} total={path.length} onBack={back} />}
-      {/* The one motion moment: each screen fades in (reanimated follows the system Reduce Motion setting). */}
-      <Animated.View key={step.id} entering={FadeIn.duration(motion.duration.slow)} style={[styles.body, isWelcome && styles.grow]}>
+      {/* Each screen arrives from the side you are moving towards; the Pro offer rises like a sheet.
+          Reanimated follows the system Reduce Motion setting. */}
+      <Animated.View key={step.id} entering={enteringFor(step, direction)} style={[styles.body, isWelcome && styles.grow]}>
         <StepBody step={step} answers={answers} value={value} onChange={setValue} onSubmit={next} />
         {error && <Notice message={error} />}
       </Animated.View>
     </Screen>
   );
+}
+
+const spring = motion.spring.settle;
+
+function enteringFor(step: OnboardingStep, way: "forward" | "back") {
+  if (step.type === "info" && step.layout === "welcome") return FadeIn.duration(motion.duration.slow);
+  if (step.type === "paywall") return SlideInDown.springify().damping(spring.damping + 4).stiffness(spring.stiffness);
+  const from = way === "back" ? FadeInLeft : FadeInRight;
+  return from.springify().damping(spring.damping + 6).stiffness(spring.stiffness + 60);
 }
 
 type BodyProps = {

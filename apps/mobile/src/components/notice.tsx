@@ -38,5 +38,5 @@ export function Notice({ message, tone = "danger", action }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { borderRadius: radius.none, paddingHorizontal: space.md, paddingVertical: space.sm + space.xs, gap: space.sm + space.xs },
+  wrap: { borderRadius: radius.tile, borderCurve: "continuous", paddingHorizontal: space.md, paddingVertical: space.sm + space.xs, gap: space.sm + space.xs },
 });

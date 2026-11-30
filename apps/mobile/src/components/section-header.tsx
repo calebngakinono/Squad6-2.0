@@ -22,8 +22,8 @@ export function SectionHeader({ title, subtitle, action, level = "section" }: Pr
   return (
     <View style={[styles.row, level === "screen" && styles.screenRow]}>
       <View style={styles.text}>
-        {/* The home screen's title is the squad's sign: routed caps in sage. */}
-        <T variant={level === "screen" ? "sign" : "headline"} tone={level === "screen" ? "accent" : "text"} accessibilityRole="header">
+        {/* The home screen's title is the squad's sign, in ExtraBold. */}
+        <T variant={level === "screen" ? "sign" : "headline"} tone="text" accessibilityRole="header">
           {title}
         </T>
         {subtitle ? (

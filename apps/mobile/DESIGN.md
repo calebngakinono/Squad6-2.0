@@ -1,51 +1,54 @@
 ---
 name: Squad Six
-description: Monochrome. Billboard numbers above a quiet interface; your squad's week on a solid ink board.
+description: Squad Night. Near-black ground, raised rounded cards, one electric-teal accent, big bold numbers and quick physical motion.
 colors:
-  ink: "#111111"
+  night: "#0A0C0F"
+  graphite: "#15191E"
+  graphite-raised: "#1D2228"
+  mist: "#98A3AE"
+  teal: "#2EE6C5"
+  teal-light-fill: "#14D1AF"
+  teal-text-light: "#00766A"
+  teal-ink: "#03201B"
+  board: "#0F2422"
+  cool-grey: "#F2F5F6"
   white: "#FFFFFF"
-  soft-cloud: "#F5F5F5"
-  hairline-soft: "#E5E5E5"
-  hairline: "#CACACB"
-  mute: "#707072"
-  muted-text: "#636365"
-  stone: "#9E9EA0"
-  charcoal: "#39393B"
-  dark-surface: "#1C1C1E"
-  dark-raised: "#2A2A2C"
-  sale-red: "#D30005"
+  danger: "#C8102E"
   success: "#007D48"
 typography:
   timer:
-    fontFamily: "Bebas Neue"
-    fontSize: "96px"
-    fontWeight: 400
-    lineHeight: "100px"
+    fontFamily: "Inter"
+    fontSize: "84px"
+    fontWeight: 800
+    lineHeight: "92px"
+    letterSpacing: "-2.5px"
   display:
-    fontFamily: "Bebas Neue"
-    fontSize: "64px"
-    fontWeight: 400
-    lineHeight: "68px"
-  sign:
-    fontFamily: "Bebas Neue"
+    fontFamily: "Inter"
     fontSize: "56px"
-    fontWeight: 400
-    lineHeight: "60px"
+    fontWeight: 800
+    lineHeight: "62px"
+    letterSpacing: "-1.8px"
+  sign:
+    fontFamily: "Inter"
+    fontSize: "36px"
+    fontWeight: 800
+    lineHeight: "42px"
+    letterSpacing: "-1.2px"
   metric:
-    fontFamily: "Bebas Neue"
-    fontSize: "40px"
-    fontWeight: 400
-    lineHeight: "44px"
+    fontFamily: "Inter"
+    fontSize: "30px"
+    fontWeight: 800
+    lineHeight: "36px"
   title:
     fontFamily: "Inter"
-    fontSize: "28px"
-    fontWeight: 600
-    lineHeight: "34px"
-    letterSpacing: "-0.6px"
+    fontSize: "30px"
+    fontWeight: 700
+    lineHeight: "36px"
+    letterSpacing: "-0.9px"
   headline:
     fontFamily: "Inter"
     fontSize: "20px"
-    fontWeight: 500
+    fontWeight: 700
     lineHeight: "26px"
   body:
     fontFamily: "Inter"
@@ -55,17 +58,18 @@ typography:
   label:
     fontFamily: "Inter"
     fontSize: "15px"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: "20px"
   caption:
     fontFamily: "Inter"
     fontSize: "12px"
-    fontWeight: 500
+    fontWeight: 600
     lineHeight: "16px"
 rounded:
-  none: "0px"
-  field: "12px"
-  sheet: "16px"
+  field: "14px"
+  tile: "20px"
+  card: "24px"
+  sheet: "28px"
   pill: "999px"
 spacing:
   xs: "4px"
@@ -75,95 +79,94 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.white}"
+    backgroundColor: "{colors.teal}"
+    textColor: "{colors.teal-ink}"
     rounded: "{rounded.pill}"
-    height: "52px"
+    height: "56px"
   button-secondary:
-    backgroundColor: "{colors.hairline-soft}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
-    height: "52px"
-  week-board:
-    backgroundColor: "{colors.ink}"
+    backgroundColor: "{colors.graphite-raised}"
     textColor: "{colors.white}"
-    rounded: "{rounded.none}"
+    rounded: "{rounded.pill}"
+    height: "56px"
+  week-board:
+    backgroundColor: "{colors.board}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.card}"
     padding: "20px"
   card:
-    backgroundColor: "{colors.soft-cloud}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.none}"
+    backgroundColor: "{colors.graphite}"
+    textColor: "{colors.white}"
+    rounded: "{rounded.card}"
 ---
 
-# Squad Six mobile design system: Monochrome
+# Squad Six mobile design system: Squad Night
 
 ## Overview
 
-**North star: billboard numbers above a quiet interface.** Your week and your squad's are read like a
-scoreboard, in huge condensed numerals on a solid ink block. Everything else steps back to black, white and
-one soft grey, so the numbers and the people are what you see.
+**North star: your squad's week, glowing in the dark.** A near-black ground, raised rounded cards, one
+electric-teal accent for the thing to press and for your own progress, and big ExtraBold numbers. Things you
+touch squeeze on a spring, numbers count up, your week's marks rise into place, and finishing something is
+celebrated.
 
-Chosen by Caleb on 2026-11-29: "apply the Nike design from getdesign.md". It is adapted from that
-system (monochrome chrome, pill controls, square flat containers, a towering condensed display tier) with
-**no Nike assets**: no logo, name, slogans, fonts or photography. It replaces "Trail Blaze" (forest greens,
-painted blazes, 2026-11-19). The direction contract is in `.impeccable/surfaces/src-app-index-tsx.md`.
-A Figma designer may replace it later: every value lives in `src/theme/tokens.ts`, so keep role names and
-change values.
+Chosen by Caleb on 2026-11-30, from screen recordings of Strava (dark, one loud accent, rounded cards,
+floating tab bar), Apple Fitness (black ground, neon accent, rounded metric tiles) and the Stackr onboarding
+(progress bar, one question per screen, answer rows that light up, a celebration ring, the paywall rising
+like a sheet). Accent: electric teal. Both appearances are kept. Nothing is copied from those apps (no
+colours, logos, artwork or reviews). It replaces "Monochrome" (2026-11-29), which replaced "Trail Blaze"
+(2026-11-19). A Figma designer may replace it later: every value lives in `src/theme/tokens.ts`, so keep
+role names and change values.
 
 ## Colors
 
-Light is the reference: white ground, soft-cloud cards, ink text and actions. Dark is its inverse: ink
-ground, lighter greys for layers, white text and a white primary pill. The app follows the phone setting
-unless the person picks Light or Dark in Settings > Appearance. Read colours with `useTheme().color`;
-never hard-code one outside `tokens.ts`.
+Dark is the reference. Light keeps the same teal fills on a cool grey ground with white cards. The app follows
+the phone setting unless the person picks Light or Dark in Settings > Appearance. Read colours with
+`useTheme().color`; never hard-code one outside `tokens.ts`.
 
 | Role | Light | Dark | Use |
 |---|---|---|---|
-| `background` | white #FFFFFF | ink #111111 | Screen ground. |
-| `surface` | soft cloud #F5F5F5 | #1C1C1E | Cards, list groups, inputs. |
-| `surfaceRaised` | #FFFFFF | #2A2A2C | Above a surface; sheets. |
-| `accent` / `onAccent` | ink / white | white / ink | The one action colour: primary pills, selected chips and segments, filled week marks. |
-| `accentSoft` | #E5E5E5 | #2A2A2C | Secondary pills; highlighted rows ("you", "your squad"). |
-| `board` / `onBoard` / `onBoardMuted` / `boardTrack` | ink / white / stone / charcoal | #2A2A2C / white / stone / #4B4B4D | The week board. |
-| `text` / `textMuted` | ink / #636365 | white / stone #9E9EA0 | Reading text / secondary text. |
-| `border` / `borderStrong` | hairline #CACACB / mute #707072 | #39393B / #8A8A8C | Dividers and empty week marks / control outlines (3:1). |
-| `track` | #E5E5E5 | #2A2A2C | Segmented-control track, progress track. |
-| `success`, `warning`, `danger` (+ `…Soft`) | #007D48, #8A5A00, #D30005 | #1EAA52, #F5B94A, #FF6B66 | Status only, never decoration. |
+| `background` | cool grey #F2F5F6 | night #0A0C0F | Screen ground. |
+| `surface` / `surfaceRaised` | white / white | graphite #15191E / #1D2228 | Cards, list groups, inputs / secondary buttons, sheets. |
+| `accent` / `onAccent` | #14D1AF / teal ink #03201B | teal #2EE6C5 / teal ink | **Fills only**: the primary button, selected pills, segments and answer marks, filled week marks, the progress bar. |
+| `accentText` | #00766A | #2EE6C5 | Teal **text**: links, ghost buttons, "You" badges, my rank, the chosen number in onboarding. (`T tone="accent"` maps here.) |
+| `accentSoft` | #DDF7F1 | #0D2A27 | Highlighted things: a chosen answer row, my row, my chat bubble. |
+| `glow` | teal 32% | teal 30% | Soft light under the primary button, the week board and the celebration ring. |
+| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #0F2422 / #F4F7F8 / #8FB0AA / #24423D / teal | The week board: a deep teal-black card in both appearances. My marks are `boardFill`, teammates' `onBoardMuted`. |
+| `text` / `textMuted` | #0A0C0F / #56616B | #F4F7F8 / mist #98A3AE | Reading text / secondary text. |
+| `border` / `borderStrong` | #DDE3E7 / #77838D | #262D35 / #6C7884 | Dividers / control outlines (3:1). |
+| `track` | #DCE3E7 | #232930 | Segmented track, progress track, empty week marks off the board. |
+| `success`, `warning`, `danger` (+ `…Soft`) | #007D48, #8A5A00, #C8102E | #3DDC84, #F5B94A, #FF6B6B | Status only, never decoration. |
 
-`src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control outline at 3:1, so a
-palette change that breaks contrast fails `pnpm test`. (#636365 replaces the reference system's #707072
-for muted text because #707072 fails 4.5:1 on the #E5E5E5 highlight.)
+`src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control outline and filled-vs-empty
+week mark at 3:1, so a palette change that breaks contrast fails `pnpm test`.
 
 ## Typography
 
-Two families, loaded at runtime in `app/_layout.tsx` (no native rebuild): **Bebas Neue**, a condensed
-all-caps face, for the billboard tier; **Inter** for everything else. The jump between them is the point:
-there is almost no middle ground. Always go through `T` or `useTheme().text(variant)`. Numbers use tabular
-figures. Everything follows the iOS text size; the large variants stop growing at a cap set in `T`
-(`timer` 1.3x, `display` 1.4x, `sign` 1.3x, `title` and `metric` 1.5x). Reading text is never capped. The
-timer also stays on one line and shrinks to fit.
+One family, **Inter**, loaded at runtime in `app/_layout.tsx` (no native rebuild), at two temperatures:
+ExtraBold (800) with tight tracking for the big moments, regular weights for everything else. Always go
+through `T` or `useTheme().text(variant)`. Numbers use tabular figures (they also keep their width while
+counting up). Everything follows the iOS text size; the large variants stop growing at a cap set in `T`
+(`timer` 1.3x, `display` 1.4x, `sign` 1.3x, `title` and `metric` 1.5x). Reading text is never capped.
 
-| Variant | Family | Size / line | Weight | Use |
-|---|---|---|---|---|
-| `timer` | Bebas Neue | 96 / 100 | 400 | The live workout timer only. |
-| `display` | Bebas Neue | 64 / 68 | 400 | One hero number per screen. |
-| `sign` | Bebas Neue | 56 / 60, caps | 400 | The squad's name on Home. Nothing else. |
-| `metric` | Bebas Neue | 40 / 44 | 400 | Numbers in a row of stats; the week board's goal line. |
-| `title` | Inter | 28 / 34 | 600 | Screen title; onboarding questions. |
-| `headline` | Inter | 20 / 26 | 500 | Section heading; figures on list rows. |
-| `body` | Inter | 16 / 24 | 400 | Reading text, row titles. |
-| `label` | Inter | 15 / 20 | 500 | Field labels, card titles, segment labels. |
-| `button` | Inter | 16 / 20 | 500 | Button text. |
-| `small` | Inter | 14 / 20 | 400 | Secondary lines, helper text. |
-| `caption` | Inter | 12 / 16 | 500 | Data sources, badges, initials. The smallest size. |
-
-Bebas Neue has no lowercase: anything set in it reads as capitals. Keep it to numbers and the squad name.
+| Variant | Size / line | Weight | Use |
+|---|---|---|---|
+| `timer` | 84 / 92 | 800 | The live workout timer only. |
+| `display` | 56 / 62 | 800 | One hero number per screen. |
+| `sign` | 36 / 42 | 800 | The squad's name on Home. |
+| `metric` | 30 / 36 | 800 | Numbers in a row of stats; the week board's goal line. |
+| `title` | 30 / 36 | 700 | Screen title; onboarding questions. |
+| `headline` | 20 / 26 | 700 | Section heading; figures on list rows; plan values. |
+| `body` | 16 / 24 | 400 | Reading text, row titles. |
+| `label` | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
+| `button` | 16 / 20 | 700 | Button text. |
+| `small` | 14 / 20 | 400 | Secondary lines, helper text. |
+| `caption` | 12 / 16 | 600 | Data sources, badges, initials, the board's "THIS WEEK". The smallest size. |
 
 ## Layout
 
 - Spacing: 4-point scale (`space`: xxs 2, xs 4, sm 8, md 16, lg 24, xl 32, xxl 48, xxxl 64). `layout.gutter`
-  24 at the screen edges, `layout.sectionGap` 32 between blocks, `layout.cardPadding` 20.
-- One thumb: the screen's main action sits in the `Screen` footer. Everything tappable is at least 48pt.
+  20 at the screen edges, `layout.sectionGap` 24 between blocks, `layout.cardPadding` 20.
+- One thumb: the screen's main action sits in the `Screen` footer (no divider line; the glowing button floats).
+  Everything tappable is at least 48pt.
 - Nothing has a fixed height that clips larger text; use `minHeight`. Initials in fixed circles stop
   growing at 1.3x.
 
@@ -171,58 +174,68 @@ Bebas Neue has no lowercase: anything set in it reads as capitals. Keep it to nu
 
 - **Screen layout:** every screen is a `Screen` → optional title → blocks separated by `layout.sectionGap`
   → main action in `footer`. A section is a `SectionHeader` plus its content, `layout.headingGap` apart.
-- **Lists:** wrap `ListRow`s in a `ListGroup`. A row wrapper component must pass ListGroup's `inset` and
-  `divider` props through to `ListRow`. Point totals pass `figure`; text values (a time zone, "In review",
-  "No points") stay `label` in the text colour.
-- **Tab bar:** the native iOS tab bar (`app/(tabs)/_layout.tsx`, Liquid Glass on iOS 26), ink (or white)
-  tint, Inter labels, SF Symbols: Home · Squad · Standings · Challenges · Me. Tasks that need the whole screen
-  or are short detours (live workout, Start a workout, past workout, Join, Create squad, Settings) open over
-  the tabs from the root Stack.
-- **The week board** (`features/goals/week-strip.tsx`), top of Home: a solid `board` block, square. The goal
-  line in Bebas ("1 OF 5 DAYS THIS WEEK"); a hairline; then one column per member on one shared baseline:
-  count, week marks (filled from the bottom), initials, name. Yours is white and brightest, teammates'
-  marks are stone, empty marks are `boardTrack`, open seats show two empty marks and a dashed circle. No
-  warning colours on people and no celebration when a goal is reached.
-- **Week marks** (`WeekMarks`): flat bar segments, square corners, one per goal day. Solid for a day
-  trained, a quiet track for a day left. Vertical on the board, horizontal in rows (Squad tab, the season
-  card's last 12 weeks, onboarding's welcome). Off the board, empty marks use `border` so they show on
-  white, on soft cloud and on a highlighted row.
-- **Home:** squad name in `sign` → the week board (opens the Squad tab) → captain's Waiting to join → "Invite
-  your squad" while there are open seats → Find your squad (no squad) → **Your season** (points, workouts
-  verified or not, goal streak, the last 12 weeks as week marks, next milestone). Footer: "<last activity>
-  again" (primary) beside "Other workout" (secondary), or "Start a workout" for someone with no workouts.
-- **Squad tab:** this week (one row per member, week marks trailing), recent workouts, members (each with
-  their own city, never more precise), the **Home city** card, invite code and Leave squad.
-- **Me tab:** my workouts, Settings in the header.
-- **Squad chat** (`app/chat.tsx`): newest at the bottom; mine on `accentSoft`, teammates' on `surface`,
-  `radius.field` bubbles; reactions are pills.
-- **Challenges:** a card per challenge; joined shows progress `Stat`s first; the description and levels open
-  from one ghost (underlined) toggle.
-- **Standings:** Squads | People as a pill `Segmented`, then city | country | world. Rank as `leading`,
-  points as the row figure, `highlighted` for mine.
-- **Workout:** the timer is `T variant="timer"` under a state `Badge`; distance, pace and steps are `Stat`s
-  each with its `source`. Footer: Pause/Resume | Finish and a `destructiveGhost` Discard. Once finished and
-  synced, the summary opens with `FinishTrail`: the week board again, today's mark filling in when this
-  workout added a day, and one line ("Today counts toward your week."). Then the outcome.
-- **Onboarding:** a circular soft-cloud back button and a thin progress bar at the top (hidden on the
-  welcome and the Pro offer), the title, the answer controls, one primary pill in the footer. Answers are
-  pills that flip to solid ink when chosen. The welcome shows six columns of week marks (yours brightest).
+- **Lists:** wrap `ListRow`s in a `ListGroup` (a rounded card). A row wrapper component must pass ListGroup's
+  `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
+- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), teal tint, Inter labels, SF Symbols: Home ·
+  Squad · Standings · Challenges · Me. Full-screen tasks and short detours open over the tabs from the root Stack.
+- **The week board** (`features/goals/week-strip.tsx`), top of Home and the workout summary: a `board` card
+  with `radius.card` and the teal glow. "THIS WEEK", the goal line in `metric`, a hairline, then one column per
+  member on one baseline: count, rounded week marks (filled from the bottom), initials, name. Mine are teal
+  with a teal initials disc; teammates' are `onBoardMuted`; open seats show two empty marks and a dashed
+  circle. When the board first appears the filled marks pop in from the bottom, seat after seat. No warning
+  colours on people.
+- **Week marks** (`WeekMarks`): rounded segments, one per goal day. Vertical on the board, horizontal in rows
+  (Squad tab, the season card's last 12 weeks). Off the board: `accent` filled, `track` empty.
+- **Home:** the blocks rise in one after another on first show (`Enter`): squad name in `sign` → the week
+  board (opens the Squad tab) → captain's Waiting to join → "Invite your squad" while there are open seats →
+  Find your squad (no squad) → **Your season** (numbers count up). Footer: "<last activity> again" (primary)
+  beside "Other workout" (secondary), or "Start a workout".
+- **Workout:** the timer is `T variant="timer"` under a state `Badge`; distance, pace and steps are `Stat`s each
+  with its `source`. Once finished and synced, the summary opens with the `CelebrationRing` (and a success
+  haptic), then `FinishTrail` (the week board with today's mark landing last), then the outcome.
+- **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
+  on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with a teal outline, a
+  teal-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and teal;
+  one glowing primary button in the footer. Each step slides in from the side you are moving towards; the
+  Pro offer rises from the bottom like a sheet. The welcome shows a mini week board whose teal marks rise seat
+  by seat (a picture: no names or numbers). The gap screen's number counts up. The plan screen opens with the
+  `CelebrationRing`.
 - **Loading / errors / empty:** `Loading` while waiting; `Notice` with "Try again" next to what failed;
   `EmptyState` when there is nothing yet.
 
+## Motion
+
+Quick and physical. Tokens in `motion` (`tokens.ts`): `spring.press` (snappy, no wobble) for touch,
+`spring.settle` (one small overshoot) for things that land, `stagger` 60ms between blocks, `duration.count`
+900ms for numbers.
+
+| Piece | What moves |
+|---|---|
+| `PressScale` | Squeezes to 0.96 on a spring while pressed. Used by `Button`, `Tile`, `Choice`, the onboarding keys and back button, and the week board. |
+| `Enter` | A block fades up into place on first mount, `index × stagger` after the first. |
+| `useCountUp` / `Stat` | Plain numbers ("1,280", "5.24") count up from 0 (or their old value) and land exactly on the given text. Times and words are shown as they are. |
+| `Progress` | Glides to the new step on a spring. |
+| `Segmented` | The teal thumb slides between options. |
+| `WeekMarks` `rise` / `freshIndex` | Filled marks pop in seat by seat; today's new mark lands last. |
+| `CelebrationRing` | The ring springs in, the check pops, two soft pulses go out, success haptic. |
+
+Everything honours Reduce Motion (Reanimated's `useReducedMotion` and layout animations): no movement, final
+values at once. **Haptics** (`lib/haptics.ts`): `tap` on primary and destructive buttons and tiles, `select`
+on answers, pills, keys and segments, `success` on a celebration and when onboarding is saved, `error` when
+saving fails. Haptics never carry meaning on their own and stay quiet on builds without the native module.
+
 ## Elevation & Depth
 
-Flat. Layers separate by surface colour alone (soft cloud on white; lighter greys on ink), never a shadow
-and never a border around a card. Only overlays (sheets, menus) float and cast a shadow. Apply elevation
-with `elevationStyle(level, color)` from `src/theme/theme.tsx`.
+Dark mode separates layers by surface colour (graphite on night). Light mode gives white cards a soft, wide
+shadow (`raised`). The `glow` level is teal light under the primary button, the week board and the welcome
+board. Overlays use `overlay`. Apply elevation with `elevationStyle(level, color)` from `src/theme/theme.tsx`.
 
 ## Shapes
 
-Two shapes and nothing between: **containers are square** (`radius.none`: cards, list groups, notices,
-tiles, the week board) and **everything you tap is a pill** (`radius.pill`: buttons, chips, badges,
-segments, answer rows, keypad keys, the back button). Text fields, the city picker and chat bubbles use
-`radius.field` (12) so multi-line content still reads as a box; sheets use `radius.sheet` (16). Circles
-are for people (initials) and icon buttons.
+Soft and rounded, with continuous corners: cards, list groups and the week board `radius.card` (24); tiles,
+answer rows, notices and keypad keys `radius.tile` (20); text fields and the city picker `radius.field` (14);
+sheets `radius.sheet` (28). Buttons, chips, badges, segments and progress bars are pills. Circles are for people
+(initials), the back button and the celebration ring.
 
 ## Components
 
@@ -234,32 +247,35 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `T` (`screen-text.tsx`) | All text. | `variant`, `tone` (`text`, `textMuted`, `accent`, `success`, `warning`, `danger`, `onAccent`, `onBoard`, `onBoardMuted`), `numeric`, `align` |
 | `Button` | Any action. One `primary` per screen, ideally in the footer. | `label`, `onPress`, `variant`, `busy`, `disabled` |
 | `ButtonRow` | Two (at most three) related buttons sharing one row. | children |
-| `Card` | A group of related content: a square soft-cloud block. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
+| `PressScale` | Anything custom that is pressed (build new tappables on it). | Pressable props, `scaleTo` |
+| `Enter` | A block that should rise in on first show. | `index` |
+| `CelebrationRing` | A "you did it" moment. At most one per screen. | `size`, `buzz` |
+| `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
-| `Segmented` | 2–4 options that switch a whole view. The selected segment is a solid ink pill; labels shrink slightly to fit. | `label`, `options`, `value`, `onChange` |
-| `Pill` (`badge.tsx`) | Selectable chips from a short set. Selected is solid ink. | `label`, `selected`, `onPress` |
+| `Segmented` | 2–4 options that switch a whole view. | `label`, `options`, `value`, `onChange` |
+| `Pill` (`badge.tsx`) | Selectable chips from a short set. Selected is teal. | `label`, `selected`, `onPress` |
 | `Badge` (`badge.tsx`) | One- or two-word status ("You", "Captain", "Verified"). | `label`, `tone` |
-| `ListRow` / `ListGroup` | Lines in a list; a square, flat group with dividers that start at the text. | see the files |
-| `Stat` | A number (Bebas) with its label and source. | `value`, `label`, `unit`, `source`, `size`, `align` |
-| `Tile` | A large square tappable block in a grid (activity picker). | `title`, `caption`, `onPress` |
-| `Choice` | A full-width answer pill with a radio or checkbox mark; flips to ink when selected. | `label`, `selected`, `onPress`, `radio` |
+| `ListRow` / `ListGroup` | Lines in a list; a rounded group with dividers that start at the text. | see the files |
+| `Stat` | A number (ExtraBold, counts up) with its label and source. | `value`, `label`, `unit`, `source`, `size`, `align` |
+| `Tile` | A large tappable card in a grid (activity picker). | `title`, `caption`, `onPress` |
+| `Choice` | A full-width answer row; lights up teal when chosen. | `label`, `selected`, `onPress`, `radio` |
 | `SectionHeader` | Heading for a group; `level="screen"` for a screen title without a native header. | `title`, `subtitle`, `action`, `level` |
 | `Notice` | An inline message next to what it is about. | `message`, `tone`, `action` |
 | `Loading`, `Progress`, `EmptyState`, `CityPicker` | As named. | see the files |
 
-Button looks: `primary` is an ink pill with white text (white with ink in dark mode); `secondary` is a
-grey pill (`accentSoft`) with ink text; `ghost` and `destructiveGhost` are underlined text, the only
-underlines in the app.
+Button looks: `primary` is a teal pill with teal-ink text and a teal glow; `secondary` is a raised graphite
+(white in light mode) pill with a hairline; `ghost` and `destructiveGhost` are plain teal or red text.
 
 ## Do's and Don'ts
 
-- **Do** keep ink for actions, selection and the week board; status colours only for status.
-- **Do** use week marks (flat bar segments) for anything that counts days toward a goal.
+- **Do** keep teal for the one action, selections and your own progress; status colours only for status.
+- **Do** use teal `accent` as a fill and `accentText` for teal words (never `accent` as text in light mode).
+- **Do** build anything pressable on `PressScale`, and give real moments a haptic.
 - **Do** show where every fitness number came from (`Stat` `source`); missing data shows as not recorded.
-- **Don't** add shadows, gradients, glows or rounded cards. Containers are square and flat.
-- **Don't** introduce a third button shape: pill or circular icon button.
-- **Don't** use any Nike logo, name, slogan, typeface or photography.
-- **Don't** put a small caps label (kicker) above a heading; the heading speaks for itself.
+- **Do** keep counting-up and celebration to real, server-confirmed values and events.
+- **Don't** add a second accent colour or gradients on buttons.
+- **Don't** animate for decoration in the middle of a task (the live workout stays still and readable).
+- **Don't** show reviews, ratings or user counts the app does not actually have.
 - **Don't** use warning or danger colours on people (a teammate who hasn't trained is not an alert).
 
 ### Words
@@ -277,13 +293,13 @@ underlines in the app.
   - Never punish: a workout that earned nothing still counts for the person's week, and the copy says so first.
     In lists it reads "No points" (quiet text), never a "0 pts" figure.
 - **Missing measurements**: after a workout, a GPS distance of zero shows "Not recorded", not "0.00 mi".
-  (Simulator locations are flagged as simulated and never count, so the simulator always shows this.)
 
 ## Not done yet
 
 - No icon library; chevrons and check marks are drawn with borders. The tab bar uses SF Symbols. Other
   icons wait for the Figma designer.
 - **The app icon and splash image are still Expo's placeholder** (the blue "A" in `assets/images/`). A real
-  Squad Six icon is needed before the App Store release. The splash and Android icon backgrounds are ink
-  #111111, which shows from the next native build.
-- Final visuals may come from Figma later. Replace values in `tokens.ts`; keep the role names.
+  Squad Six icon is needed before the App Store release. The splash and Android icon backgrounds are night
+  #0A0C0F, which shows from the next native build.
+- Haptics need a native build that includes `expo-haptics` (the next EAS build).
+- Ideas from the references not built yet: a drag ruler for number answers, a floating hero on the welcome.
