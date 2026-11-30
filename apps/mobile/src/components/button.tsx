@@ -22,15 +22,16 @@ type Props = {
   testID?: string;
 };
 
-type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; outline: boolean };
+// `underline`: text-only buttons read as links, so they carry an underline (the only underline in the app).
+type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; outline: boolean; underline?: boolean };
 
 const looks: Record<ButtonVariant, Look> = {
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", outline: false },
-  // Outlined, like a sign board edge: transparent fill, a control-strength outline, accent label.
-  secondary: { bg: null, pressedBg: "surfacePressed", fg: "accent", outline: true },
-  ghost: { bg: null, pressedBg: "surfacePressed", fg: "accent", outline: false },
+  // A filled grey pill with ink text: the soft alternative beside a primary pill.
+  secondary: { bg: "accentSoft", pressedBg: "accentSoftPressed", fg: "text", outline: false },
+  ghost: { bg: null, pressedBg: "surfacePressed", fg: "accent", outline: false, underline: true },
   destructive: { bg: "danger", pressedBg: "dangerPressed", fg: "onDanger", outline: false },
-  destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger", outline: false },
+  destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger", outline: false, underline: true },
 };
 
 export function Button({
@@ -68,7 +69,7 @@ export function Button({
       ]}
     >
       {/* The label stays in the layout while busy so the button does not change size. */}
-      <Text style={[t.text("button"), styles.label, { color: fg }, busy && styles.hidden]}>{label}</Text>
+      <Text style={[t.text("button"), styles.label, { color: fg }, look.underline && styles.underline, busy && styles.hidden]}>{label}</Text>
       {busy && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <View style={styles.spinner}>
@@ -83,7 +84,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     minHeight: size.control,
-    borderRadius: radius.md,
+    borderRadius: radius.pill,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space.lg,
@@ -91,6 +92,7 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
   },
   label: { textAlign: "center" },
+  underline: { textDecorationLine: "underline" },
   hidden: { opacity: 0 },
   spinner: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

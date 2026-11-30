@@ -6,7 +6,7 @@ type StackOptions = NonNullable<ComponentProps<typeof Stack>["screenOptions"]>;
 
 /**
  * The native header look for every Stack (the root one and the one inside each tab): theme ground,
- * sage back arrow, Overpass title, no shadow. Headers are off unless a screen turns them on.
+ * ink (or white) back arrow, Inter title, no shadow. Headers are off unless a screen turns them on.
  */
 export function useStackOptions(): StackOptions {
   const t = useTheme();

@@ -1,4 +1,5 @@
-// Single source of visual tokens for the app ("Trail Blaze": forest greens, sage blazes, routed-sign type).
+// Single source of visual tokens for the app ("Monochrome": black, white and one soft grey, billboard
+// numbers over a quiet interface; adapted from the Nike system on getdesign.md, with no Nike assets).
 // Screens and components read these instead of one-off colors and sizes, so a designer can replace the
 // look by editing this file. See apps/mobile/DESIGN.md for what each token is for.
 //
@@ -8,80 +9,93 @@ import type { TextStyle } from "react-native";
 
 // ---------------------------------------------------------------------------------------------------
 // Color. Semantic roles, one set per appearance. The app follows the phone's light/dark setting.
-// Built from Caleb's six greens: #071E15 (forest night), #2A3B2D, #284936 (forest), #26604A (emerald),
-// #435341 (olive) and #ADB499 (sage). Dark is the home appearance; light is sage paper with forest ink.
-// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1).
+// Light is the reference: white ground, soft-cloud (#F5F5F5) cards, ink (#111111) for text and the one
+// primary action. Dark is its inverse: ink ground, white text, white primary pill. Colour appears only
+// where it carries meaning (success, warning, danger). Contrast is enforced by src/theme/tokens.test.ts
+// (body text 4.5:1, large text and controls 3:1).
 // ---------------------------------------------------------------------------------------------------
 export const palette = {
   light: {
-    /** Screen background: sage paper. */
-    background: "#E8EBDE",
-    /** Cards, inputs, list groups. */
-    surface: "#F4F6EE",
+    /** Screen background: white. */
+    background: "#FFFFFF",
+    /** Cards, inputs, list groups: soft cloud. */
+    surface: "#F5F5F5",
     /** Things that sit above a surface: selected segment, sheets. */
-    surfaceRaised: "#FBFCF8",
-    /** Recessed wells: segmented-control track, progress track, hollow blazes. */
-    surfaceSunken: "#D9DDCB",
+    surfaceRaised: "#FFFFFF",
+    /** Recessed wells: segmented-control track, progress track. */
+    surfaceSunken: "#E5E5E5",
     /** Pressed state for rows and quiet buttons. */
-    surfacePressed: "#DCE0CF",
-    text: "#071E15",
+    surfacePressed: "#E5E5E5",
+    text: "#111111",
     /** Secondary text, captions, placeholders. Still meets 4.5:1 on every surface. */
-    textMuted: "#435341",
+    textMuted: "#636365",
     /** Hairlines and dividers (decorative, not a control boundary). */
-    border: "#C8CDB6",
+    border: "#CACACB",
     /** Control boundaries such as text-field outlines (3:1 against the surface). */
-    borderStrong: "#6B775C",
-    /** The one action colour: primary actions, selection, links, filled blazes. */
-    accent: "#26604A",
-    accentPressed: "#1D4D3B",
-    onAccent: "#F4F6EE",
-    /** Tinted background for selected or highlighted things; put `accent` text on it. */
-    accentSoft: "#D3E0D2",
-    /** Pressed state of something on accentSoft (the trail sign). */
-    accentSoftPressed: "#C3D4C2",
-    /** The trail sign's board edge (decorative, drawn 1.5pt). */
-    signEdge: "#ADB499",
+    borderStrong: "#707072",
+    /** The one action colour: primary pills, selection, links, filled week marks. */
+    accent: "#111111",
+    accentPressed: "#39393B",
+    onAccent: "#FFFFFF",
+    /** Background for highlighted things ("you", "your squad"); put `accent` or `text` on it. */
+    accentSoft: "#E5E5E5",
+    /** Pressed state of something on accentSoft. */
+    accentSoftPressed: "#D6D6D7",
+    /** The week board on Home and the workout summary: a solid ink block. */
+    board: "#111111",
+    /** Pressed state of the week board. */
+    boardPressed: "#2A2A2C",
+    /** Text and my own filled marks on the board. */
+    onBoard: "#FFFFFF",
+    /** Secondary text and teammates' filled marks on the board. */
+    onBoardMuted: "#9E9EA0",
+    /** Unfilled week marks and the hairline on the board. */
+    boardTrack: "#39393B",
     /** Unfilled part of a progress track: visible against the background. */
-    track: "#C8CDB6",
-    success: "#26604A",
-    successSoft: "#D3E0D2",
-    warning: "#7A5200",
-    warningSoft: "#F0E4C8",
-    danger: "#A3261E",
-    dangerPressed: "#821E18",
+    track: "#E5E5E5",
+    success: "#007D48",
+    successSoft: "#EAF5EF",
+    warning: "#8A5A00",
+    warningSoft: "#FBF1DC",
+    danger: "#D30005",
+    dangerPressed: "#A30004",
     onDanger: "#FFFFFF",
-    dangerSoft: "#F3DEDA",
+    dangerSoft: "#FCE8E8",
     /** Focus ring for the active text field. */
-    focus: "#26604A",
+    focus: "#111111",
     /** Dims content behind a sheet or dialog. */
-    scrim: "rgba(7, 30, 21, 0.45)",
+    scrim: "rgba(17, 17, 17, 0.45)",
   },
   dark: {
-    background: "#071E15",
-    surface: "#0F2A1E",
-    surfaceRaised: "#2A3B2D",
-    surfaceSunken: "#04140D",
-    surfacePressed: "#284936",
-    text: "#EEF0E6",
-    textMuted: "#ADB499",
-    border: "#2A3B2D",
-    borderStrong: "#7E8B6B",
-    accent: "#ADB499",
-    accentPressed: "#C3C9B1",
-    onAccent: "#071E15",
-    accentSoft: "#284936",
-    accentSoftPressed: "#1C3829",
-    signEdge: "#7E8B6B",
-    track: "#2A3B2D",
-    success: "#B9D9B4",
-    successSoft: "#284936",
-    warning: "#E3B566",
-    warningSoft: "#3A2E17",
-    danger: "#F2B8B5",
-    dangerPressed: "#E89C98",
-    onDanger: "#3A0C0A",
-    dangerSoft: "#3A1F1D",
-    focus: "#ADB499",
+    background: "#111111",
+    surface: "#1C1C1E",
+    surfaceRaised: "#2A2A2C",
+    surfaceSunken: "#0A0A0A",
+    surfacePressed: "#2A2A2C",
+    text: "#FFFFFF",
+    textMuted: "#9E9EA0",
+    border: "#39393B",
+    borderStrong: "#8A8A8C",
+    accent: "#FFFFFF",
+    accentPressed: "#E5E5E5",
+    onAccent: "#111111",
+    accentSoft: "#2A2A2C",
+    accentSoftPressed: "#333335",
+    board: "#2A2A2C",
+    boardPressed: "#333335",
+    onBoard: "#FFFFFF",
+    onBoardMuted: "#9E9EA0",
+    boardTrack: "#4B4B4D",
+    track: "#2A2A2C",
+    success: "#1EAA52",
+    successSoft: "#0F2A1B",
+    warning: "#F5B94A",
+    warningSoft: "#2E2412",
+    danger: "#FF6B66",
+    dangerPressed: "#FF8A86",
+    onDanger: "#111111",
+    dangerSoft: "#2E1514",
+    focus: "#FFFFFF",
     scrim: "rgba(0, 0, 0, 0.6)",
   },
 } as const;
@@ -90,16 +104,17 @@ export type ColorRole = keyof (typeof palette)["light"];
 export type Palette = { [K in ColorRole]: string };
 
 // ---------------------------------------------------------------------------------------------------
-// Type. Two families, loaded at runtime in app/_layout.tsx: a condensed routed-sign face (Barlow
-// Condensed) for titles and numbers, and Overpass (highway-sign lineage) for reading text and controls.
-// If they fail to load, text falls back to the system font at the same sizes and weights. Numbers use
-// tabular figures so timers and scores do not jitter as digits change.
+// Type. Two families, loaded at runtime in app/_layout.tsx: Bebas Neue, a condensed all-caps face, for
+// the billboard tier (the timer, hero numbers, the squad's name, stat numbers), and Inter for everything
+// else. The jump between the two is the point: billboard numbers above a quiet interface. If the fonts
+// fail to load, text falls back to the system font at the same sizes and weights. Numbers use tabular
+// figures so timers and scores do not jitter as digits change.
 // ---------------------------------------------------------------------------------------------------
 
-/** Runtime font names registered by useFonts, per family and weight. */
+/** Runtime font names registered by useFonts, per family and weight. Bebas Neue has one weight. */
 export const fontFaces = {
-  display: { "500": "BarlowCondensed_500Medium", "600": "BarlowCondensed_600SemiBold", "700": "BarlowCondensed_700Bold" },
-  text: { "400": "Overpass_400Regular", "600": "Overpass_600SemiBold", "700": "Overpass_700Bold" },
+  display: { "400": "BebasNeue_400Regular" },
+  text: { "400": "Inter_400Regular", "500": "Inter_500Medium", "600": "Inter_600SemiBold", "700": "Inter_700Bold" },
 } as const;
 
 export type FontFamilyToken = keyof typeof fontFaces;
@@ -107,31 +122,31 @@ export type FontWeightToken = "400" | "500" | "600" | "700";
 
 type TypeToken = TextStyle & { fontSize: number; lineHeight: number; fontWeight: FontWeightToken; family: FontFamilyToken };
 
-// All sizes scale with the phone's text-size setting (Dynamic Type). The condensed face runs a little
-// larger than a regular face at the same role.
+// All sizes scale with the phone's text-size setting (Dynamic Type). Bebas Neue is condensed and only
+// has capitals, so it runs much larger than Inter at the same role.
 export const type = {
   /** The live workout timer only: readable at arm's length, mid-run. */
-  timer: { family: "display", fontSize: 76, lineHeight: 80, fontWeight: "600", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
+  timer: { family: "display", fontSize: 96, lineHeight: 100, fontWeight: "400", letterSpacing: 0, fontVariant: ["tabular-nums"] },
   /** Hero numbers: a season total, a finished workout's points. */
-  display: { family: "display", fontSize: 48, lineHeight: 52, fontWeight: "700", letterSpacing: -0.3, fontVariant: ["tabular-nums"] },
-  /** The squad's name and trail-sign captions: routed-sign caps. */
-  sign: { family: "display", fontSize: 32, lineHeight: 34, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase" },
+  display: { family: "display", fontSize: 64, lineHeight: 68, fontWeight: "400", letterSpacing: 0, fontVariant: ["tabular-nums"] },
+  /** The squad's name on Home: the one billboard headline. */
+  sign: { family: "display", fontSize: 56, lineHeight: 60, fontWeight: "400", letterSpacing: 0.3, textTransform: "uppercase" },
   /** Screen title. One per screen. */
-  title: { family: "display", fontSize: 32, lineHeight: 36, fontWeight: "700", letterSpacing: 0 },
+  title: { family: "text", fontSize: 28, lineHeight: 34, fontWeight: "600", letterSpacing: -0.6 },
   /** Section heading inside a screen. */
-  headline: { family: "display", fontSize: 23, lineHeight: 28, fontWeight: "600", letterSpacing: 0.2 },
-  /** A number that matters: distance, pace, points, rank. */
-  metric: { family: "display", fontSize: 30, lineHeight: 34, fontWeight: "700", letterSpacing: 0, fontVariant: ["tabular-nums"] },
+  headline: { family: "text", fontSize: 20, lineHeight: 26, fontWeight: "500", letterSpacing: -0.3 },
+  /** A number in a row of stats: distance, pace, points, rank. */
+  metric: { family: "display", fontSize: 40, lineHeight: 44, fontWeight: "400", letterSpacing: 0.2, fontVariant: ["tabular-nums"] },
   /** Default reading text. */
-  body: { family: "text", fontSize: 17, lineHeight: 25, fontWeight: "400" },
+  body: { family: "text", fontSize: 16, lineHeight: 24, fontWeight: "400" },
   /** Field labels, card titles, row titles. */
-  label: { family: "text", fontSize: 15, lineHeight: 20, fontWeight: "600" },
+  label: { family: "text", fontSize: 15, lineHeight: 20, fontWeight: "500" },
   /** Text inside buttons. */
-  button: { family: "text", fontSize: 16, lineHeight: 20, fontWeight: "700" },
+  button: { family: "text", fontSize: 16, lineHeight: 20, fontWeight: "500" },
   /** Secondary lines, helper text. */
   small: { family: "text", fontSize: 14, lineHeight: 20, fontWeight: "400" },
   /** Footnotes, data sources, badges. The smallest size (12pt) in the app. */
-  caption: { family: "text", fontSize: 12, lineHeight: 16, fontWeight: "600", letterSpacing: 0.3 },
+  caption: { family: "text", fontSize: 12, lineHeight: 16, fontWeight: "500", letterSpacing: 0 },
 } satisfies Record<string, TypeToken>;
 
 export type TypeVariant = keyof typeof type;
@@ -169,8 +184,12 @@ export const layout = {
   headingGap: space.sm + space.xs,
 } as const;
 
-/** Small radii, like a routed trail sign: corners eased, never rounded into pills except tiny marks. */
-export const radius = { sm: 4, md: 6, lg: 8, xl: 16, pill: 999 } as const;
+/**
+ * Two shapes and nothing between: containers are square (cards, list groups, the week board), and
+ * everything you tap is a pill (buttons, chips, badges, segments). Text fields and sheets get a soft
+ * corner so multi-line content still reads as a box.
+ */
+export const radius = { none: 0, field: 12, sheet: 16, pill: 999 } as const;
 
 export const borderWidth = { thin: 1, thick: 2 } as const;
 
@@ -197,20 +216,20 @@ export const size = {
 } as const;
 
 // ---------------------------------------------------------------------------------------------------
-// Elevation. Light mode separates layers with a soft shadow; dark mode with a lighter surface and a
-// hairline, because shadows disappear on dark backgrounds. Never both on one element.
+// Elevation. Flat: layers separate by surface colour alone (soft cloud on white, or lighter greys on
+// ink), never by a shadow. Only overlays (sheets, menus) float, and only they cast a shadow.
 // ---------------------------------------------------------------------------------------------------
 export const elevation = {
   light: {
     flat: { shadow: undefined, outline: false },
-    raised: { shadow: "0px 1px 2px rgba(7, 30, 21, 0.06), 0px 6px 18px rgba(7, 30, 21, 0.07)", outline: false },
-    overlay: { shadow: "0px 2px 6px rgba(7, 30, 21, 0.08), 0px 16px 40px rgba(7, 30, 21, 0.12)", outline: false },
+    raised: { shadow: undefined, outline: false },
+    overlay: { shadow: "0px 8px 32px rgba(17, 17, 17, 0.16)", outline: false },
     /** The selected thumb of a segmented control. */
-    thumb: { shadow: "0px 1px 3px rgba(7, 30, 21, 0.12)", outline: false },
+    thumb: { shadow: undefined, outline: false },
   },
   dark: {
     flat: { shadow: undefined, outline: false },
-    raised: { shadow: undefined, outline: true },
+    raised: { shadow: undefined, outline: false },
     overlay: { shadow: "0px 16px 40px rgba(0, 0, 0, 0.5)", outline: true },
     thumb: { shadow: undefined, outline: false },
   },
@@ -225,8 +244,8 @@ export type Elevation = { shadow: string | undefined; outline: boolean };
 export const state = {
   /** Opacity of a disabled control. Busy controls stay at full opacity and show a spinner. */
   disabledOpacity: 0.42,
-  /** Slight press-in on buttons and tiles. */
-  pressedScale: 0.98,
+  /** Press-in on pills and tiles: a quick, visible squeeze. */
+  pressedScale: 0.96,
   /** A bare text label pressed (header items inside the system's own glass button). */
   pressedOpacity: 0.55,
 } as const;

@@ -12,10 +12,12 @@ type Props = {
   /** The chosen city's id. */
   value: number | null;
   onChange: (cityId: number | null) => void;
+  /** Open the keyboard on the search field straight away (a screen that only asks for the city). */
+  autoFocus?: boolean;
 };
 
 // Search-and-pick city field. A city can only be chosen from the server's list, never typed in.
-export function CityPicker({ label, value, onChange }: Props) {
+export function CityPicker({ label, value, onChange, autoFocus = false }: Props) {
   const c = useTheme().color;
   const [chosen, setChosen] = useState<City | null>(null);
   const [query, setQuery] = useState("");
@@ -88,7 +90,8 @@ export function CityPicker({ label, value, onChange }: Props) {
             }}
             style={styles.change}
           >
-            <T variant="label" tone="accent">
+            {/* Underlined like every text-only button, so it reads as tappable inside the box. */}
+            <T variant="label" tone="accent" style={{ textDecorationLine: "underline" }}>
               Change
             </T>
           </Pressable>
@@ -107,6 +110,7 @@ export function CityPicker({ label, value, onChange }: Props) {
         autoCapitalize="words"
         autoCorrect={false}
         textContentType="addressCity"
+        autoFocus={autoFocus}
       />
       {searching && <ActivityIndicator color={c.textMuted} accessibilityLabel="Searching cities" />}
       {failed && (
@@ -149,12 +153,12 @@ const styles = StyleSheet.create({
     gap: space.md,
     minHeight: size.control,
     borderWidth: borderWidth.thick,
-    borderRadius: radius.md,
+    borderRadius: radius.field,
     borderCurve: "continuous",
     paddingLeft: space.md,
     paddingVertical: space.sm,
   },
   rowText: { flex: 1, gap: space.xxs },
   change: { minHeight: minTouch, minWidth: minTouch, justifyContent: "center", paddingHorizontal: space.md },
-  result: { minHeight: size.control, borderWidth: borderWidth.thin, borderRadius: radius.md, borderCurve: "continuous", paddingHorizontal: space.md, paddingVertical: space.sm, justifyContent: "center" },
+  result: { minHeight: size.control, borderWidth: borderWidth.thin, borderRadius: radius.field, borderCurve: "continuous", paddingHorizontal: space.md, paddingVertical: space.sm, justifyContent: "center" },
 });

@@ -16,9 +16,9 @@ type Props = {
   counted: boolean;
 };
 
-// The top of a finished workout: my trail with today's blaze, next to my squad's. Counts come from the
+// The top of a finished workout: the week board with today's mark filled in. Counts come from the
 // server (squad_week_goals) after the finish has synced; the client never adds a day itself. Shows
-// nothing until loaded, or if loading fails (Home shows the same trail with its own retry).
+// nothing until loaded, or if loading fails (Home shows the same board with its own retry).
 export function FinishTrail({ open, counted }: Props) {
   const { session } = useSession();
   const userId = session?.user.id;

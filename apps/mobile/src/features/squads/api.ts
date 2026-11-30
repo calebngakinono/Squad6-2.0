@@ -47,6 +47,13 @@ async function people(userIds: string[]): Promise<Map<string, { name: string | n
   return new Map(data.map((p) => [p.id, { name: p.display_name, city: p.city }]));
 }
 
+/** The city on my own profile (set in onboarding): the starting choice for a new squad's city. */
+export async function loadMyCityId(userId: string): Promise<number | null> {
+  const { data, error } = await supabase.from("profiles").select("city_id").eq("id", userId).single();
+  if (error) throw error;
+  return data.city_id;
+}
+
 /** My squad's home city this season and any planned change (members only). */
 export async function loadHomeCity(): Promise<HomeCity> {
   const { data, error } = await supabase.rpc("my_squad_home_city");

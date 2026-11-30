@@ -1,14 +1,15 @@
 import * as AppleAuthentication from "expo-apple-authentication";
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
-import { TextField } from "@/components/text-field";
+import { TextField, type TextFieldHandle } from "@/components/text-field";
 import { supabase } from "@/lib/supabase";
 import { useTheme } from "@/theme/theme";
-import { radius, size, space, state } from "@/theme/tokens";
+import { size, space, state } from "@/theme/tokens";
+import { emailAuthMessage } from "./messages";
 import { appleSignInAvailable, googleSignInAvailable, signInWithApple, signInWithGoogle, type SocialResult } from "./social";
 
 export type AuthMode = "sign-in" | "sign-up";
@@ -27,6 +28,7 @@ export function AuthForm({ initialMode }: Props) {
   const [mode, setMode] = useState<AuthMode>(initialMode);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const passwordRef = useRef<TextFieldHandle>(null);
   const [busy, setBusy] = useState<Busy>(null);
   const [message, setMessage] = useState<{ kind: "error" | "info"; text: string } | null>(null);
   const [apple, setApple] = useState(false);
@@ -48,9 +50,12 @@ export function AuthForm({ initialMode }: Props) {
       : await supabase.auth.signInWithPassword(credentials);
     setBusy(null);
     if (error) {
-      setMessage({ kind: "error", text: error.message });
+      setMessage({ kind: "error", text: emailAuthMessage(error) });
     } else if (isSignUp && !data.session) {
-      setMessage({ kind: "info", text: "Check your email and tap the link to confirm your account. Then sign in here." });
+      setMessage({
+        kind: "info",
+        text: `We sent a link to ${credentials.email}. Open it on this phone to confirm your account, then sign in here.`,
+      });
       setMode("sign-in");
     }
   }
@@ -75,7 +80,7 @@ export function AuthForm({ initialMode }: Props) {
               buttonStyle={
                 t.mode === "dark" ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
               }
-              cornerRadius={radius.md}
+              cornerRadius={size.control / 2}
               style={[styles.apple, busy !== null && styles.dimmed]}
               onPress={() => busy === null && social("apple", signInWithApple)}
             />
@@ -102,17 +107,31 @@ export function AuthForm({ initialMode }: Props) {
       <TextField
         label="Email"
         value={email}
-        onChangeText={setEmail}
+        onChangeText={(v) => {
+          setEmail(v);
+          if (message?.kind === "error") setMessage(null);
+        }}
         autoCapitalize="none"
         autoComplete="email"
         keyboardType="email-address"
         textContentType="emailAddress"
+        // An address is not a word: no autocorrect and no red spell-check underline.
+        autoCorrect={false}
+        spellCheck={false}
         returnKeyType="next"
+        submitBehavior="submit"
+        onSubmitEditing={() => passwordRef.current?.focus()}
+        testID="auth-email"
       />
       <TextField
+        ref={passwordRef}
+        testID="auth-password"
         label="Password"
         value={password}
-        onChangeText={setPassword}
+        onChangeText={(v) => {
+          setPassword(v);
+          if (message?.kind === "error") setMessage(null);
+        }}
         secureTextEntry
         autoComplete={isSignUp ? "new-password" : "current-password"}
         textContentType={isSignUp ? "newPassword" : "password"}

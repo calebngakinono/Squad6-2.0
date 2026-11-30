@@ -1,9 +1,14 @@
-import { useState } from "react";
+import { type ComponentRef, type Ref, useState } from "react";
 import { StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, radius, size, space } from "@/theme/tokens";
 
+/** What a ref on TextField points at: the underlying text input (focus, blur, clear). */
+export type TextFieldHandle = ComponentRef<typeof TextInput>;
+
 type Props = TextInputProps & {
+  /** To move focus here from the previous field's return key. */
+  ref?: Ref<TextFieldHandle>;
   label: string;
   /** Guidance shown under the field (format, limits). Replaced by `error` when there is one. */
   helper?: string;
@@ -68,7 +73,7 @@ const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   input: {
     minHeight: size.control,
-    borderRadius: radius.md,
+    borderRadius: radius.field,
     borderCurve: "continuous",
     paddingVertical: space.sm + space.xs,
   },

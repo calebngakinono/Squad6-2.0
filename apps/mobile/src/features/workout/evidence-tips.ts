@@ -48,3 +48,13 @@ export function evidenceTips(activity: string, place: TrainingPlace | null, heal
   }
   return tips;
 }
+
+/**
+ * For a workout that was too short: the next step, with the minimum read from the server's own reason
+ * ("Active time was under the 20-minute minimum."), so the phone never hard-codes the rule. Null for any
+ * other reason (e.g. the daily limit, whose reason already says what happened).
+ */
+export function tooShortTip(reason: string | null): string | null {
+  const minutes = reason?.match(/under the (\d+)-minute minimum/i)?.[1];
+  return minutes ? `Workouts earn points from ${minutes} minutes of active time. Pausing stops the clock.` : null;
+}

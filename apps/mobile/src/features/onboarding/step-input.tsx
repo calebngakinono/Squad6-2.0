@@ -10,10 +10,17 @@ import { useTheme } from "@/theme/theme";
 import { borderWidth, radius, size, space } from "@/theme/tokens";
 import { deviceTimeZone } from "./api";
 
-type Props = { step: OnboardingStep; value: AnswerValue | undefined; onChange: (v: AnswerValue | undefined) => void };
+type Props = {
+  step: OnboardingStep;
+  value: AnswerValue | undefined;
+  /** `picked` is true for one-tap answers (a single choice, a day count): the screen moves on by itself. */
+  onChange: (v: AnswerValue | undefined, picked?: boolean) => void;
+  /** The keyboard's return key on a text answer: same as Continue. */
+  onSubmit?: () => void;
+};
 
 // Renders any onboarding step type with the shared controls (Choice, Pill, TextField, CityPicker).
-export function StepInput({ step, value, onChange }: Props) {
+export function StepInput({ step, value, onChange, onSubmit }: Props) {
   switch (step.type) {
     case "info":
     case "signup":
@@ -29,6 +36,11 @@ export function StepInput({ step, value, onChange }: Props) {
           maxLength={step.maxLength}
           autoCapitalize={step.field === "display_name" ? "words" : "sentences"}
           textContentType={step.field === "display_name" ? "name" : "none"}
+          // The only thing on this screen: open the keyboard straight away, and let return continue.
+          autoFocus
+          returnKeyType="next"
+          submitBehavior="submit"
+          onSubmitEditing={onSubmit}
         />
       );
     case "number": {
@@ -36,7 +48,7 @@ export function StepInput({ step, value, onChange }: Props) {
       // A short range with every value as a preset (days a week): one tap on a big number.
       const range = Array.from({ length: step.max - step.min + 1 }, (_, i) => step.min + i);
       if (range.length <= 8 && range.every((v) => step.presets.includes(v))) {
-        return <NumberKeys values={range} value={n} onChange={onChange} />;
+        return <NumberKeys values={range} value={n} onChange={(v) => onChange(v, true)} />;
       }
       return (
         <View style={styles.stack}>
@@ -80,7 +92,7 @@ export function StepInput({ step, value, onChange }: Props) {
       return (
         <View style={styles.stack} accessibilityRole="radiogroup">
           {step.options.map((o) => (
-            <Choice key={o.value} label={o.label} selected={value === o.value} onPress={() => onChange(o.value)} radio />
+            <Choice key={o.value} label={o.label} selected={value === o.value} onPress={() => onChange(o.value, true)} radio />
           ))}
         </View>
       );
@@ -103,7 +115,14 @@ export function StepInput({ step, value, onChange }: Props) {
       );
     }
     case "city":
-      return <CityPicker label="City" value={typeof value === "number" ? value : null} onChange={(id) => onChange(id ?? undefined)} />;
+      return (
+        <CityPicker
+          label="City"
+          value={typeof value === "number" ? value : null}
+          onChange={(id) => onChange(id ?? undefined)}
+          autoFocus={typeof value !== "number"}
+        />
+      );
     case "timezone":
       return <TimeZoneInput value={typeof value === "string" ? value : undefined} onChange={onChange} />;
   }
@@ -183,8 +202,7 @@ const styles = StyleSheet.create({
     minHeight: size.control + space.xs,
     alignItems: "center",
     justifyContent: "center",
-    borderRadius: radius.md,
-    borderCurve: "continuous",
+    borderRadius: radius.pill,
     borderWidth: borderWidth.thin,
   },
 });

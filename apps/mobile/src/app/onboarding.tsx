@@ -9,7 +9,7 @@ import {
   type OnboardingStep,
 } from "@squad-six/shared";
 import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Button } from "@/components/button";
@@ -51,6 +51,9 @@ export default function OnboardingScreen() {
   const [loadError, setLoadError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  // A one-tap answer moves on by itself after a beat, so the choice is seen before the screen changes.
+  const advanceTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(advanceTimer.current), []);
 
   // The step to show after `from`, skipping the account step once signed in.
   const after = useCallback(
@@ -116,19 +119,24 @@ export default function OnboardingScreen() {
   const value = answers[stepId];
   const answered = validateAnswer(step, value) === null;
 
-  function go(id: string) {
+  function go(id: string, a: Answers = answers) {
+    clearTimeout(advanceTimer.current);
     setError(null);
     setStepId(id);
-    writeProgress(f.version, id, answers);
+    writeProgress(f.version, id, a);
   }
 
-  function setValue(v: AnswerValue | undefined) {
+  function setValue(v: AnswerValue | undefined, picked = false) {
     setError(null);
     const copy = { ...answers };
     if (v === undefined) delete copy[step.id];
     else copy[step.id] = v;
     setAnswers(copy);
     writeProgress(f.version, step.id, copy);
+    clearTimeout(advanceTimer.current);
+    if (!picked || validateAnswer(step, v) !== null) return;
+    const to = after(f, step.id, copy);
+    if (to) advanceTimer.current = setTimeout(() => go(to, copy), motion.duration.slow);
   }
 
   function back() {
@@ -180,7 +188,7 @@ export default function OnboardingScreen() {
       {showHeader && <OnboardingHeader value={index + 1} total={path.length} onBack={back} />}
       {/* The one motion moment: each screen fades in (reanimated follows the system Reduce Motion setting). */}
       <Animated.View key={step.id} entering={FadeIn.duration(motion.duration.slow)} style={[styles.body, isWelcome && styles.grow]}>
-        <StepBody step={step} answers={answers} value={value} onChange={setValue} />
+        <StepBody step={step} answers={answers} value={value} onChange={setValue} onSubmit={next} />
         {error && <Notice message={error} />}
       </Animated.View>
     </Screen>
@@ -191,10 +199,11 @@ type BodyProps = {
   step: OnboardingStep;
   answers: Answers;
   value: AnswerValue | undefined;
-  onChange: (v: AnswerValue | undefined) => void;
+  onChange: (v: AnswerValue | undefined, picked?: boolean) => void;
+  onSubmit: () => void;
 };
 
-function StepBody({ step, answers, value, onChange }: BodyProps) {
+function StepBody({ step, answers, value, onChange, onSubmit }: BodyProps) {
   switch (step.type) {
     case "info":
       switch (step.layout) {
@@ -232,7 +241,7 @@ function StepBody({ step, answers, value, onChange }: BodyProps) {
       return (
         <>
           <StepHeading title={step.title} body={step.body} />
-          <StepInput key={step.id} step={step} value={value} onChange={onChange} />
+          <StepInput key={step.id} step={step} value={value} onChange={onChange} onSubmit={onSubmit} />
         </>
       );
   }

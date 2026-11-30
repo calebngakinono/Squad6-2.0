@@ -49,6 +49,9 @@ export function visibleTiers(tiers: ChallengeTier[], reported: string | null, op
 /** The squad line: how many members are needed and how many have done it, as the server counted. */
 export function squadProgress(c: Pick<MyChallenge, "squad_roster" | "squad_required" | "squad_qualified">): string | null {
   if (c.squad_roster == null || c.squad_required == null || c.squad_qualified == null) return null;
+  // Not in the squad when the week started (roster 0): "0 of 0 needed" reads as broken, and the card already
+  // says they can take part from next week.
+  if (c.squad_roster === 0) return null;
   return `${c.squad_qualified} of ${c.squad_required} needed${SEP}squad of ${c.squad_roster} when the week started`;
 }
 

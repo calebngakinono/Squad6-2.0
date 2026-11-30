@@ -7,18 +7,18 @@ related_targets: ["src/app/onboarding.tsx"]
 
 # Surface brief: Squad Six mobile app (all screens)
 
-Scope: the whole iPhone app's visual world (replaces "clean premium"). Mode: Operate. Audience: adults restarting the habit, with their squad of up to six. Task: see where I and my squad stand this week, start a workout in one tap. Constraint: Caleb's pinned palette #ADB499 #435341 #2A3B2D #071E15 #284936 #26604A; native iOS controls; light and dark both supported.
+Scope: the whole iPhone app's visual world (replaces "Trail Blaze", 2026-11-19). Mode: Operate. Audience: adults restarting the habit, with their squad of up to six. Task: see where I and my squad stand this week, start a workout in one tap. Constraints: Caleb pinned the Nike design system from getdesign.md (2026-11-29), app only, website untouched; no Nike logo, name, fonts or photography; light and dark both supported (dark is the inverse); native iOS controls; the weekly mark becomes plain bar segments.
 
 ## Direction contract
 
-THESIS: The squad is a trail party. Every day trained is a painted blaze on your tree, and nobody walks the trail alone. Refuses the category default of white cards, rings and one accent.
+THESIS: Billboard numbers above a quiet interface. Your week and your squad's are read like a scoreboard, in huge condensed numerals on a solid ink block; everything else steps back to black, white and one grey. Refuses the category default of rings, gradients and a bright accent colour.
 
-OWN-WORLD: Deep forest ground (#071E15) with forest and olive surfaces (#284936, #2A3B2D, #435341), sage (#ADB499) as the one action and highlight colour, emerald (#26604A) for selection in light mode. Condensed routed-sign display face (Barlow Condensed) for titles and numbers; Overpass (highway-sign lineage) for text. Small radii (4 to 8), hairline olive borders, rectangular painted blazes as the only mark.
+OWN-WORLD: White ground, soft-cloud (#F5F5F5) square cards, ink (#111111) text and the one primary pill; dark mode inverts (ink ground, white pill). Bebas Neue (condensed caps) for the timer, hero numbers, stat numbers and the squad name; Inter for everything else. Two shapes only: square containers, pill controls. Flat: no shadows, colour only for status.
 
-STORY: Open the app, see your trail and your five teammates' trails side by side; know at a glance who has been out this week; start today's workout with one tap.
+STORY: Open the app, read your week and your five teammates' weeks in one glance on the ink board, start today's workout with one tap.
 
-FIRST VIEWPORT: Home. Squad name in condensed caps top-left, Settings top-right. The trail sign: "This week" caption, my goal line, then six columns of blazes on one baseline (filled = day trained, hollow = goal day left, yours brightest, open seats dashed). Destinations as a sign board of rows below. Footer: "Run again" (sage, primary) beside "Other workout".
+FIRST VIEWPORT: Home. The squad name as a Bebas billboard headline. The week board: a solid ink block, the goal line in Bebas ("1 OF 5 DAYS THIS WEEK"), then six columns of flat bar segments on one baseline (solid = day trained, dark grey = day left, yours white and brightest, open seats dashed). Below: soft-cloud cards. Footer: "Run again" (ink pill) beside "Other workout" (grey pill).
 
-FORM: Trail Blaze, position 6 of 7 on the grounded list (assigned by the roll). seed:0aeed3ead38dfe8c. Raises: fixed standings columns (split-flap), filled/hollow day cells (timetable), your trail brightest (transit), workout focus recedes the rest (streaming), all six at one scale on one baseline (botanical folio).
+FORM: pinned whole by the user (Nike system from getdesign.md, adapted). seed: none (pinned). Signature move: the ink week board with bar segments, repeated on the finished-workout screen where today's segment fills in.
 
-FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict, DESIGN.md, and every shipping raster carrying its provenance
+FINISH: unreviewed and undocumented is unfinished; this build ends with the finish review, the verdict and DESIGN.md.

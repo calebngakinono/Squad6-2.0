@@ -202,12 +202,17 @@ export default function StandingsScreen() {
   );
 }
 
-function StandingRow({ rank, squad }: { rank: string; squad: SquadStanding }) {
+// ListGroup sets `inset` and `divider` on its direct children, so a wrapper row must pass them on to ListRow
+// (without them the row has no side padding and the figures touch the group's edge).
+type GroupRowProps = { inset?: boolean; divider?: boolean };
+
+function StandingRow({ rank, squad, ...group }: { rank: string; squad: SquadStanding } & GroupRowProps) {
   const title = squad.name;
   const subtitle = squadSubtitle(squad);
   const value = formatPoints(squad.points);
   return (
     <ListRow
+      {...group}
       title={title}
       titleLines={1}
       subtitle={subtitle}
@@ -225,12 +230,13 @@ function StandingRow({ rank, squad }: { rank: string; squad: SquadStanding }) {
   );
 }
 
-function PersonRow({ person }: { person: AthleteStanding }) {
+function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowProps) {
   const name = person.is_me ? "You" : (person.display_name?.trim() || "Athlete");
   const rank = person.rank === null ? "–" : String(person.rank);
   const value = formatPoints(person.points);
   return (
     <ListRow
+      {...group}
       title={name}
       titleLines={1}
       subtitle={person.city ?? undefined}
