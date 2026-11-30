@@ -9,9 +9,9 @@ import { PressScale } from "@/components/press-scale";
 import { Progress } from "@/components/progress";
 import { T } from "@/components/screen-text";
 import { loadCity } from "@/features/cities/api";
-import { WeekMarks } from "@/features/goals/week-strip";
+import { Ring } from "@/components/ring";
 import { elevationStyle, useTheme } from "@/theme/theme";
-import { borderWidth, layout, minTouch, radius, size, space } from "@/theme/tokens";
+import { borderWidth, minTouch, motion, radius, size, space } from "@/theme/tokens";
 import { gapView, planView } from "./view";
 
 type InfoStep = Extract<OnboardingStep, { type: "info" }>;
@@ -58,25 +58,35 @@ export function StepHeading({ title, body, large = false }: { title: string; bod
 }
 
 /**
- * The welcome picture: a small week board with six seats whose teal marks rise one seat after another,
- * yours brightest. The app's one picture of what Squad Six is, drawn from the tokens. It shows no
- * numbers or names, so it cannot be mistaken for real activity.
+ * The welcome picture: your ring in the middle and five teammates' rings around it, each sweeping in one
+ * after another, on a glowing board. The app's one picture of what Squad Six is, drawn from the tokens.
+ * It shows no numbers or names, so it cannot be mistaken for real activity.
  */
 export function SquadSeats() {
   const t = useTheme();
-  const heights = [4, 3, 5, 2, 4, 3];
+  const fills = [0.8, 0.5, 1, 0.35, 0.65];
+  const box = 248;
+  const orbit = 92;
   return (
     <View
       style={[styles.seats, { backgroundColor: t.color.board }, elevationStyle(t.elevation.glow, t.color)]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >
-      {heights.map((n, i) => (
-        <View key={i} style={styles.seatCol}>
-          <WeekMarks marks={Array.from({ length: 5 }, (_, k) => k < n)} bright={i === 0} vertical onBoard rise={i} />
-          <View style={[styles.seatFace, { backgroundColor: i === 0 ? t.color.boardFill : t.color.boardTrack }]} />
+      <View style={{ width: box, height: box }}>
+        {fills.map((f, i) => {
+          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / fills.length;
+          const size = 58;
+          return (
+            <View key={i} style={{ position: "absolute", left: box / 2 + orbit * Math.cos(angle) - size / 2, top: box / 2 + orbit * Math.sin(angle) - size / 2 }}>
+              <Ring size={size} stroke={7} progress={f} color={f >= 1 ? t.color.boardFill : t.color.onBoardMuted} track={t.color.boardTrack} delay={motion.duration.slow + i * 120} />
+            </View>
+          );
+        })}
+        <View style={{ position: "absolute", left: box / 2 - 54, top: box / 2 - 54 }}>
+          <Ring size={108} stroke={13} progress={0.75} color={t.color.boardFill} track={t.color.boardTrack} delay={motion.duration.base} />
         </View>
-      ))}
+      </View>
     </View>
   );
 }
@@ -221,17 +231,7 @@ const styles = StyleSheet.create({
   heading: { gap: space.sm + space.xs },
   block: { gap: space.lg },
   welcome: { flexGrow: 1, justifyContent: "flex-end", gap: space.xl, paddingBottom: space.lg },
-  seats: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-end",
-    borderRadius: radius.card,
-    borderCurve: "continuous",
-    padding: layout.cardPadding,
-    paddingTop: space.xl,
-  },
-  seatCol: { alignItems: "center", gap: space.sm },
-  seatFace: { width: 28, height: 28, borderRadius: radius.pill },
+  seats: { alignItems: "center", justifyContent: "center", borderRadius: radius.card, borderCurve: "continuous", paddingVertical: space.lg },
   gapNumber: { fontSize: 72, lineHeight: 80, letterSpacing: -2.5 },
   figure: { gap: space.xxs },
   items: { gap: space.lg },
