@@ -4,6 +4,7 @@ import { AppState } from "react-native";
 import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
 import { markDone, setProblem, updateSet, type Plan, type PlanSet } from "@/features/strength/plan";
 import { planOf } from "@/features/strength/session";
+import { advance, skip, type GuidePlan, type Mark } from "@/features/guide/model";
 import { matchAndAttach } from "./evidence/attach";
 import { appleHealth, appleHealthAvailable, requestAppleHealth } from "./evidence/healthkit";
 import { activeSeconds, activityInfo, canApply, nextEventTime, stateOf, type Activity, type EventKind, type LocalEvent } from "./machine";
@@ -41,7 +42,15 @@ export type LocalSet = { id: string; exercise: string; reps: number | null; dura
  * become LocalSets and reach the server. Absent for other activities and for workouts recovered from the
  * server, where the screen rebuilds it from the logged sets.
  */
-export type LocalWorkout = { clientSessionId: string; activity: Activity; events: LocalEvent[]; sets: LocalSet[]; plan?: Plan | null };
+export type LocalWorkout = {
+  clientSessionId: string;
+  activity: Activity;
+  events: LocalEvent[];
+  sets: LocalSet[];
+  plan?: Plan | null;
+  /** A guided plan (runs, rides, HIIT, yoga…) and where each reached step began. Phone only, never evidence. */
+  guide?: { plan: GuidePlan; marks: Mark[] } | null;
+};
 
 type Persisted = { workout: LocalWorkout | null; queue: Command[]; context: SyncContext };
 
@@ -406,15 +415,19 @@ function enqueue(cmd: Command) {
   void syncWorkout();
 }
 
-/** Starts the timer now. A strength workout can bring the plan the person chose (nothing in it is done yet). */
-export function startWorkout(activity: Activity, plan: Plan | null = null): boolean {
+/**
+ * Starts the timer now. A strength workout can bring the plan the person chose (nothing in it is done
+ * yet); other activities can bring a guided plan, which starts at its first step.
+ */
+export function startWorkout(activity: Activity, plan: Plan | null = null, guidePlan: GuidePlan | null = null): boolean {
   if (data.workout && !["finished", "cancelled"].includes(stateOf(data.workout.events))) return false;
   const id = Crypto.randomUUID();
   const at = Date.now();
   notice = null;
   resetTracking();
   const fresh = plan ? { ...plan, items: plan.items.map((i) => ({ ...i, sets: i.sets.map((s) => ({ ...s, doneId: null })) })) } : null;
-  data = { ...data, workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh } };
+  const guide = guidePlan && guidePlan.steps.length > 0 ? { plan: guidePlan, marks: [{ index: 0, sec: 0, m: 0 }] } : null;
+  data = { ...data, workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide } };
   enqueue({ type: "start", id, clientSessionId: id, activity, at });
   void beginTracking();
   return true;
@@ -429,6 +442,38 @@ export function transitionWorkout(kind: Exclude<EventKind, "start">) {
   // Sensors follow the timer: off while paused and after the end.
   if (kind === "resume") void beginTracking();
   else void stopTracking().then(flushTracking);
+}
+
+// Guided plan --------------------------------------------------------------------------------------
+// Steps move on from the workout timer (active seconds) and phone GPS distance. Called every second by
+// the live screen; when the app was in the background it catches up on return. Saved on the phone.
+
+/** Moves past completed steps. Returns true when the step changed (for a haptic). */
+export function syncGuide(activeSec: number, distM: number | null): boolean {
+  const w = data.workout;
+  if (!isOpen(w) || !w.guide) return false;
+  const marks = advance(w.guide.plan.steps, w.guide.marks, activeSec, distM);
+  if (marks.length === w.guide.marks.length) return false;
+  data = { ...data, workout: { ...w, guide: { ...w.guide, marks } } };
+  publish();
+  return true;
+}
+
+/** The current step is done now (Next). */
+export function nextGuideStep(activeSec: number, distM: number | null) {
+  const w = data.workout;
+  if (!isOpen(w) || !w.guide) return;
+  data = { ...data, workout: { ...w, guide: { ...w.guide, marks: skip(w.guide.marks, w.guide.plan.steps, activeSec, distM) } } };
+  publish();
+}
+
+/** Edits the steps still ahead during the workout (the steps already reached stay as they were). */
+export function updateGuide(fn: (plan: GuidePlan, reached: number) => GuidePlan) {
+  const w = data.workout;
+  if (!isOpen(w) || !w.guide) return;
+  const reached = w.guide.marks[w.guide.marks.length - 1].index + 1;
+  data = { ...data, workout: { ...w, guide: { ...w.guide, plan: fn(w.guide.plan, reached) } } };
+  publish();
 }
 
 // Strength plan ------------------------------------------------------------------------------------

@@ -16,6 +16,7 @@ import { activityInfo, formatDuration, stateOf } from "@/features/workout/machin
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
 import { OutcomeCard } from "@/features/workout/outcome-card";
 import { StrengthSession } from "@/features/strength/strength-session";
+import { GuideLive } from "@/features/guide/guide-live";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
 import { formatDistance, formatPace, formatSpeed, usesMiles } from "@/features/workout/tracking/track";
 import { useOutcome } from "@/features/workout/use-outcome";
@@ -203,6 +204,9 @@ export default function WorkoutScreen() {
         />
       )}
 
+      {/* A guided plan leads while recording: the step you're on is the thing to glance at. */}
+      {open && workout.guide && <GuideLive workout={workout} open seconds={seconds} distM={info.gps ? tracking.distanceM : null} miles={miles} />}
+
       {finished && synced && result.outcome && (
         <OutcomeCard
           outcome={result.outcome}
@@ -229,7 +233,9 @@ export default function WorkoutScreen() {
 
       {measurements}
 
-      {info.sets && <StrengthSession workout={workout} open={open} running={state === "active"} />}
+      {!open && workout.guide && <GuideLive workout={workout} open={false} seconds={seconds} distM={null} miles={miles} />}
+
+      {info.sets &&<StrengthSession workout={workout} open={open} running={state === "active"} />}
 
       {/* Rare and destructive, so it sits at the end of the page, away from Pause and Finish. */}
       {open && (
