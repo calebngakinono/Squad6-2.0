@@ -202,6 +202,18 @@ export const radius = { none: 0, field: 14, tile: 20, card: 24, sheet: 28, pill:
 
 export const borderWidth = { thin: 1, thick: 2 } as const;
 
+/**
+ * The podium's metals: brushed gold, silver and bronze for 1st, 2nd and 3rd. Each is a vertical
+ * gradient (`top` → `mid` → `deep`) with a light top edge (`edge`), a dark ink for the rank number on the
+ * metal, and a soft glow in the metal's own colour. Muted rather than saturated, so they sit with the
+ * teal and graphite instead of shouting over them. The same in light and dark mode.
+ */
+export const medal = {
+  1: { name: "Gold", top: "#F7E7B0", mid: "#D9B458", deep: "#9E7A2B", edge: "rgba(255, 249, 225, 0.85)", ink: "#3A2A08", glow: "0px 10px 26px rgba(217, 180, 88, 0.34)" },
+  2: { name: "Silver", top: "#F1F4F7", mid: "#C2CAD3", deep: "#808A96", edge: "rgba(255, 255, 255, 0.9)", ink: "#252B33", glow: "0px 8px 22px rgba(194, 202, 211, 0.26)" },
+  3: { name: "Bronze", top: "#F2CDAE", mid: "#C68A5E", deep: "#86532F", edge: "rgba(255, 236, 220, 0.8)", ink: "#331A08", glow: "0px 8px 22px rgba(198, 138, 94, 0.28)" },
+} as const;
+
 /** Minimum size of anything tappable, in points (above Apple's 44 and Android's 48 dp). */
 export const minTouch = 48;
 

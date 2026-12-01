@@ -14,7 +14,8 @@ const REACTIONS_REFRESH_MS = 20_000;
 export function useSquadChat(squadId: string | null) {
   const [messages, setMessages] = useState<ChatMessage[] | null>(null);
   const [reactions, setReactions] = useState<ChatReaction[]>([]);
-  const [error, setError] = useState(false);
+  // Why the first page failed to load (null when it hasn't).
+  const [error, setError] = useState<unknown>(null);
   const [hasMore, setHasMore] = useState(true);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const ids = useRef<string[]>([]);
@@ -36,7 +37,7 @@ export function useSquadChat(squadId: string | null) {
         setHasMore(page.length === PAGE);
         void refreshReactions();
       },
-      () => live && setError(true),
+      (e: unknown) => live && setError(e ?? new Error("load failed")),
     );
 
     const onMessage = (payload: { new: unknown }) => {

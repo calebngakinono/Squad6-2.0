@@ -2,10 +2,13 @@ import type { AthleteStanding, SquadStanding, StandingsPlace, StandingsScope } f
 import { Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
+import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
 import { EmptyState } from "@/components/empty-state";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { ShowMoreRow } from "@/components/show-more-row";
+import { needsToggle, previewRows } from "@/lib/preview";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
@@ -22,7 +25,8 @@ import {
 import { Podium } from "@/features/standings/podium";
 import { formatPoints, seasonYears, squadSubtitle } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
-import { layout } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
+import { loadErrorMessage } from "@/lib/errors";
 
 type Board = "squads" | "people";
 // `key` says which selection the rows belong to, so a stale list is never shown under new filters.
@@ -32,6 +36,10 @@ type Places = { squads: StandingsPlace | null; people: StandingsPlace | null };
 
 // Standings for the season: squads by their home city, people by their own city (Caleb, 2026-11-22).
 // City, country or the world. Someone without a squad starts on People, the board they are on.
+/** Rows shown under the podium, and in Not ranked yet, before "Show all". My own row always shows. */
+const LIST_PREVIEW = 7;
+const UNRANKED_PREVIEW = 5;
+
 export default function StandingsScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
@@ -43,6 +51,9 @@ export default function StandingsScreen() {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  // The one list shown in full, tagged with the board, season and place, so switching any of them
+  // collapses it again. null: every list collapsed.
+  const [expanded, setExpanded] = useState<string | null>(null);
 
   // Where each board is centred, and which board to open on. Nothing loads until this is known, so
   // the list never jumps from the world to the city.
@@ -73,8 +84,8 @@ export default function StandingsScreen() {
           : { squads: null, people: await loadAthleteStandings(season, shownScope) };
       setLoaded({ key, ...rows });
       setError(null);
-    } catch {
-      setError("Couldn't load the standings. Check your connection, then try again.");
+    } catch (e) {
+      setError(loadErrorMessage("the standings", e));
     }
   }, [board, key, season, shownScope]);
 
@@ -94,6 +105,10 @@ export default function StandingsScreen() {
   const squadPodium = ranked.length >= 3 ? ranked.filter((r): r is SquadStanding & { rank: number } => r.rank !== null && r.rank <= 3) : [];
   const peoplePodium = (people ?? []).filter((x) => x.rank !== null && x.rank <= 3);
   const showPeoplePodium = peoplePodium.length >= 3;
+  const rest = ranked.filter((r) => !squadPodium.some((top) => top.squad_id === r.squad_id));
+  const restPeople = (people ?? []).filter((x) => !(showPeoplePodium && peoplePodium.includes(x)));
+  const open = (list: string) => expanded === `${key}:${list}`;
+  const toggle = (list: string) => setExpanded((cur) => (cur === `${key}:${list}` ? null : `${key}:${list}`));
   const area = shownScope === "city" ? place?.city : shownScope === "country" ? place?.country : "the world";
   const empty = board === "squads" ? squads?.length === 0 : people?.filter((p) => !p.is_me || p.points > 0).length === 0;
 
@@ -174,11 +189,14 @@ export default function StandingsScreen() {
           entries={squadPodium.map((r) => ({ key: r.squad_id, rank: r.rank, name: r.name, points: formatPoints(r.points), mine: r.is_mine, subtitle: squadSubtitle(r) }))}
         />
       )}
-      {ranked.length > squadPodium.length && (
+      {rest.length > 0 && (
         <ListGroup>
-          {ranked.filter((r) => !squadPodium.some((top) => top.squad_id === r.squad_id)).map((r) => (
+          {previewRows(rest, LIST_PREVIEW, open("ranked"), (r) => r.is_mine).map((r) => (
             <StandingRow key={r.squad_id} rank={`${r.rank}`} squad={r} />
           ))}
+          {needsToggle(rest, LIST_PREVIEW) ? (
+            <ShowMoreRow expanded={open("ranked")} total={rest.length} noun="squads" onToggle={() => toggle("ranked")} />
+          ) : null}
         </ListGroup>
       )}
 
@@ -186,9 +204,12 @@ export default function StandingsScreen() {
         <View style={styles.section}>
           <SectionHeader title="Not ranked yet" subtitle="Fewer than four members so far." />
           <ListGroup>
-            {unranked.map((r) => (
+            {previewRows(unranked, UNRANKED_PREVIEW, open("unranked"), (r) => r.is_mine).map((r) => (
               <StandingRow key={r.squad_id} rank="–" squad={r} />
             ))}
+            {needsToggle(unranked, UNRANKED_PREVIEW) ? (
+              <ShowMoreRow expanded={open("unranked")} total={unranked.length} noun="squads" onToggle={() => toggle("unranked")} />
+            ) : null}
           </ListGroup>
         </View>
       )}
@@ -202,14 +223,18 @@ export default function StandingsScreen() {
             points: formatPoints(x.points),
             mine: x.is_me,
             subtitle: x.city ?? undefined,
+            avatarPath: x.avatar_path,
           }))}
         />
       )}
-      {people && people.length > (showPeoplePodium ? peoplePodium.length : 0) && !empty && (
+      {restPeople.length > 0 && !empty && (
         <ListGroup>
-          {people.filter((x) => !(showPeoplePodium && peoplePodium.includes(x))).map((p, i) => (
+          {previewRows(restPeople, LIST_PREVIEW, open("people"), (x) => x.is_me).map((p, i) => (
             <PersonRow key={`${p.rank ?? "me"}-${i}`} person={p} />
           ))}
+          {needsToggle(restPeople, LIST_PREVIEW) ? (
+            <ShowMoreRow expanded={open("people")} total={restPeople.length} noun="people" onToggle={() => toggle("people")} />
+          ) : null}
         </ListGroup>
       )}
 
@@ -267,9 +292,12 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
       highlighted={person.is_me}
       accessibilityLabel={`${person.rank === null ? "Not ranked yet" : `Rank ${rank}`}, ${name}${person.city ? `, ${person.city}` : ""}, ${value} points`}
       leading={
-        <T variant="label" tone={person.is_me ? "accent" : "textMuted"} numeric align="right">
-          {rank}
-        </T>
+        <View style={styles.personLead}>
+          <T variant="label" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+            {rank}
+          </T>
+          <Avatar name={name} path={person.avatar_path} size={32} tone={person.is_me ? "accent" : "raised"} reportable={!person.is_me} />
+        </View>
       }
     />
   );
@@ -278,4 +306,6 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
 const styles = StyleSheet.create({
   controls: { gap: layout.headingGap },
   section: { gap: layout.headingGap },
+  personLead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  rank: { minWidth: 22 },
 });

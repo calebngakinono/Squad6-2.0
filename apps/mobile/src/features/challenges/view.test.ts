@@ -58,7 +58,8 @@ describe("joining", () => {
 
   it("maps server error codes to plain language", () => {
     expect(joinErrorMessage({ message: "join_window_closed" })).toMatch(/Tuesday/);
-    expect(joinErrorMessage({ message: "boom" })).toMatch(/Something went wrong/);
+    expect(joinErrorMessage({ message: "boom" })).toMatch(/having trouble on our side/);
+    expect(joinErrorMessage({ message: "TypeError: Network request failed" })).toMatch(/offline/);
   });
 });
 

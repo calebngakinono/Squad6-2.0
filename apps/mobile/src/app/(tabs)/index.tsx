@@ -5,6 +5,7 @@ import { Alert, RefreshControl, Share, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Enter } from "@/components/enter";
+import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
@@ -21,8 +22,7 @@ import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { inviteMessage, inviteReason } from "@/features/squads/invite";
 import { loadMyProgress } from "@/features/progress/api";
-import { SeasonCard } from "@/features/progress/season-card";
-import { seasonYears } from "@/features/standings/view";
+import { formatPoints, seasonYears } from "@/features/standings/view";
 import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/workout/machine";
 import { loadMyWorkouts } from "@/features/history/api";
 import { ButtonRow } from "@/components/button-row";
@@ -30,12 +30,14 @@ import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { SquadPanel } from "@/features/squads/squad-panel";
 import { PressScale } from "@/components/press-scale";
+import { Avatar } from "@/components/avatar";
+import { useAvatarPaths } from "@/features/photos/avatars";
 import { initials } from "@/features/goals/view";
-import { useTheme } from "@/theme/theme";
-import { radius, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
+import { loadErrorMessage } from "@/lib/errors";
 
-// Home tab. Top to bottom: the squad's sign, this week's trail, anything waiting on you, your season
-// points. The one main action (start or return to a workout) is pinned at the bottom, in thumb reach.
+// Home tab. Top to bottom: the squad's sign, this week's rings, anything waiting on you, your season
+// in one line (the details are on Me). The one main action (start or return to a workout) is pinned at the bottom, in thumb reach.
 // Everything else has its own tab; the squad's members and invite code are on the Squad tab.
 export default function HomeScreen() {
   const { session } = useSession();
@@ -53,14 +55,15 @@ export default function HomeScreen() {
   // The activity of my most recent workout, for the one-tap "again" button.
   const [lastActivity, setLastActivity] = useState<Activity | null>(null);
   const { workout } = useWorkout();
+  const myAvatar = useAvatarPaths([userId])[userId] ?? null;
   const workoutState = workout ? stateOf(workout.events) : null;
 
   const loadGoals = useCallback(async () => {
     try {
       setGoals(await loadWeekGoals());
       setGoalsError(null);
-    } catch {
-      setGoalsError("Couldn't load this week. Check your connection, then try again.");
+    } catch (e) {
+      setGoalsError(loadErrorMessage("this week", e));
     }
   }, []);
 
@@ -73,8 +76,8 @@ export default function HomeScreen() {
       setHome(await loadSquadHome(userId));
       setLoadError(null);
       setProgress(await loadMyProgress(season).catch(() => null));
-    } catch {
-      setLoadError("Couldn't load your squad. Check your connection, then try again.");
+    } catch (e) {
+      setLoadError(loadErrorMessage("your squad", e));
     }
   }, [userId, season, loadGoals]);
 
@@ -154,6 +157,7 @@ export default function HomeScreen() {
           title={squad?.name ?? "Squad Six"}
           subtitle={squad ? `${squad.city}${SEP}${squad.members.length} of 6 members` : undefined}
           initials={initials(goals?.find((r) => r.is_me)?.display_name ?? null)}
+          avatarPath={myAvatar}
         />
       </Enter>
 
@@ -166,6 +170,8 @@ export default function HomeScreen() {
           error={goalsError}
           onRetry={() => void loadGoals()}
           onPress={squad ? () => router.navigate("/squad") : undefined}
+          onMine={() => router.navigate("/me")}
+          onSetGoal={() => router.push("/settings")}
         />
       </Enter>
       {home === null && !loadError && <Loading label="Loading your squad" />}
@@ -217,10 +223,19 @@ export default function HomeScreen() {
         </Card>
       )}
 
-      {/* My own season, squad or no squad: the app is useful from the first workout. */}
+      {/* My season in one line: the tiles and history live on the Me tab, so Home stays about this week. */}
       {progress && (
-        <Enter index={3}>
-          <SeasonCard progress={progress} season={season} />
+        <Enter index={2}>
+          <ListGroup>
+            <ListRow
+              title={`Your ${season} season`}
+              subtitle={`${progress.season_workouts} ${progress.season_workouts === 1 ? "workout" : "workouts"}`}
+              value={`${formatPoints(progress.season_points)} pts`}
+              figure
+              accessibilityHint="Opens your season and workouts"
+              onPress={() => router.navigate("/me")}
+            />
+          </ListGroup>
         </Enter>
       )}
     </Screen>
@@ -236,34 +251,26 @@ const squadActions = {
   leave: squadApi.leave,
 };
 
-/** Today's date, the squad's name in big type, and my avatar (opens the Me tab). */
-function HomeHeader({ title, subtitle, initials: letters }: { title: string; subtitle?: string; initials: string }) {
-  const t = useTheme();
-  const date = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" }).toUpperCase();
+/** The squad's name in big type, today's date with the squad's city under it, and my avatar (opens the Me tab). */
+function HomeHeader({ title, subtitle, initials: letters, avatarPath }: { title: string; subtitle?: string; initials: string; avatarPath: string | null }) {
+  const date = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   return (
     <View style={styles.header}>
       <View style={styles.headerText}>
-        <T variant="caption" tone="textMuted" style={styles.kicker}>
-          {date}
-        </T>
         <T variant="sign" accessibilityRole="header" numberOfLines={2}>
           {title}
         </T>
-        {subtitle ? (
-          <T variant="small" tone="textMuted">
-            {subtitle}
-          </T>
-        ) : null}
+        <T variant="small" tone="textMuted">
+          {subtitle ? `${date}${SEP}${subtitle}` : date}
+        </T>
       </View>
       <PressScale
         accessibilityRole="button"
         accessibilityLabel="Your profile and workouts"
         onPress={() => router.navigate("/me")}
-        style={[styles.avatar, { backgroundColor: t.color.accent }]}
+        style={styles.avatar}
       >
-        <T variant="label" tone="onAccent" maxFontSizeMultiplier={1.3}>
-          {letters}
-        </T>
+        <Avatar name={null} letters={letters} path={avatarPath} size={44} tone="accent" />
       </PressScale>
     </View>
   );
@@ -272,8 +279,7 @@ function HomeHeader({ title, subtitle, initials: letters }: { title: string; sub
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
   headerText: { flex: 1, gap: space.xxs },
-  kicker: { letterSpacing: 1 },
-  avatar: { width: 44, height: 44, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: space.md },
+  avatar: { marginTop: space.xs },
   cardText: { gap: space.xs },
   actions: { gap: space.xs },
 });

@@ -23,7 +23,27 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "challenge_awards": {
+            "athlete_home_cities": {
+                  Row: {
+                    "city_id": number,"from_season": number,"set_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "city_id": number,"from_season": number,"set_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "city_id"?: number,"from_season"?: number,"set_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "athlete_home_cities_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"challenge_awards": {
                   Row: {
                     "id": string,"participant_id": string,"reached_at": string,"rule_version": string,"tier": string,"tier_points": number
                   }
@@ -51,14 +71,14 @@ isOneToOne: false
                   ]
                 },"challenge_participants": {
                   Row: {
-                    "accepted_workouts": number,"challenge_id": string,"evaluated_at": string | null,"home_timezone": string,"id": string,"joined_at": string,"squad_id": string | null,"tier": string | null,"user_id": string,"distance_m": Json,"week_ends_at": string,"week_start": string,"week_starts_at": string
+                    "accepted_workouts": number,"challenge_id": string,"distance_m": NonNullable<Json>,"evaluated_at": string | null,"home_timezone": string,"id": string,"joined_at": string,"squad_id": string | null,"tier": string | null,"user_id": string,"week_ends_at": string,"week_start": string,"week_starts_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "accepted_workouts"?: number,"challenge_id": string,"evaluated_at"?: string | null,"home_timezone": string,"id"?: string,"joined_at": string,"squad_id"?: string | null,"tier"?: string | null,"user_id": string,"distance_m"?: Json,"week_ends_at": string,"week_start": string,"week_starts_at": string
+                    "accepted_workouts"?: number,"challenge_id": string,"distance_m"?: NonNullable<Json>,"evaluated_at"?: string | null,"home_timezone": string,"id"?: string,"joined_at": string,"squad_id"?: string | null,"tier"?: string | null,"user_id": string,"week_ends_at": string,"week_start": string,"week_starts_at": string
                   }
                   Update: {
-                    "accepted_workouts"?: number,"challenge_id"?: string,"evaluated_at"?: string | null,"home_timezone"?: string,"id"?: string,"joined_at"?: string,"squad_id"?: string | null,"tier"?: string | null,"user_id"?: string,"distance_m"?: Json,"week_ends_at"?: string,"week_start"?: string,"week_starts_at"?: string
+                    "accepted_workouts"?: number,"challenge_id"?: string,"distance_m"?: NonNullable<Json>,"evaluated_at"?: string | null,"home_timezone"?: string,"id"?: string,"joined_at"?: string,"squad_id"?: string | null,"tier"?: string | null,"user_id"?: string,"week_ends_at"?: string,"week_start"?: string,"week_starts_at"?: string
                   }
                   Relationships: [
                     {
@@ -169,16 +189,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"profile_private": {
+                },"profile_photo_reports": {
                   Row: {
-                    "created_at": string,"home_timezone": string | null,"hide_from_rankings": boolean,"home_timezone_changed_at": string | null,"onboarding_answers": NonNullable<Json>,"onboarding_completed_at": string | null,"onboarding_flow_version": number | null,"onboarding_step": string | null,"updated_at": string,"user_id": string,"weekly_commitment": number | null
+                    "created_at": string,"id": string,"photo_path": string,"reason": string | null,"reporter_id": string,"resolved_at": string | null,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"home_timezone"?: string | null,"hide_from_rankings"?: boolean,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id": string,"weekly_commitment"?: number | null
+                    "created_at"?: string,"id"?: string,"photo_path": string,"reason"?: string | null,"reporter_id": string,"resolved_at"?: string | null,"user_id": string
                   }
                   Update: {
-                    "created_at"?: string,"home_timezone"?: string | null,"hide_from_rankings"?: boolean,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_commitment"?: number | null
+                    "created_at"?: string,"id"?: string,"photo_path"?: string,"reason"?: string | null,"reporter_id"?: string,"resolved_at"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "profile_photo_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profile_photo_reports_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"profile_private": {
+                  Row: {
+                    "created_at": string,"hide_from_rankings": boolean,"home_timezone": string | null,"home_timezone_changed_at": string | null,"onboarding_answers": NonNullable<Json>,"onboarding_completed_at": string | null,"onboarding_flow_version": number | null,"onboarding_step": string | null,"updated_at": string,"user_id": string,"weekly_commitment": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id": string,"weekly_commitment"?: number | null
+                  }
+                  Update: {
+                    "created_at"?: string,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_commitment"?: number | null
                   }
                   Relationships: [
                     {
@@ -197,14 +243,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
+                    "avatar_path": string | null,"city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
+                    "avatar_path"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
                   }
                   Update: {
-                    "city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -229,30 +275,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
-                },"squad_messages": {
+                },"squad_chat_reads": {
                   Row: {
-                    "body": string | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"id": string,"kind": string,"squad_id": string,"user_id": string,"workout": Json | null,"workout_session_id": string | null
+                    "last_read_at": string,"squad_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"kind"?: string,"squad_id": string,"user_id": string,"workout"?: Json | null,"workout_session_id"?: string | null
+                    "last_read_at"?: string,"squad_id": string,"user_id": string
                   }
                   Update: {
-                    "body"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"kind"?: string,"squad_id"?: string,"user_id"?: string,"workout"?: Json | null,"workout_session_id"?: string | null
+                    "last_read_at"?: string,"squad_id"?: string,"user_id"?: string
                   }
-                  Relationships: []
-                },"squad_message_reactions": {
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_chat_reads_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_chat_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_home_cities": {
                   Row: {
-                    "created_at": string,"message_id": string,"reaction": string,"squad_id": string,"user_id": string
+                    "city_id": number,"from_season": number,"set_at": string,"set_by": string | null,"squad_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"message_id": string,"reaction": string,"squad_id": string,"user_id": string
+                    "city_id": number,"from_season": number,"set_at"?: string,"set_by"?: string | null,"squad_id": string
                   }
                   Update: {
-                    "created_at"?: string,"message_id"?: string,"reaction"?: string,"squad_id"?: string,"user_id"?: string
+                    "city_id"?: number,"from_season"?: number,"set_at"?: string,"set_by"?: string | null,"squad_id"?: string
                   }
-                  Relationships: []
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_home_cities_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_home_cities_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"squad_invite_codes": {
                   Row: {
                     "code": string,"created_at": string,"squad_id": string
@@ -328,6 +402,114 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_message_reactions": {
+                  Row: {
+                    "created_at": string,"message_id": string,"reaction": string,"squad_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"message_id": string,"reaction": string,"squad_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"message_id"?: string,"reaction"?: string,"squad_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_message_reactions_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "chat_reports_awaiting_review"
+      referencedColumns: ["message_id"]
+    },{
+      foreignKeyName: "squad_message_reactions_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "squad_messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_message_reactions_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_message_reactions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_message_reports": {
+                  Row: {
+                    "created_at": string,"id": string,"message_id": string,"reason": string | null,"reporter_id": string,"resolved_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"message_id": string,"reason"?: string | null,"reporter_id": string,"resolved_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"message_id"?: string,"reason"?: string | null,"reporter_id"?: string,"resolved_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_message_reports_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "chat_reports_awaiting_review"
+      referencedColumns: ["message_id"]
+    },{
+      foreignKeyName: "squad_message_reports_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "squad_messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_message_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_messages": {
+                  Row: {
+                    "body": string | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"id": string,"kind": string,"photo_height": number | null,"photo_path": string | null,"photo_width": number | null,"squad_id": string,"user_id": string,"workout": Json | null,"workout_session_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"kind"?: string,"photo_height"?: number | null,"photo_path"?: string | null,"photo_width"?: number | null,"squad_id": string,"user_id": string,"workout"?: Json | null,"workout_session_id"?: string | null
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"deleted_by"?: string | null,"id"?: string,"kind"?: string,"photo_height"?: number | null,"photo_path"?: string | null,"photo_width"?: number | null,"squad_id"?: string,"user_id"?: string,"workout"?: Json | null,"workout_session_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_messages_deleted_by_fkey"
+      columns: ["deleted_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_messages_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_messages_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_messages_workout_session_id_fkey"
+      columns: ["workout_session_id"]
+isOneToOne: false
+      referencedRelation: "workout_sessions"
       referencedColumns: ["id"]
     }
                   ]
@@ -558,7 +740,41 @@ isOneToOne: false
                 }
           }
           Views: {
-            "workouts_awaiting_review": {
+            "chat_reports_awaiting_review": {
+                  Row: {
+                    "author_id": string,"body": string | null,"deleted_at": string | null,"kind": string,"message_id": string,"reason": string | null,"report_id": string,"reported_at": string,"squad_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_messages_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_messages_user_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"photo_reports_awaiting_review": {
+                  Row: {
+                    "photo_path": string,"reason": string | null,"report_id": string,"reported_at": string,"still_current": boolean | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "profile_photo_reports_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workouts_awaiting_review": {
                   Row: {
                     "active_minutes": number | null,"activity": string,"athlete": string | null,"flagged_at": string,"flagged_because": string | null,"gps_coverage": number | null,"gps_km": number | null,"gps_km_thrown_out": number | null,"health_app_source": string | null,"local_date": string,"session_id": string,"steps": number | null
                   }
@@ -580,6 +796,14 @@ isOneToOne: true
                            },
 "add_route_points":
 { Args: { "points": Json,"session_id": string }; Returns: number
+                           },
+"athlete_city_for":
+{ Args: { "season": number,"target": string }; Returns: number
+                           },
+"athlete_standings":
+{ Args: { "max_rows"?: number,"scope"?: string,"season": number }; Returns: {
+              "avatar_path": string,"city": string,"display_name": string,"is_me": boolean,"points": number,"rank": number
+            }[]
                            },
 "attach_workout_evidence":
 { Args: { "evidence": Json,"session_id": string }; Returns: {
@@ -609,6 +833,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"can_see_squad_photo":
+{ Args: { "path": string }; Returns: boolean
+                           },
 "cancel_join_request":
 { Args: { "request_id": string }; Returns: undefined
                            },
@@ -649,6 +876,7 @@ isOneToOne: true
 { Args: { "at": string,"target_challenge": string,"target_user": string,"which_week": string }; Returns: {
               "accepted_workouts": number,
 "challenge_id": string,
+"distance_m": NonNullable<Json>,
 "evaluated_at": string | null,
 "home_timezone": string,
 "id": string,
@@ -656,7 +884,6 @@ isOneToOne: true
 "squad_id": string | null,
 "tier": string | null,
 "user_id": string,
-"distance_m": Json,
 "week_ends_at": string,
 "week_start": string,
 "week_starts_at": string
@@ -671,20 +898,22 @@ isOneToOne: true
 { Args: Record<PropertyKey, never>; Returns: Json
                            },
 "challenge_progress":
-{ Args: { "goals": Json,"in_squad": string,"since": string,"target_user": string,"target_week": string }; Returns: {
-              "accepted_workouts": number,"distance_m": Json
-            }
+{ Args: { "goals": Json,"in_squad": string,"since": string,"target_user": string,"target_week": string }; Returns: Record<string, unknown>
                            },
 "challenge_reconcile":
 { Args: { "on_date": string,"target_user": string,"target_week": string }; Returns: undefined
                            },
 "challenge_squad_status":
-{ Args: { "target_challenge": string,"target_squad": string,"target_week": string }; Returns: {
-              "qualified": number,"required": number,"roster": number
-            }
+{ Args: { "target_challenge": string,"target_squad": string,"target_week": string }; Returns: Record<string, unknown>
                            },
 "challenge_week_start":
 { Args: { "d": string }; Returns: string
+                           },
+"chat_my_squad":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"chat_rate_limit":
+{ Args: { "target_user": string }; Returns: undefined
                            },
 "city_label":
 { Args: { "target": number }; Returns: string
@@ -700,6 +929,9 @@ isOneToOne: true
                            },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"delete_squad_message":
+{ Args: { "target": string }; Returns: undefined
                            },
 "delete_strength_set":
 { Args: { "session_id": string,"set_id": string }; Returns: undefined
@@ -764,6 +996,12 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"is_current_avatar":
+{ Args: { "path": string }; Returns: boolean
+                           },
+"is_current_member":
+{ Args: { "target_squad": string,"target_user": string }; Returns: boolean
+                           },
 "is_squad_captain":
 { Args: { "target_squad": string }; Returns: boolean
                            },
@@ -774,6 +1012,7 @@ isOneToOne: true
 { Args: { "challenge": string,"week"?: string }; Returns: {
               "accepted_workouts": number,
 "challenge_id": string,
+"distance_m": NonNullable<Json>,
 "evaluated_at": string | null,
 "home_timezone": string,
 "id": string,
@@ -781,7 +1020,6 @@ isOneToOne: true
 "squad_id": string | null,
 "tier": string | null,
 "user_id": string,
-"distance_m": Json,
 "week_ends_at": string,
 "week_start": string,
 "week_starts_at": string
@@ -816,27 +1054,36 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
-"my_challenges":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "accepted_workouts": number,"challenge_id": string,"config": Json,"description": string,"join_blocked": string,"join_closes_at": string,"joined": boolean,"joined_next_week": boolean,"kind": string,"points": number,"scoring_on": boolean,"squad_qualified": number,"squad_required": number,"squad_roster": number,"tier": string,"title": string,"distance_m": Json,"week_ends_at": string,"week_start": string
-            }[]
-                           },
-"my_season_points":
-{ Args: { "season": number }; Returns: number
+"mark_squad_chat_read":
+{ Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "my_athlete_place":
 { Args: Record<PropertyKey, never>; Returns: {
               "city": string,"city_id": number,"country": string,"country_code": string
             }[]
                            },
+"my_challenges":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "accepted_workouts": number,"challenge_id": string,"config": Json,"description": string,"distance_m": Json,"join_blocked": string,"join_closes_at": string,"joined": boolean,"joined_next_week": boolean,"kind": string,"points": number,"scoring_on": boolean,"squad_qualified": number,"squad_required": number,"squad_roster": number,"tier": string,"title": string,"week_ends_at": string,"week_start": string
+            }[]
+                           },
+"my_current_squad":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
 "my_progress":
 { Args: { "season": number }; Returns: {
-              "all_time_workouts": number,"best_streak": number,"counted_workouts": number,"goal_streak": number,"season_points": number,"season_workouts": number,"weekly_goal": number | null,"weeks": Json
+              "all_time_workouts": number,"best_streak": number,"counted_workouts": number,"goal_streak": number,"season_points": number,"season_workouts": number,"weekly_goal": number,"weeks": Json
             }[]
+                           },
+"my_season_points":
+{ Args: { "season": number }; Returns: number
+                           },
+"my_squad_chat_unread":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "my_squad_home_city":
 { Args: Record<PropertyKey, never>; Returns: {
-              "city": string | null,"city_id": number | null,"next_city": string | null,"next_city_id": number | null,"next_from_season": number | null
+              "city": string,"city_id": number,"next_city": string,"next_city_id": number,"next_from_season": number
             }[]
                            },
 "my_standings_place":
@@ -873,6 +1120,11 @@ isOneToOne: true
               "city": string,"is_full": boolean,"member_count": number,"name": string,"squad_id": string
             }[]
                            },
+"profile_avatars":
+{ Args: { "ids": (string)[] }; Returns: {
+              "avatar_path": string,"user_id": string
+            }[]
+                           },
 "refresh_workout_metrics":
 { Args: { "target": string }; Returns: undefined
                            },
@@ -882,6 +1134,12 @@ isOneToOne: true
 "remove_squad_member":
 { Args: { "member_user": string }; Returns: undefined
                            },
+"report_profile_photo":
+{ Args: { "path": string,"reason"?: string }; Returns: undefined
+                           },
+"report_squad_message":
+{ Args: { "reason"?: string,"target": string }; Returns: undefined
+                           },
 "request_to_join":
 { Args: { "invite_code": string,"note"?: string }; Returns: string
                            },
@@ -890,6 +1148,9 @@ isOneToOne: true
                            },
 "require_user_uid":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"rescore_my_workout":
+{ Args: { "target": string }; Returns: undefined
                            },
 "resume_workout":
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
@@ -915,34 +1176,6 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
-"rescore_my_workout":
-{ Args: { "target": string }; Returns: undefined
-                           },
-"send_squad_message":
-{ Args: { "body": string }; Returns: {
-              "body": string | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"id": string,"kind": string,"squad_id": string,"user_id": string,"workout": Json | null,"workout_session_id": string | null
-            }
-                           },
-"share_workout_to_squad":
-{ Args: { "body"?: string,"target": string }; Returns: {
-              "body": string | null,"created_at": string,"deleted_at": string | null,"deleted_by": string | null,"id": string,"kind": string,"squad_id": string,"user_id": string,"workout": Json | null,"workout_session_id": string | null
-            }
-                           },
-"delete_squad_message":
-{ Args: { "target": string }; Returns: undefined
-                           },
-"toggle_squad_reaction":
-{ Args: { "reaction": string,"target": string }; Returns: boolean
-                           },
-"report_squad_message":
-{ Args: { "reason"?: string,"target": string }; Returns: undefined
-                           },
-"mark_squad_chat_read":
-{ Args: Record<PropertyKey, never>; Returns: undefined
-                           },
-"my_squad_chat_unread":
-{ Args: Record<PropertyKey, never>; Returns: number
-                           },
 "review_workout":
 { Args: { "decision": string,"reason": string,"reviewer": string,"target": string }; Returns: {
               "base": number,
@@ -987,40 +1220,110 @@ isOneToOne: true
               "country": string,"country_code": string,"id": number,"name": string,"population": number,"region": string
             }[]
                            },
+"season_now":
+{ Args: { "target_user": string }; Returns: number
+                           },
+"send_squad_message":
+{ Args: { "body": string }; Returns: {
+              "body": string | null,
+"created_at": string,
+"deleted_at": string | null,
+"deleted_by": string | null,
+"id": string,
+"kind": string,
+"photo_height": number | null,
+"photo_path": string | null,
+"photo_width": number | null,
+"squad_id": string,
+"user_id": string,
+"workout": Json | null,
+"workout_session_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "squad_messages"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"send_squad_photo":
+{ Args: { "body"?: string,"height": number,"path": string,"width": number }; Returns: {
+              "body": string | null,
+"created_at": string,
+"deleted_at": string | null,
+"deleted_by": string | null,
+"id": string,
+"kind": string,
+"photo_height": number | null,
+"photo_path": string | null,
+"photo_width": number | null,
+"squad_id": string,
+"user_id": string,
+"workout": Json | null,
+"workout_session_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "squad_messages"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "set_home_timezone":
 { Args: { "tz": string }; Returns: undefined
                            },
+"set_my_avatar":
+{ Args: { "path": string }; Returns: string
+                           },
 "set_scoring_active":
 { Args: { "starting": string,"target_version": string }; Returns: undefined
-                           },
-"squad_activity":
-{ Args: { "days"?: number,"max_rows"?: number }; Returns: {
-              "active_minutes": number,"activity": string,"display_name": string,"ended_at": string,"is_me": boolean,"local_date": string,"points": number,"session_id": string,"status": string,"user_id": string
-            }[]
-                           },
-"squad_join_request_details":
-{ Args: { "target_squad": string }; Returns: {
-              "city": string | null,"country": string | null,"display_name": string | null,"member_since": string,"note": string | null,"request_id": string,"requested_at": string,"season": number,"season_points": number,"season_workouts": number,"user_id": string
-            }[]
-                           },
-"squad_week_goals":
-{ Args: Record<PropertyKey, never>; Returns: {
-              "days_this_week": number,"display_name": string | null,"is_me": boolean,"user_id": string,"week_start": string,"weekly_goal": number | null
-            }[]
-                           },
-"athlete_standings":
-{ Args: { "max_rows"?: number,"scope"?: string,"season": number }; Returns: {
-              "city": string | null,"display_name": string | null,"is_me": boolean,"points": number,"rank": number | null
-            }[]
                            },
 "set_squad_home_city":
 { Args: { "new_city": number }; Returns: {
               "city": string,"from_season": number
             }[]
                            },
+"share_workout_to_squad":
+{ Args: { "body"?: string,"target": string }; Returns: {
+              "body": string | null,
+"created_at": string,
+"deleted_at": string | null,
+"deleted_by": string | null,
+"id": string,
+"kind": string,
+"photo_height": number | null,
+"photo_path": string | null,
+"photo_width": number | null,
+"squad_id": string,
+"user_id": string,
+"workout": Json | null,
+"workout_session_id": string | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "squad_messages"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
+"squad_activity":
+{ Args: { "days"?: number,"max_rows"?: number }; Returns: {
+              "active_minutes": number,"activity": string,"display_name": string,"ended_at": string,"is_me": boolean,"local_date": string,"points": number,"session_id": string,"status": string,"user_id": string
+            }[]
+                           },
+"squad_city_for":
+{ Args: { "season": number,"target": string }; Returns: number
+                           },
+"squad_join_request_details":
+{ Args: { "target_squad": string }; Returns: {
+              "city": string,"country": string,"display_name": string,"member_since": string,"note": string,"request_id": string,"requested_at": string,"season": number,"season_points": number,"season_workouts": number,"user_id": string
+            }[]
+                           },
 "squad_standings":
 { Args: { "max_rows"?: number,"scope"?: string,"season": number }; Returns: {
               "city": string,"country": string,"is_mine": boolean,"is_ranked": boolean,"members": number,"name": string,"points": number,"rank": number,"squad_id": string
+            }[]
+                           },
+"squad_week_goals":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "days_this_week": number,"display_name": string,"is_me": boolean,"user_id": string,"week_start": string,"weekly_goal": number
             }[]
                            },
 "start_workout":
@@ -1047,6 +1350,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"toggle_squad_reaction":
+{ Args: { "reaction": string,"target": string }; Returns: boolean
+                           },
 "transfer_captaincy":
 { Args: { "new_captain": string }; Returns: undefined
                            },

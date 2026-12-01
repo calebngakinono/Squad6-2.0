@@ -1,5 +1,6 @@
 import { SEP } from "@squad-six/shared";
 import type { ChallengeTier, ChallengeWeek, DistanceGoal, MyChallenge } from "@squad-six/shared";
+import { causeMessage } from "@/lib/errors";
 
 // Display helpers for the challenges screen. Pure, so they are unit-tested. Nothing here decides a tier
 // or a point: those come from the server (my_challenges). These only turn the server's numbers into words.
@@ -93,5 +94,5 @@ const JOIN_ERRORS: Record<string, string> = {
 
 export function joinErrorMessage(error: { message?: string } | null | undefined): string {
   const code = error?.message?.trim() ?? "";
-  return JOIN_ERRORS[code] ?? "Something went wrong. Check your connection and try again.";
+  return JOIN_ERRORS[code] ?? causeMessage(error);
 }

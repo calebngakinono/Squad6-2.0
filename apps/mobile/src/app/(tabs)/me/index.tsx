@@ -2,33 +2,41 @@ import { SEP, workoutOutcome } from "@squad-six/shared";
 import type { MyWorkout, Progress } from "@squad-six/shared";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
-import { useCountUp } from "@/components/count-up";
+import { ActivityIndicator, Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { EmptyState } from "@/components/empty-state";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { ShowMoreRow } from "@/components/show-more-row";
+import { needsToggle, previewRows } from "@/lib/preview";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
-import { MetricTile } from "@/components/metric-tile";
 import { SectionHeader } from "@/components/section-header";
-import { WeekBars } from "@/components/week-bars";
-import { initials } from "@/features/goals/view";
+import { Avatar } from "@/components/avatar";
+import { Icon } from "@/components/icon";
+import { PressScale } from "@/components/press-scale";
+import { choosePhoto, photoErrorMessage, removeMyAvatar, setMyAvatar } from "@/features/photos/api";
+import { rememberAvatar, useAvatarPaths } from "@/features/photos/avatars";
 import { loadMyWorkouts } from "@/features/history/api";
 import { loadMyProgress } from "@/features/progress/api";
+import { SeasonCard } from "@/features/progress/season-card";
 import { loadSettings } from "@/features/settings/api";
-import { formatPoints, seasonYears } from "@/features/standings/view";
+import { seasonYears } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
 import { activityLabel, dayLabel, outcomeWord } from "@/features/history/view";
 import { fetchScoringStart } from "@/features/workout/transport";
 import { formatDuration } from "@/features/workout/machine";
-import { layout, minTouch, radius, space, state } from "@/theme/tokens";
+import { minTouch, radius, space, state } from "@/theme/tokens";
+import { causeMessage, loadErrorMessage } from "@/lib/errors";
 
-// The Me tab, a profile: my avatar, name and city, my numbers (all-time workouts, season points, best
-// streak), the last 12 weeks as a chart, then my workouts newest first (tap one for its breakdown).
+// The Me tab, my history: profile picture (tap to change), name and city, my season as tiles (points, workouts, goal streak, next
+// milestone, the last 12 weeks), then my workouts newest first (tap one for its breakdown).
 // Settings is in the header.
+/** How many of my workouts Activities shows before "Show all". */
+const ACTIVITY_PREVIEW = 5;
+
 export default function MeScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
@@ -38,6 +46,8 @@ export default function MeScreen() {
   const [workouts, setWorkouts] = useState<MyWorkout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  // Activities shows the latest few; the rest is one tap away.
+  const [allWorkouts, setAllWorkouts] = useState(false);
   // When points started being awarded here; undefined until read (labels wait for it).
   const [scoringFrom, setScoringFrom] = useState<string | null | undefined>(undefined);
 
@@ -48,8 +58,8 @@ export default function MeScreen() {
       loadMyProgress(season).then(setProgress, () => {});
       setWorkouts(await loadMyWorkouts());
       setError(null);
-    } catch {
-      setError("Couldn't load your workouts. Check your connection, then try again.");
+    } catch (e) {
+      setError(loadErrorMessage("your workouts", e));
     }
   }, [userId, season]);
 
@@ -77,26 +87,8 @@ export default function MeScreen() {
       }
     >
       <Stack.Screen options={{ headerShown: true, title: "", headerRight: () => <SettingsButton /> }} />
-      <ProfileHeader name={profile?.name ?? ""} city={profile?.city ?? null} />
-      {progress && (
-        <View style={styles.stats}>
-          <ProfileStat value={progress.all_time_workouts.toLocaleString("en-US")} label="Workouts" />
-          <ProfileStat value={formatPoints(progress.season_points)} label={`${season} points`} />
-          <ProfileStat value={String(progress.best_streak)} label="Best streak" />
-        </View>
-      )}
-      {progress && (
-        <MetricTile
-          wide
-          icon="chart.bar.fill"
-          title="This week"
-          caption={progress.weekly_goal !== null ? `Goal: ${progress.weekly_goal} days a week` : "Days trained each week"}
-          value={String(progress.weeks[progress.weeks.length - 1]?.days ?? 0)}
-          unit={(progress.weeks[progress.weeks.length - 1]?.days ?? 0) === 1 ? "day" : "days"}
-        >
-          <WeekBars weeks={progress.weeks} goal={progress.weekly_goal} />
-        </MetricTile>
-      )}
+      <ProfileHeader userId={userId} name={profile?.name ?? ""} city={profile?.city ?? null} />
+      {progress && <SeasonCard progress={progress} season={season} />}
       {hasWorkouts && <SectionHeader title="Activities" />}
       {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
       {workouts === null && !error && <Loading label="Loading workouts" />}
@@ -109,7 +101,7 @@ export default function MeScreen() {
       )}
       {workouts && hasWorkouts && (
         <ListGroup>
-          {workouts.map((w) => (
+          {previewRows(workouts, ACTIVITY_PREVIEW, allWorkouts).map((w) => (
             <ListRow
               key={w.id}
               title={activityLabel(w.activity)}
@@ -133,6 +125,9 @@ export default function MeScreen() {
               onPress={() => router.push({ pathname: "/past-workout/[id]", params: { id: w.id } })}
             />
           ))}
+          {needsToggle(workouts, ACTIVITY_PREVIEW) ? (
+            <ShowMoreRow expanded={allWorkouts} total={workouts.length} noun="workouts" onToggle={() => setAllWorkouts((v) => !v)} />
+          ) : null}
         </ListGroup>
       )}
       {__DEV__ && (
@@ -140,7 +135,7 @@ export default function MeScreen() {
           <ListRow title="Device check" subtitle="Development builds only" onPress={() => router.push("/device-check")} />
         </ListGroup>
       )}
-      {workouts && workouts.length >= 100 && (
+      {workouts && workouts.length >= 100 && allWorkouts && (
         <T variant="small" tone="textMuted" align="center">
           Showing your latest 100 workouts.
         </T>
@@ -149,16 +144,48 @@ export default function MeScreen() {
   );
 }
 
-/** A big teal avatar with my initials, my name and my city (never more precise than the city). */
-function ProfileHeader({ name, city }: { name: string; city: string | null }) {
+/**
+ * My profile picture (or initials on teal) with a small camera badge: tap it to take, choose or remove a
+ * photo. Then my name and my city (never more precise than the city).
+ */
+function ProfileHeader({ userId, name, city }: { userId: string; name: string; city: string | null }) {
   const t = useTheme();
+  const path = useAvatarPaths([userId])[userId] ?? null;
+  const [busy, setBusy] = useState(false);
+
+  async function change() {
+    if (busy) return;
+    const picked = await choosePhoto({ title: "Profile photo", square: true, canRemove: !!path });
+    if (!picked) return;
+    setBusy(true);
+    try {
+      if (picked === "remove") {
+        await removeMyAvatar();
+        rememberAvatar(userId, null);
+      } else {
+        rememberAvatar(userId, await setMyAvatar(userId, picked));
+      }
+    } catch (e) {
+      Alert.alert("Couldn't update your photo", photoErrorMessage(e) ?? causeMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <View style={styles.profile}>
-      <View style={[styles.avatar, { backgroundColor: t.color.accent }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <T variant="title" tone="onAccent" maxFontSizeMultiplier={1.2}>
-          {initials(name || null)}
-        </T>
-      </View>
+      <PressScale
+        accessibilityRole="button"
+        accessibilityLabel={path ? "Your profile photo" : "Add a profile photo"}
+        accessibilityHint="Take, choose or remove a photo. Everyone signed in to Squad Six can see it."
+        accessibilityState={{ busy }}
+        onPress={() => void change()}
+      >
+        <Avatar name={name || null} path={path} size={76} tone="accent" />
+        <View style={[styles.badge, { backgroundColor: t.color.surfaceRaised, borderColor: t.color.background }]}>
+          {busy ? <ActivityIndicator size="small" color={t.color.accentText} /> : <Icon name="camera.fill" size={13} color={t.color.accentText} />}
+        </View>
+      </PressScale>
       <View style={styles.profileText}>
         <T variant="title" accessibilityRole="header" numberOfLines={2}>
           {name || "You"}
@@ -169,21 +196,6 @@ function ProfileHeader({ name, city }: { name: string; city: string | null }) {
           </T>
         ) : null}
       </View>
-    </View>
-  );
-}
-
-/** One number in the profile's stats row. Plain numbers count up. */
-function ProfileStat({ value, label }: { value: string; label: string }) {
-  const shown = useCountUp(value);
-  return (
-    <View style={styles.stat} accessible accessibilityLabel={`${label}, ${value}`}>
-      <T variant="metric" numeric numberOfLines={1} adjustsFontSizeToFit>
-        {shown}
-      </T>
-      <T variant="caption" tone="textMuted" numberOfLines={1}>
-        {label}
-      </T>
     </View>
   );
 }
@@ -206,9 +218,17 @@ function SettingsButton() {
 
 const styles = StyleSheet.create({
   profile: { flexDirection: "row", alignItems: "center", gap: space.md },
-  avatar: { width: 76, height: 76, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  badge: {
+    position: "absolute",
+    right: -2,
+    bottom: -2,
+    width: 28,
+    height: 28,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
   profileText: { flex: 1, gap: space.xxs },
-  stats: { flexDirection: "row", gap: layout.headingGap },
-  stat: { flex: 1, gap: space.xxs },
   headerButton: { minHeight: minTouch, justifyContent: "center" },
 });

@@ -1,3 +1,4 @@
+import { causeMessage } from "@/lib/errors";
 import { chatMessageSchema, chatReactionSchema, type ChatMessage, type ChatReaction, type Reaction } from "@squad-six/shared";
 import { supabase } from "@/lib/supabase";
 
@@ -5,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 // function, so nobody can post as someone else or put made-up points into a workout share.
 
 export const PAGE = 40;
-const COLUMNS = "id, squad_id, user_id, kind, body, workout, created_at, deleted_at";
+const COLUMNS = "id, squad_id, user_id, kind, body, workout, photo_path, photo_width, photo_height, created_at, deleted_at";
 
 const parse = (rows: unknown[] | null): ChatMessage[] =>
   (rows ?? []).flatMap((r) => {
@@ -83,5 +84,5 @@ const ERRORS: Record<string, string> = {
 
 export function chatErrorMessage(e: unknown): string {
   const code = (e as { message?: string } | null)?.message?.trim() ?? "";
-  return ERRORS[code] ?? "Couldn't reach Squad Six. Check your connection and try again.";
+  return ERRORS[code] ?? causeMessage(e);
 }
