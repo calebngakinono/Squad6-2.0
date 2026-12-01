@@ -7,6 +7,7 @@ import { planOf } from "@/features/strength/session";
 import { advance, skip, type GuidePlan, type Mark } from "@/features/guide/model";
 import { cancelCues, cueNow, scheduleCues } from "@/features/guide/cues";
 import { matchAndAttach } from "./evidence/attach";
+import { startImportDetection } from "./import/store";
 import { appleHealth, appleHealthAvailable, requestAppleHealth } from "./evidence/healthkit";
 import { activeSeconds, activityInfo, canApply, nextEventTime, stateOf, type Activity, type EventKind, type LocalEvent } from "./machine";
 import { drain, type Command, type SyncContext } from "./queue";
@@ -240,6 +241,8 @@ export async function connectAppleHealth() {
   if (!userId || !appleHealthAvailable()) return;
   if (!(await requestAppleHealth())) return;
   Storage.setItemSync(healthKey(), "on");
+  // From now on, workouts recorded by other apps are offered too (no need to start one here).
+  startImportDetection(userId);
   healthStatus = "idle";
   publish(false);
   await checkHealthEvidence();

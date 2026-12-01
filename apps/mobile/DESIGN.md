@@ -244,6 +244,16 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   With the phone locked, each step change is a local notification (title: the step; body: its length and what
   comes next). Time steps are scheduled ahead, distance steps fire from GPS updates; nothing shows while the app
   is open. If notifications are off, a Notice under the card offers Open Settings.
+- **Workouts from other apps** (2026-12-01): a "Workout detected" notification, and a "A workout to add" list on
+  Home under the week rings (title, "45 min · Ladder · 6:10 PM", chevron). The confirm screen
+  (`import-workout`): the workout on the board (activity in `title`, duration · distance · "310 kcal
+  (estimated)", day and times, "From Ladder on Apple Watch, via Apple Health"), then a raised row with a heart
+  (teal and filled when a watch recorded heart rate through it, with the average; plain when not, saying it
+  won't earn points), "Did you just complete this workout?", and Not mine · **Yes, add workout** in the footer.
+  After adding: the `CelebrationRing` and "+215 points", or "Added to your workouts" with why there are no
+  points, or "Already in Squad Six"; Done · See workout. Settings → Notifications: workouts from other apps
+  (ask / add automatically, or Connect Apple Health), quiet hours as radio choices, and a Notice with Turn on
+  when iOS notifications are off.
 - **Start a workout:** a tile per activity, each captioned with what lets it earn points ("GPS records your
   distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
   never a surprise; below the tiles, a Connect Apple Health card while it is off.

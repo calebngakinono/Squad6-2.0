@@ -226,6 +226,13 @@ export default function SettingsScreen() {
           </View>
 
           <View style={styles.section}>
+            <SectionHeader title="Notifications" subtitle="Workouts from other apps, and quiet hours." />
+            <ListGroup>
+              <ListRow title="Notifications" chevron onPress={() => router.push("/notification-settings")} />
+            </ListGroup>
+          </View>
+
+          <View style={styles.section}>
             <SectionHeader title="Social" subtitle="Hiding from the People rankings also hides your squad and points on your Social profile." />
             <ListGroup>
               <ListRow title="Blocked people" chevron onPress={() => router.push("/blocked-people")} />

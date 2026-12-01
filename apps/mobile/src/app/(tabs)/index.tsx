@@ -28,6 +28,8 @@ import { loadMyWorkouts } from "@/features/history/api";
 import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { canPlan } from "@/features/guide/templates";
+import { DetectedWorkouts } from "@/features/workout/import/detected-card";
+import { syncImports, usePendingImports } from "@/features/workout/import/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { SquadPanel } from "@/features/squads/squad-panel";
 import { PressScale } from "@/components/press-scale";
@@ -56,6 +58,8 @@ export default function HomeScreen() {
   // The activity of my most recent workout, for the one-tap "again" button.
   const [lastActivity, setLastActivity] = useState<Activity | null>(null);
   const { workout } = useWorkout();
+  // Workouts other apps saved to Apple Health, waiting to be added.
+  const detected = usePendingImports(userId);
   const myAvatar = useAvatarPaths([userId])[userId] ?? null;
   const workoutState = workout ? stateOf(workout.events) : null;
 
@@ -97,6 +101,7 @@ export default function HomeScreen() {
       load();
       // Brings back a workout that was running when the app was closed (saved on the phone or open on the server).
       hydrateWorkout(userId);
+      void syncImports(userId);
     }, [load, userId]),
   );
 
@@ -179,6 +184,9 @@ export default function HomeScreen() {
         />
       </Enter>
       {home === null && !loadError && <Loading label="Loading your squad" />}
+
+      {/* Waiting on you, like a join request: a workout from another app to add or dismiss. */}
+      <DetectedWorkouts list={detected} />
 
       {/* Needs the captain's decision, so it comes before anything to browse. */}
       {squad && <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="requests" actions={squadActions} />}
