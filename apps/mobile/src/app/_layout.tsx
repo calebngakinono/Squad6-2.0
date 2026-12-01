@@ -1,9 +1,11 @@
 // Per-weight imports, so only these five font files are bundled (each package index pulls in all 18).
-import { Inter_800ExtraBold } from "@expo-google-fonts/inter/800ExtraBold";
-import { Inter_400Regular } from "@expo-google-fonts/inter/400Regular";
-import { Inter_500Medium } from "@expo-google-fonts/inter/500Medium";
-import { Inter_600SemiBold } from "@expo-google-fonts/inter/600SemiBold";
-import { Inter_700Bold } from "@expo-google-fonts/inter/700Bold";
+import { BarlowCondensed_600SemiBold } from "@expo-google-fonts/barlow-condensed/600SemiBold";
+import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
+import { BarlowCondensed_800ExtraBold } from "@expo-google-fonts/barlow-condensed/800ExtraBold";
+import { Figtree_400Regular } from "@expo-google-fonts/figtree/400Regular";
+import { Figtree_500Medium } from "@expo-google-fonts/figtree/500Medium";
+import { Figtree_600SemiBold } from "@expo-google-fonts/figtree/600SemiBold";
+import { Figtree_700Bold } from "@expo-google-fonts/figtree/700Bold";
 import { useFonts } from "expo-font";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -123,18 +125,20 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
 }
 
 export default function RootLayout() {
-  // The brand font loads at runtime (no native rebuild). If it fails, the app uses the system font.
+  // The brand fonts load at runtime (no native rebuild). If they fail, the app uses the system font.
   const [fontsLoaded, fontError] = useFonts({
-    [fontFaces.display["800"]]: Inter_800ExtraBold,
-    [fontFaces.text["400"]]: Inter_400Regular,
-    [fontFaces.text["500"]]: Inter_500Medium,
-    [fontFaces.text["600"]]: Inter_600SemiBold,
-    [fontFaces.text["700"]]: Inter_700Bold,
+    [fontFaces.display["600"]]: BarlowCondensed_600SemiBold,
+    [fontFaces.display["700"]]: BarlowCondensed_700Bold,
+    [fontFaces.display["800"]]: BarlowCondensed_800ExtraBold,
+    [fontFaces.text["400"]]: Figtree_400Regular,
+    [fontFaces.text["500"]]: Figtree_500Medium,
+    [fontFaces.text["600"]]: Figtree_600SemiBold,
+    [fontFaces.text["700"]]: Figtree_700Bold,
   });
   useEffect(() => {
     if (fontError) console.warn("Brand font failed to load; using the system font.", fontError);
   }, [fontError]);
-  // Settings > Appearance (System, Light or Dark), saved on this phone.
+  // Settings > Appearance (Dark by default, Light or System), saved on this phone.
   const [appearanceSettled, setAppearanceSettled] = useState(false);
   useEffect(() => {
     restoreAppearance().finally(() => setAppearanceSettled(true));

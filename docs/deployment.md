@@ -282,6 +282,11 @@ production. To use it after a promotion:
    becomes captain of "Demo · Summit Crew" with 8 weeks of training, a goal streak, a high place in Saint George,
    unread chat and someone waiting to join. Today is left open, so finishing a workout live paints today's mark.
 
+   **Demo photos** (version 3: profile pictures of 9 demo athletes, photos on their Social posts; CC0 stock in
+   `supabase/demo/media`): upload them to staging once, the same way as the exercise videos:
+   `SUPABASE_URL=https://<staging>.supabase.co SUPABASE_SECRET_KEY=<staging secret key> node scripts/demo-media/upload.mjs`
+   (it refuses the production project). Until then demo avatars show initials and photo posts an empty frame.
+
    **Remove it all**: `supabase/demo/staging-demo-remove.sql` deletes the demo athletes, the "Demo · ..." squads and
    their chat, the seed's workouts and the points awarded for them. The presenter account is kept (out of the
    squad, its demo workouts and points removed). It refuses to run outside staging or local.

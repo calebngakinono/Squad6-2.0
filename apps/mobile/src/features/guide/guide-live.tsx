@@ -106,7 +106,7 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
       </Card>
       {cues === false && !pos.complete && (
         <Notice
-          message="Turn on notifications for Squad Six to feel each step change with your phone locked."
+          message="Turn on notifications to feel each step with your phone locked."
           action={{ label: "Open Settings", onPress: () => void Linking.openSettings() }}
         />
       )}

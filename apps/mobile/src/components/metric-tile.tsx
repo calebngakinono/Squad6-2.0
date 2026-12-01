@@ -103,5 +103,5 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
   title: { flexShrink: 1 },
   figure: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
-  number: { fontSize: 34, lineHeight: 40, flexShrink: 1 },
+  number: { fontSize: 30, lineHeight: 34, flexShrink: 1 },
 });

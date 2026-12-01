@@ -85,7 +85,7 @@ export default function PastWorkoutScreen() {
             {dayLabel(loaded.workout.local_date, new Date())}
           </T>
           {imported && (
-            <T tone="textMuted">{`Imported from ${recordedBy} through Apple Health. You added it; Squad Six didn't record it live.`}</T>
+            <T tone="textMuted">{`Imported from ${recordedBy} via Apple Health.`}</T>
           )}
 
           {result.outcome && (

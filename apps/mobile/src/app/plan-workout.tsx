@@ -81,7 +81,6 @@ export default function PlanWorkoutScreen() {
         <T variant="title" accessibilityRole="header">
           {QUESTION[activity] ?? "What are we doing today?"}
         </T>
-        <T tone="textMuted">Pick a session to follow and change anything you like. The timer starts when you do.</T>
       </View>
 
       {(last || saved.length > 0) && (

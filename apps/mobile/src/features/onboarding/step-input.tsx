@@ -215,5 +215,5 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
     borderWidth: borderWidth.thin,
   },
-  big: { fontSize: 88, lineHeight: 96, letterSpacing: -3 },
+  big: { fontSize: 88, lineHeight: 92, letterSpacing: -0.5 },
 });

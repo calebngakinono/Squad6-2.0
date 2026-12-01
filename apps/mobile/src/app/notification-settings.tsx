@@ -69,10 +69,10 @@ export default function NotificationSettingsScreen() {
       {error && <Notice message={error} tone="warning" />}
 
       <View style={styles.section}>
-        <SectionHeader title="Workouts from other apps" subtitle="Train with Ladder, Apple Fitness or your watch: Squad Six finds the workout in Apple Health." />
+        <SectionHeader title="Workouts from other apps" subtitle="From Ladder, Apple Fitness or your watch." />
         {!healthOn ? (
           <View style={styles.block}>
-            <T tone="textMuted">Connect Apple Health so Squad Six can find workouts other apps save there. It only reads workouts and heart rate.</T>
+            <T tone="textMuted">Connect Apple Health to find workouts your other apps save. Read only.</T>
             <Button
               label="Connect Apple Health"
               variant="secondary"
@@ -87,13 +87,13 @@ export default function NotificationSettingsScreen() {
           <>
             <Toggle
               label="Ask me about new workouts"
-              detail="A notification and a card on Home: “Did you just complete this workout?”"
+              detail="We ask before adding them."
               value={prefs.workout_detection}
               onChange={(v) => change({ workout_detection: v })}
             />
             <Toggle
               label="Add them automatically"
-              detail="Skip the question. They're checked the same way: points need heart rate from a watch."
+              detail="Skip the question. Same checks."
               value={prefs.auto_import}
               onChange={(v) => change({ auto_import: v })}
             />
@@ -102,17 +102,17 @@ export default function NotificationSettingsScreen() {
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="From Squad Six" subtitle="Only what's worth a buzz. Each kind is capped so it never floods you." />
-        <Toggle label="Workout verified" detail="When a workout is scored, with its points." value={prefs.scoring} onChange={(v) => change({ scoring: v })} />
-        <Toggle label="Squad messages" detail="New messages in your squad's chat, grouped (at most one every 10 minutes)." value={prefs.squad_messages} onChange={(v) => change({ squad_messages: v })} />
-        <Toggle label="Squad activity" detail="When a teammate's workout counts (up to 4 a day)." value={prefs.squad_activity} onChange={(v) => change({ squad_activity: v })} />
-        <Toggle label="Challenges" detail="When you reach a challenge tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
-        <Toggle label="Weekly goal" detail="Late in the week, when one more workout reaches your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />
-        <Toggle label="Reminders" detail="A nudge at 5 PM after three days without a workout. Off unless you want it." value={prefs.reminders} onChange={(v) => change({ reminders: v })} />
+        <SectionHeader title="From Squad Six"  />
+        <Toggle label="Workout verified" detail="With the points it earned." value={prefs.scoring} onChange={(v) => change({ scoring: v })} />
+        <Toggle label="Squad messages" detail="Grouped, at most every 10 minutes." value={prefs.squad_messages} onChange={(v) => change({ squad_messages: v })} />
+        <Toggle label="Squad activity" detail="When a teammate's workout counts." value={prefs.squad_activity} onChange={(v) => change({ squad_activity: v })} />
+        <Toggle label="Challenges" detail="When you reach a tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
+        <Toggle label="Weekly goal" detail="When one more workout hits your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />
+        <Toggle label="Reminders" detail="After three quiet days." value={prefs.reminders} onChange={(v) => change({ reminders: v })} />
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Quiet hours" subtitle="No notifications in this window. Anything new waits in the app." />
+        <SectionHeader title="Quiet hours"  />
         {QUIET.map((q) => (
           <Choice
             key={q.label}
