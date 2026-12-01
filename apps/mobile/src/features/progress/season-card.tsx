@@ -4,7 +4,7 @@ import { View } from "react-native";
 import { MetricTile, TileGrid } from "@/components/metric-tile";
 import { SectionHeader } from "@/components/section-header";
 import { WeekBars } from "@/components/week-bars";
-import { formatPoints } from "@/features/standings/view";
+import { compactNumber, formatPoints } from "@/features/standings/view";
 import { layout } from "@/theme/tokens";
 
 type Props = { progress: Progress; season: number };
@@ -20,7 +20,7 @@ export function SeasonCard({ progress: p, season }: Props) {
     <View style={{ gap: layout.headingGap }}>
       <SectionHeader title={`Your ${season} season`} />
       <TileGrid>
-        <MetricTile icon="star.fill" title="Points" caption="This season" value={formatPoints(p.season_points)} source="Squad Six scoring" onPress={() => router.navigate("/standings")} accessibilityHint="Opens the standings" />
+        <MetricTile icon="star.fill" title="Points" caption="This season" value={compactNumber(p.season_points)} spokenValue={formatPoints(p.season_points)} source="Squad Six scoring" onPress={() => router.navigate("/standings")} accessibilityHint="Opens the standings" />
         <MetricTile icon="figure.run" title="Workouts" caption="This season" value={String(p.season_workouts)} source="Verified or not" />
         {p.weekly_goal !== null ? (
           <MetricTile icon="flame.fill" title="Goal streak" caption="Weeks in a row" value={String(p.goal_streak)} unit={weeksWord(p.goal_streak)} source={`Best: ${p.best_streak} ${weeksWord(p.best_streak)}`} />

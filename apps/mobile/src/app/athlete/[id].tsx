@@ -14,7 +14,7 @@ import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { loadErrorMessage } from "@/lib/errors";
 import { reportProfilePhoto } from "@/features/photos/api";
-import { formatPoints } from "@/features/standings/view";
+import { compactNumber, formatPoints } from "@/features/standings/view";
 import { blockUser, loadProfile, socialErrorMessage, unblockUser } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
@@ -135,10 +135,10 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
       ) : null}
       <StatRow
         items={[
-          { label: profile.posts === 1 ? "Post" : "Posts", value: String(profile.posts) },
-          { label: profile.followers === 1 ? "Follower" : "Followers", value: String(profile.followers), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "followers", name } }) },
-          { label: "Following", value: String(profile.following), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "following", name } }) },
-          ...(profile.season_points != null ? [{ label: "Season pts", value: formatPoints(profile.season_points) }] : []),
+          { label: profile.posts === 1 ? "Post" : "Posts", value: compactNumber(profile.posts) },
+          { label: profile.followers === 1 ? "Follower" : "Followers", value: compactNumber(profile.followers), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "followers", name } }) },
+          { label: "Following", value: compactNumber(profile.following), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "following", name } }) },
+          ...(profile.season_points != null ? [{ label: "Season pts", value: compactNumber(profile.season_points), spoken: formatPoints(profile.season_points) }] : []),
         ]}
       />
       {profile.is_me ? (
