@@ -101,7 +101,7 @@ export default function SettingsScreen() {
             void (async () => {
               setSaving("delete");
               try {
-                await settingsApi.deleteAccount();
+                await settingsApi.deleteAccount(userId);
               } catch (e) {
                 setSaving(null);
                 Alert.alert("Couldn't delete your account", settingsErrorMessage(e));

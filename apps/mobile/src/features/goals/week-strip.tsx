@@ -1,5 +1,6 @@
 import type { WeekGoalRow } from "@squad-six/shared";
 import { StyleSheet, View } from "react-native";
+import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { Notice } from "@/components/notice";
 import { PressScale } from "@/components/press-scale";
@@ -7,6 +8,7 @@ import { Ring } from "@/components/ring";
 import { T } from "@/components/screen-text";
 import { elevationStyle, useTheme } from "@/theme/theme";
 import { layout, motion, radius, space } from "@/theme/tokens";
+import { useAvatarPaths } from "@/features/photos/avatars";
 import { goalLabel, ringShare, weekSeats, type Seat } from "./view";
 
 export { ringShare };
@@ -33,6 +35,7 @@ type Props = {
 // earns or costs points, and nobody's ring is ever coloured as a warning.
 export function WeekStrip({ rows, inSquad, error, onRetry, onPress, onMine, onSetGoal, freshDay = false }: Props) {
   const t = useTheme();
+  const avatars = useAvatarPaths((rows ?? []).map((r) => r.user_id));
   if (error) return <Notice message={error} action={{ label: "Try again", onPress: onRetry }} />;
 
   const seats = rows ? weekSeats(rows, inSquad) : null;
@@ -109,7 +112,7 @@ export function WeekStrip({ rows, inSquad, error, onRetry, onPress, onMine, onSe
         >
           <View style={[styles.squad, { borderTopColor: t.color.boardTrack }]}>
             {others.map((s, i) => (
-              <SeatRing key={s.key} seat={s} order={i} />
+              <SeatRing key={s.key} seat={s} order={i} avatarPath={s.kind === "member" ? (avatars[s.key] ?? null) : null} />
             ))}
           </View>
           {squadLine ? (
@@ -123,7 +126,7 @@ export function WeekStrip({ rows, inSquad, error, onRetry, onPress, onMine, onSe
   );
 }
 
-function SeatRing({ seat, order }: { seat: Seat; order: number }) {
+function SeatRing({ seat, order, avatarPath }: { seat: Seat; order: number; avatarPath: string | null }) {
   const t = useTheme();
   if (seat.kind === "open") {
     return (
@@ -149,10 +152,14 @@ function SeatRing({ seat, order }: { seat: Seat; order: number }) {
         track={t.color.boardTrack}
         delay={motion.duration.slow + order * motion.stagger}
       >
-        {/* The circle is fixed, so initials stop growing at 1.3x text size instead of spilling out. */}
-        <T variant="caption" tone="onBoard" maxFontSizeMultiplier={1.3}>
-          {seat.initials}
-        </T>
+        {/* Their picture, or initials (which stop growing at 1.3x text size instead of spilling out). */}
+        {avatarPath ? (
+          <Avatar name={seat.name} letters={seat.initials} path={avatarPath} size={SEAT - 14} />
+        ) : (
+          <T variant="caption" tone="onBoard" maxFontSizeMultiplier={1.3}>
+            {seat.initials}
+          </T>
+        )}
       </Ring>
       <T variant="caption" tone="onBoardMuted" numberOfLines={1}>
         {seat.name}

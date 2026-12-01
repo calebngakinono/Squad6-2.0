@@ -2,7 +2,18 @@ import { describe, expect, it } from "vitest";
 import { chatMessageSchema, groupReactions, mergeMessages, type ChatMessage } from "./chat";
 
 const msg = (id: string, at: string, over: Partial<ChatMessage> = {}): ChatMessage => ({
-  id, squad_id: "s", user_id: "u1", kind: "text", body: "hi", workout: null, created_at: at, deleted_at: null, ...over,
+  id, squad_id: "s", user_id: "u1", kind: "text", body: "hi", workout: null,
+  photo_path: null, photo_width: null, photo_height: null, created_at: at, deleted_at: null, ...over,
+});
+
+describe("chatMessageSchema", () => {
+  it("reads a photo message with its caption and size", () => {
+    const parsed = chatMessageSchema.parse({
+      id: "m", squad_id: "s", user_id: "u1", kind: "photo", body: "After the run", workout: null,
+      photo_path: "u1/s/x.jpg", photo_width: 1200, photo_height: 900, created_at: "2026-12-01T10:00:00Z", deleted_at: null,
+    });
+    expect(parsed).toMatchObject({ kind: "photo", photo_path: "u1/s/x.jpg", photo_width: 1200, photo_height: 900 });
+  });
 });
 
 describe("groupReactions", () => {

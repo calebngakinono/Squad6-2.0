@@ -49,8 +49,8 @@ reset role;
 select is(
   (select string_agg(parameter_name, ',' order by ordinal_position) from information_schema.parameters
    where specific_schema = 'public' and specific_name like 'athlete\_standings\_%' and parameter_mode = 'OUT'),
-  'rank,display_name,city,points,is_me',
-  'others see a name, a city and points: no user ids');
+  'rank,display_name,city,points,is_me,avatar_path',
+  'others see a name, a city, points and a profile picture: no user ids');
 
 select * from finish();
 rollback;

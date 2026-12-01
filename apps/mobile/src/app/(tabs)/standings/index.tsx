@@ -2,6 +2,7 @@ import type { AthleteStanding, SquadStanding, StandingsPlace, StandingsScope } f
 import { Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
+import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
 import { EmptyState } from "@/components/empty-state";
 import { ListGroup } from "@/components/list-group";
@@ -24,7 +25,7 @@ import {
 import { Podium } from "@/features/standings/podium";
 import { formatPoints, seasonYears, squadSubtitle } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
-import { layout } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
 
 type Board = "squads" | "people";
@@ -222,6 +223,7 @@ export default function StandingsScreen() {
             points: formatPoints(x.points),
             mine: x.is_me,
             subtitle: x.city ?? undefined,
+            avatarPath: x.avatar_path,
           }))}
         />
       )}
@@ -290,9 +292,12 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
       highlighted={person.is_me}
       accessibilityLabel={`${person.rank === null ? "Not ranked yet" : `Rank ${rank}`}, ${name}${person.city ? `, ${person.city}` : ""}, ${value} points`}
       leading={
-        <T variant="label" tone={person.is_me ? "accent" : "textMuted"} numeric align="right">
-          {rank}
-        </T>
+        <View style={styles.personLead}>
+          <T variant="label" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+            {rank}
+          </T>
+          <Avatar name={name} path={person.avatar_path} size={32} tone={person.is_me ? "accent" : "raised"} reportable={!person.is_me} />
+        </View>
       }
     />
   );
@@ -301,4 +306,6 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
 const styles = StyleSheet.create({
   controls: { gap: layout.headingGap },
   section: { gap: layout.headingGap },
+  personLead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  rank: { minWidth: 22 },
 });

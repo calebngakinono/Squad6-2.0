@@ -27,9 +27,13 @@ export const chatMessageSchema = z.object({
   id: z.string(),
   squad_id: z.string(),
   user_id: z.string(),
-  kind: z.enum(["text", "workout"]),
+  kind: z.enum(["text", "workout", "photo"]),
   body: z.string().nullable(),
   workout: workoutShareSchema.nullable().catch(null),
+  /** A photo (squad-photos bucket) and its size in pixels; null once deleted. */
+  photo_path: z.string().nullable().catch(null),
+  photo_width: z.number().int().nullable().catch(null),
+  photo_height: z.number().int().nullable().catch(null),
   created_at: z.string(),
   deleted_at: z.string().nullable(),
 });

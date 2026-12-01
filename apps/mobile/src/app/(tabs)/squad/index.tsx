@@ -5,6 +5,7 @@ import { useCallback, useState } from "react";
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
+import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -20,12 +21,13 @@ import { SectionHeader } from "@/components/section-header";
 import { loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
 import { loadWeekGoals } from "@/features/goals/api";
-import { goalLabel, initials } from "@/features/goals/view";
+import { goalLabel } from "@/features/goals/view";
 import { ringShare } from "@/features/goals/week-strip";
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { inviteFirst, SquadPanel } from "@/features/squads/squad-panel";
 import { useUnread } from "@/features/chat/unread";
+import { useAvatarPaths } from "@/features/photos/avatars";
 import { useSession } from "@/lib/session";
 import { elevationStyle, useTheme } from "@/theme/theme";
 import { layout, motion, radius, space } from "@/theme/tokens";
@@ -48,6 +50,7 @@ export default function SquadScreen() {
   // The feed shows the latest few; the rest of the two weeks is one tap away.
   const [allWorkouts, setAllWorkouts] = useState(false);
   const unread = useUnread();
+  const avatars = useAvatarPaths([...(goals ?? []).map((g) => g.user_id), ...(rows ?? []).map((r) => r.user_id)]);
 
   const load = useCallback(async () => {
     try {
@@ -134,7 +137,7 @@ export default function SquadScreen() {
           {/* One card per member, side by side like a row of profiles: swipe for the rest. */}
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel} style={styles.bleed}>
             {week.map((m, i) => (
-              <MemberCard key={m.user_id} row={m} order={i} />
+              <MemberCard key={m.user_id} row={m} order={i} avatarPath={avatars[m.user_id] ?? null} />
             ))}
           </ScrollView>
         </View>
@@ -158,6 +161,7 @@ export default function SquadScreen() {
                   minutes={r.active_minutes}
                   outcome={outcomeLabel(r.status, r.points)}
                   earned={r.status === "accepted"}
+                  avatarPath={avatars[r.user_id] ?? null}
                 />
               ))}
               {needsToggle(rows, FEED_PREVIEW) ? (
@@ -214,7 +218,7 @@ function ChatCard({ unread }: { unread: number }) {
 }
 
 /** One member's week: their ring with initials, name and days. */
-function MemberCard({ row: m, order }: { row: WeekGoalRow; order: number }) {
+function MemberCard({ row: m, order, avatarPath }: { row: WeekGoalRow; order: number; avatarPath: string | null }) {
   const t = useTheme();
   const name = m.is_me ? "You" : (m.display_name ?? "Teammate");
   const reached = m.weekly_goal !== null && m.days_this_week >= m.weekly_goal;
@@ -233,9 +237,7 @@ function MemberCard({ row: m, order }: { row: WeekGoalRow; order: number }) {
         track={t.color.track}
         delay={motion.duration.base + order * motion.stagger}
       >
-        <T variant="label" maxFontSizeMultiplier={1.3}>
-          {initials(m.display_name)}
-        </T>
+        <Avatar name={m.display_name} path={avatarPath} size={52} tone={m.is_me ? "accent" : "raised"} reportable={!m.is_me} />
       </Ring>
       <T variant="label" numberOfLines={1} align="center">
         {name}
@@ -260,10 +262,10 @@ function FeedRow(p: {
   minutes: number;
   outcome: string;
   earned: boolean;
+  avatarPath: string | null;
   inset?: boolean;
   divider?: boolean;
 }) {
-  const t = useTheme();
   return (
     <ListRow
       inset={p.inset}
@@ -273,13 +275,7 @@ function FeedRow(p: {
       value={p.outcome}
       figure={p.earned}
       accessibilityLabel={`${p.name}, ${p.activity}, ${p.when}, ${p.minutes} minutes, ${p.outcome}`}
-      leading={
-        <View style={[styles.avatar, { backgroundColor: p.mine ? t.color.accent : t.color.surfaceRaised }]}>
-          <T variant="caption" tone={p.mine ? "onAccent" : "text"} maxFontSizeMultiplier={1.3}>
-            {initials(p.nameForInitials)}
-          </T>
-        </View>
-      }
+      leading={<Avatar name={p.nameForInitials} path={p.avatarPath} size={36} tone={p.mine ? "accent" : "raised"} reportable={!p.mine} />}
     />
   );
 }
