@@ -24,6 +24,8 @@ export const myWorkoutSchema = z.object({
   ended_at: z.string().nullable(),
   active_seconds: z.number().int().nullable(),
   local_date: z.string(),
+  /** live: recorded in Squad Six. imported: from another app via Apple Health. */
+  origin: z.enum(["live", "imported"]).catch("live").default("live"),
   workout_scores: z
     .object({
       status: z.string(),

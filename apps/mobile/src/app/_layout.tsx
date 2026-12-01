@@ -16,6 +16,9 @@ import { fontFaces } from "@/theme/tokens";
 import { OnboardingStatusProvider, useOnboardingStatus } from "@/features/onboarding/status";
 import { restoreAppearance } from "@/features/settings/appearance";
 import { SessionProvider, useSession } from "@/lib/session";
+import { useNotificationRouting } from "@/features/notifications/routing";
+import { loadPrefs } from "@/features/notifications/prefs";
+import { startImportDetection, stopImportDetection } from "@/features/workout/import/store";
 // Register the background location tasks at startup (required by expo-task-manager).
 import "@/features/workout/tracking/device";
 import "@/spike/location-task";
@@ -28,6 +31,20 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
   const t = useTheme();
   const stackOptions = useStackOptions();
   const signedIn = !!session;
+  const userId = session?.user.id ?? null;
+
+  // Workouts from other apps in Apple Health: watched from launch (also when iOS wakes the app in the
+  // background for a new one), so they can be offered without opening a workout first.
+  useEffect(() => {
+    if (!userId) {
+      stopImportDetection();
+      return;
+    }
+    void loadPrefs(userId).catch(() => {});
+    startImportDetection(userId);
+  }, [userId]);
+  // A tapped notification opens what it's about.
+  useNotificationRouting(signedIn);
   // While signed in, wait for the onboarding check so the wrong screen never flashes.
   // Also wait for the font (loaded or failed) so text never re-flows after the splash hides.
   // And for the saved Appearance setting, so the wrong light/dark look never flashes.
@@ -76,6 +93,8 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
         <Stack.Screen name="follow-list" />
         <Stack.Screen name="media-viewer" options={{ presentation: "fullScreenModal" }} />
         <Stack.Screen name="blocked-people" />
+        <Stack.Screen name="import-workout" />
+        <Stack.Screen name="notification-settings" />
         <Stack.Screen name="chat" />
         <Stack.Screen name="past-workout/[id]" />
         <Stack.Protected guard={__DEV__}>
