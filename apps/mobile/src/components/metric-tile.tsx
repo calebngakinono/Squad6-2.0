@@ -17,6 +17,8 @@ type Props = {
   caption?: string;
   /** The number, already formatted ("1,280"). Plain numbers count up. */
   value: string;
+  /** What VoiceOver reads for the number when `value` is shortened ("12.5K" → "12,480"). */
+  spokenValue?: string;
   unit?: string;
   /** Where the number came from (required for fitness numbers by the data-integrity rules). */
   source?: string;
@@ -30,10 +32,11 @@ type Props = {
 
 // A rounded metric tile, two to a row: a teal title, its period, a big ExtraBold number and where it
 // came from. Lay tiles out in a row with `TileGrid`.
-export function MetricTile({ title, icon, caption, value, unit, source, children, wide = false, onPress, accessibilityHint }: Props) {
+export function MetricTile({ title, icon, caption, value, spokenValue, unit, source, children, wide = false, onPress, accessibilityHint }: Props) {
   const t = useTheme();
   const shown = useCountUp(value);
-  const spoken = [title, caption, unit ? `${value} ${unit}` : value, source].filter(Boolean).join(", ");
+  const said = spokenValue ?? value;
+  const spoken = [title, caption, unit ? `${said} ${unit}` : said, source].filter(Boolean).join(", ");
   return (
     <PressScale
       accessible
@@ -100,5 +103,5 @@ const styles = StyleSheet.create({
   titleRow: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
   title: { flexShrink: 1 },
   figure: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
-  number: { fontSize: 34, lineHeight: 40, flexShrink: 1 },
+  number: { fontSize: 30, lineHeight: 34, flexShrink: 1 },
 });

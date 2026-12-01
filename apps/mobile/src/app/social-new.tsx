@@ -96,7 +96,7 @@ export default function NewPostScreen() {
             {[params.minutes ? `${params.minutes} min` : null, Number(params.points) > 0 ? `${params.points} points` : null].filter(Boolean).join(" · ")}
           </T>
           <T variant="caption" tone="onBoardMuted">
-            Shared as recorded: activity, minutes and points. Never your route, heart rate or location.
+            Never your route, heart rate or location.
           </T>
         </View>
       )}
@@ -148,8 +148,8 @@ export default function NewPostScreen() {
       )}
       <T variant="caption" tone="textMuted">
         {visibility === "squad"
-          ? "Only your squad's current members will see this, in Social. It won't appear in squad chat."
-          : "Everyone on Squad Six can see this. Photos and videos are cleaned of location details first."}
+          ? "Only your squad sees this."
+          : "Everyone can see this. Location is removed from photos and videos."}
       </T>
       {error && <Notice message={error} tone="warning" />}
     </Screen>

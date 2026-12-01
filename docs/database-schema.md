@@ -147,3 +147,28 @@ costs no points.
 5. Functions use `set search_path = ''`; `security definer` only when needed, and they check `auth.uid()`.
 6. Money is integer cents, times are `timestamptz`, durations are seconds, ids are `uuid`.
 7. After schema changes, run `pnpm db:types` and commit the generated types.
+
+### Imported workouts and notification preferences (2026-12-01)
+
+- `workout_sessions.origin`: `live` (recorded in Squad Six) or `imported` (an Apple Health workout from another
+  app the athlete confirmed). `import_health_workout(evidence, activity)` creates an imported workout with its
+  evidence (or returns the existing one: `already_recorded`); `health_records_removed(record_ids)` withdraws
+  imports whose record was deleted in Apple Health and reverses their points. `workout_scoring_facts` wraps the
+  original evaluator (`workout_scoring_facts_base`): imported workouts need heart rate or GPS to keep any
+  evidence category.
+- `notification_preferences` (RLS: the owner reads, inserts and updates their row; pgTAP in
+  `imported_workouts.test.sql`): workout detection, auto-import, scoring, weekly goal, squad activity, squad
+  messages, challenges, reminders, and quiet hours. No row means the defaults.
+
+### Push notifications (2026-12-01)
+
+- `push_tokens` (owner reads own; `register_push_token`, `unregister_push_token`): Expo push token per device install.
+- `notification_outbox` (owner reads own): what to push, with `dedupe_key` (unique), `send_after` (after quiet
+  hours), and delivery state. Queued only by `enqueue_notification`, which checks `notification_preferences` and a
+  per-kind daily cap. Producers: `notify_on_score` (workout verified; teammates' workouts), `notify_on_squad_message`
+  (bundled per 10 minutes), `notify_on_award` (challenge tiers), `queue_scheduled_notifications` (hourly: weekly-goal
+  nudge, opt-in reminders, at 5 PM in the person's home time zone).
+- `push_config` (no client access): one row; `enabled` switches sending on for the environment.
+- pg_cron: `squadsix-send-notifications` every minute (`process_push_responses`, `send_due_notifications` via pg_net);
+  `squadsix-scheduled-notifications` hourly.
+

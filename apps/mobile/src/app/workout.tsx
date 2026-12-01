@@ -46,7 +46,7 @@ export default function WorkoutScreen() {
         <Stack.Screen options={{ headerShown: true, title: "Workout" }} />
         <EmptyState
           title="No workout in progress"
-          message="Start one from the home screen. The timer runs from the moment you pick an activity."
+          message="Start one from Home."
           action={{ label: "Back", onPress: () => router.back() }}
         />
       </Screen>

@@ -1,6 +1,6 @@
-import type * as NotificationsModule from "expo-notifications";
 import Storage from "expo-sqlite/kv-store";
 import { AppState, Platform } from "react-native";
+import { askForNotifications, CHANNELS, notificationsAllowed, notificationsModule } from "@/lib/notifications";
 import { cueFor, upcomingCues } from "./cue-plan";
 import type { GuideStep, Mark } from "./model";
 
@@ -8,65 +8,15 @@ import type { GuideStep, Mark } from "./model";
 // watch mirroring the phone). Time steps are scheduled ahead and rescheduled whenever the plan or its
 // position changes; distance steps are cued the moment GPS shows them done. Nothing is sent anywhere:
 // these are local notifications only. While the app is open the screen and a haptic do the job, so
-// cues are not shown on top of it.
+// cues are not shown on top of it (lib/notifications sets that for every notification).
 
-// Loaded defensively, like haptics: a development build made before expo-notifications was added just
-// has no cues instead of crashing at import.
-let N: typeof NotificationsModule | null = null;
-try {
-  // eslint-disable-next-line @typescript-eslint/no-require-imports
-  N = require("expo-notifications");
-} catch {
-  N = null;
-}
-
+const N = notificationsModule();
 const IDS_KEY = "squadsix.guide.cue_ids";
-const CHANNEL = "workout-steps";
+const CHANNEL = CHANNELS.steps.id;
 
-try {
-  N?.setNotificationHandler({
-    handleNotification: async () => {
-      const open = AppState.currentState === "active";
-      return { shouldShowBanner: !open, shouldShowList: !open, shouldPlaySound: !open, shouldSetBadge: false };
-    },
-  });
-} catch {
-  N = null;
-}
-
-let ready: Promise<boolean> | null = null;
-
-/** Notification permission, asked once when the first planned workout starts. False if refused. */
-export function enableCues(): Promise<boolean> {
-  ready ??= (async () => {
-    const Notifications = N;
-    if (!Notifications) return false;
-    try {
-      if (Platform.OS === "android") {
-        await Notifications.setNotificationChannelAsync(CHANNEL, { name: "Workout steps", importance: Notifications.AndroidImportance.HIGH, vibrationPattern: [0, 250, 150, 250] });
-      }
-      const current = await Notifications.getPermissionsAsync();
-      if (current.granted) return true;
-      if (!current.canAskAgain) return false;
-      return (await Notifications.requestPermissionsAsync({ ios: { allowAlert: true, allowSound: true, allowBadge: false } })).granted;
-    } catch {
-      return false; // a build without the module, or notifications unavailable
-    }
-  })();
-  const result = ready;
-  void result.then((ok) => {
-    if (!ok) ready = null; // ask again next time (Settings may have changed)
-  });
-  return result;
-}
-
-export async function cuesAllowed(): Promise<boolean> {
-  try {
-    return !!N && (await N.getPermissionsAsync()).granted;
-  } catch {
-    return false;
-  }
-}
+/** Notification permission, asked when the first planned workout starts. False if refused. */
+export const enableCues = askForNotifications;
+export const cuesAllowed = notificationsAllowed;
 
 // Scheduling runs one call at a time, so a cancel never races a newer schedule.
 let chain: Promise<void> = Promise.resolve();

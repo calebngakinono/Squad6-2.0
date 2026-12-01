@@ -2,12 +2,12 @@ import { describe, expect, it } from "vitest";
 import { colorSchemeOverride, parseAppearance } from "./appearance-choice";
 
 describe("parseAppearance", () => {
-  it("keeps light and dark, and falls back to following the phone", () => {
+  it("keeps a chosen look, and is dark by default", () => {
     expect(parseAppearance("light")).toBe("light");
     expect(parseAppearance("dark")).toBe("dark");
     expect(parseAppearance("system")).toBe("system");
-    expect(parseAppearance(null)).toBe("system");
-    expect(parseAppearance("sepia")).toBe("system");
+    expect(parseAppearance(null)).toBe("dark");
+    expect(parseAppearance("sepia")).toBe("dark");
   });
 });
 

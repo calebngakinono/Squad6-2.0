@@ -143,6 +143,46 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"notification_outbox": {
+                  Row: {
+                    "attempts": number,"body": string,"created_at": string,"dedupe_key": string,"error": string | null,"id": string,"kind": string,"request_id": number | null,"send_after": string,"sent_at": string | null,"title": string,"url": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "attempts"?: number,"body": string,"created_at"?: string,"dedupe_key": string,"error"?: string | null,"id"?: string,"kind": string,"request_id"?: number | null,"send_after"?: string,"sent_at"?: string | null,"title": string,"url": string,"user_id": string
+                  }
+                  Update: {
+                    "attempts"?: number,"body"?: string,"created_at"?: string,"dedupe_key"?: string,"error"?: string | null,"id"?: string,"kind"?: string,"request_id"?: number | null,"send_after"?: string,"sent_at"?: string | null,"title"?: string,"url"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_outbox_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"notification_preferences": {
+                  Row: {
+                    "auto_import": boolean,"challenges": boolean,"goal_progress": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "auto_import"?: boolean,"challenges"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
+                  }
+                  Update: {
+                    "auto_import"?: boolean,"challenges"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notification_preferences_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"onboarding_flows": {
                   Row: {
                     "active": boolean,"created_at": string,"definition": NonNullable<Json>,"version": number
@@ -258,6 +298,40 @@ isOneToOne: true
       columns: ["city_id"]
 isOneToOne: false
       referencedRelation: "cities"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"push_config": {
+                  Row: {
+                    "enabled": boolean,"expo_url": string,"id": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "enabled"?: boolean,"expo_url"?: string,"id"?: boolean
+                  }
+                  Update: {
+                    "enabled"?: boolean,"expo_url"?: string,"id"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"push_tokens": {
+                  Row: {
+                    "platform": string,"token": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "platform": string,"token": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "platform"?: string,"token"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "push_tokens_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -919,14 +993,14 @@ isOneToOne: false
                   ]
                 },"workout_sessions": {
                   Row: {
-                    "active_seconds": number | null,"activity": string,"client_session_id": string,"created_at": string,"device_id": string | null,"ended_at": string | null,"home_timezone": string,"id": string,"local_date": string,"squad_id": string | null,"started_at": string,"started_offline": boolean,"state": string,"user_id": string,"version": number
+                    "active_seconds": number | null,"activity": string,"client_session_id": string,"created_at": string,"device_id": string | null,"ended_at": string | null,"home_timezone": string,"id": string,"local_date": string,"origin": string,"squad_id": string | null,"started_at": string,"started_offline": boolean,"state": string,"user_id": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_seconds"?: number | null,"activity": string,"client_session_id": string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone": string,"id"?: string,"local_date": string,"squad_id"?: string | null,"started_at": string,"started_offline"?: boolean,"state"?: string,"user_id": string,"version"?: number
+                    "active_seconds"?: number | null,"activity": string,"client_session_id": string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone": string,"id"?: string,"local_date": string,"origin"?: string,"squad_id"?: string | null,"started_at": string,"started_offline"?: boolean,"state"?: string,"user_id": string,"version"?: number
                   }
                   Update: {
-                    "active_seconds"?: number | null,"activity"?: string,"client_session_id"?: string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone"?: string,"id"?: string,"local_date"?: string,"squad_id"?: string | null,"started_at"?: string,"started_offline"?: boolean,"state"?: string,"user_id"?: string,"version"?: number
+                    "active_seconds"?: number | null,"activity"?: string,"client_session_id"?: string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone"?: string,"id"?: string,"local_date"?: string,"origin"?: string,"squad_id"?: string | null,"started_at"?: string,"started_offline"?: boolean,"state"?: string,"user_id"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -1076,6 +1150,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1174,6 +1249,9 @@ isOneToOne: true
 "end_membership":
 { Args: { "member_user": string,"reason": string }; Returns: undefined
                            },
+"enqueue_notification":
+{ Args: { "body": string,"dedupe_key": string,"kind": string,"target": string,"title": string,"url": string }; Returns: boolean
+                           },
 "expire_stale_workouts":
 { Args: { "target_user": string }; Returns: undefined
                            },
@@ -1188,6 +1266,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1224,6 +1303,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1237,6 +1317,14 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"health_records_removed":
+{ Args: { "record_ids": (string)[] }; Returns: number
+                           },
+"import_health_workout":
+{ Args: { "activity": string,"evidence": Json }; Returns: {
+              "session_id": string,"status": string
+            }[]
+                           },
 "is_current_avatar":
 { Args: { "path": string }; Returns: boolean
                            },
@@ -1338,6 +1426,12 @@ isOneToOne: true
               "city": string,"city_id": number,"country": string,"country_code": string
             }[]
                            },
+"notification_activity_words":
+{ Args: { "activity": string }; Returns: string
+                           },
+"notification_send_time":
+{ Args: { "at"?: string,"target": string }; Returns: string
+                           },
 "pause_workout":
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
               "active_seconds": number | null,
@@ -1349,6 +1443,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1367,16 +1462,28 @@ isOneToOne: true
               "city": string,"is_full": boolean,"member_count": number,"name": string,"squad_id": string
             }[]
                            },
+"process_push_responses":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "profile_avatars":
 { Args: { "ids": (string)[] }; Returns: {
               "avatar_path": string,"user_id": string
             }[]
+                           },
+"push_message":
+{ Args: { "o": Omit<Database["public"]['Tables']["notification_outbox"]['Row'], Database["public"]['Tables']["notification_outbox"]['ComputedFields']>,"token": string }; Returns: Json
+                           },
+"queue_scheduled_notifications":
+{ Args: { "at"?: string }; Returns: number
                            },
 "refresh_workout_metrics":
 { Args: { "target": string }; Returns: undefined
                            },
 "regenerate_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"register_push_token":
+{ Args: { "platform": string,"token": string }; Returns: undefined
                            },
 "remove_squad_member":
 { Args: { "member_user": string }; Returns: undefined
@@ -1413,6 +1520,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1472,6 +1580,9 @@ isOneToOne: true
                            },
 "season_now":
 { Args: { "target_user": string }; Returns: number
+                           },
+"send_due_notifications":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "send_squad_message":
 { Args: { "body": string }; Returns: {
@@ -1636,6 +1747,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1666,6 +1778,9 @@ isOneToOne: true
                            },
 "unfollow_user":
 { Args: { "target": string }; Returns: undefined
+                           },
+"unregister_push_token":
+{ Args: { "token": string }; Returns: undefined
                            },
 "update_strength_set":
 { Args: { "duration_s"?: number,"exercise": string,"reps": number,"session_id": string,"set_id": string,"weight_kg"?: number }; Returns: {
@@ -1711,6 +1826,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1730,6 +1846,9 @@ isOneToOne: true
 "workout_scoring_facts":
 { Args: { "cfg": Json,"target": string }; Returns: Json
                            },
+"workout_scoring_facts_base":
+{ Args: { "cfg": Json,"target": string }; Returns: Json
+                           },
 "workout_transition":
 { Args: { "client_at": string,"client_event_id": string,"device_id": string,"expected_version": number,"kind": string,"session_id": string }; Returns: {
               "active_seconds": number | null,
@@ -1741,6 +1860,7 @@ isOneToOne: true
 "home_timezone": string,
 "id": string,
 "local_date": string,
+"origin": string,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,

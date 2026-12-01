@@ -11,7 +11,6 @@ import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
-import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
 import { takeRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { readPendingInvite } from "@/features/squads/pending-invite";
@@ -28,6 +27,8 @@ import { loadMyWorkouts } from "@/features/history/api";
 import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { canPlan } from "@/features/guide/templates";
+import { DetectedWorkouts } from "@/features/workout/import/detected-card";
+import { syncImports, usePendingImports } from "@/features/workout/import/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { SquadPanel } from "@/features/squads/squad-panel";
 import { PressScale } from "@/components/press-scale";
@@ -35,6 +36,8 @@ import { Avatar } from "@/components/avatar";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { initials } from "@/features/goals/view";
 import { space } from "@/theme/tokens";
+import { Photo } from "@/components/photo";
+import { HERO_PHOTOS } from "@/theme/photos";
 import { loadErrorMessage } from "@/lib/errors";
 
 // Home tab. Top to bottom: the squad's sign, this week's rings, anything waiting on you, your season
@@ -56,6 +59,8 @@ export default function HomeScreen() {
   // The activity of my most recent workout, for the one-tap "again" button.
   const [lastActivity, setLastActivity] = useState<Activity | null>(null);
   const { workout } = useWorkout();
+  // Workouts other apps saved to Apple Health, waiting to be added.
+  const detected = usePendingImports(userId);
   const myAvatar = useAvatarPaths([userId])[userId] ?? null;
   const workoutState = workout ? stateOf(workout.events) : null;
 
@@ -97,6 +102,7 @@ export default function HomeScreen() {
       load();
       // Brings back a workout that was running when the app was closed (saved on the phone or open on the server).
       hydrateWorkout(userId);
+      void syncImports(userId);
     }, [load, userId]),
   );
 
@@ -180,6 +186,9 @@ export default function HomeScreen() {
       </Enter>
       {home === null && !loadError && <Loading label="Loading your squad" />}
 
+      {/* Waiting on you, like a join request: a workout from another app to add or dismiss. */}
+      <DetectedWorkouts list={detected} />
+
       {/* Needs the captain's decision, so it comes before anything to browse. */}
       {squad && <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="requests" actions={squadActions} />}
 
@@ -203,7 +212,14 @@ export default function HomeScreen() {
           the season card, so it is on the first screen: the squad is the product. */}
       {home?.kind === "no-squad" && (
         <Card>
-          <SectionHeader title="Find your squad" subtitle="Train with up to five other people who are counting on you." />
+          <Photo source={HERO_PHOTOS.squad} aspectRatio={16 / 9}>
+            <T variant="title" style={styles.onPhoto}>
+              Find your squad
+            </T>
+            <T variant="small" style={styles.onPhotoMuted}>
+              Five people counting on you.
+            </T>
+          </Photo>
           {home.pending.map((r) => (
             <ListRow
               key={r.id}
@@ -286,4 +302,6 @@ const styles = StyleSheet.create({
   avatar: { marginTop: space.xs },
   cardText: { gap: space.xs },
   actions: { gap: space.xs },
+  onPhoto: { color: "#FFFFFF" },
+  onPhotoMuted: { color: "rgba(255,255,255,0.85)" },
 });

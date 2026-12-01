@@ -9,7 +9,7 @@ import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { loadErrorMessage } from "@/lib/errors";
-import { formatPoints } from "@/features/standings/view";
+import { compactNumber, formatPoints } from "@/features/standings/view";
 import { loadSquadPage } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
@@ -64,8 +64,8 @@ export default function SquadPageScreen() {
       <StatRow
         items={[
           { label: squad.members === 1 ? "Member" : "Members", value: `${squad.members}/6` },
-          { label: squad.followers === 1 ? "Follower" : "Followers", value: String(squad.followers) },
-          { label: "Season pts", value: formatPoints(squad.season_points) },
+          { label: squad.followers === 1 ? "Follower" : "Followers", value: compactNumber(squad.followers) },
+          { label: "Season pts", value: compactNumber(squad.season_points), spoken: formatPoints(squad.season_points) },
         ]}
       />
       {squad.is_mine ? (

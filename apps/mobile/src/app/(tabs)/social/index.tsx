@@ -4,6 +4,7 @@ import { Pressable, StyleSheet } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
+import { HERO_PHOTOS } from "@/theme/photos";
 import { Icon } from "@/components/icon";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
@@ -67,7 +68,7 @@ export default function SocialScreen() {
           <Card variant="sunken">
             <T variant="label">Follow people and squads you like</T>
             <T variant="small" tone="textMuted">
-              Their posts show up here first. Tap anyone&apos;s name to see their profile and follow them.
+              Tap a name to follow. Their posts come first.
             </T>
           </Card>
         }
@@ -75,13 +76,14 @@ export default function SocialScreen() {
           tab === "city" && city === null ? (
             <EmptyState
               title="Set your city to see who's near you"
-              message="Posts from people in your city show up here. We only ever use the city, never where you are."
+              message="We only use your city, never where you are."
               action={{ label: "Open Settings", onPress: () => router.push("/settings") }}
             />
           ) : (
             <EmptyState
               title={tab === "city" ? `Nobody in ${city ?? "your city"} has posted yet` : "The community is just getting started"}
-              message="Share a workout, a photo or a short video. Every journey starts with a first post."
+              image={HERO_PHOTOS.social}
+              message="Share a workout, a photo or a video."
               action={{ label: "Write the first post", onPress: () => router.push("/social-new") }}
             />
           )
