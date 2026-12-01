@@ -174,7 +174,7 @@ export default function HomeScreen() {
           error={goalsError}
           onRetry={() => void loadGoals()}
           onPress={squad ? () => router.navigate("/squad") : undefined}
-          onMine={() => router.navigate("/me")}
+          onMine={() => router.push("/profile")}
           onSetGoal={() => router.push("/settings")}
         />
       </Enter>
@@ -237,7 +237,7 @@ export default function HomeScreen() {
               value={`${formatPoints(progress.season_points)} pts`}
               figure
               accessibilityHint="Opens your season and workouts"
-              onPress={() => router.navigate("/me")}
+              onPress={() => router.push("/profile")}
             />
           </ListGroup>
         </Enter>
@@ -271,7 +271,7 @@ function HomeHeader({ title, subtitle, initials: letters, avatarPath }: { title:
       <PressScale
         accessibilityRole="button"
         accessibilityLabel="Your profile and workouts"
-        onPress={() => router.navigate("/me")}
+        onPress={() => router.push("/profile")}
         style={styles.avatar}
       >
         <Avatar name={null} letters={letters} path={avatarPath} size={44} tone="accent" />

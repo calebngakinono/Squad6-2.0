@@ -37,6 +37,12 @@ about their fitness. Squad Six only works if people trust the standings and trus
   summaries show planned minutes and distance, never an estimated pace or time for a distance.
 - **Exercise videos** come from wger.de (CC BY-SA 4.0). We host copies re-encoded smaller for phones (format only,
   which the license allows) and always show the author, source and license.
+- **Social is opt-in, every time** (2026-12-01). Nothing is posted automatically. A shared workout or
+  challenge tier is a card the server builds from the record (activity, minutes, outcome, points; distance only
+  if the athlete ticks it), never routes, heart rate, Apple Health data or precise location. Photos and videos
+  are stripped of metadata on the phone (JPEG segments; MP4 `udta`/`meta`/`uuid` boxes blanked in place) and
+  refused if a location tag remains. Squad-only posts reach current squad members only, and Social never reads
+  squad chat. A profile shows the squad and season points only for people who appear in the rankings.
 - **Step cues** on the lock screen are local notifications scheduled on the phone. Nothing about the plan or the
   workout is sent to a notification service.
 

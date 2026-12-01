@@ -221,7 +221,27 @@ export default function WorkoutScreen() {
       {/* Then where the week stands. Mounted while recording too, to read the day count from before. */}
       {(open || finished) && <FinishTrail open={open} counted={finished && synced} />}
       {finished && synced && server && result.outcome && result.outcome.kind !== "scoring" && result.outcome.kind !== "stuck" && (
-        <ShareWorkoutButton sessionId={server.id} />
+        <>
+          <ShareWorkoutButton sessionId={server.id} />
+          {/* Public sharing is always a choice: this opens the composer, nothing is posted until Post. */}
+          <Button
+            label="Share to Social"
+            variant="secondary"
+            accessibilityHint="Choose a caption and who sees it before posting"
+            onPress={() =>
+              router.push({
+                pathname: "/social-new",
+                params: {
+                  workout: server.id,
+                  activity: workout.activity,
+                  minutes: String(Math.round(seconds / 60)),
+                  points: result.outcome?.kind === "counted" ? String(result.outcome.points) : "0",
+                  gps: info.gps ? "1" : "0",
+                },
+              })
+            }
+          />
+        </>
       )}
 
       {finished && !synced && (

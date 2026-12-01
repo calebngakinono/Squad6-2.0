@@ -31,13 +31,14 @@ import { formatDuration } from "@/features/workout/machine";
 import { minTouch, radius, space, state } from "@/theme/tokens";
 import { causeMessage, loadErrorMessage } from "@/lib/errors";
 
-// The Me tab, my history: profile picture (tap to change), name and city, my season as tiles (points, workouts, goal streak, next
-// milestone, the last 12 weeks), then my workouts newest first (tap one for its breakdown).
-// Settings is in the header.
+// My profile, opened from my avatar on Home (it was the Me tab until Social took its place): profile
+// picture (tap to change), name and city, my season as tiles (points, workouts, goal streak, next
+// milestone, the last 12 weeks), my Social profile, then my workouts newest first (tap one for its
+// breakdown). Settings is in the header.
 /** How many of my workouts Activities shows before "Show all". */
 const ACTIVITY_PREVIEW = 5;
 
-export default function MeScreen() {
+export default function ProfileScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
   const season = seasonYears(new Date())[0];
@@ -86,9 +87,16 @@ export default function MeScreen() {
         />
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: "", headerRight: () => <SettingsButton /> }} />
+      <Stack.Screen options={{ headerShown: true, title: "Profile", headerRight: () => <SettingsButton /> }} />
       <ProfileHeader userId={userId} name={profile?.name ?? ""} city={profile?.city ?? null} />
       {progress && <SeasonCard progress={progress} season={season} />}
+      <ListGroup>
+        <ListRow
+          title="Your Social profile"
+          subtitle="Your posts, followers and who you follow"
+          onPress={() => router.push({ pathname: "/athlete/[id]", params: { id: userId } })}
+        />
+      </ListGroup>
       {hasWorkouts && <SectionHeader title="Activities" />}
       {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
       {workouts === null && !error && <Loading label="Loading workouts" />}
