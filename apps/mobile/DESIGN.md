@@ -196,7 +196,9 @@ counting up). Everything follows the iOS text size; the large variants stop grow
 - **Me tab** is my history (Strava profile): big teal avatar, name and city → **Your season** as a tile grid
   (`SeasonCard`: Points, Workouts, Goal streak with the best, Next up, and a wide Last 12 weeks tile with the
   bar chart; numbers count up) → Activities.
-- **Standings:** the top three stand on a `Podium` (second, first, third; first on the glowing board colour)
+- **Standings:** the top three stand on a `Podium` (second, first, third) whose steps are brushed gold, silver
+  and bronze (`medal` tokens: a muted vertical gradient, a faint diagonal sheen, a light top edge, a soft glow
+  in the metal's colour, dark ink for the rank; avatars ringed in the same metal)
   once there are three to show; the list carries on below.
 - **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
   a level is reached); Join is the primary button.
