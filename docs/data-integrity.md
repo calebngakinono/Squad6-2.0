@@ -31,6 +31,14 @@ about their fitness. Squad Six only works if people trust the standings and trus
   set's numbers (`update_strength_set`) keeps its original time, so a fix never looks like a new set.
   Suggested weights come only from the athlete's own past sets (one step up after topping the rep range on
   every set); with no history the weight field starts empty.
+- **Guided plans are not evidence either** (runs, rides, swims, HIIT, indoor cardio, yoga). The steps live only
+  on the phone and move on from the workout timer and the phone's own GPS distance; they never add a
+  measurement, never change points, and "followed 12 of 13 steps" is shown only to the athlete. Plan
+  summaries show planned minutes and distance, never an estimated pace or time for a distance.
+- **Exercise videos** come from wger.de (CC BY-SA 4.0). We host copies re-encoded smaller for phones (format only,
+  which the license allows) and always show the author, source and license.
+- **Step cues** on the lock screen are local notifications scheduled on the phone. Nothing about the plan or the
+  workout is sent to a notification service.
 
 ## 3. Location
 
