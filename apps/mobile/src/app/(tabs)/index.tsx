@@ -16,14 +16,18 @@ import { takeRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { readPendingInvite } from "@/features/squads/pending-invite";
 import { loadWeekGoals } from "@/features/goals/api";
 import { WeekStrip } from "@/features/goals/week-strip";
-import type { Progress, WeekGoalRow } from "@squad-six/shared";
+import type { Progress, SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { inviteMessage, inviteReason } from "@/features/squads/invite";
 import { loadMyProgress } from "@/features/progress/api";
 import { formatPoints, seasonYears } from "@/features/standings/view";
 import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/workout/machine";
-import { loadMyWorkouts } from "@/features/history/api";
+import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
+import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
+import { FeedRow } from "@/features/history/feed-row";
+import { loadSquadStandings } from "@/features/standings/api";
+import { SectionHeader } from "@/components/section-header";
 import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { canPlan } from "@/features/guide/templates";
@@ -35,13 +39,13 @@ import { PressScale } from "@/components/press-scale";
 import { Avatar } from "@/components/avatar";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { initials } from "@/features/goals/view";
-import { space } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 import { Photo } from "@/components/photo";
 import { HERO_PHOTOS } from "@/theme/photos";
 import { loadErrorMessage } from "@/lib/errors";
 
 // Home tab. Top to bottom: the squad's sign, this week's rings, anything waiting on you, your season
-// in one line (the details are on Me). The one main action (start or return to a workout) is pinned at the bottom, in thumb reach.
+// in one line (the details are on Profile), then what teammates did lately. The one main action (start or return to a workout) is pinned at the bottom, in thumb reach.
 // Everything else has its own tab; the squad's members and invite code are on the Squad tab.
 export default function HomeScreen() {
   const { session } = useSession();
@@ -61,7 +65,12 @@ export default function HomeScreen() {
   const { workout } = useWorkout();
   // Workouts other apps saved to Apple Health, waiting to be added.
   const detected = usePendingImports(userId);
-  const myAvatar = useAvatarPaths([userId])[userId] ?? null;
+  // Teammates' latest workouts (summaries from squad_activity) and my squad's place in its city.
+  const [lately, setLately] = useState<SquadActivityRow[] | null>(null);
+  const [squadRank, setSquadRank] = useState<{ rank: number; city: string } | null>(null);
+  const teammates = (lately ?? []).filter((r) => !r.is_me).slice(0, LATELY_ROWS);
+  const avatars = useAvatarPaths([userId, ...teammates.map((r) => r.user_id)]);
+  const myAvatar = avatars[userId] ?? null;
   const workoutState = workout ? stateOf(workout.events) : null;
 
   const loadGoals = useCallback(async () => {
@@ -78,6 +87,15 @@ export default function HomeScreen() {
     loadMyWorkouts(1)
       .then(([last]) => setLastActivity(ACTIVITIES.find((a) => a.value === last?.activity && a.value !== "other")?.value ?? null))
       .catch(() => {});
+    loadSquadActivity(7)
+      .then(setLately)
+      .catch(() => setLately(null));
+    loadSquadStandings(season, "city")
+      .then((rows) => {
+        const mine = rows.find((r) => r.is_mine);
+        setSquadRank(mine?.rank ? { rank: mine.rank, city: mine.city } : null);
+      })
+      .catch(() => setSquadRank(null));
     try {
       setHome(await loadSquadHome(userId));
       setLoadError(null);
@@ -249,7 +267,12 @@ export default function HomeScreen() {
           <ListGroup>
             <ListRow
               title={`Your ${season} season`}
-              subtitle={`${progress.season_workouts} ${progress.season_workouts === 1 ? "workout" : "workouts"}`}
+              subtitle={[
+                `${progress.season_workouts} ${progress.season_workouts === 1 ? "workout" : "workouts"}`,
+                squad && squadRank ? `Squad #${squadRank.rank} in ${squadRank.city}` : null,
+              ]
+                .filter(Boolean)
+                .join(SEP)}
               value={`${formatPoints(progress.season_points)} pts`}
               figure
               accessibilityHint="Opens your season and workouts"
@@ -258,9 +281,41 @@ export default function HomeScreen() {
           </ListGroup>
         </Enter>
       )}
+
+      {/* Squad lately: what teammates did this week, the accountability part of the squad, right on Home. */}
+      {squad && lately && (
+        <Enter index={3}>
+          <View style={styles.section}>
+            <SectionHeader title="Squad lately" action={{ label: "See squad", onPress: () => router.navigate("/squad") }} />
+            {teammates.length === 0 ? (
+              <T tone="textMuted">No teammate workouts this week yet.</T>
+            ) : (
+              <ListGroup>
+                {teammates.map((r) => (
+                  <FeedRow
+                    key={r.session_id}
+                    name={r.display_name ?? "Athlete"}
+                    nameForInitials={r.display_name}
+                    mine={false}
+                    activity={activityLabel(r.activity)}
+                    when={dayLabel(r.local_date, new Date())}
+                    minutes={r.active_minutes}
+                    outcome={outcomeLabel(r.status, r.points)}
+                    earned={r.status === "accepted"}
+                    avatarPath={avatars[r.user_id] ?? null}
+                  />
+                ))}
+              </ListGroup>
+            )}
+          </View>
+        </Enter>
+      )}
     </Screen>
   );
 }
+
+/** How many teammate workouts "Squad lately" shows; the full list is on the Squad tab. */
+const LATELY_ROWS = 4;
 
 const squadActions = {
   decide: squadApi.decide,
@@ -301,6 +356,7 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, gap: space.xxs },
   avatar: { marginTop: space.xs },
   cardText: { gap: space.xs },
+  section: { gap: layout.headingGap },
   actions: { gap: space.xs },
   onPhoto: { color: "#FFFFFF" },
   onPhotoMuted: { color: "rgba(255,255,255,0.85)" },
