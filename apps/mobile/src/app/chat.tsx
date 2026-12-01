@@ -1,11 +1,17 @@
 import { CHAT_MAX_LENGTH, groupReactions, REACTIONS, type ChatMessage, type Reaction, type ReactionCount } from "@squad-six/shared";
 import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
-import { ActionSheetIOS, Alert, FlatList, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { ActionSheetIOS, Alert, FlatList, Image, Modal, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Avatar } from "@/components/avatar";
+import { Icon } from "@/components/icon";
+import { choosePhoto, deleteMyChatPhoto, photoErrorMessage, sendChatPhoto } from "@/features/photos/api";
+import { useAvatarPaths, usePhotoUrl } from "@/features/photos/avatars";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { loadErrorMessage } from "@/lib/errors";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { chatApi, chatErrorMessage } from "@/features/chat/api";
@@ -27,6 +33,10 @@ export default function ChatScreen() {
   const [squad, setSquad] = useState<MySquad | null | undefined>(undefined);
   const chat = useSquadChat(squad?.id ?? null);
   const [draft, setDraft] = useState("");
+  // A photo picked to send with the next message (a local file until it is sent).
+  const [photo, setPhoto] = useState<string | null>(null);
+  // The photo open full screen.
+  const [viewing, setViewing] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -38,22 +48,30 @@ export default function ChatScreen() {
   }, [userId]);
 
   const names = new Map(squad?.members.map((m) => [m.userId, m.name ?? "Teammate"]) ?? []);
+  const avatars = useAvatarPaths(squad?.members.map((m) => m.userId) ?? []);
   const isCaptain = squad?.myRole === "captain";
   const grouped = groupReactions(chat.reactions, userId);
 
   async function send() {
     const body = draft.trim();
-    if (!body || sending) return;
+    if ((!body && !photo) || sending || !squad) return;
     setSending(true);
     setError(null);
     try {
-      await chatApi.send(body);
+      if (photo) await sendChatPhoto(userId, squad.id, photo, body);
+      else await chatApi.send(body);
       setDraft("");
+      setPhoto(null);
     } catch (e) {
-      setError(chatErrorMessage(e));
+      setError(photoErrorMessage(e) ?? chatErrorMessage(e));
     } finally {
       setSending(false);
     }
+  }
+
+  async function attach() {
+    const picked = await choosePhoto({ title: "Send a photo" });
+    if (picked && picked !== "remove") setPhoto(picked);
   }
 
   async function run(fn: () => Promise<void>) {
@@ -78,7 +96,16 @@ export default function ChatScreen() {
         onPress: () =>
           Alert.alert("Delete this message?", mine ? "It's removed for everyone in the squad." : "As captain you can remove it for everyone.", [
             { text: "Cancel", style: "cancel" },
-            { text: "Delete", style: "destructive", onPress: () => void run(() => chatApi.remove(m.id)) },
+            {
+              text: "Delete",
+              style: "destructive",
+              onPress: () =>
+                void run(async () => {
+                  await chatApi.remove(m.id);
+                  // Nobody can read the photo once its message is deleted; the sender's phone also deletes the file.
+                  if (mine && m.photo_path) deleteMyChatPhoto(m.photo_path);
+                }),
+            },
           ]),
       });
     }
@@ -110,7 +137,15 @@ export default function ChatScreen() {
   }
 
   const footer = squad ? (
-    <Composer draft={draft} setDraft={setDraft} sending={sending} onSend={() => void send()} />
+    <Composer
+      draft={draft}
+      setDraft={setDraft}
+      photo={photo}
+      onAttach={() => void attach()}
+      onRemovePhoto={() => setPhoto(null)}
+      sending={sending}
+      onSend={() => void send()}
+    />
   ) : undefined;
 
   return (
@@ -125,10 +160,10 @@ export default function ChatScreen() {
         />
       )}
       {error && <Notice message={error} />}
-      {squad && chat.error && <Notice message="Couldn't load the chat. Check your connection, then open it again." />}
-      {squad && !chat.messages && !chat.error && <Loading label="Loading messages" fill />}
+      {squad && chat.error != null && <Notice message={loadErrorMessage("the chat", chat.error)} />}
+      {squad && !chat.messages && chat.error == null && <Loading label="Loading messages" fill />}
       {squad && chat.messages && chat.messages.length === 0 && (
-        <EmptyState title="Say hi to your squad" message="Messages here are only for your squad. Share a workout from its summary." />
+        <EmptyState title="Say hi to your squad" message="Messages and photos here are only for your squad. Share a workout from its summary." />
       )}
       {squad && chat.messages && chat.messages.length > 0 && (
         <FlatList
@@ -147,6 +182,8 @@ export default function ChatScreen() {
                 message={item}
                 mine={item.user_id === userId}
                 name={names.get(item.user_id) ?? "Former member"}
+                avatarPath={avatars[item.user_id] ?? null}
+                onOpenPhoto={setViewing}
                 showName={!older || older.user_id !== item.user_id}
                 reactions={grouped.get(item.id) ?? []}
                 onReact={(r) => void run(() => chatApi.react(item.id, r))}
@@ -157,18 +194,53 @@ export default function ChatScreen() {
           }}
         />
       )}
+      <PhotoViewer path={viewing} onClose={() => setViewing(null)} />
     </Screen>
   );
 }
 
-function Composer({ draft, setDraft, sending, onSend }: { draft: string; setDraft: (s: string) => void; sending: boolean; onSend: () => void }) {
+type ComposerProps = {
+  draft: string;
+  setDraft: (s: string) => void;
+  photo: string | null;
+  onAttach: () => void;
+  onRemovePhoto: () => void;
+  sending: boolean;
+  onSend: () => void;
+};
+
+function Composer({ draft, setDraft, photo, onAttach, onRemovePhoto, sending, onSend }: ComposerProps) {
   const t = useTheme();
-  const empty = draft.trim().length === 0;
+  const empty = draft.trim().length === 0 && !photo;
   return (
+    <View style={styles.composerWrap}>
+      {photo ? (
+        <View style={styles.attached}>
+          <Image source={{ uri: photo }} style={[styles.attachedImage, { backgroundColor: t.color.surface }]} accessibilityLabel="Photo to send" />
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="Remove photo"
+            onPress={onRemovePhoto}
+            hitSlop={space.sm}
+            style={[styles.attachedRemove, { backgroundColor: t.color.surfaceRaised, borderColor: t.color.background }]}
+          >
+            <Icon name="xmark" size={11} color={t.color.text} />
+          </Pressable>
+        </View>
+      ) : null}
     <View style={styles.composer}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={photo ? "Change photo" : "Add a photo"}
+        onPress={onAttach}
+        disabled={sending}
+        style={({ pressed }) => [styles.attach, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface, borderColor: t.color.borderStrong }]}
+      >
+        <Icon name="photo.on.rectangle" size={20} color={t.color.accentText} />
+      </Pressable>
       <TextInput
-        accessibilityLabel="Message"
-        placeholder="Message your squad"
+        accessibilityLabel={photo ? "Caption" : "Message"}
+        placeholder={photo ? "Add a caption" : "Message your squad"}
         placeholderTextColor={t.color.textMuted}
         selectionColor={t.color.accent}
         cursorColor={t.color.accent}
@@ -186,6 +258,44 @@ function Composer({ draft, setDraft, sending, onSend }: { draft: string; setDraf
         <Button label="Send" onPress={onSend} busy={sending} disabled={empty} />
       </View>
     </View>
+    </View>
+  );
+}
+
+/** A chat photo inside its bubble, at its own shape (from the size the server stored), up to 240pt wide. */
+function ChatPhoto({ path, width, height, onOpen }: { path: string; width: number; height: number; onOpen: () => void }) {
+  const t = useTheme();
+  const url = usePhotoUrl("squad-photos", path);
+  const w = Math.min(240, width);
+  const h = Math.min(320, Math.round((w * height) / width));
+  return (
+    <Pressable accessibilityRole="imagebutton" accessibilityLabel="Photo. Opens full screen" onPress={onOpen}>
+      <View style={[styles.photo, { width: w, height: h, backgroundColor: t.color.surfaceRaised }]}>
+        {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      </View>
+    </Pressable>
+  );
+}
+
+/** A photo full screen on black, with a close button in thumb reach at the top. Swipe down to close. */
+function PhotoViewer({ path, onClose }: { path: string | null; onClose: () => void }) {
+  const insets = useSafeAreaInsets();
+  const url = usePhotoUrl("squad-photos", path);
+  return (
+    <Modal visible={!!path} animationType="fade" presentationStyle="overFullScreen" transparent onRequestClose={onClose}>
+      <View style={styles.viewer}>
+        {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="contain" accessibilityLabel="Photo" /> : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Close photo"
+          onPress={onClose}
+          hitSlop={space.sm}
+          style={[styles.viewerClose, { top: insets.top + space.sm }]}
+        >
+          <Icon name="xmark" size={16} color="#FFFFFF" />
+        </Pressable>
+      </View>
+    </Modal>
   );
 }
 
@@ -193,6 +303,8 @@ type MessageProps = {
   message: ChatMessage;
   mine: boolean;
   name: string;
+  avatarPath: string | null;
+  onOpenPhoto: (path: string) => void;
   showName: boolean;
   reactions: ReactionCount[];
   onReact: (r: Reaction) => void;
@@ -200,10 +312,13 @@ type MessageProps = {
   actions: { label: string; onPress: () => void }[];
 };
 
-function MessageView({ message: m, mine, name, showName, reactions, onReact, onLongPress, actions }: MessageProps) {
+function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName, reactions, onReact, onLongPress, actions }: MessageProps) {
   const t = useTheme();
   const who = mine ? "You" : name;
   const share = m.kind === "workout" && !m.deleted_at ? m.workout : null;
+  const photo = m.kind === "photo" && !m.deleted_at && m.photo_path && m.photo_width && m.photo_height
+    ? { path: m.photo_path, width: m.photo_width, height: m.photo_height }
+    : null;
   const spoken = m.deleted_at
     ? `${who}, message deleted`
     : [
@@ -213,6 +328,7 @@ function MessageView({ message: m, mine, name, showName, reactions, onReact, onL
           `shared a ${activityLabel(share.activity)} workout, ${share.active_minutes} minutes, ${
             share.outcome === "counted" ? `${formatPoints(share.points)} points` : share.outcome === "unverified" ? "unverified" : "not scored"
           }`,
+        photo && "sent a photo",
         m.body,
       ]
         .filter(Boolean)
@@ -221,9 +337,12 @@ function MessageView({ message: m, mine, name, showName, reactions, onReact, onL
   return (
     <View style={[styles.row, mine && styles.rowMine]}>
       {showName && !mine ? (
-        <T variant="caption" tone="textMuted">
-          {name}
-        </T>
+        <View style={styles.sender}>
+          <Avatar name={name} path={avatarPath} size={22} />
+          <T variant="caption" tone="textMuted">
+            {name}
+          </T>
+        </View>
       ) : null}
       <Pressable
         onLongPress={onLongPress}
@@ -235,6 +354,7 @@ function MessageView({ message: m, mine, name, showName, reactions, onReact, onL
         onAccessibilityAction={(e) => actions.find((a) => a.label === e.nativeEvent.actionName)?.onPress()}
         style={[
           styles.bubble,
+          photo && styles.bubblePhoto,
           { backgroundColor: mine ? t.color.accentSoft : t.color.surface, borderColor: t.color.border },
         ]}
       >
@@ -259,7 +379,8 @@ function MessageView({ message: m, mine, name, showName, reactions, onReact, onL
                 )}
               </View>
             )}
-            {m.body ? <T selectable>{m.body}</T> : null}
+            {photo && <ChatPhoto {...photo} onOpen={() => onOpenPhoto(photo.path)} />}
+            {m.body ? <T selectable style={photo ? styles.caption : undefined}>{m.body}</T> : null}
           </>
         )}
       </Pressable>
@@ -316,7 +437,44 @@ const styles = StyleSheet.create({
     borderRadius: radius.pill,
     borderWidth: borderWidth.thin,
   },
+  composerWrap: { gap: space.sm },
   composer: { flexDirection: "row", alignItems: "flex-end", gap: space.sm },
+  attach: {
+    width: size.control,
+    height: size.control,
+    borderRadius: radius.pill,
+    borderWidth: borderWidth.thin,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  attached: { alignSelf: "flex-start" },
+  attachedImage: { width: 72, height: 72, borderRadius: radius.field, borderCurve: "continuous" },
+  attachedRemove: {
+    position: "absolute",
+    top: -6,
+    right: -6,
+    width: 24,
+    height: 24,
+    borderRadius: radius.pill,
+    borderWidth: 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  sender: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
+  bubblePhoto: { padding: space.xs, paddingHorizontal: space.xs, paddingVertical: space.xs },
+  photo: { borderRadius: radius.field - space.xs, borderCurve: "continuous", overflow: "hidden" },
+  caption: { paddingHorizontal: space.sm, paddingBottom: space.xs },
+  viewer: { flex: 1, backgroundColor: "#000000" },
+  viewerClose: {
+    position: "absolute",
+    right: space.md,
+    width: 40,
+    height: 40,
+    borderRadius: radius.pill,
+    backgroundColor: "rgba(255, 255, 255, 0.18)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
   input: {
     flex: 1,
     minHeight: size.control,

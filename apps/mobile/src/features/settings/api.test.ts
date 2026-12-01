@@ -9,8 +9,8 @@ describe("settingsErrorMessage", async () => {
     expect(settingsErrorMessage({ message: "home timezone can change once every 7 days" })).toMatch(/last 7 days/);
   });
 
-  it("falls back to a connection message", () => {
-    expect(settingsErrorMessage(new Error("fetch failed"))).toMatch(/connection/);
-    expect(settingsErrorMessage(undefined)).toMatch(/connection/);
+  it("falls back to offline or server trouble, by cause", () => {
+    expect(settingsErrorMessage(new Error("fetch failed"))).toMatch(/offline/);
+    expect(settingsErrorMessage(undefined)).toMatch(/having trouble on our side/);
   });
 });

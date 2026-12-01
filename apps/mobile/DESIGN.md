@@ -159,7 +159,7 @@ counting up). Everything follows the iOS text size; the large variants stop grow
 | `label` | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
 | `button` | 16 / 20 | 700 | Button text. |
 | `small` | 14 / 20 | 400 | Secondary lines, helper text. |
-| `caption` | 12 / 16 | 600 | Data sources, badges, initials, the board's "THIS WEEK". The smallest size. |
+| `caption` | 12 / 16 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
 
 ## Layout
 
@@ -178,28 +178,38 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
 - **Tab bar:** the native iOS tab bar (Liquid Glass, floating), teal tint, Inter labels, SF Symbols: Home ·
   Squad · Standings · Challenges · Me. Full-screen tasks and short detours open over the tabs from the root Stack.
-- **The week rings** (`features/goals/week-strip.tsx`), top of Home and the workout summary: a `board` card
-  with the teal glow. A big ring for me (days this week over my goal, numbers inside) beside "THIS WEEK", my
-  goal line and how many teammates trained; under a hairline, a small ring per teammate with initials inside
-  (teal once their goal is reached, sage until then) and dashed rings for open seats. Rings sweep in, mine
-  first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning colours.
-- **Home** (Apple Fitness Summary layout): today's date as a kicker, the squad name in `sign` and my teal
-  avatar (opens Me) → the week rings (open the Squad tab) → captain's Waiting to join → a "Fill your squad"
-  card with an Invite button while there are open seats → Find your squad (no squad) → **Your season** as a
-  tile grid: Points, Workouts, Goal streak, Next up, and a wide Last 12 weeks tile with the bar chart. Blocks
-  rise in on first show (`Enter`); numbers count up. Footer: "<last activity> again" beside "Other workout".
+- **The week rings** (`features/goals/week-strip.tsx`), top of Home: a `board` card with the teal glow, in
+  two tappable areas. Mine: a big ring (days this week over my goal, numbers inside) beside my goal line; it
+  opens Me, or, with no goal yet, shows "Set a weekly goal ›" and opens Settings. The squad's: under a
+  hairline, a small ring per teammate with initials inside (teal once their goal is reached, sage until
+  then), dashed rings for open seats, and how many teammates trained; it opens the Squad tab. Rings sweep
+  in, mine first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning
+  colours.
+- **Home** is today and this week (Apple Fitness Summary layout): the squad name in `sign`, today's date
+  and the squad's city under it, my teal avatar (opens Me) → the week rings → captain's Waiting to join → a
+  "Fill your squad" card with an Invite button while there are open seats → Find your squad (no squad) →
+  my season as one row (points, workouts; opens Me). Blocks rise in on first show (`Enter`). Footer:
+  "<last activity> again" beside "Other workout".
 - **Squad tab** (Strava layout): a Squad chat card (icon, unread count) → invite while short of members → This
-  week as a sideways carousel of member cards (ring with initials, name, days) → Recent workouts as feed cards
-  (avatar, name, day, activity, time and result) → the squad itself.
-- **Me tab** (Strava profile): big teal avatar, name and city → stats row (all-time workouts, season points,
-  best streak) → This week tile with the 12-week bars → Activities.
-- **Standings:** the top three stand on a `Podium` (second, first, third; first on the glowing board colour)
+  week as a sideways carousel of member cards (ring with initials, name, days) → Recent workouts as one
+  `ListGroup` of rows (avatar, "name · activity", "day · minutes", points or outcome) → the squad itself.
+- **Me tab** is my history (Strava profile): big teal avatar, name and city → **Your season** as a tile grid
+  (`SeasonCard`: Points, Workouts, Goal streak with the best, Next up, and a wide Last 12 weeks tile with the
+  bar chart; numbers count up) → Activities.
+- **Standings:** the top three stand on a `Podium` (second, first, third) whose steps are brushed gold, silver
+  and bronze (`medal` tokens: a muted vertical gradient, a faint diagonal sheen, a light top edge, a soft glow
+  in the metal's colour, dark ink for the rank; avatars ringed in the same metal)
   once there are three to show; the list carries on below.
 - **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
   a level is reached); Join is the primary button.
-- **Workout:** the timer is `T variant="timer"` under a state `Badge`; distance, pace and steps are `Stat`s each
-  with its `source`. Once finished and synced, the summary opens with the `CelebrationRing` (and a success
-  haptic), then `FinishTrail` (the week board with today's mark landing last), then the outcome.
+- **Start a workout:** a tile per activity, each captioned with what lets it earn points ("GPS records your
+  distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
+  never a surprise; below the tiles, a Connect Apple Health card while it is off.
+- **Workout:** while recording, the timer is `T variant="timer"` under a state `Badge`; distance, pace and
+  steps are `Stat`s each with its `source`; the footer is Pause/Resume and Finish only, and Discard sits at the
+  end of the page. Once finished, the result leads: the `CelebrationRing` (and a success haptic), the active
+  time as one line, the outcome and points, then `FinishTrail` (one row: my ring with today's day landing
+  last, the goal line, whether the squad sees it), then the measurements and Apple Health.
 - **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
   on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with a teal outline, a
   teal-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and teal;
@@ -262,6 +272,8 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `WeekBars` | The last weeks as rounded bars with a dashed goal line; this week outlined. | `weeks`, `goal` |
 | `Icon` | An SF Symbol (expo-symbols), decorative; draws nothing where symbols are unavailable. | `name`, `size`, `color` |
 | `Podium` (`features/standings`) | The top three of a leaderboard. | `entries` |
+| `Avatar` | A person's round profile picture, or their initials on teal (me) or graphite (others) until it loads or without one. Tapping someone else's picture offers Report. Used in the Home header, week rings, Squad member cards and feed, chat, and Standings (the podium rings it in its metal). On Me, tapping mine (camera badge) takes, chooses or removes a photo. | `name`, `path`, `size`, `tone`, `ringColor`, `reportable` |
+| `ShowMoreRow` | The last row of a long list shown collapsed: "Show all 23 workouts ⌄" / "Show fewer ⌃". | `expanded`, `total`, `noun`, `onToggle` |
 | `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
 | `Segmented` | 2–4 options that switch a whole view. | `label`, `options`, `value`, `onChange` |
