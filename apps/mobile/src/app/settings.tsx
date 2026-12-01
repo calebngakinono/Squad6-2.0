@@ -1,6 +1,6 @@
 import { loadErrorMessage } from "@/lib/errors";
 import Constants from "expo-constants";
-import { Stack, useFocusEffect } from "expo-router";
+import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { Alert, Linking, Platform, StyleSheet, Switch, View } from "react-native";
 import { Badge, Pill } from "@/components/badge";
@@ -223,6 +223,13 @@ export default function SettingsScreen() {
               />
             </View>
             {feedback("rankings")}
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeader title="Social" subtitle="Hiding from the People rankings also hides your squad and points on your Social profile." />
+            <ListGroup>
+              <ListRow title="Blocked people" chevron onPress={() => router.push("/blocked-people")} />
+            </ListGroup>
           </View>
 
           {appearance && (

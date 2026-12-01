@@ -1,5 +1,5 @@
 import type { AthleteStanding, SquadStanding, StandingsPlace, StandingsScope } from "@squad-six/shared";
-import { Stack, useFocusEffect } from "expo-router";
+import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
@@ -186,7 +186,7 @@ export default function StandingsScreen() {
 
       {squadPodium.length > 0 && (
         <Podium
-          entries={squadPodium.map((r) => ({ key: r.squad_id, rank: r.rank, name: r.name, points: formatPoints(r.points), mine: r.is_mine, subtitle: squadSubtitle(r) }))}
+          entries={squadPodium.map((r) => ({ key: r.squad_id, rank: r.rank, name: r.name, points: formatPoints(r.points), mine: r.is_mine, subtitle: squadSubtitle(r), onPress: () => openSquad(r.squad_id) }))}
         />
       )}
       {rest.length > 0 && (
@@ -224,6 +224,7 @@ export default function StandingsScreen() {
             mine: x.is_me,
             subtitle: x.city ?? undefined,
             avatarPath: x.avatar_path,
+            onPress: x.user_id ? () => openPerson(x.user_id!) : undefined,
           }))}
         />
       )}
@@ -249,6 +250,10 @@ export default function StandingsScreen() {
   );
 }
 
+// Rows open the squad's public page or the person's Social profile (follow them from there).
+const openSquad = (id: string) => router.push({ pathname: "/squad-page/[id]", params: { id } });
+const openPerson = (id: string) => router.push({ pathname: "/athlete/[id]", params: { id } });
+
 // ListGroup sets `inset` and `divider` on its direct children, so a wrapper row must pass them on to ListRow
 // (without them the row has no side padding and the figures touch the group's edge).
 type GroupRowProps = { inset?: boolean; divider?: boolean };
@@ -266,6 +271,8 @@ function StandingRow({ rank, squad, ...group }: { rank: string; squad: SquadStan
       value={value}
       figure
       highlighted={squad.is_mine}
+      onPress={() => openSquad(squad.squad_id)}
+      chevron={false}
       trailing={squad.is_mine ? <Badge label="You" tone="accent" /> : undefined}
       accessibilityLabel={`${rank === "–" ? "Not ranked" : `Rank ${rank}`}, ${title}${squad.is_mine ? ", your squad" : ""}, ${subtitle}, ${value} points`}
       leading={
@@ -290,13 +297,15 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
       value={value}
       figure
       highlighted={person.is_me}
+      onPress={person.user_id ? () => openPerson(person.user_id!) : undefined}
+      chevron={false}
       accessibilityLabel={`${person.rank === null ? "Not ranked yet" : `Rank ${rank}`}, ${name}${person.city ? `, ${person.city}` : ""}, ${value} points`}
       leading={
         <View style={styles.personLead}>
           <T variant="label" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
             {rank}
           </T>
-          <Avatar name={name} path={person.avatar_path} size={32} tone={person.is_me ? "accent" : "raised"} reportable={!person.is_me} />
+          <Avatar name={name} path={person.avatar_path} size={32} tone={person.is_me ? "accent" : "raised"} />
         </View>
       }
     />

@@ -68,6 +68,14 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
         <Stack.Screen name="guide-moves" options={{ presentation: "modal" }} />
         <Stack.Screen name="workout" />
         <Stack.Screen name="settings" />
+        <Stack.Screen name="profile" />
+        <Stack.Screen name="social-post/[id]" />
+        <Stack.Screen name="social-new" options={{ presentation: "modal" }} />
+        <Stack.Screen name="athlete/[id]" />
+        <Stack.Screen name="squad-page/[id]" />
+        <Stack.Screen name="follow-list" />
+        <Stack.Screen name="media-viewer" options={{ presentation: "fullScreenModal" }} />
+        <Stack.Screen name="blocked-people" />
         <Stack.Screen name="chat" />
         <Stack.Screen name="past-workout/[id]" />
         <Stack.Protected guard={__DEV__}>
