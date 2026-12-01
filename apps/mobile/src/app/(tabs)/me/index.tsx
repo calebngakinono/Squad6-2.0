@@ -6,6 +6,8 @@ import { Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { EmptyState } from "@/components/empty-state";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { ShowMoreRow } from "@/components/show-more-row";
+import { needsToggle, previewRows } from "@/lib/preview";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
@@ -28,6 +30,9 @@ import { loadErrorMessage } from "@/lib/errors";
 // The Me tab, my history: avatar, name and city, my season as tiles (points, workouts, goal streak, next
 // milestone, the last 12 weeks), then my workouts newest first (tap one for its breakdown).
 // Settings is in the header.
+/** How many of my workouts Activities shows before "Show all". */
+const ACTIVITY_PREVIEW = 5;
+
 export default function MeScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
@@ -37,6 +42,8 @@ export default function MeScreen() {
   const [workouts, setWorkouts] = useState<MyWorkout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  // Activities shows the latest few; the rest is one tap away.
+  const [allWorkouts, setAllWorkouts] = useState(false);
   // When points started being awarded here; undefined until read (labels wait for it).
   const [scoringFrom, setScoringFrom] = useState<string | null | undefined>(undefined);
 
@@ -90,7 +97,7 @@ export default function MeScreen() {
       )}
       {workouts && hasWorkouts && (
         <ListGroup>
-          {workouts.map((w) => (
+          {previewRows(workouts, ACTIVITY_PREVIEW, allWorkouts).map((w) => (
             <ListRow
               key={w.id}
               title={activityLabel(w.activity)}
@@ -114,6 +121,9 @@ export default function MeScreen() {
               onPress={() => router.push({ pathname: "/past-workout/[id]", params: { id: w.id } })}
             />
           ))}
+          {needsToggle(workouts, ACTIVITY_PREVIEW) ? (
+            <ShowMoreRow expanded={allWorkouts} total={workouts.length} noun="workouts" onToggle={() => setAllWorkouts((v) => !v)} />
+          ) : null}
         </ListGroup>
       )}
       {__DEV__ && (
@@ -121,7 +131,7 @@ export default function MeScreen() {
           <ListRow title="Device check" subtitle="Development builds only" onPress={() => router.push("/device-check")} />
         </ListGroup>
       )}
-      {workouts && workouts.length >= 100 && (
+      {workouts && workouts.length >= 100 && allWorkouts && (
         <T variant="small" tone="textMuted" align="center">
           Showing your latest 100 workouts.
         </T>
