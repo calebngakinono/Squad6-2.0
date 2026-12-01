@@ -9,11 +9,11 @@ import { supabase } from "@/lib/supabase";
 // the phone, then has its metadata (GPS location, camera, time) stripped before upload. Files sit in
 // private Storage buckets; the server decides who can read each one (see the photos migration).
 
-export type Bucket = "avatars" | "squad-photos";
+export type Bucket = "avatars" | "squad-photos" | "social-media";
 export type PreparedPhoto = { bytes: Uint8Array; width: number; height: number };
 
 /** Longest side, in pixels: big enough to look sharp on a phone, small enough to upload quickly. */
-const MAX_SIDE: Record<Bucket, number> = { avatars: 512, "squad-photos": 1600 };
+const MAX_SIDE: Record<Bucket, number> = { avatars: 512, "squad-photos": 1600, "social-media": 1600 };
 
 type Source = "camera" | "library";
 
@@ -77,7 +77,7 @@ export async function preparePhoto(uri: string, bucket: Bucket): Promise<Prepare
 }
 
 /** Uploads to a fresh random name in the given folder; returns the file's path. */
-async function upload(bucket: Bucket, folder: string, photo: PreparedPhoto): Promise<string> {
+export async function upload(bucket: Bucket, folder: string, photo: PreparedPhoto): Promise<string> {
   const path = `${folder}/${Crypto.randomUUID()}.jpg`;
   const { error } = await supabase.storage.from(bucket).upload(path, photo.bytes, { contentType: "image/jpeg", upsert: false });
   if (error) throw error;

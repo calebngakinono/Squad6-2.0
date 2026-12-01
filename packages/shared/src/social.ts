@@ -1,0 +1,167 @@
+import { z } from "zod";
+
+// Social as the server returns it (supabase/migrations/*_social.sql). Posts are written only through
+// the social functions; workout and achievement cards are the server's snapshot of the record, never
+// numbers the poster typed. Pure, so the feed logic is unit-tested here.
+
+export const SOCIAL_POST_MAX = 2000;
+export const SOCIAL_COMMENT_MAX = 500;
+export const SOCIAL_VIDEO_MAX_SECONDS = 60;
+export const SOCIAL_VIDEO_MAX_BYTES = 30 * 1024 * 1024;
+
+export const socialWorkoutCardSchema = z.object({
+  activity: z.string(),
+  active_minutes: z.number(),
+  local_date: z.string(),
+  outcome: z.enum(["counted", "unverified", "other"]),
+  points: z.number().int(),
+  /** Only when the athlete chose to include it; validated GPS or a health-app record. */
+  distance_m: z.number().optional(),
+});
+export type SocialWorkoutCard = z.infer<typeof socialWorkoutCardSchema>;
+
+export const socialAchievementCardSchema = z.object({
+  challenge: z.string(),
+  tier: z.string(),
+  points: z.number().int(),
+  week_start: z.string(),
+});
+export type SocialAchievementCard = z.infer<typeof socialAchievementCardSchema>;
+
+const num = z.coerce.number();
+
+export const socialPostSchema = z
+  .object({
+    id: z.string(),
+    author_id: z.string(),
+    author_name: z.string().nullable(),
+    author_avatar: z.string().nullable(),
+    author_city: z.string().nullable(),
+    kind: z.enum(["text", "photo", "video", "workout", "achievement"]),
+    body: z.string().nullable(),
+    visibility: z.enum(["everyone", "squad"]),
+    media_path: z.string().nullable(),
+    media_width: z.number().int().nullable(),
+    media_height: z.number().int().nullable(),
+    media_seconds: num.nullable(),
+    poster_path: z.string().nullable(),
+    card: z.unknown().nullable(),
+    like_count: z.number().int(),
+    comment_count: z.number().int(),
+    liked_by_me: z.boolean(),
+    mine: z.boolean(),
+    hidden: z.boolean(),
+    following_author: z.boolean(),
+    created_at: z.string(),
+  })
+  .transform((p) => ({
+    ...p,
+    workout: p.kind === "workout" ? (socialWorkoutCardSchema.safeParse(p.card).data ?? null) : null,
+    achievement: p.kind === "achievement" ? (socialAchievementCardSchema.safeParse(p.card).data ?? null) : null,
+  }));
+export type SocialPost = z.output<typeof socialPostSchema>;
+
+export const socialCommentSchema = z.object({
+  id: z.string(),
+  author_id: z.string(),
+  author_name: z.string().nullable(),
+  author_avatar: z.string().nullable(),
+  body: z.string(),
+  created_at: z.string(),
+  mine: z.boolean(),
+  can_delete: z.boolean(),
+});
+export type SocialComment = z.infer<typeof socialCommentSchema>;
+
+export const socialProfileSchema = z.object({
+  id: z.string(),
+  display_name: z.string().nullable(),
+  avatar_path: z.string().nullable(),
+  city: z.string().nullable(),
+  joined_at: z.string(),
+  posts: z.number().int(),
+  followers: z.number().int(),
+  following: z.number().int(),
+  i_follow: z.boolean(),
+  /** Only when they appear in the rankings (or it's me). */
+  season_points: num.nullable(),
+  squad_id: z.string().nullable(),
+  squad_name: z.string().nullable(),
+  i_blocked: z.boolean(),
+  is_me: z.boolean(),
+});
+export type SocialProfile = z.infer<typeof socialProfileSchema>;
+
+export const socialSquadSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+  city: z.string(),
+  description: z.string().nullable(),
+  members: z.number().int(),
+  season_points: num,
+  followers: z.number().int(),
+  i_follow: z.boolean(),
+  is_mine: z.boolean(),
+});
+export type SocialSquad = z.infer<typeof socialSquadSchema>;
+
+export const socialFollowRowSchema = z.object({
+  kind: z.enum(["person", "squad"]),
+  id: z.string(),
+  name: z.string().nullable(),
+  avatar_path: z.string().nullable(),
+  city: z.string().nullable(),
+  i_follow: z.boolean(),
+});
+export type SocialFollowRow = z.infer<typeof socialFollowRowSchema>;
+
+// The For you feed: posts from people and squads I follow (newest first), then trending posts.
+
+export type FeedPhase = "following" | "trending" | "done";
+export type FeedCursor = { phase: FeedPhase; beforeAt: string | null; beforeId: string | null; offset: number };
+export const FEED_START: FeedCursor = { phase: "following", beforeAt: null, beforeId: null, offset: 0 };
+
+/**
+ * Where the next page starts after a page of `got` rows (of `size` asked). A short following page moves
+ * on to trending; a short trending page ends the feed.
+ */
+export function nextCursor(cursor: FeedCursor, page: readonly { id: string; created_at: string }[], size: number): FeedCursor {
+  if (cursor.phase === "following") {
+    if (page.length < size) return { phase: "trending", beforeAt: null, beforeId: null, offset: 0 };
+    const last = page[page.length - 1];
+    return { ...cursor, beforeAt: last.created_at, beforeId: last.id };
+  }
+  if (cursor.phase === "trending") {
+    return page.length < size ? { ...cursor, phase: "done" } : { ...cursor, offset: cursor.offset + page.length };
+  }
+  return cursor;
+}
+
+/** Newest-first feeds (city, a person, a squad): continue after the last row; done on a short page. */
+export function nextTimeCursor(cursor: FeedCursor, page: readonly { id: string; created_at: string }[], size: number): FeedCursor {
+  if (page.length < size) return { ...cursor, phase: "done" };
+  const last = page[page.length - 1];
+  return { ...cursor, beforeAt: last.created_at, beforeId: last.id };
+}
+
+/** Appends a page, dropping any post already shown (a post can move between pages while scrolling). */
+export function mergePage<T extends { id: string }>(rows: readonly T[], page: readonly T[]): T[] {
+  const seen = new Set(rows.map((r) => r.id));
+  return [...rows, ...page.filter((p) => !seen.has(p.id))];
+}
+
+/** "now", "5m", "3h", "2d", then a date. */
+export function timeAgo(iso: string, now: Date): string {
+  const s = Math.max(0, Math.floor((now.getTime() - Date.parse(iso)) / 1000));
+  if (s < 60) return "now";
+  if (s < 3600) return `${Math.floor(s / 60)}m`;
+  if (s < 86400) return `${Math.floor(s / 3600)}h`;
+  if (s < 7 * 86400) return `${Math.floor(s / 86400)}d`;
+  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}
+
+/** "1 like", "12 likes", "1.2k likes". */
+export function countLabel(n: number, one: string, many: string): string {
+  const v = n >= 1000 ? `${(Math.round(n / 100) / 10).toString()}k` : String(n);
+  return `${v} ${n === 1 ? one : many}`;
+}
