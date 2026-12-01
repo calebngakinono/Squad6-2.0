@@ -15,7 +15,7 @@ import { FinishTrail } from "@/features/goals/finish-trail";
 import { activityInfo, formatDuration, stateOf } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
 import { OutcomeCard } from "@/features/workout/outcome-card";
-import { SetLogger } from "@/features/workout/set-logger";
+import { StrengthSession } from "@/features/strength/strength-session";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
 import { formatDistance, formatPace, formatSpeed, usesMiles } from "@/features/workout/tracking/track";
 import { useOutcome } from "@/features/workout/use-outcome";
@@ -229,7 +229,7 @@ export default function WorkoutScreen() {
 
       {measurements}
 
-      {info.sets && <SetLogger sets={workout.sets} editable={open} />}
+      {info.sets && <StrengthSession workout={workout} open={open} running={state === "active"} />}
 
       {/* Rare and destructive, so it sits at the end of the page, away from Pause and Finish. */}
       {open && (

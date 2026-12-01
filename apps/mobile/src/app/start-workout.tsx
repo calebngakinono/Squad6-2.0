@@ -17,7 +17,7 @@ export default function StartWorkoutScreen() {
   return (
     <Screen header>
       <Stack.Screen options={{ headerShown: true, title: "Start a workout" }} />
-      <T tone="textMuted">The timer starts as soon as you pick an activity.</T>
+      <T tone="textMuted">The timer starts as soon as you pick an activity. Strength lets you choose your exercises first.</T>
       <Grid>
         {ACTIVITIES.map((a) => {
           const hint = pointsHint(a.value, health.connected);
@@ -27,9 +27,11 @@ export default function StartWorkoutScreen() {
               title={a.label}
               caption={hint}
               accessibilityLabel={`Start ${a.label}. ${hint}`}
-              accessibilityHint="Starts the timer now"
+              accessibilityHint={a.value === "strength" ? "Choose what to train first" : "Starts the timer now"}
               onPress={() => {
-                if (startWorkout(a.value)) router.replace("/workout");
+                // Strength plans the session first; the timer starts when the person taps Start there.
+                if (a.value === "strength") router.push("/strength");
+                else if (startWorkout(a.value)) router.replace("/workout");
               }}
             />
           );

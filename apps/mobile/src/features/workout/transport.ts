@@ -55,10 +55,22 @@ export function createTransport(deviceId: string): Transport {
           reps: cmd.reps,
           weight_kg: cmd.weightKg,
           client_at: new Date(cmd.at).toISOString(),
+          // Only timed sets send it, so sets with reps still work against a database without the column.
+          ...(cmd.durationS != null ? { duration_s: cmd.durationS } : {}),
         })
       ).id,
     deleteSet: async (session, setServerId) => {
       await rpc("delete_strength_set", { session_id: session.id, set_id: setServerId });
+    },
+    updateSet: async (session, setServerId, cmd) => {
+      await rpc("update_strength_set", {
+        session_id: session.id,
+        set_id: setServerId,
+        exercise: cmd.exercise,
+        reps: cmd.reps,
+        weight_kg: cmd.weightKg,
+        duration_s: cmd.durationS,
+      });
     },
     fetchSession: async (id) => {
       const { data, error } = await supabase.from("workout_sessions").select(SESSION_COLUMNS).eq("id", id).maybeSingle();
@@ -76,7 +88,7 @@ export async function fetchOpenWorkout() {
   if (!session) return null;
   const [events, sets] = await Promise.all([
     supabase.from("workout_session_events").select("client_event_id, kind, effective_at").eq("session_id", session.id).order("effective_at").order("id"),
-    supabase.from("strength_sets").select("id, client_set_id, exercise, reps, weight_kg, effective_at, deleted_at").eq("session_id", session.id).order("effective_at"),
+    supabase.from("strength_sets").select("id, client_set_id, exercise, reps, duration_s, weight_kg, effective_at, deleted_at").eq("session_id", session.id).order("effective_at"),
   ]);
   if (events.error) throw classify(events.error);
   if (sets.error) throw classify(sets.error);

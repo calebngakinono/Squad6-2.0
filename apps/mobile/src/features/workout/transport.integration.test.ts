@@ -86,6 +86,32 @@ describe.skipIf(!isLocal)("workout transport against local Supabase", () => {
     expect(await transport.fetchWorkoutScore(r.context.sessions[cid].id)).toBeNull();
   });
 
+  it("logs a timed set and corrects a set without changing when it was logged", async () => {
+    const t = transport.createTransport("test-device");
+    const cid = uuid();
+    const now = Date.now();
+    const bench = uuid();
+    const plank = uuid();
+    const r = await drain(
+      [
+        { type: "start", id: cid, clientSessionId: cid, activity: "strength", at: now - 10 * 60_000 },
+        { type: "log_set", id: bench, clientSessionId: cid, exercise: "Bench press", reps: 10, weightKg: 60, at: now - 8 * 60_000 },
+        { type: "log_set", id: plank, clientSessionId: cid, exercise: "Plank", reps: null, durationS: 45, weightKg: null, at: now - 5 * 60_000 },
+        { type: "update_set", id: uuid(), clientSessionId: cid, setId: bench, exercise: "Bench press", reps: 8, durationS: null, weightKg: 62.5 },
+      ],
+      { sessions: {}, sets: {} },
+      t,
+    );
+    expect(r.rejected).toEqual([]);
+    const open = await transport.fetchOpenWorkout();
+    const byId = new Map(open!.sets.map((s) => [s.client_set_id, s]));
+    expect(byId.get(plank)).toMatchObject({ reps: null, duration_s: 45 });
+    expect(byId.get(bench)).toMatchObject({ reps: 8, weight_kg: 62.5 });
+    // Still logged 8 minutes ago (within request timing), not at the moment of the correction.
+    expect(now - Date.parse(byId.get(bench)!.effective_at)).toBeGreaterThan(7 * 60_000);
+    await drain([{ type: "transition", id: uuid(), clientSessionId: cid, kind: "cancel", at: Date.now() }], r.context, t);
+  });
+
   it("uploads a GPS track and steps, and the server's distance matches the phone's live number", async () => {
     const t = transport.createTransport("test-device");
     const cid = uuid();
