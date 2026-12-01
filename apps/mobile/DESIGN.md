@@ -254,6 +254,10 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   points, or "Already in Squad Six"; Done · See workout. Settings → Notifications: workouts from other apps
   (ask / add automatically, or Connect Apple Health), quiet hours as radio choices, and a Notice with Turn on
   when iOS notifications are off.
+- **Notifications** (2026-12-01): iOS banners only while the app is closed or in the background. A push that
+  arrives while the app is open shows as a small raised card at the top (title, two lines, slides down, gone
+  after 4.5 s, tap to open), unless you're already on that screen. Every notification opens what it's about.
+  Settings → Notifications lists each kind with what it says and how often (switches), and quiet hours.
 - **Start a workout:** a tile per activity, each captioned with what lets it earn points ("GPS records your
   distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
   never a surprise; below the tiles, a Connect Apple Health card while it is off.

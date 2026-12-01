@@ -26,6 +26,7 @@ import { useWorkout } from "@/features/workout/use-workout";
 import { getWebsiteUrl } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { unregisterPush } from "@/lib/push";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
 
@@ -266,7 +267,14 @@ export default function SettingsScreen() {
         </ListGroup>
         {/* Only accounts that sign in with email have a password to change. */}
         {session?.user.identities?.some((i) => i.provider === "email") && <ChangePassword />}
-        <Button label="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+        <Button
+          label="Sign out"
+          variant="secondary"
+          onPress={async () => {
+            await unregisterPush(); // this phone stops getting this account's pushes
+            await supabase.auth.signOut();
+          }}
+        />
         <Button label="Delete account" variant="destructiveGhost" busy={saving === "delete"} onPress={confirmDelete} />
       </View>
 
