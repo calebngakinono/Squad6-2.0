@@ -6,6 +6,7 @@ import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { loadErrorMessage } from "@/lib/errors";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { chatApi, chatErrorMessage } from "@/features/chat/api";
@@ -125,8 +126,8 @@ export default function ChatScreen() {
         />
       )}
       {error && <Notice message={error} />}
-      {squad && chat.error && <Notice message="Couldn't load the chat. Check your connection, then open it again." />}
-      {squad && !chat.messages && !chat.error && <Loading label="Loading messages" fill />}
+      {squad && chat.error != null && <Notice message={loadErrorMessage("the chat", chat.error)} />}
+      {squad && !chat.messages && chat.error == null && <Loading label="Loading messages" fill />}
       {squad && chat.messages && chat.messages.length === 0 && (
         <EmptyState title="Say hi to your squad" message="Messages here are only for your squad. Share a workout from its summary." />
       )}

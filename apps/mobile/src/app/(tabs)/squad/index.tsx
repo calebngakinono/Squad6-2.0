@@ -4,9 +4,10 @@ import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
+import { ListGroup } from "@/components/list-group";
+import { ListRow } from "@/components/list-row";
 import { PressScale } from "@/components/press-scale";
 import { Ring } from "@/components/ring";
 import { Loading } from "@/components/loading";
@@ -26,6 +27,7 @@ import { useUnread } from "@/features/chat/unread";
 import { useSession } from "@/lib/session";
 import { elevationStyle, useTheme } from "@/theme/theme";
 import { layout, motion, radius, space } from "@/theme/tokens";
+import { loadErrorMessage } from "@/lib/errors";
 
 // The Squad tab: who trained this week, what everyone did recently, then the squad itself (members,
 // invite code, leave). Summaries only: no routes, distances or health data are ever shown to teammates.
@@ -47,8 +49,8 @@ export default function SquadScreen() {
       setRows(r);
       setGoals(g);
       setError(null);
-    } catch {
-      setError("Couldn't load your squad's activity. Check your connection, then try again.");
+    } catch (e) {
+      setError(loadErrorMessage("your squad's activity", e));
     }
   }, [userId]);
 
@@ -137,9 +139,9 @@ export default function SquadScreen() {
           {rows.length === 0 ? (
             <T tone="textMuted">No workouts in the last two weeks. Be the first to get one in.</T>
           ) : (
-            <View style={styles.feed}>
+            <ListGroup>
               {rows.map((r) => (
-                <FeedCard
+                <FeedRow
                   key={r.session_id}
                   name={r.is_me ? "You" : (r.display_name ?? "Athlete")}
                   nameForInitials={r.display_name}
@@ -148,9 +150,10 @@ export default function SquadScreen() {
                   when={dayLabel(r.local_date, now)}
                   minutes={r.active_minutes}
                   outcome={outcomeLabel(r.status, r.points)}
+                  earned={r.status === "accepted"}
                 />
               ))}
-            </View>
+            </ListGroup>
           )}
         </View>
       )}
@@ -234,40 +237,40 @@ function MemberCard({ row: m, order }: { row: WeekGoalRow; order: number }) {
   );
 }
 
-/** A workout in the squad's feed: who, what and when, then minutes and the outcome. */
-function FeedCard(p: { name: string; nameForInitials: string | null; mine: boolean; activity: string; when: string; minutes: number; outcome: string }) {
+/**
+ * A workout in the squad's feed as one row: who, what, when and how long, with the outcome on the right
+ * (points in the accent when earned). Two weeks of a full squad stays a short scroll.
+ */
+function FeedRow(p: {
+  name: string;
+  nameForInitials: string | null;
+  mine: boolean;
+  activity: string;
+  when: string;
+  minutes: number;
+  outcome: string;
+  earned: boolean;
+  inset?: boolean;
+  divider?: boolean;
+}) {
   const t = useTheme();
   return (
-    <Card accessible accessibilityLabel={`${p.name}, ${p.activity}, ${p.when}, ${p.minutes} minutes, ${p.outcome}`}>
-      <View style={styles.feedHead}>
+    <ListRow
+      inset={p.inset}
+      divider={p.divider}
+      title={`${p.name}${SEP}${p.activity}`}
+      subtitle={`${p.when}${SEP}${p.minutes} min`}
+      value={p.outcome}
+      figure={p.earned}
+      accessibilityLabel={`${p.name}, ${p.activity}, ${p.when}, ${p.minutes} minutes, ${p.outcome}`}
+      leading={
         <View style={[styles.avatar, { backgroundColor: p.mine ? t.color.accent : t.color.surfaceRaised }]}>
           <T variant="caption" tone={p.mine ? "onAccent" : "text"} maxFontSizeMultiplier={1.3}>
             {initials(p.nameForInitials)}
           </T>
         </View>
-        <View style={styles.grow}>
-          <T variant="label">{p.name}</T>
-          <T variant="caption" tone="textMuted">
-            {p.when}
-          </T>
-        </View>
-      </View>
-      <T variant="headline">{p.activity}</T>
-      <View style={styles.feedStats}>
-        <View style={styles.grow}>
-          <T variant="caption" tone="textMuted">
-            Time
-          </T>
-          <T variant="headline" numeric>{`${p.minutes} min`}</T>
-        </View>
-        <View style={styles.grow}>
-          <T variant="caption" tone="textMuted">
-            Result
-          </T>
-          <T variant="headline">{p.outcome}</T>
-        </View>
-      </View>
-    </Card>
+      }
+    />
   );
 }
 
@@ -281,8 +284,5 @@ const styles = StyleSheet.create({
   chat: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.card, borderCurve: "continuous" },
   chatIcon: { width: 48, height: 48, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   unread: { minWidth: 26, height: 26, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: space.sm },
-  feed: { gap: space.sm + space.xs },
-  feedHead: { flexDirection: "row", alignItems: "center", gap: space.sm + space.xs },
   avatar: { width: 36, height: 36, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
-  feedStats: { flexDirection: "row", gap: space.md },
 });

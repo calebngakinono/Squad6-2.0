@@ -29,7 +29,8 @@ const STATE_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
 };
 
 // The live workout, and its summary once finished. Glanceable mid-workout: one huge timer, the
-// phone's own measurements with their source, and Pause/Finish side by side at the bottom.
+// phone's own measurements with their source, and Pause/Finish side by side at the bottom. Once
+// finished, the result leads: the ring, the points, where the week stands, then the details.
 export default function WorkoutScreen() {
   const { workout, server, pending, syncing, notice, tracking, health, score } = useWorkout();
   const state = workout ? stateOf(workout.events) : null;
@@ -120,35 +121,23 @@ export default function WorkoutScreen() {
   );
 
   const footer = open ? (
-    <>
-      <ButtonRow>
-        {state === "active" ? (
-          <Button label="Pause" variant="secondary" onPress={() => transitionWorkout("pause")} />
-        ) : (
-          <Button label="Resume" onPress={() => transitionWorkout("resume")} />
-        )}
-        <Button
-          label="Finish"
-          variant={state === "active" ? "primary" : "secondary"}
-          onPress={() =>
-            Alert.alert("Finish this workout?", `Active time ${formatDuration(seconds)}.`, [
-              { text: "Keep going", style: "cancel" },
-              { text: "Finish", onPress: () => transitionWorkout("finish") },
-            ])
-          }
-        />
-      </ButtonRow>
+    <ButtonRow>
+      {state === "active" ? (
+        <Button label="Pause" variant="secondary" onPress={() => transitionWorkout("pause")} />
+      ) : (
+        <Button label="Resume" onPress={() => transitionWorkout("resume")} />
+      )}
       <Button
-        label="Discard workout"
-        variant="destructiveGhost"
+        label="Finish"
+        variant={state === "active" ? "primary" : "secondary"}
         onPress={() =>
-          Alert.alert("Discard this workout?", "It won't count. This can't be undone.", [
-            { text: "Keep", style: "cancel" },
-            { text: "Discard", style: "destructive", onPress: () => transitionWorkout("cancel") },
+          Alert.alert("Finish this workout?", `Active time ${formatDuration(seconds)}.`, [
+            { text: "Keep going", style: "cancel" },
+            { text: "Finish", onPress: () => transitionWorkout("finish") },
           ])
         }
       />
-    </>
+    </ButtonRow>
   ) : (
     <Button
       // Offline, the workout is already safe on this phone and keeps uploading in the background; it
@@ -169,31 +158,42 @@ export default function WorkoutScreen() {
       {/* Finished and safely on the server: the "you did it" moment, before the numbers. */}
       {finished && synced && <CelebrationRing size={96} />}
 
-      <View style={styles.timer}>
-        <Badge label={badge.label} tone={badge.tone} />
-        <T
-          variant="timer"
-          align="center"
-          // Always one line ("1:02:33"), shrinking to fit at the largest text sizes rather than wrapping.
-          numberOfLines={1}
-          adjustsFontSizeToFit
-          accessibilityRole="timer"
-          accessibilityLabel={`Active time ${Math.floor(seconds / 60)} minutes ${seconds % 60} seconds`}
-        >
-          {formatDuration(seconds)}
-        </T>
-        <T variant="small" tone="textMuted" align="center">
-          Active time
-        </T>
-        <T variant="caption" tone={synced ? "textMuted" : "warning"} align="center" accessibilityLiveRegion="polite">
-          {syncLabel}
-        </T>
-      </View>
+      {open ? (
+        <View style={styles.timer}>
+          <Badge label={badge.label} tone={badge.tone} />
+          <T
+            variant="timer"
+            align="center"
+            // Always one line ("1:02:33"), shrinking to fit at the largest text sizes rather than wrapping.
+            numberOfLines={1}
+            adjustsFontSizeToFit
+            accessibilityRole="timer"
+            accessibilityLabel={`Active time ${Math.floor(seconds / 60)} minutes ${seconds % 60} seconds`}
+          >
+            {formatDuration(seconds)}
+          </T>
+          <T variant="small" tone="textMuted" align="center">
+            Active time
+          </T>
+          <T variant="caption" tone={synced ? "textMuted" : "warning"} align="center" accessibilityLiveRegion="polite">
+            {syncLabel}
+          </T>
+        </View>
+      ) : (
+        <View style={styles.done}>
+          {!finished && <Badge label={badge.label} tone={badge.tone} />}
+          <T variant="headline" align="center" numeric accessibilityLabel={`Active time ${Math.floor(seconds / 60)} minutes ${seconds % 60} seconds`}>
+            {`${formatDuration(seconds)} active`}
+          </T>
+          {!synced && (
+            <T variant="caption" tone="warning" align="center" accessibilityLiveRegion="polite">
+              {syncLabel}
+            </T>
+          )}
+        </View>
+      )}
 
       {notice && <Notice message={notice} />}
-
-      {/* The peak of the loop: today's blaze on the squad's trail, before the points. */}
-      {(open || finished) && <FinishTrail open={open} counted={finished && synced} />}
 
       {gpsNote && (
         <Notice
@@ -214,6 +214,8 @@ export default function WorkoutScreen() {
           retryFailed={result.retryFailed}
         />
       )}
+      {/* Then where the week stands. Mounted while recording too, to read the day count from before. */}
+      {(open || finished) && <FinishTrail open={open} counted={finished && synced} />}
       {finished && synced && server && result.outcome && result.outcome.kind !== "scoring" && result.outcome.kind !== "stuck" && (
         <ShareWorkoutButton sessionId={server.id} />
       )}
@@ -228,6 +230,20 @@ export default function WorkoutScreen() {
       {measurements}
 
       {info.sets && <SetLogger sets={workout.sets} editable={open} />}
+
+      {/* Rare and destructive, so it sits at the end of the page, away from Pause and Finish. */}
+      {open && (
+        <Button
+          label="Discard workout"
+          variant="destructiveGhost"
+          onPress={() =>
+            Alert.alert("Discard this workout?", "It won't count. This can't be undone.", [
+              { text: "Keep", style: "cancel" },
+              { text: "Discard", style: "destructive", onPress: () => transitionWorkout("cancel") },
+            ])
+          }
+        />
+      )}
 
       {finished && synced && health.available && (
         <Card>
@@ -268,4 +284,5 @@ export default function WorkoutScreen() {
 
 const styles = StyleSheet.create({
   timer: { alignItems: "center", gap: space.xs, paddingVertical: space.md },
+  done: { alignItems: "center", gap: space.xs },
 });

@@ -1,3 +1,4 @@
+import { loadErrorMessage } from "@/lib/errors";
 import type { WorkoutMetric, WorkoutScore } from "@squad-six/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -40,8 +41,8 @@ export default function PastWorkoutScreen() {
         if (!workout) throw new Error("not found");
         const [score, metrics] = await Promise.all([fetchWorkoutScore(id), fetchWorkoutMetrics(id)]);
         if (!cancelled) setLoaded({ workout, score, metrics });
-      } catch {
-        if (!cancelled) setError("Couldn't load this workout. Check your connection and open it again.");
+      } catch (e) {
+        if (!cancelled) setError(loadErrorMessage("this workout", e));
       }
     })();
     return () => {

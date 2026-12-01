@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { ASKS_PLACE, evidenceTips, tooShortTip } from "./evidence-tips";
+import { ASKS_PLACE, evidenceTips, pointsHint, tooShortTip } from "./evidence-tips";
+
+describe("pointsHint", () => {
+  it("says before the start what lets each activity earn points", () => {
+    expect(pointsHint("run", false)).toBe("GPS records your distance");
+    expect(pointsHint("strength", false)).toBe("Log 6 sets to earn points");
+    expect(pointsHint("hiit", false)).toBe("Keep your phone on you to earn points");
+  });
+
+  it("is upfront that swims and yoga need Apple Health", () => {
+    expect(pointsHint("yoga", false)).toBe("Earns points only with Apple Health");
+    expect(pointsHint("swim", true)).toBe("Earns points from a watch workout in Apple Health");
+  });
+});
 
 describe("evidenceTips", () => {
   it("gives each activity a way to count without a watch where one exists", () => {

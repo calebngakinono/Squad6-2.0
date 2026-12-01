@@ -1,3 +1,4 @@
+import { causeMessage } from "@/lib/errors";
 import { supabase } from "@/lib/supabase";
 
 // Settings read the athlete's own rows and change them through the same guarded paths as onboarding:
@@ -60,5 +61,5 @@ const MESSAGES: Record<string, string> = {
 export function settingsErrorMessage(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? "";
   if (msg.startsWith("unknown timezone")) return "This phone's time zone isn't recognised.";
-  return MESSAGES[msg] ?? "Couldn't save that. Check your connection and try again.";
+  return MESSAGES[msg] ?? `Couldn't save that. ${causeMessage(e)}`;
 }

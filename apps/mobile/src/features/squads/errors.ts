@@ -1,3 +1,5 @@
+import { causeMessage } from "@/lib/errors";
+
 // Squad functions raise stable codes (see the squads migration). Map them to plain language here.
 const MESSAGES: Record<string, string> = {
   already_in_squad: "You're already in a squad. Leave it first to join or start another.",
@@ -18,7 +20,7 @@ const MESSAGES: Record<string, string> = {
 
 export function squadErrorMessage(error: { message?: string } | null | undefined): string {
   const code = error?.message?.trim() ?? "";
-  return MESSAGES[code] ?? "Something went wrong. Check your connection and try again.";
+  return MESSAGES[code] ?? causeMessage(error);
 }
 
 /** Invite codes: 8 characters, no look-alikes. Normalizes user input; returns null if it can't be valid. */

@@ -1,3 +1,4 @@
+import { causeMessage } from "@/lib/errors";
 import { onboardingFlowSchema, profileUpdates, answersOnPath, type Answers, type OnboardingFlow } from "@squad-six/shared";
 import { supabase } from "@/lib/supabase";
 
@@ -43,7 +44,7 @@ const MESSAGES: Record<string, string> = {
 export function onboardingErrorMessage(e: unknown): string {
   const msg = (e as { message?: string })?.message ?? "";
   if (msg.startsWith("unknown timezone")) return "That time zone isn't recognised. Try a name like America/Denver.";
-  return MESSAGES[msg] ?? "Couldn't save. Check your connection and try again.";
+  return MESSAGES[msg] ?? `Couldn't save. ${causeMessage(e)}`;
 }
 
 /** The phone's current IANA time zone, if the platform reports one. */

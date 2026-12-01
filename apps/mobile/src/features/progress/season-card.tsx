@@ -21,7 +21,7 @@ export function SeasonCard({ progress: p, season }: Props) {
       <SectionHeader title={`Your ${season} season`} />
       <TileGrid>
         <MetricTile icon="star.fill" title="Points" caption="This season" value={formatPoints(p.season_points)} source="Squad Six scoring" onPress={() => router.navigate("/standings")} accessibilityHint="Opens the standings" />
-        <MetricTile icon="figure.run" title="Workouts" caption="This season" value={String(p.season_workouts)} source="Verified or not" onPress={() => router.navigate("/me")} accessibilityHint="Opens your workouts" />
+        <MetricTile icon="figure.run" title="Workouts" caption="This season" value={String(p.season_workouts)} source="Verified or not" />
         {p.weekly_goal !== null ? (
           <MetricTile icon="flame.fill" title="Goal streak" caption="Weeks in a row" value={String(p.goal_streak)} unit={weeksWord(p.goal_streak)} source={`Best: ${p.best_streak} ${weeksWord(p.best_streak)}`} />
         ) : (
