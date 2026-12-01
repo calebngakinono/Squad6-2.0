@@ -95,7 +95,8 @@
         {
           "iosUrlScheme": "com.googleusercontent.apps.578612999066-rb49b7205qsndodfm4keg7njcudm86g5"
         }
-      ]
+      ],
+      "expo-video"
     ],
     "experiments": {
       "typedRoutes": true,

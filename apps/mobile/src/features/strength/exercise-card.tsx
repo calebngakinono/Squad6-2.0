@@ -5,7 +5,9 @@ import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, space } from "@/theme/tokens";
+import { showHowTo } from "./actions";
 import { exerciseById } from "./library";
+import { videoFor } from "./videos";
 import { NumberField } from "./number-field";
 import { doneCount, isDone, type PlanItem, type PlanSet } from "./plan";
 import { formatSeconds, formatWeight, fromKg, toKg, trim, weightStep, type WeightUnit } from "./units";
@@ -72,6 +74,17 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
             </T>
           ) : null}
         </View>
+        {videoFor(item.exerciseId) && (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={`Watch how to do ${item.name}`}
+            hitSlop={8}
+            onPress={() => showHowTo(item)}
+            style={({ pressed }) => [styles.menu, pressed && { backgroundColor: t.color.surfacePressed }]}
+          >
+            <Icon name="play.circle" size={22} color={t.color.accentText} />
+          </Pressable>
+        )}
         {editable && (
           <Pressable
             accessibilityRole="button"
