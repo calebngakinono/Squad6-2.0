@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { ShowMoreRow } from "@/components/show-more-row";
+import { needsToggle, previewRows } from "@/lib/preview";
 import { PressScale } from "@/components/press-scale";
 import { Ring } from "@/components/ring";
 import { Loading } from "@/components/loading";
@@ -31,6 +33,9 @@ import { loadErrorMessage } from "@/lib/errors";
 
 // The Squad tab: who trained this week, what everyone did recently, then the squad itself (members,
 // invite code, leave). Summaries only: no routes, distances or health data are ever shown to teammates.
+/** How many of the squad's recent workouts show before "Show all". */
+const FEED_PREVIEW = 4;
+
 export default function SquadScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
@@ -40,6 +45,8 @@ export default function SquadScreen() {
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [busy, setBusy] = useState(false);
+  // The feed shows the latest few; the rest of the two weeks is one tap away.
+  const [allWorkouts, setAllWorkouts] = useState(false);
   const unread = useUnread();
 
   const load = useCallback(async () => {
@@ -140,7 +147,7 @@ export default function SquadScreen() {
             <T tone="textMuted">No workouts in the last two weeks. Be the first to get one in.</T>
           ) : (
             <ListGroup>
-              {rows.map((r) => (
+              {previewRows(rows, FEED_PREVIEW, allWorkouts).map((r) => (
                 <FeedRow
                   key={r.session_id}
                   name={r.is_me ? "You" : (r.display_name ?? "Athlete")}
@@ -153,6 +160,9 @@ export default function SquadScreen() {
                   earned={r.status === "accepted"}
                 />
               ))}
+              {needsToggle(rows, FEED_PREVIEW) ? (
+                <ShowMoreRow expanded={allWorkouts} total={rows.length} noun="workouts" onToggle={() => setAllWorkouts((v) => !v)} />
+              ) : null}
             </ListGroup>
           )}
         </View>
