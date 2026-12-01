@@ -17,7 +17,8 @@ import { SettingsCard } from "@/features/guide/settings-card";
 import { StepList } from "@/features/guide/step-list";
 import { deletePlan, newGuideId, rememberStarted, savePlan, setGuideDraft, updateGuideDraft, useGuideMemory } from "@/features/guide/store";
 import { rebuild, templateById } from "@/features/guide/templates";
-import { startWorkout } from "@/features/workout/store";
+import { refreshGuideCues, startWorkout } from "@/features/workout/store";
+import { enableCues } from "@/features/guide/cues";
 import { usesMiles } from "@/features/workout/tracking/track";
 import { useTheme } from "@/theme/theme";
 import { space } from "@/theme/tokens";
@@ -48,7 +49,11 @@ export default function PlanPreviewScreen() {
       Alert.alert("You already have a workout open", "Finish or discard it first.");
       return;
     }
-    if (plan.steps.length > 0) rememberStarted(plan);
+    if (plan.steps.length > 0) {
+      rememberStarted(plan);
+      // Lock-screen step cues need notifications: asked once, the first time a plan starts.
+      void enableCues().then((ok) => ok && refreshGuideCues());
+    }
     setGuideDraft(null);
     router.dismissAll();
     router.push("/workout");

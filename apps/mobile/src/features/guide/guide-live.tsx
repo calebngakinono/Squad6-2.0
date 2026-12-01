@@ -1,5 +1,6 @@
-import { useEffect } from "react";
-import { Alert, Platform, StyleSheet, View } from "react-native";
+import { useEffect, useState } from "react";
+import { Alert, Linking, Platform, StyleSheet, View } from "react-native";
+import { Notice } from "@/components/notice";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Progress } from "@/components/progress";
@@ -8,6 +9,7 @@ import { haptic } from "@/lib/haptics";
 import { nextGuideStep, syncGuide, type LocalWorkout } from "@/features/workout/store";
 import { space } from "@/theme/tokens";
 import { addStepFlow, applyGuide, stepMenu } from "./actions";
+import { cuesAllowed } from "./cues";
 import { formatClock, formatMeters, formatTarget } from "./format";
 import { position, updateStep } from "./model";
 import { savePlan } from "./store";
@@ -34,6 +36,12 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
   useEffect(() => {
     if (open && syncGuide(seconds, distM)) haptic.success();
   }, [open, seconds, distM]);
+
+  // Whether step changes can reach the lock screen (checked once while recording).
+  const [cues, setCues] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (open) void cuesAllowed().then(setCues);
+  }, [open]);
 
   const step = plan.steps[pos.index];
   const next = plan.steps[pos.index + 1];
@@ -96,6 +104,12 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
           </>
         )}
       </Card>
+      {cues === false && !pos.complete && (
+        <Notice
+          message="Turn on notifications for Squad Six to feel each step change with your phone locked."
+          action={{ label: "Open Settings", onPress: () => void Linking.openSettings() }}
+        />
+      )}
       <StepList
         steps={plan.steps}
         miles={miles}

@@ -5,6 +5,7 @@ import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/s
 import { markDone, setProblem, updateSet, type Plan, type PlanSet } from "@/features/strength/plan";
 import { planOf } from "@/features/strength/session";
 import { advance, skip, type GuidePlan, type Mark } from "@/features/guide/model";
+import { cancelCues, cueNow, scheduleCues } from "@/features/guide/cues";
 import { matchAndAttach } from "./evidence/attach";
 import { appleHealth, appleHealthAvailable, requestAppleHealth } from "./evidence/healthkit";
 import { activeSeconds, activityInfo, canApply, nextEventTime, stateOf, type Activity, type EventKind, type LocalEvent } from "./machine";
@@ -19,7 +20,7 @@ import {
   trackingStore,
   type SensorStatus,
 } from "./tracking/device";
-import { activeIntervals, addPoint, emptyTotals, maxSpeedFor, summarizeTrack, type TrackTotals } from "./tracking/track";
+import { activeIntervals, addPoint, emptyTotals, maxSpeedFor, summarizeTrack, usesMiles, type TrackTotals } from "./tracking/track";
 import { hasPendingTracking, uploadTracking } from "./tracking/upload";
 import {
   attachEvidence,
@@ -193,6 +194,7 @@ export async function hydrateWorkout(forUser: string) {
   }
   if (!data.workout) await adoptServerWorkout();
   if (data.workout && stateOf(data.workout.events) === "active") void beginTracking();
+  refreshGuideCues();
   void syncWorkout();
   void recheckRecentEvidence();
 }
@@ -323,6 +325,10 @@ onTrackPoints((session, points) => {
   for (const p of points) totals = addPoint(totals, p, intervals, speed);
   trackingPending = true;
   publish(false);
+  if (w.guide && stateOf(w.events) === "active" && syncGuide(liveSeconds(w, Date.now()), guideDistance(w))) {
+    const g = data.workout?.guide;
+    if (g) void cueNow(g.plan.steps, g.marks[g.marks.length - 1].index, miles());
+  }
   // Timers don't run reliably with the screen locked, but location updates keep arriving: upload from here too.
   if (Date.now() - lastFlushAt > FLUSH_EVERY_MS) void flushTracking();
 });
@@ -430,6 +436,7 @@ export function startWorkout(activity: Activity, plan: Plan | null = null, guide
   data = { ...data, workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide } };
   enqueue({ type: "start", id, clientSessionId: id, activity, at });
   void beginTracking();
+  refreshGuideCues();
   return true;
 }
 
@@ -442,6 +449,7 @@ export function transitionWorkout(kind: Exclude<EventKind, "start">) {
   // Sensors follow the timer: off while paused and after the end.
   if (kind === "resume") void beginTracking();
   else void stopTracking().then(flushTracking);
+  refreshGuideCues(); // scheduled again on resume; cancelled on pause, finish and discard
 }
 
 // Guided plan --------------------------------------------------------------------------------------
@@ -456,6 +464,7 @@ export function syncGuide(activeSec: number, distM: number | null): boolean {
   if (marks.length === w.guide.marks.length) return false;
   data = { ...data, workout: { ...w, guide: { ...w.guide, marks } } };
   publish();
+  refreshGuideCues();
   return true;
 }
 
@@ -465,6 +474,7 @@ export function nextGuideStep(activeSec: number, distM: number | null) {
   if (!isOpen(w) || !w.guide) return;
   data = { ...data, workout: { ...w, guide: { ...w.guide, marks: skip(w.guide.marks, w.guide.plan.steps, activeSec, distM) } } };
   publish();
+  refreshGuideCues();
 }
 
 /** Edits the steps still ahead during the workout (the steps already reached stay as they were). */
@@ -474,6 +484,27 @@ export function updateGuide(fn: (plan: GuidePlan, reached: number) => GuidePlan)
   const reached = w.guide.marks[w.guide.marks.length - 1].index + 1;
   data = { ...data, workout: { ...w, guide: { ...w.guide, plan: fn(w.guide.plan, reached) } } };
   publish();
+  refreshGuideCues();
+}
+
+const miles = () => usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+
+/** GPS distance for moving through steps: only when this phone's GPS is measuring this workout. */
+function guideDistance(w: LocalWorkout): number | null {
+  return activityInfo(w.activity).gps && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null;
+}
+
+/**
+ * Lock-screen cues follow the workout: scheduled from where it is now while it runs, cancelled when it
+ * is paused, finished or discarded. Called after every change to the timer, the plan or its position.
+ */
+export function refreshGuideCues() {
+  const w = data.workout;
+  if (!w?.guide || stateOf(w.events) !== "active") {
+    void cancelCues();
+    return;
+  }
+  void scheduleCues(w.guide.plan.steps, w.guide.marks, liveSeconds(w, Date.now()), guideDistance(w), miles());
 }
 
 // Strength plan ------------------------------------------------------------------------------------
@@ -577,6 +608,7 @@ export function clearFinishedWorkout() {
   if (!w || data.queue.length > 0 || trackingPending || !["finished", "cancelled"].includes(stateOf(w.events))) return;
   trackingStore().clear(w.clientSessionId); // the route now lives only on the server, visible to its owner
   stopFlushTimer();
+  void cancelCues();
   resetTracking();
   data = EMPTY;
   notice = null;
