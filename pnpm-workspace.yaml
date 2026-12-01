@@ -11,6 +11,9 @@ allowBuilds:
 overrides:
   zod@<4.6.6: ^4.6.6
   minimatch@<11.0.1: ^11.0.1
+  # GHSA-ghv9-86vm-4v8m (critical, 2026-11): command injection on Windows. Pulled in by React Native's
+  # debugger tooling (dev only, never shipped in the app). Same major version, so a drop-in fix.
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.2
 
 # The HealthKit library's Expo config plugin imports @expo/config-plugins without declaring it, which
 # pnpm's strict layout hides (expo config / EAS build then fail). Remove once upstream declares it.
