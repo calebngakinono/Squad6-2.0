@@ -223,6 +223,9 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   under the timer shows the current step in `headline`, what's left of it in `metric` teal, a progress bar,
   "Step 3 of 13 · Next: …" and a Next step button; the step list below it tints the current step. Steps move
   on from the workout timer and GPS distance with a success haptic; distance in a pool waits for Next.
+  With the phone locked, each step change is a local notification (title: the step; body: its length and what
+  comes next). Time steps are scheduled ahead, distance steps fire from GPS updates; nothing shows while the app
+  is open. If notifications are off, a Notice under the card offers Open Settings.
 - **Start a workout:** a tile per activity, each captioned with what lets it earn points ("GPS records your
   distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
   never a surprise; below the tiles, a Connect Apple Health card while it is off.

@@ -131,6 +131,22 @@ it sends only a few emails an hour and may only deliver to your project team's a
 and password resets for real people need a provider (for example Resend, Postmark or Amazon SES), set under
 Authentication → Emails → SMTP settings on the production project.
 
+## Exercise videos
+
+The app plays our own small copies of the wger.de exercise clips from the public `exercise-videos` bucket
+(and falls back to wger.de when a copy is missing, so nothing breaks before this is done). After the
+`exercise_videos` migration reaches an environment, upload the copies once to it from a Mac:
+
+```bash
+node scripts/exercise-videos/sync.mjs --encode   # makes the copies (macOS avconvert); sizes already in videos.json
+SUPABASE_URL=https://<project>.supabase.co SUPABASE_SECRET_KEY=<that project's secret key> \
+  node scripts/exercise-videos/sync.mjs --upload  # safe to re-run
+```
+
+Use the secret key only in that one command (never commit it or put it in an `EXPO_PUBLIC_*` value). When
+the clip list or the encoding changes, bump `VIDEO_VERSION` in `apps/mobile/src/features/strength/videos.ts`,
+run `--encode`, commit `videos.json`, and upload to every environment.
+
 ## TestFlight builds
 
 TestFlight builds are store-signed builds of the iPhone app that testers install from Apple's TestFlight app.

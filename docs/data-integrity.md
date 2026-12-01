@@ -35,7 +35,10 @@ about their fitness. Squad Six only works if people trust the standings and trus
   on the phone and move on from the workout timer and the phone's own GPS distance; they never add a
   measurement, never change points, and "followed 12 of 13 steps" is shown only to the athlete. Plan
   summaries show planned minutes and distance, never an estimated pace or time for a distance.
-- **Exercise videos** come from wger.de (CC BY-SA 4.0), shown unmodified with the author, source and license.
+- **Exercise videos** come from wger.de (CC BY-SA 4.0). We host copies re-encoded smaller for phones (format only,
+  which the license allows) and always show the author, source and license.
+- **Step cues** on the lock screen are local notifications scheduled on the phone. Nothing about the plan or the
+  workout is sent to a notification service.
 
 ## 3. Location
 
