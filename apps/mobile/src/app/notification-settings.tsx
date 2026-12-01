@@ -8,6 +8,7 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { askForNotifications, notificationsAllowed } from "@/lib/notifications";
+import { registerPush } from "@/lib/push";
 import { useSession } from "@/lib/session";
 import { loadPrefs, savePrefs, useNotificationPrefs, type NotificationPrefs } from "@/features/notifications/prefs";
 import { appleHealthOn, syncImports } from "@/features/workout/import/store";
@@ -59,7 +60,8 @@ export default function NotificationSettingsScreen() {
             onPress: async () => {
               const ok = await askForNotifications();
               setAllowed(ok);
-              if (!ok) void Linking.openSettings();
+              if (ok) void registerPush(userId);
+              else void Linking.openSettings();
             },
           }}
         />
@@ -97,6 +99,16 @@ export default function NotificationSettingsScreen() {
             />
           </>
         )}
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="From Squad Six" subtitle="Only what's worth a buzz. Each kind is capped so it never floods you." />
+        <Toggle label="Workout verified" detail="When a workout is scored, with its points." value={prefs.scoring} onChange={(v) => change({ scoring: v })} />
+        <Toggle label="Squad messages" detail="New messages in your squad's chat, grouped (at most one every 10 minutes)." value={prefs.squad_messages} onChange={(v) => change({ squad_messages: v })} />
+        <Toggle label="Squad activity" detail="When a teammate's workout counts (up to 4 a day)." value={prefs.squad_activity} onChange={(v) => change({ squad_activity: v })} />
+        <Toggle label="Challenges" detail="When you reach a challenge tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
+        <Toggle label="Weekly goal" detail="Late in the week, when one more workout reaches your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />
+        <Toggle label="Reminders" detail="A nudge at 5 PM after three days without a workout. Off unless you want it." value={prefs.reminders} onChange={(v) => change({ reminders: v })} />
       </View>
 
       <View style={styles.section}>

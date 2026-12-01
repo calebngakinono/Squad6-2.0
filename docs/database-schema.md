@@ -160,3 +160,15 @@ costs no points.
   `imported_workouts.test.sql`): workout detection, auto-import, scoring, weekly goal, squad activity, squad
   messages, challenges, reminders, and quiet hours. No row means the defaults.
 
+### Push notifications (2026-12-01)
+
+- `push_tokens` (owner reads own; `register_push_token`, `unregister_push_token`): Expo push token per device install.
+- `notification_outbox` (owner reads own): what to push, with `dedupe_key` (unique), `send_after` (after quiet
+  hours), and delivery state. Queued only by `enqueue_notification`, which checks `notification_preferences` and a
+  per-kind daily cap. Producers: `notify_on_score` (workout verified; teammates' workouts), `notify_on_squad_message`
+  (bundled per 10 minutes), `notify_on_award` (challenge tiers), `queue_scheduled_notifications` (hourly: weekly-goal
+  nudge, opt-in reminders, at 5 PM in the person's home time zone).
+- `push_config` (no client access): one row; `enabled` switches sending on for the environment.
+- pg_cron: `squadsix-send-notifications` every minute (`process_push_responses`, `send_due_notifications` via pg_net);
+  `squadsix-scheduled-notifications` hourly.
+

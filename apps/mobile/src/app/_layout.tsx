@@ -18,6 +18,8 @@ import { restoreAppearance } from "@/features/settings/appearance";
 import { SessionProvider, useSession } from "@/lib/session";
 import { useNotificationRouting } from "@/features/notifications/routing";
 import { loadPrefs } from "@/features/notifications/prefs";
+import { NotificationToasts } from "@/features/notifications/toast";
+import { registerPush } from "@/lib/push";
 import { startImportDetection, stopImportDetection } from "@/features/workout/import/store";
 // Register the background location tasks at startup (required by expo-task-manager).
 import "@/features/workout/tracking/device";
@@ -42,6 +44,8 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
     }
     void loadPrefs(userId).catch(() => {});
     startImportDetection(userId);
+    // Pushes from the server reach this phone (only if notifications are already allowed).
+    void registerPush(userId);
   }, [userId]);
   // A tapped notification opens what it's about.
   useNotificationRouting(signedIn);
@@ -65,53 +69,56 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
   const needsOnboarding = signedIn && status === "needed";
 
   return (
-    <Stack screenOptions={stackOptions}>
-      {/* Signed out (or not set up yet), the app opens on onboarding's welcome screen, which has
-          "I already have an account". Without redirectTo the router picked Sign in, so brand-new
-          people were greeted with "Welcome back". */}
-      <Stack.Protected guard={signedIn && !needsOnboarding} redirectTo="/onboarding">
-        {/* The five tabs. Everything below opens over them, without the tab bar: a live workout
-            needs the whole screen, and the others are short tasks with their own way back. */}
-        <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="create-squad" />
-        <Stack.Screen name="join" />
-        <Stack.Screen name="start-workout" />
-        <Stack.Screen name="strength" />
-        <Stack.Screen name="strength-plan" />
-        <Stack.Screen name="exercise-picker" options={{ presentation: "modal" }} />
-        <Stack.Screen name="exercise-video" options={{ presentation: "modal" }} />
-        <Stack.Screen name="plan-workout" />
-        <Stack.Screen name="plan-preview" />
-        <Stack.Screen name="guide-moves" options={{ presentation: "modal" }} />
-        <Stack.Screen name="workout" />
-        <Stack.Screen name="settings" />
-        <Stack.Screen name="profile" />
-        <Stack.Screen name="social-post/[id]" />
-        <Stack.Screen name="social-new" options={{ presentation: "modal" }} />
-        <Stack.Screen name="athlete/[id]" />
-        <Stack.Screen name="squad-page/[id]" />
-        <Stack.Screen name="follow-list" />
-        <Stack.Screen name="media-viewer" options={{ presentation: "fullScreenModal" }} />
-        <Stack.Screen name="blocked-people" />
-        <Stack.Screen name="import-workout" />
-        <Stack.Screen name="notification-settings" />
-        <Stack.Screen name="chat" />
-        <Stack.Screen name="past-workout/[id]" />
-        <Stack.Protected guard={__DEV__}>
-          <Stack.Screen name="device-check" />
+    <>
+      <Stack screenOptions={stackOptions}>
+        {/* Signed out (or not set up yet), the app opens on onboarding's welcome screen, which has
+            "I already have an account". Without redirectTo the router picked Sign in, so brand-new
+            people were greeted with "Welcome back". */}
+        <Stack.Protected guard={signedIn && !needsOnboarding} redirectTo="/onboarding">
+          {/* The five tabs. Everything below opens over them, without the tab bar: a live workout
+              needs the whole screen, and the others are short tasks with their own way back. */}
+          <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="create-squad" />
+          <Stack.Screen name="join" />
+          <Stack.Screen name="start-workout" />
+          <Stack.Screen name="strength" />
+          <Stack.Screen name="strength-plan" />
+          <Stack.Screen name="exercise-picker" options={{ presentation: "modal" }} />
+          <Stack.Screen name="exercise-video" options={{ presentation: "modal" }} />
+          <Stack.Screen name="plan-workout" />
+          <Stack.Screen name="plan-preview" />
+          <Stack.Screen name="guide-moves" options={{ presentation: "modal" }} />
+          <Stack.Screen name="workout" />
+          <Stack.Screen name="settings" />
+          <Stack.Screen name="profile" />
+          <Stack.Screen name="social-post/[id]" />
+          <Stack.Screen name="social-new" options={{ presentation: "modal" }} />
+          <Stack.Screen name="athlete/[id]" />
+          <Stack.Screen name="squad-page/[id]" />
+          <Stack.Screen name="follow-list" />
+          <Stack.Screen name="media-viewer" options={{ presentation: "fullScreenModal" }} />
+          <Stack.Screen name="blocked-people" />
+          <Stack.Screen name="import-workout" />
+          <Stack.Screen name="notification-settings" />
+          <Stack.Screen name="chat" />
+          <Stack.Screen name="past-workout/[id]" />
+          <Stack.Protected guard={__DEV__}>
+            <Stack.Screen name="device-check" />
+          </Stack.Protected>
         </Stack.Protected>
-      </Stack.Protected>
-      {/* Onboarding comes first for new people and creates the account near its end. */}
-      <Stack.Protected guard={!signedIn || needsOnboarding}>
-        <Stack.Screen name="onboarding" />
-      </Stack.Protected>
-      <Stack.Protected guard={!signedIn}>
-        <Stack.Screen name="sign-in" />
-      </Stack.Protected>
-      {/* Outside both groups: the recovery code signs the person in partway through, and the screen
-          still has to save their new password after that. */}
-      <Stack.Screen name="reset-password" />
-    </Stack>
+        {/* Onboarding comes first for new people and creates the account near its end. */}
+        <Stack.Protected guard={!signedIn || needsOnboarding}>
+          <Stack.Screen name="onboarding" />
+        </Stack.Protected>
+        <Stack.Protected guard={!signedIn}>
+          <Stack.Screen name="sign-in" />
+        </Stack.Protected>
+        {/* Outside both groups: the recovery code signs the person in partway through, and the screen
+            still has to save their new password after that. */}
+        <Stack.Screen name="reset-password" />
+      </Stack>
+      {signedIn && !needsOnboarding ? <NotificationToasts /> : null}
+    </>
   );
 }
 

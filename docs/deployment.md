@@ -148,6 +148,27 @@ update public.social_reports set reviewed_at = now() where post_id = '<post_id>'
 To remove a post for good, leave it hidden (it stays invisible to everyone but its author) or ask the author to
 delete it; hidden posts never appear in feeds.
 
+## Push notifications
+
+Pushes are sent by the database (no extra service): events queue rows in `notification_outbox`, and a pg_cron
+job posts due ones every minute to Expo's push service, which relays them to Apple. Two one-time steps:
+
+1. **Apple push key (once, for the app).** The first build after this change asks whether to set up push
+   notifications; answer yes and sign in with your Apple ID, and EAS creates and stores the APNs key. To do it
+   without building: `cd apps/mobile && npx eas-cli@latest credentials` → iOS → testflight/production →
+   Push Notifications: set up. There is nothing to put in the repo.
+2. **Switch sending on per environment** (it is off everywhere by default, so local and test databases never
+   send). In the Supabase SQL editor of staging (and production when it's released):
+
+   ```sql
+   update public.push_config set enabled = true;
+   ```
+
+To check it: `select kind, title, send_after, sent_at, error from public.notification_outbox order by created_at
+desc limit 20;` (`error = 'delivered_to_expo'` means Expo accepted it; `no_device` means the person has no
+phone registered yet: they need a build with push and to allow notifications). To stop all pushes at once:
+`update public.push_config set enabled = false;`
+
 ## Exercise videos
 
 The app plays our own small copies of the wger.de exercise clips from the public `exercise-videos` bucket,
