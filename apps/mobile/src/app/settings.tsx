@@ -1,3 +1,4 @@
+import { loadErrorMessage } from "@/lib/errors";
 import Constants from "expo-constants";
 import { Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -58,8 +59,8 @@ export default function SettingsScreen() {
       setSettings(s);
       setName(s.displayName);
       setLoadError(null);
-    } catch {
-      setLoadError("Couldn't load your settings. Check your connection and try again.");
+    } catch (e) {
+      setLoadError(loadErrorMessage("your settings", e));
     }
   }, [userId]);
 

@@ -1,3 +1,4 @@
+import { causeMessage } from "@/lib/errors";
 import { chatMessageSchema, chatReactionSchema, type ChatMessage, type ChatReaction, type Reaction } from "@squad-six/shared";
 import { supabase } from "@/lib/supabase";
 
@@ -83,5 +84,5 @@ const ERRORS: Record<string, string> = {
 
 export function chatErrorMessage(e: unknown): string {
   const code = (e as { message?: string } | null)?.message?.trim() ?? "";
-  return ERRORS[code] ?? "Couldn't reach Squad Six. Check your connection and try again.";
+  return ERRORS[code] ?? causeMessage(e);
 }

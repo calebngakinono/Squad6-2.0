@@ -6,8 +6,9 @@ describe("squadErrorMessage", () => {
     expect(squadErrorMessage({ message: "squad_full" })).toBe("This squad already has six members.");
   });
   it("falls back for unknown or missing errors without leaking internals", () => {
-    expect(squadErrorMessage({ message: 'relation "x" does not exist' })).toMatch(/Something went wrong/);
-    expect(squadErrorMessage(null)).toMatch(/Something went wrong/);
+    expect(squadErrorMessage({ message: 'relation "x" does not exist' })).toMatch(/having trouble on our side/);
+    expect(squadErrorMessage(null)).toMatch(/having trouble on our side/);
+    expect(squadErrorMessage({ message: "Network request failed" })).toMatch(/offline/);
   });
 });
 

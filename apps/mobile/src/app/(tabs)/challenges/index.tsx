@@ -29,6 +29,7 @@ import {
 import { formatPoints } from "@/features/standings/view";
 import { useTheme } from "@/theme/theme";
 import { layout, radius, space } from "@/theme/tokens";
+import { loadErrorMessage } from "@/lib/errors";
 
 // This week's official challenges. Progress, tiers and points all come from the server
 // (my_challenges); this screen only shows them and sends Join.
@@ -43,8 +44,8 @@ export default function ChallengesScreen() {
     try {
       setChallenges(await loadMyChallenges());
       setError(null);
-    } catch {
-      setError("Couldn't load this week's challenges. Check your connection, then try again.");
+    } catch (e) {
+      setError(loadErrorMessage("this week's challenges", e));
     }
   }, []);
 

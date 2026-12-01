@@ -23,6 +23,7 @@ import { Podium } from "@/features/standings/podium";
 import { formatPoints, seasonYears, squadSubtitle } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
 import { layout } from "@/theme/tokens";
+import { loadErrorMessage } from "@/lib/errors";
 
 type Board = "squads" | "people";
 // `key` says which selection the rows belong to, so a stale list is never shown under new filters.
@@ -73,8 +74,8 @@ export default function StandingsScreen() {
           : { squads: null, people: await loadAthleteStandings(season, shownScope) };
       setLoaded({ key, ...rows });
       setError(null);
-    } catch {
-      setError("Couldn't load the standings. Check your connection, then try again.");
+    } catch (e) {
+      setError(loadErrorMessage("the standings", e));
     }
   }, [board, key, season, shownScope]);
 
