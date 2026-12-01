@@ -22,7 +22,7 @@ export const squadStandingSchema = z.object({
 });
 export type SquadStanding = z.infer<typeof squadStandingSchema>;
 
-/** One athlete on the individual board: a name, a city and points only (never a user id). */
+/** One athlete on the individual board: a name, a city, points and a profile picture (never a user id). */
 export const athleteStandingSchema = z.object({
   /** Null for the caller's own row while they have no points yet. */
   rank: z.number().int().nullable(),
@@ -30,6 +30,8 @@ export const athleteStandingSchema = z.object({
   city: z.string().nullable(),
   points: z.number().int(),
   is_me: z.boolean(),
+  /** Their current profile picture (avatars bucket), if any. */
+  avatar_path: z.string().nullable().catch(null),
 });
 export type AthleteStanding = z.infer<typeof athleteStandingSchema>;
 

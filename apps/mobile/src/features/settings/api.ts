@@ -1,3 +1,4 @@
+import { deleteAllMyPhotos } from "@/features/photos/api";
 import { causeMessage } from "@/lib/errors";
 import { supabase } from "@/lib/supabase";
 
@@ -47,8 +48,11 @@ export const settingsApi = {
   setHideFromRankings: (userId: string, hide: boolean) =>
     check(supabase.from("profile_private").update({ hide_from_rankings: hide }).eq("user_id", userId)),
   setHomeTimezone: (tz: string) => check(supabase.rpc("set_home_timezone", { tz })),
-  /** Deletes the account and everything personal on the server, then signs out on this phone. */
-  deleteAccount: async () => {
+  /** Deletes my photos, then the account and everything personal on the server, then signs out on this phone. */
+  deleteAccount: async (userId: string) => {
+    // Photo files first, while the account can still reach them. A failure here never blocks deletion:
+    // files left behind can't be read by anyone once nothing points at them.
+    await deleteAllMyPhotos(userId).catch(() => {});
     await check(supabase.rpc("delete_my_account"));
     await supabase.auth.signOut({ scope: "local" });
   },

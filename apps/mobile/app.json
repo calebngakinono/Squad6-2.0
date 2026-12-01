@@ -49,6 +49,14 @@
         }
       ],
       [
+        "expo-image-picker",
+        {
+          "photosPermission": "Squad Six lets you choose a photo for your profile or to send to your squad's chat. Location and other details are removed before it is shared.",
+          "cameraPermission": "Squad Six lets you take a photo for your profile or to send to your squad's chat.",
+          "microphonePermission": false
+        }
+      ],
+      [
         "expo-secure-store",
         {
           "faceIDPermission": false
