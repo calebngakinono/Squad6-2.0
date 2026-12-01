@@ -177,7 +177,8 @@ counting up). Everything follows the iOS text size; the large variants stop grow
 - **Lists:** wrap `ListRow`s in a `ListGroup` (a rounded card). A row wrapper component must pass ListGroup's
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
 - **Tab bar:** the native iOS tab bar (Liquid Glass, floating), teal tint, Inter labels, SF Symbols: Home ·
-  Squad · Standings · Challenges · Me. Full-screen tasks and short detours open over the tabs from the root Stack.
+  Squad · Standings · Challenges · Social (2026-12-01; Social replaced Me). My profile opens from my avatar on
+  Home, over the tabs with a back button. Full-screen tasks and short detours open over the tabs from the root Stack.
 - **The week rings** (`features/goals/week-strip.tsx`), top of Home: a `board` card with the teal glow, in
   two tappable areas. Mine: a big ring (days this week over my goal, numbers inside) beside my goal line; it
   opens Me, or, with no goal yet, shows "Set a weekly goal ›" and opens Settings. The squad's: under a
@@ -193,9 +194,26 @@ counting up). Everything follows the iOS text size; the large variants stop grow
 - **Squad tab** (Strava layout): a Squad chat card (icon, unread count) → invite while short of members → This
   week as a sideways carousel of member cards (ring with initials, name, days) → Recent workouts as one
   `ListGroup` of rows (avatar, "name · activity", "day · minutes", points or outcome) → the squad itself.
-- **Me tab** is my history (Strava profile): big teal avatar, name and city → **Your season** as a tile grid
+- **Profile** (`app/profile.tsx`, the former Me tab, opened from my avatar on Home and the week board) is my history (Strava profile): big teal avatar, name and city → **Your season** as a tile grid
   (`SeasonCard`: Points, Workouts, Goal streak with the best, Next up, and a wide Last 12 weeks tile with the
   bar chart; numbers count up) → Activities.
+- **Social** (2026-12-01): the community beyond the squad, open with or without one. A `Segmented` For you /
+  Your city, then a pill-shaped "Share a win, a photo or a video" prompt with my avatar (and a compose icon in
+  the header). For you lists posts from people and squads I follow first, newest first, then a **Trending**
+  `SectionHeader` and the week's most-liked and most-commented posts (with a sunken "Follow people and squads
+  you like" card when I follow nobody yet). Your city loads only when opened. Each post is a raised `Card`:
+  avatar, name, "city · 3h", a "Squad only" `Badge` when it is, ⋯ (delete mine; unfollow, report or block
+  others), up to six lines of text ("More"), then the media at its own shape between 4:5 and 16:9 with a 20pt
+  radius: photos open full screen and double-tap to like (a white heart pops and fades); videos show their
+  poster with a play disc and the length, and only load when tapped. A shared workout sits on the week
+  board's deep teal (activity, minutes, distance only if the athlete chose it, "Counted workout", and "+214"
+  points in `metric` teal); a challenge tier gets the podium's metal disc for its tier. Under it, Like (the
+  heart pops and turns teal) and Comment counts. The post screen adds comments as bubbles beside small
+  avatars and a comment box pinned at the bottom. Profiles and squad pages: avatar or name in `title`, city
+  and joined date, the squad as an accent `Badge` (only when they appear in the rankings), a `StatRow` (posts,
+  followers, following or members, season points), Follow / Following, then their posts. Standings rows open
+  these pages. The composer: a caption field, Photo or video / Camera tiles, Everyone / My squad when in one,
+  and a line saying what others will see; workout shares show the board preview and "Include the distance".
 - **Standings:** the top three stand on a `Podium` (second, first, third) whose steps are brushed gold, silver
   and bronze (`medal` tokens: a muted vertical gradient, a faint diagonal sheen, a light top edge, a soft glow
   in the metal's colour, dark ink for the rank; avatars ringed in the same metal)
@@ -297,6 +315,9 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `Icon` | An SF Symbol (expo-symbols), decorative; draws nothing where symbols are unavailable. | `name`, `size`, `color` |
 | `Podium` (`features/standings`) | The top three of a leaderboard. | `entries` |
 | `Avatar` | A person's round profile picture, or their initials on teal (me) or graphite (others) until it loads or without one. Tapping someone else's picture offers Report. Used in the Home header, week rings, Squad member cards and feed, chat, and Standings (the podium rings it in its metal). On Me, tapping mine (camera badge) takes, chooses or removes a photo. | `name`, `path`, `size`, `tone`, `ringColor`, `reportable` |
+| `PostCard` (`features/social`) | One Social post: header, text, media or a workout or achievement card, Like and Comment. | `post`, `full`, `onDeleted` |
+| `FeedList` (`features/social`) | A paged list of posts (FlatList) with pull to refresh, the Trending heading and empty states. | `feed`, `header`, `empty`, `trendingIntro` |
+| `StatRow` (`features/social`) | Two to four numbers side by side on a profile; tappable ones open a list. | `items` |
 | `ShowMoreRow` | The last row of a long list shown collapsed: "Show all 23 workouts ⌄" / "Show fewer ⌃". | `expanded`, `total`, `noun`, `onToggle` |
 | `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |

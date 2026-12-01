@@ -275,6 +275,134 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"social_comments": {
+                  Row: {
+                    "author_id": string,"body": string,"created_at": string,"deleted_at": string | null,"hidden_at": string | null,"id": string,"post_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"body": string,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"post_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"post_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_comments_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_comments_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"social_likes": {
+                  Row: {
+                    "created_at": string,"post_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"post_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"post_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_likes_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_likes_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"social_posts": {
+                  Row: {
+                    "author_id": string,"award_id": string | null,"body": string | null,"card": Json | null,"city_id": number | null,"comment_count": number,"created_at": string,"deleted_at": string | null,"hidden_at": string | null,"id": string,"kind": string,"like_count": number,"media_height": number | null,"media_path": string | null,"media_seconds": number | null,"media_width": number | null,"poster_path": string | null,"squad_id": string | null,"visibility": string,"workout_session_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id": string,"award_id"?: string | null,"body"?: string | null,"card"?: Json | null,"city_id"?: number | null,"comment_count"?: number,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"kind": string,"like_count"?: number,"media_height"?: number | null,"media_path"?: string | null,"media_seconds"?: number | null,"media_width"?: number | null,"poster_path"?: string | null,"squad_id"?: string | null,"visibility"?: string,"workout_session_id"?: string | null
+                  }
+                  Update: {
+                    "author_id"?: string,"award_id"?: string | null,"body"?: string | null,"card"?: Json | null,"city_id"?: number | null,"comment_count"?: number,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"kind"?: string,"like_count"?: number,"media_height"?: number | null,"media_path"?: string | null,"media_seconds"?: number | null,"media_width"?: number | null,"poster_path"?: string | null,"squad_id"?: string | null,"visibility"?: string,"workout_session_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_posts_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_posts_award_id_fkey"
+      columns: ["award_id"]
+isOneToOne: false
+      referencedRelation: "challenge_awards"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_posts_city_id_fkey"
+      columns: ["city_id"]
+isOneToOne: false
+      referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_posts_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_posts_workout_session_id_fkey"
+      columns: ["workout_session_id"]
+isOneToOne: false
+      referencedRelation: "workout_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"social_reports": {
+                  Row: {
+                    "comment_id": string | null,"created_at": string,"id": string,"post_id": string | null,"reason": string | null,"reporter_id": string,"reviewed_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "comment_id"?: string | null,"created_at"?: string,"id"?: string,"post_id"?: string | null,"reason"?: string | null,"reporter_id": string,"reviewed_at"?: string | null
+                  }
+                  Update: {
+                    "comment_id"?: string | null,"created_at"?: string,"id"?: string,"post_id"?: string | null,"reason"?: string | null,"reporter_id"?: string,"reviewed_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "social_reports_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "social_comments"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_reports_post_id_fkey"
+      columns: ["post_id"]
+isOneToOne: false
+      referencedRelation: "social_posts"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"squad_chat_reads": {
                   Row: {
                     "last_read_at": string,"squad_id": string,"user_id": string
@@ -298,6 +426,32 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_follows": {
+                  Row: {
+                    "created_at": string,"follower_id": string,"squad_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"follower_id": string,"squad_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"follower_id"?: string,"squad_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_follows_follower_id_fkey"
+      columns: ["follower_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_follows_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
       referencedColumns: ["id"]
     }
                   ]
@@ -559,6 +713,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"user_blocks": {
+                  Row: {
+                    "blocked_id": string,"blocker_id": string,"created_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "blocked_id": string,"blocker_id": string,"created_at"?: string
+                  }
+                  Update: {
+                    "blocked_id"?: string,"blocker_id"?: string,"created_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_blocks_blocked_id_fkey"
+      columns: ["blocked_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_blocks_blocker_id_fkey"
+      columns: ["blocker_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"user_follows": {
+                  Row: {
+                    "created_at": string,"followed_id": string,"follower_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"followed_id": string,"follower_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"followed_id"?: string,"follower_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "user_follows_followed_id_fkey"
+      columns: ["followed_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "user_follows_follower_id_fkey"
+      columns: ["follower_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"workout_evidence": {
                   Row: {
                     "activity": string | null,"device_name": string | null,"distance_m": number | null,"ended_at": string,"energy_kcal": number | null,"external_record_id": string,"hr_avg": number | null,"hr_max": number | null,"hr_min": number | null,"hr_minutes": number | null,"hr_samples": number | null,"id": string,"overlap": number,"provider": string,"received_at": string,"session_id": string,"source_bundle_id": string,"source_name": string | null,"started_at": string
@@ -774,6 +980,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"social_reports_awaiting_review": {
+                  Row: {
+                    "author_id": string | null,"comment_id": string | null,"hidden": boolean | null,"kind": string,"media_path": string | null,"post_id": string | null,"reason": string | null,"report_id": string,"reported_at": string,"reports": number | null,"text": string | null
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "social_reports_comment_id_fkey"
+      columns: ["comment_id"]
+isOneToOne: false
+      referencedRelation: "social_comments"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"workouts_awaiting_review": {
                   Row: {
                     "active_minutes": number | null,"activity": string,"athlete": string | null,"flagged_at": string,"flagged_because": string | null,"gps_coverage": number | null,"gps_km": number | null,"gps_km_thrown_out": number | null,"health_app_source": string | null,"local_date": string,"session_id": string,"steps": number | null
@@ -797,12 +1017,15 @@ isOneToOne: true
 "add_route_points":
 { Args: { "points": Json,"session_id": string }; Returns: number
                            },
+"add_social_comment":
+{ Args: { "body": string,"target": string }; Returns: string
+                           },
 "athlete_city_for":
 { Args: { "season": number,"target": string }; Returns: number
                            },
 "athlete_standings":
 { Args: { "max_rows"?: number,"scope"?: string,"season": number }; Returns: {
-              "avatar_path": string,"city": string,"display_name": string,"is_me": boolean,"points": number,"rank": number
+              "avatar_path": string,"city": string,"display_name": string,"is_me": boolean,"points": number,"rank": number,"user_id": string
             }[]
                            },
 "attach_workout_evidence":
@@ -833,6 +1056,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"block_user":
+{ Args: { "target": string }; Returns: undefined
+                           },
 "can_see_squad_photo":
 { Args: { "path": string }; Returns: boolean
                            },
@@ -921,6 +1147,9 @@ isOneToOne: true
 "complete_onboarding":
 { Args: { "answers": Json,"city_id": number,"display_name": string,"flow_version": number,"home_timezone": string,"weekly_commitment": number }; Returns: undefined
                            },
+"create_social_post":
+{ Args: { "body"?: string,"kind": string,"media_height"?: number,"media_path"?: string,"media_seconds"?: number,"media_width"?: number,"poster_path"?: string,"visibility"?: string }; Returns: string
+                           },
 "create_squad":
 { Args: { "squad_city_id": number,"squad_description"?: string,"squad_name": string }; Returns: string
                            },
@@ -929,6 +1158,12 @@ isOneToOne: true
                            },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"delete_social_comment":
+{ Args: { "target": string }; Returns: undefined
+                           },
+"delete_social_post":
+{ Args: { "target": string }; Returns: (string)[]
                            },
 "delete_squad_message":
 { Args: { "target": string }; Returns: undefined
@@ -966,6 +1201,12 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"follow_squad":
+{ Args: { "target": string }; Returns: undefined
+                           },
+"follow_user":
+{ Args: { "target": string }; Returns: undefined
+                           },
 "generate_invite_code":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1063,6 +1304,11 @@ isOneToOne: true
               "city": string,"city_id": number,"country": string,"country_code": string
             }[]
                            },
+"my_blocked_users":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "avatar_path": string,"blocked_at": string,"display_name": string,"id": string
+            }[]
+                           },
 "my_challenges":
 { Args: Record<PropertyKey, never>; Returns: {
               "accepted_workouts": number,"challenge_id": string,"config": Json,"description": string,"distance_m": Json,"join_blocked": string,"join_closes_at": string,"joined": boolean,"joined_next_week": boolean,"kind": string,"points": number,"scoring_on": boolean,"squad_qualified": number,"squad_required": number,"squad_roster": number,"tier": string,"title": string,"week_ends_at": string,"week_start": string
@@ -1137,6 +1383,9 @@ isOneToOne: true
                            },
 "report_profile_photo":
 { Args: { "path": string,"reason"?: string }; Returns: undefined
+                           },
+"report_social":
+{ Args: { "comment"?: string,"post"?: string,"reason"?: string }; Returns: undefined
                            },
 "report_squad_message":
 { Args: { "reason"?: string,"target": string }; Returns: undefined
@@ -1282,6 +1531,12 @@ isOneToOne: true
               "city": string,"from_season": number
             }[]
                            },
+"share_award_to_social":
+{ Args: { "body"?: string,"target": string,"visibility"?: string }; Returns: string
+                           },
+"share_workout_to_social":
+{ Args: { "body"?: string,"include_distance"?: boolean,"target": string,"visibility"?: string }; Returns: string
+                           },
 "share_workout_to_squad":
 { Args: { "body"?: string,"target": string }; Returns: {
               "body": string | null,
@@ -1304,6 +1559,49 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"social_blocked":
+{ Args: { "a": string,"b": string }; Returns: boolean
+                           },
+"social_can_see":
+{ Args: { "p": Omit<Database["public"]['Tables']["social_posts"]['Row'], Database["public"]['Tables']["social_posts"]['ComputedFields']>,"viewer": string }; Returns: boolean
+                           },
+"social_can_see_media":
+{ Args: { "path": string }; Returns: boolean
+                           },
+"social_comments_for":
+{ Args: { "target": string }; Returns: {
+              "author_avatar": string,"author_id": string,"author_name": string,"body": string,"can_delete": boolean,"created_at": string,"id": string,"mine": boolean
+            }[]
+                           },
+"social_follow_list":
+{ Args: { "target": string,"which": string }; Returns: {
+              "avatar_path": string,"city": string,"i_follow": boolean,"id": string,"kind": string,"name": string
+            }[]
+                           },
+"social_list":
+{ Args: { "before_at"?: string,"before_id"?: string,"max_rows"?: number,"page_offset"?: number,"scope": string,"target"?: string }; Returns: {
+              "author_avatar": string,"author_city": string,"author_id": string,"author_name": string,"body": string,"card": Json,"comment_count": number,"created_at": string,"following_author": boolean,"hidden": boolean,"id": string,"kind": string,"like_count": number,"liked_by_me": boolean,"media_height": number,"media_path": string,"media_seconds": number,"media_width": number,"mine": boolean,"poster_path": string,"visibility": string
+            }[]
+                           },
+"social_media_ok":
+{ Args: { "expected_ext": string,"path": string,"uid": string }; Returns: boolean
+                           },
+"social_post_checks":
+{ Args: { "body": string,"uid": string,"visibility": string }; Returns: string
+                           },
+"social_profile":
+{ Args: { "target": string }; Returns: {
+              "avatar_path": string,"city": string,"display_name": string,"followers": number,"following": number,"i_blocked": boolean,"i_follow": boolean,"id": string,"is_me": boolean,"joined_at": string,"posts": number,"season_points": number,"squad_id": string,"squad_name": string
+            }[]
+                           },
+"social_rate_limit":
+{ Args: { "uid": string,"what": string }; Returns: undefined
+                           },
+"social_squad":
+{ Args: { "target": string }; Returns: {
+              "city": string,"description": string,"followers": number,"i_follow": boolean,"id": string,"is_mine": boolean,"members": number,"name": string,"season_points": number
+            }[]
+                           },
 "squad_activity":
 { Args: { "days"?: number,"max_rows"?: number }; Returns: {
               "active_minutes": number,"activity": string,"display_name": string,"ended_at": string,"is_me": boolean,"local_date": string,"points": number,"session_id": string,"status": string,"user_id": string
@@ -1351,11 +1649,23 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"toggle_social_like":
+{ Args: { "target": string }; Returns: boolean
+                           },
 "toggle_squad_reaction":
 { Args: { "reaction": string,"target": string }; Returns: boolean
                            },
 "transfer_captaincy":
 { Args: { "new_captain": string }; Returns: undefined
+                           },
+"unblock_user":
+{ Args: { "target": string }; Returns: undefined
+                           },
+"unfollow_squad":
+{ Args: { "target": string }; Returns: undefined
+                           },
+"unfollow_user":
+{ Args: { "target": string }; Returns: undefined
                            },
 "update_strength_set":
 { Args: { "duration_s"?: number,"exercise": string,"reps": number,"session_id": string,"set_id": string,"weight_kg"?: number }; Returns: {

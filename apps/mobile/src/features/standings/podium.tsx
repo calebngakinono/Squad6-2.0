@@ -1,11 +1,11 @@
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Avatar } from "@/components/avatar";
 import { T } from "@/components/screen-text";
 import { medal, motion, radius, space } from "@/theme/tokens";
 
-export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null };
+export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null; onPress?: () => void };
 
 const HEIGHTS: Record<number, number> = { 1: 112, 2: 84, 3: 64 };
 
@@ -25,9 +25,15 @@ export function Podium({ entries }: { entries: PodiumEntry[] }) {
             key={e.key}
             entering={FadeInUp.springify().damping(motion.spring.settle.damping + 4).delay(e.rank === 1 ? motion.duration.slow : i * motion.stagger)}
             style={styles.place}
-            accessible
-            accessibilityLabel={`${m.name}, rank ${e.rank}, ${e.name}${e.mine ? ", you" : ""}${e.subtitle ? `, ${e.subtitle}` : ""}, ${e.points} points`}
           >
+            <Pressable
+              accessible
+              accessibilityRole={e.onPress ? "button" : undefined}
+              accessibilityLabel={`${m.name}, rank ${e.rank}, ${e.name}${e.mine ? ", you" : ""}${e.subtitle ? `, ${e.subtitle}` : ""}, ${e.points} points`}
+              disabled={!e.onPress}
+              onPress={e.onPress}
+              style={styles.placeInner}
+            >
             <Avatar
               name={e.name}
               path={e.avatarPath}
@@ -35,7 +41,7 @@ export function Podium({ entries }: { entries: PodiumEntry[] }) {
               tone={e.mine ? "accent" : "raised"}
               ringColor={m.mid}
               ringWidth={e.rank === 1 ? 3 : 2.5}
-              reportable={!e.mine}
+              reportable={!e.mine && !e.onPress}
             />
             <T variant="label" numberOfLines={1} align="center">
               {e.name}
@@ -44,6 +50,7 @@ export function Podium({ entries }: { entries: PodiumEntry[] }) {
               {`${e.points} pts`}
             </T>
             <MetalStep rank={e.rank as Rank} />
+            </Pressable>
           </Animated.View>
         );
       })}
@@ -85,7 +92,8 @@ function MetalStep({ rank }: { rank: Rank }) {
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-end", gap: space.sm, paddingTop: space.md },
-  place: { flex: 1, alignItems: "center", gap: space.xs },
+  place: { flex: 1 },
+  placeInner: { flex: 1, alignItems: "center", gap: space.xs },
   step: {
     alignSelf: "stretch",
     marginTop: space.xs,

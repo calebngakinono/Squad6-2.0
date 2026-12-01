@@ -131,6 +131,23 @@ it sends only a few emails an hour and may only deliver to your project team's a
 and password resets for real people need a provider (for example Resend, Postmark or Amazon SES), set under
 Authentication → Emails → SMTP settings on the production project.
 
+## Reviewing reported Social posts
+
+Posts and comments reported by three different people are hidden from everyone but their author until you
+review them. In the Supabase SQL editor (production project):
+
+```sql
+select * from public.social_reports_awaiting_review order by reported_at;
+-- Keep it (show it again):
+update public.social_posts set hidden_at = null where id = '<post_id>';
+update public.social_comments set hidden_at = null where id = '<comment_id>';
+-- Then mark its reports reviewed either way:
+update public.social_reports set reviewed_at = now() where post_id = '<post_id>' or comment_id = '<comment_id>';
+```
+
+To remove a post for good, leave it hidden (it stays invisible to everyone but its author) or ask the author to
+delete it; hidden posts never appear in feeds.
+
 ## Exercise videos
 
 The app plays our own small copies of the wger.de exercise clips from the public `exercise-videos` bucket,
