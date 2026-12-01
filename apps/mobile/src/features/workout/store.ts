@@ -2,6 +2,10 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
+import { markDone, setProblem, updateSet, type Plan, type PlanSet } from "@/features/strength/plan";
+import { planOf } from "@/features/strength/session";
+import { advance, skip, type GuidePlan, type Mark } from "@/features/guide/model";
+import { cancelCues, cueNow, scheduleCues } from "@/features/guide/cues";
 import { matchAndAttach } from "./evidence/attach";
 import { appleHealth, appleHealthAvailable, requestAppleHealth } from "./evidence/healthkit";
 import { activeSeconds, activityInfo, canApply, nextEventTime, stateOf, type Activity, type EventKind, type LocalEvent } from "./machine";
@@ -16,7 +20,7 @@ import {
   trackingStore,
   type SensorStatus,
 } from "./tracking/device";
-import { activeIntervals, addPoint, emptyTotals, maxSpeedFor, summarizeTrack, type TrackTotals } from "./tracking/track";
+import { activeIntervals, addPoint, emptyTotals, maxSpeedFor, summarizeTrack, usesMiles, type TrackTotals } from "./tracking/track";
 import { hasPendingTracking, uploadTracking } from "./tracking/upload";
 import {
   attachEvidence,
@@ -32,8 +36,22 @@ import {
 // The live workout as the phone knows it, saved to on-device storage after every change so a killed
 // app comes back exactly where it was. Commands sync to the server through the queue.
 
-export type LocalSet = { id: string; exercise: string; reps: number; weightKg: number | null; at: number; deleted: boolean };
-export type LocalWorkout = { clientSessionId: string; activity: Activity; events: LocalEvent[]; sets: LocalSet[] };
+/** A logged set: reps, or seconds for a timed hold (durationS; absent in workouts saved by older builds). */
+export type LocalSet = { id: string; exercise: string; reps: number | null; durationS?: number | null; weightKg: number | null; at: number; deleted: boolean };
+/**
+ * plan: the strength plan (exercises and planned sets), kept only on this phone. Only sets marked done
+ * become LocalSets and reach the server. Absent for other activities and for workouts recovered from the
+ * server, where the screen rebuilds it from the logged sets.
+ */
+export type LocalWorkout = {
+  clientSessionId: string;
+  activity: Activity;
+  events: LocalEvent[];
+  sets: LocalSet[];
+  plan?: Plan | null;
+  /** A guided plan (runs, rides, HIIT, yoga…) and where each reached step began. Phone only, never evidence. */
+  guide?: { plan: GuidePlan; marks: Mark[] } | null;
+};
 
 type Persisted = { workout: LocalWorkout | null; queue: Command[]; context: SyncContext };
 
@@ -176,6 +194,7 @@ export async function hydrateWorkout(forUser: string) {
   }
   if (!data.workout) await adoptServerWorkout();
   if (data.workout && stateOf(data.workout.events) === "active") void beginTracking();
+  refreshGuideCues();
   void syncWorkout();
   void recheckRecentEvidence();
 }
@@ -306,6 +325,10 @@ onTrackPoints((session, points) => {
   for (const p of points) totals = addPoint(totals, p, intervals, speed);
   trackingPending = true;
   publish(false);
+  if (w.guide && stateOf(w.events) === "active" && syncGuide(liveSeconds(w, Date.now()), guideDistance(w))) {
+    const g = data.workout?.guide;
+    if (g) void cueNow(g.plan.steps, g.marks[g.marks.length - 1].index, miles());
+  }
   // Timers don't run reliably with the screen locked, but location updates keep arriving: upload from here too.
   if (Date.now() - lastFlushAt > FLUSH_EVERY_MS) void flushTracking();
 });
@@ -374,6 +397,7 @@ async function adoptServerWorkout() {
           id: s.client_set_id,
           exercise: s.exercise,
           reps: s.reps,
+          durationS: s.duration_s,
           weightKg: s.weight_kg,
           at: Date.parse(s.effective_at),
           deleted: s.deleted_at !== null,
@@ -397,15 +421,22 @@ function enqueue(cmd: Command) {
   void syncWorkout();
 }
 
-export function startWorkout(activity: Activity): boolean {
+/**
+ * Starts the timer now. A strength workout can bring the plan the person chose (nothing in it is done
+ * yet); other activities can bring a guided plan, which starts at its first step.
+ */
+export function startWorkout(activity: Activity, plan: Plan | null = null, guidePlan: GuidePlan | null = null): boolean {
   if (data.workout && !["finished", "cancelled"].includes(stateOf(data.workout.events))) return false;
   const id = Crypto.randomUUID();
   const at = Date.now();
   notice = null;
   resetTracking();
-  data = { ...data, workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [] } };
+  const fresh = plan ? { ...plan, items: plan.items.map((i) => ({ ...i, sets: i.sets.map((s) => ({ ...s, doneId: null })) })) } : null;
+  const guide = guidePlan && guidePlan.steps.length > 0 ? { plan: guidePlan, marks: [{ index: 0, sec: 0, m: 0 }] } : null;
+  data = { ...data, workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide } };
   enqueue({ type: "start", id, clientSessionId: id, activity, at });
   void beginTracking();
+  refreshGuideCues();
   return true;
 }
 
@@ -418,21 +449,157 @@ export function transitionWorkout(kind: Exclude<EventKind, "start">) {
   // Sensors follow the timer: off while paused and after the end.
   if (kind === "resume") void beginTracking();
   else void stopTracking().then(flushTracking);
+  refreshGuideCues(); // scheduled again on resume; cancelled on pause, finish and discard
 }
 
-export function logSet(exercise: string, reps: number, weightKg: number | null) {
+// Guided plan --------------------------------------------------------------------------------------
+// Steps move on from the workout timer (active seconds) and phone GPS distance. Called every second by
+// the live screen; when the app was in the background it catches up on return. Saved on the phone.
+
+/** Moves past completed steps. Returns true when the step changed (for a haptic). */
+export function syncGuide(activeSec: number, distM: number | null): boolean {
   const w = data.workout;
-  if (!w) return;
-  const set: LocalSet = { id: Crypto.randomUUID(), exercise: exercise.trim(), reps, weightKg, at: Date.now(), deleted: false };
-  data = { ...data, workout: { ...w, sets: [...w.sets, set] } };
-  enqueue({ type: "log_set", id: set.id, clientSessionId: w.clientSessionId, exercise: set.exercise, reps, weightKg, at: set.at });
+  if (!isOpen(w) || !w.guide) return false;
+  const marks = advance(w.guide.plan.steps, w.guide.marks, activeSec, distM);
+  if (marks.length === w.guide.marks.length) return false;
+  data = { ...data, workout: { ...w, guide: { ...w.guide, marks } } };
+  publish();
+  refreshGuideCues();
+  return true;
 }
 
-export function deleteSet(setId: string) {
+/** The current step is done now (Next). */
+export function nextGuideStep(activeSec: number, distM: number | null) {
   const w = data.workout;
-  if (!w) return;
-  data = { ...data, workout: { ...w, sets: w.sets.map((s) => (s.id === setId ? { ...s, deleted: true } : s)) } };
-  enqueue({ type: "delete_set", id: Crypto.randomUUID(), clientSessionId: w.clientSessionId, setId });
+  if (!isOpen(w) || !w.guide) return;
+  data = { ...data, workout: { ...w, guide: { ...w.guide, marks: skip(w.guide.marks, w.guide.plan.steps, activeSec, distM) } } };
+  publish();
+  refreshGuideCues();
+}
+
+/** Edits the steps still ahead during the workout (the steps already reached stay as they were). */
+export function updateGuide(fn: (plan: GuidePlan, reached: number) => GuidePlan) {
+  const w = data.workout;
+  if (!isOpen(w) || !w.guide) return;
+  const reached = w.guide.marks[w.guide.marks.length - 1].index + 1;
+  data = { ...data, workout: { ...w, guide: { ...w.guide, plan: fn(w.guide.plan, reached) } } };
+  publish();
+  refreshGuideCues();
+}
+
+const miles = () => usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+
+/** GPS distance for moving through steps: only when this phone's GPS is measuring this workout. */
+function guideDistance(w: LocalWorkout): number | null {
+  return activityInfo(w.activity).gps && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null;
+}
+
+/**
+ * Lock-screen cues follow the workout: scheduled from where it is now while it runs, cancelled when it
+ * is paused, finished or discarded. Called after every change to the timer, the plan or its position.
+ */
+export function refreshGuideCues() {
+  const w = data.workout;
+  if (!w?.guide || stateOf(w.events) !== "active") {
+    void cancelCues();
+    return;
+  }
+  void scheduleCues(w.guide.plan.steps, w.guide.marks, liveSeconds(w, Date.now()), guideDistance(w), miles());
+}
+
+// Strength plan ------------------------------------------------------------------------------------
+// The plan is edited freely while the workout is open. Marking a set done is what logs it: the set gets
+// the time of that tap (the live-set-log evidence, docs/scoring-proposal.md §1.2.1). Planned numbers
+// never count on their own.
+
+const isOpen = (w: LocalWorkout | null): w is LocalWorkout => w !== null && ["active", "paused"].includes(stateOf(w.events));
+
+/** The open workout's plan, with any sets logged outside it (recovered from the server) added in. */
+export const currentPlan = (w: LocalWorkout) => planOf(w.plan, w.sets.map((s) => ({ ...s, durationS: s.durationS ?? null })));
+
+/** Saves an edit to the plan (add, remove, swap, reorder, change planned numbers). Logs nothing. */
+export function updatePlan(fn: (plan: Plan) => Plan) {
+  const w = data.workout;
+  if (!isOpen(w)) return;
+  data = { ...data, workout: { ...w, plan: fn(currentPlan(w)) } };
+  publish();
+}
+
+function findSet(plan: Plan, itemId: string, setId: string) {
+  const item = plan.items.find((i) => i.id === itemId);
+  const set = item?.sets.find((s) => s.id === setId);
+  return item && set ? { item, set } : null;
+}
+
+/** Marks a planned set done: logs it now with the numbers on screen. Returns why it couldn't, if it couldn't. */
+export function completeSet(itemId: string, setId: string): string | null {
+  const w = data.workout;
+  if (!isOpen(w)) return "This workout is closed.";
+  const plan = currentPlan(w);
+  const found = findSet(plan, itemId, setId);
+  if (!found || found.set.doneId) return null;
+  const { item, set } = found;
+  const problem = setProblem(item, set);
+  if (problem) return problem;
+  const logged: LocalSet = {
+    id: Crypto.randomUUID(),
+    exercise: item.name.trim(),
+    reps: item.measure === "reps" ? set.reps : null,
+    durationS: item.measure === "time" ? set.seconds : null,
+    weightKg: item.loaded ? set.weightKg : null,
+    at: Date.now(),
+    deleted: false,
+  };
+  data = { ...data, workout: { ...w, sets: [...w.sets, logged], plan: markDone(plan, itemId, setId, logged.id) } };
+  enqueue({
+    type: "log_set",
+    id: logged.id,
+    clientSessionId: w.clientSessionId,
+    exercise: logged.exercise,
+    reps: logged.reps,
+    durationS: logged.durationS,
+    weightKg: logged.weightKg,
+    at: logged.at,
+  });
+  return null;
+}
+
+/** Undoes a done set: the logged set is removed (also on the server) and the set goes back to planned. */
+export function undoSet(itemId: string, setId: string) {
+  const w = data.workout;
+  if (!isOpen(w)) return;
+  const plan = currentPlan(w);
+  const doneId = findSet(plan, itemId, setId)?.set.doneId;
+  if (!doneId) return;
+  data = {
+    ...data,
+    workout: { ...w, sets: w.sets.map((s) => (s.id === doneId ? { ...s, deleted: true } : s)), plan: markDone(plan, itemId, setId, null) },
+  };
+  enqueue({ type: "delete_set", id: Crypto.randomUUID(), clientSessionId: w.clientSessionId, setId: doneId });
+}
+
+/**
+ * Changes a set's numbers. For a set already done this corrects the logged set too, keeping the time it
+ * was logged (so a fix never looks like a new set). Returns why not, if the new numbers aren't valid.
+ */
+export function editSet(itemId: string, setId: string, patch: Partial<Pick<PlanSet, "reps" | "seconds" | "weightKg">>): string | null {
+  const w = data.workout;
+  if (!isOpen(w)) return "This workout is closed.";
+  const plan = updateSet(currentPlan(w), itemId, setId, patch);
+  const found = findSet(plan, itemId, setId);
+  if (!found) return null;
+  const { item, set } = found;
+  if (!set.doneId) {
+    data = { ...data, workout: { ...w, plan } };
+    publish();
+    return null;
+  }
+  const problem = setProblem(item, set);
+  if (problem) return problem;
+  const fixed = { reps: item.measure === "reps" ? set.reps : null, durationS: item.measure === "time" ? set.seconds : null, weightKg: item.loaded ? set.weightKg : null };
+  data = { ...data, workout: { ...w, plan, sets: w.sets.map((s) => (s.id === set.doneId ? { ...s, ...fixed } : s)) } };
+  enqueue({ type: "update_set", id: Crypto.randomUUID(), clientSessionId: w.clientSessionId, setId: set.doneId, exercise: item.name.trim(), ...fixed });
+  return null;
 }
 
 /** Forget a finished or cancelled workout once its commands have reached the server. */
@@ -441,6 +608,7 @@ export function clearFinishedWorkout() {
   if (!w || data.queue.length > 0 || trackingPending || !["finished", "cancelled"].includes(stateOf(w.events))) return;
   trackingStore().clear(w.clientSessionId); // the route now lives only on the server, visible to its owner
   stopFlushTimer();
+  void cancelCues();
   resetTracking();
   data = EMPTY;
   notice = null;

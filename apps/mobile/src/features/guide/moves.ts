@@ -1,0 +1,57 @@
+// Moves for circuits (HIIT) and poses for flows (yoga). Plain names: the person can add their own.
+
+export const HIIT_MOVES: readonly string[] = [
+  "Jumping jacks",
+  "High knees",
+  "Butt kicks",
+  "Mountain climbers",
+  "Burpees",
+  "Squat jumps",
+  "Bodyweight squats",
+  "Reverse lunges",
+  "Skater hops",
+  "Push-ups",
+  "Plank shoulder taps",
+  "Plank",
+  "Bicycle crunches",
+  "Russian twists",
+  "Glute bridges",
+  "Step-ups",
+  "Kettlebell swings",
+  "Dumbbell thrusters",
+  "Jump rope",
+  "Shadow boxing",
+];
+
+/** Lower-impact choices for the beginner circuit (no jumping). */
+export const EASY_MOVES: readonly string[] = ["Bodyweight squats", "Incline push-ups", "Glute bridges", "Marching in place", "Plank", "Reverse lunges"];
+
+export const YOGA_POSES: readonly string[] = [
+  "Child's pose",
+  "Cat-cow",
+  "Downward dog",
+  "Low lunge (each side)",
+  "High lunge (each side)",
+  "Warrior I (each side)",
+  "Warrior II (each side)",
+  "Triangle (each side)",
+  "Chair pose",
+  "Mountain pose",
+  "Standing forward fold",
+  "Half forward fold",
+  "Plank",
+  "Cobra",
+  "Upward dog",
+  "Bridge",
+  "Pigeon (each side)",
+  "Seated forward fold",
+  "Seated twist (each side)",
+  "Butterfly",
+  "Happy baby",
+  "Supine twist (each side)",
+  "Legs up the wall",
+  "Corpse pose (rest)",
+  "Thread the needle (each side)",
+  "Lizard (each side)",
+  "Hamstring stretch (each side)",
+];

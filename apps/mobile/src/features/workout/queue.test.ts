@@ -48,6 +48,10 @@ function fakeServer() {
       net();
       calls.push("delete " + id);
     },
+    async updateSet(_s, id, cmd) {
+      net();
+      calls.push(`update ${id} ${cmd.reps ?? cmd.durationS + "s"}`);
+    },
     async fetchSession(id) {
       net();
       return sessions.get(id) ?? null;
@@ -138,6 +142,15 @@ describe("drain", () => {
     );
     expect(r.context.sets.s1).toBe("set-s1");
     expect(srv.calls).toEqual(["start", "set", "delete set-s1"]);
+  });
+
+  it("corrects sets the server has, and skips ones that never reached it", async () => {
+    const srv = fakeServer();
+    const plank: Command = { type: "log_set", id: "s1", clientSessionId: "c1", exercise: "Plank", reps: null, durationS: 45, weightKg: null, at: 0 };
+    const fix = (setId: string): Command => ({ type: "update_set", id: "u-" + setId, clientSessionId: "c1", setId, exercise: "Plank", reps: null, durationS: 60, weightKg: null });
+    const r = await drain([start, plank, fix("s1"), fix("never-sent")], empty, srv.t);
+    expect(r.rejected).toEqual([]);
+    expect(srv.calls).toEqual(["start", "set", "update set-s1 60s"]);
   });
 
   it("rejects follow-up commands when the start itself was refused", async () => {
