@@ -133,19 +133,57 @@ Authentication → Emails → SMTP settings on the production project.
 
 ## Exercise videos
 
-The app plays our own small copies of the wger.de exercise clips from the public `exercise-videos` bucket
-(and falls back to wger.de when a copy is missing, so nothing breaks before this is done). After the
-`exercise_videos` migration reaches an environment, upload the copies once to it from a Mac:
+The app plays our own small copies of the wger.de exercise clips from the public `exercise-videos` bucket,
+and falls back to the originals on wger.de when a copy is missing, so nothing breaks before this is done.
+The copies have to be uploaded once to each Supabase project, after the `exercise_videos` migration has
+reached it:
+
+| Project | When the bucket exists |
+|---|---|
+| `wrench-staging` | after the `qa → staging` PR merges and the staging deploy finishes |
+| `wrench-prod` | after the `staging → main` PR merges and you approve the production deploy |
+
+`qa` has no database of its own (it only runs CI), so there is nothing to upload for it.
+
+**1. Make the copies on your Mac (once).** From the repo root, on any branch that has this script:
 
 ```bash
-node scripts/exercise-videos/sync.mjs --encode   # makes the copies (macOS avconvert); sizes already in videos.json
-SUPABASE_URL=https://<project>.supabase.co SUPABASE_SECRET_KEY=<that project's secret key> \
-  node scripts/exercise-videos/sync.mjs --upload  # safe to re-run
+node scripts/exercise-videos/sync.mjs --encode
 ```
 
-Use the secret key only in that one command (never commit it or put it in an `EXPO_PUBLIC_*` value). When
-the clip list or the encoding changes, bump `VIDEO_VERSION` in `apps/mobile/src/features/strength/videos.ts`,
-run `--encode`, commit `videos.json`, and upload to every environment.
+It downloads the 39 originals from wger.de (about 330 MB) and shrinks them with macOS's built-in
+`avconvert` into a temporary folder (about 55 MB). It takes a few minutes. It also rewrites `videos.json`
+with the sizes; another Mac can come out a few kilobytes different, which doesn't matter, so discard that
+change (`git checkout apps/mobile/src/features/strength/videos.json`).
+
+**2. Get the project's URL and secret key** (Supabase dashboard → the project → **Project Settings**):
+
+- **URL:** **Data API** → *Project URL*, like `https://abcdefghijkl.supabase.co`.
+- **Secret key:** **API Keys** → *Secret keys*. Reveal and copy one (it starts with `sb_secret_`). Better:
+  click **Add new secret key**, name it `exercise-videos-upload`, use it, and delete it in step 5. The secret
+  key bypasses every access rule, so it never goes in the repo, in an `EXPO_PUBLIC_*` value, in chat or in a
+  file.
+
+**3. Upload**, typing the key at a hidden prompt so it doesn't land in your shell history:
+
+```bash
+read -rs SUPABASE_SECRET_KEY && export SUPABASE_SECRET_KEY   # paste the key, press Enter (nothing shows)
+SUPABASE_URL=https://abcdefghijkl.supabase.co node scripts/exercise-videos/sync.mjs --upload
+unset SUPABASE_SECRET_KEY
+```
+
+It prints the project's host first; check it's the one you meant. Each clip then prints `uploaded`. It is safe
+to run again (files are replaced). A `Bucket not found` error means the migration hasn't reached that project
+yet: wait for the deploy.
+
+**4. Check it worked:** open
+`https://abcdefghijkl.supabase.co/storage/v1/object/public/exercise-videos/bench_press.v1.mp4` in a browser.
+The clip should play. Storage → `exercise-videos` in the dashboard should list 39 files.
+
+**5. Delete the temporary key** if you made one (API Keys → the key's menu → Delete).
+
+When the clip list or the encoding changes, bump `VIDEO_VERSION` in `apps/mobile/src/features/strength/videos.ts`,
+run `--encode`, commit `videos.json`, and upload to both projects again.
 
 ## TestFlight builds
 
