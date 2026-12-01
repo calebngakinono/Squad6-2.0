@@ -317,7 +317,7 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `Avatar` | A person's round profile picture, or their initials on teal (me) or graphite (others) until it loads or without one. Tapping someone else's picture offers Report. Used in the Home header, week rings, Squad member cards and feed, chat, and Standings (the podium rings it in its metal). On Me, tapping mine (camera badge) takes, chooses or removes a photo. | `name`, `path`, `size`, `tone`, `ringColor`, `reportable` |
 | `PostCard` (`features/social`) | One Social post: header, text, media or a workout or achievement card, Like and Comment. | `post`, `full`, `onDeleted` |
 | `FeedList` (`features/social`) | A paged list of posts (FlatList) with pull to refresh, the Trending heading and empty states. | `feed`, `header`, `empty`, `trendingIntro` |
-| `StatRow` (`features/social`) | Two to four numbers side by side on a profile; tappable ones open a list. | `items` |
+| `StatRow` (`features/social`) | Two to four numbers in equal-width cells, number and label centered; a 2×2 grid at the largest text sizes. Big numbers use `compactNumber` ("12.4K", never rounded up) with the exact number for VoiceOver (`spoken`). | `items` |
 | `ShowMoreRow` | The last row of a long list shown collapsed: "Show all 23 workouts ⌄" / "Show fewer ⌃". | `expanded`, `total`, `noun`, `onToggle` |
 | `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
