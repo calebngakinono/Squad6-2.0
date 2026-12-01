@@ -216,12 +216,19 @@ They point at **staging** until the production database is released.
 - The `production` environment is still empty on purpose: fill it with the production values when production
   is released, and use the `production` profile for the App Store release.
 
-Run it from `apps/mobile` in your own terminal (the first run asks for your Apple ID and creates the signing
-certificate and, if needed, the app in App Store Connect):
+Build only from what is merged on GitHub's `staging`. EAS uploads whatever is in your folder, not what is on
+GitHub, so an un-pulled copy silently builds an old app (builds 9–11 on 2026-12-01 came from the #92 merge
+while #95–#104 were already merged). Use the checked command, from the repo root in your own terminal:
 
 ```bash
-npx eas-cli@latest build --profile testflight --platform ios --auto-submit
+git checkout staging && git pull
+pnpm build:testflight --auto-submit
 ```
+
+It refuses to start if your copy isn't on `staging`, has uncommitted or new files, or isn't exactly at GitHub's
+`staging`, and prints the commit it builds. (The first run asks for your Apple ID and creates the signing
+certificate and, if needed, the app in App Store Connect.) To see which commit an existing build came from:
+`npx eas-cli@latest build:list --limit 5` (the "Commit" line).
 
 After Apple finishes processing (usually 10–30 minutes), add yourself as an **internal tester** in App Store
 Connect → TestFlight. Internal testing needs no review. External testers need a short beta review, and Apple
