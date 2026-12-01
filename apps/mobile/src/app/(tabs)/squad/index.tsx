@@ -8,6 +8,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { ShowMoreRow } from "@/components/show-more-row";
+import { needsToggle, previewRows } from "@/lib/preview";
 import { PressScale } from "@/components/press-scale";
 import { Ring } from "@/components/ring";
 import { Loading } from "@/components/loading";
@@ -35,7 +37,6 @@ import { loadErrorMessage } from "@/lib/errors";
 const FEED_PREVIEW = 4;
 
 export default function SquadScreen() {
-  const t = useTheme();
   const { session } = useSession();
   const userId = session!.user.id;
   const [home, setHome] = useState<SquadHome | null>(null);
@@ -146,7 +147,7 @@ export default function SquadScreen() {
             <T tone="textMuted">No workouts in the last two weeks. Be the first to get one in.</T>
           ) : (
             <ListGroup>
-              {(allWorkouts ? rows : rows.slice(0, FEED_PREVIEW)).map((r) => (
+              {previewRows(rows, FEED_PREVIEW, allWorkouts).map((r) => (
                 <FeedRow
                   key={r.session_id}
                   name={r.is_me ? "You" : (r.display_name ?? "Athlete")}
@@ -159,14 +160,8 @@ export default function SquadScreen() {
                   earned={r.status === "accepted"}
                 />
               ))}
-              {rows.length > FEED_PREVIEW ? (
-                <ListRow
-                  title={allWorkouts ? "Show fewer" : `Show all ${rows.length} workouts`}
-                  chevron={false}
-                  trailing={<Icon name={allWorkouts ? "chevron.up" : "chevron.down"} size={14} color={t.color.accentText} />}
-                  accessibilityHint={allWorkouts ? `Shows the latest ${FEED_PREVIEW} only` : "Shows every workout from the last two weeks"}
-                  onPress={() => setAllWorkouts((v) => !v)}
-                />
+              {needsToggle(rows, FEED_PREVIEW) ? (
+                <ShowMoreRow expanded={allWorkouts} total={rows.length} noun="workouts" onToggle={() => setAllWorkouts((v) => !v)} />
               ) : null}
             </ListGroup>
           )}
