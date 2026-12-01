@@ -1,4 +1,4 @@
-import { deleteAllMyPhotos } from "@/features/photos/api";
+import { deleteAllMyPhotos } from "@/features/photos/cleanup";
 import { causeMessage } from "@/lib/errors";
 import { supabase } from "@/lib/supabase";
 

@@ -272,6 +272,8 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `WeekBars` | The last weeks as rounded bars with a dashed goal line; this week outlined. | `weeks`, `goal` |
 | `Icon` | An SF Symbol (expo-symbols), decorative; draws nothing where symbols are unavailable. | `name`, `size`, `color` |
 | `Podium` (`features/standings`) | The top three of a leaderboard. | `entries` |
+| `Avatar` | A person's round profile picture, or their initials on teal (me) or graphite (others) until it loads or without one. Tapping someone else's picture offers Report. Used in the Home header, week rings, Squad member cards and feed, chat, and Standings (the podium rings it in its metal). On Me, tapping mine (camera badge) takes, chooses or removes a photo. | `name`, `path`, `size`, `tone`, `ringColor`, `reportable` |
+| `ShowMoreRow` | The last row of a long list shown collapsed: "Show all 23 workouts ⌄" / "Show fewer ⌃". | `expanded`, `total`, `noun`, `onToggle` |
 | `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
 | `Segmented` | 2–4 options that switch a whole view. | `label`, `options`, `value`, `onChange` |

@@ -1,12 +1,11 @@
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import { Avatar } from "@/components/avatar";
 import { T } from "@/components/screen-text";
-import { initials } from "@/features/goals/view";
-import { useTheme } from "@/theme/theme";
 import { medal, motion, radius, space } from "@/theme/tokens";
 
-export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string };
+export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null };
 
 const HEIGHTS: Record<number, number> = { 1: 112, 2: 84, 3: 64 };
 
@@ -16,7 +15,6 @@ type Rank = keyof typeof medal;
 // metal, name and points over a rounded step in brushed gold, silver or bronze whose height shows the
 // place. The steps rise in, first place last. Ranks and points come straight from the server's standings.
 export function Podium({ entries }: { entries: PodiumEntry[] }) {
-  const t = useTheme();
   const byRank = [2, 1, 3].map((r) => entries.find((e) => e.rank === r)).filter((e): e is PodiumEntry => !!e);
   return (
     <View style={styles.row}>
@@ -30,17 +28,15 @@ export function Podium({ entries }: { entries: PodiumEntry[] }) {
             accessible
             accessibilityLabel={`${m.name}, rank ${e.rank}, ${e.name}${e.mine ? ", you" : ""}${e.subtitle ? `, ${e.subtitle}` : ""}, ${e.points} points`}
           >
-            <View
-              style={[
-                styles.avatar,
-                e.rank === 1 && styles.avatarFirst,
-                { borderColor: m.mid, backgroundColor: e.mine ? t.color.accent : t.color.surfaceRaised },
-              ]}
-            >
-              <T variant="label" tone={e.mine ? "onAccent" : "text"} maxFontSizeMultiplier={1.3}>
-                {initials(e.name)}
-              </T>
-            </View>
+            <Avatar
+              name={e.name}
+              path={e.avatarPath}
+              size={e.rank === 1 ? 64 : 52}
+              tone={e.mine ? "accent" : "raised"}
+              ringColor={m.mid}
+              ringWidth={e.rank === 1 ? 3 : 2.5}
+              reportable={!e.mine}
+            />
             <T variant="label" numberOfLines={1} align="center">
               {e.name}
             </T>
@@ -90,8 +86,6 @@ function MetalStep({ rank }: { rank: Rank }) {
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "flex-end", gap: space.sm, paddingTop: space.md },
   place: { flex: 1, alignItems: "center", gap: space.xs },
-  avatar: { width: 52, height: 52, borderRadius: radius.pill, borderWidth: 2.5, alignItems: "center", justifyContent: "center" },
-  avatarFirst: { width: 64, height: 64, borderWidth: 3 },
   step: {
     alignSelf: "stretch",
     marginTop: space.xs,

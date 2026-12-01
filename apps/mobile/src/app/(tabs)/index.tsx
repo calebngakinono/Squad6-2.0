@@ -30,9 +30,10 @@ import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { SquadPanel } from "@/features/squads/squad-panel";
 import { PressScale } from "@/components/press-scale";
+import { Avatar } from "@/components/avatar";
+import { useAvatarPaths } from "@/features/photos/avatars";
 import { initials } from "@/features/goals/view";
-import { useTheme } from "@/theme/theme";
-import { radius, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
 
 // Home tab. Top to bottom: the squad's sign, this week's rings, anything waiting on you, your season
@@ -54,6 +55,7 @@ export default function HomeScreen() {
   // The activity of my most recent workout, for the one-tap "again" button.
   const [lastActivity, setLastActivity] = useState<Activity | null>(null);
   const { workout } = useWorkout();
+  const myAvatar = useAvatarPaths([userId])[userId] ?? null;
   const workoutState = workout ? stateOf(workout.events) : null;
 
   const loadGoals = useCallback(async () => {
@@ -155,6 +157,7 @@ export default function HomeScreen() {
           title={squad?.name ?? "Squad Six"}
           subtitle={squad ? `${squad.city}${SEP}${squad.members.length} of 6 members` : undefined}
           initials={initials(goals?.find((r) => r.is_me)?.display_name ?? null)}
+          avatarPath={myAvatar}
         />
       </Enter>
 
@@ -249,8 +252,7 @@ const squadActions = {
 };
 
 /** The squad's name in big type, today's date with the squad's city under it, and my avatar (opens the Me tab). */
-function HomeHeader({ title, subtitle, initials: letters }: { title: string; subtitle?: string; initials: string }) {
-  const t = useTheme();
+function HomeHeader({ title, subtitle, initials: letters, avatarPath }: { title: string; subtitle?: string; initials: string; avatarPath: string | null }) {
   const date = new Date().toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
   return (
     <View style={styles.header}>
@@ -266,11 +268,9 @@ function HomeHeader({ title, subtitle, initials: letters }: { title: string; sub
         accessibilityRole="button"
         accessibilityLabel="Your profile and workouts"
         onPress={() => router.navigate("/me")}
-        style={[styles.avatar, { backgroundColor: t.color.accent }]}
+        style={styles.avatar}
       >
-        <T variant="label" tone="onAccent" maxFontSizeMultiplier={1.3}>
-          {letters}
-        </T>
+        <Avatar name={null} letters={letters} path={avatarPath} size={44} tone="accent" />
       </PressScale>
     </View>
   );
@@ -279,7 +279,7 @@ function HomeHeader({ title, subtitle, initials: letters }: { title: string; sub
 const styles = StyleSheet.create({
   header: { flexDirection: "row", alignItems: "flex-start", gap: space.md },
   headerText: { flex: 1, gap: space.xxs },
-  avatar: { width: 44, height: 44, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: space.xs },
+  avatar: { marginTop: space.xs },
   cardText: { gap: space.xs },
   actions: { gap: space.xs },
 });

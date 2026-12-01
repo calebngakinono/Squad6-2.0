@@ -31,6 +31,9 @@ about their fitness. Squad Six only works if people trust the standings and trus
 - Precise coordinates and GPS routes are visible to their owner only. Teammates, feeds and leaderboards show
   city at most.
 - Location is collected only during a workout that uses it, and only with permission.
+- Photos (profile pictures, chat photos) are re-encoded on the phone and have their metadata (EXIF GPS,
+  XMP, camera details) stripped before upload (`apps/mobile/src/lib/jpeg.ts`, unit-tested); the upload is
+  refused if any location block remains.
 
 ## 4. Health data
 
@@ -50,3 +53,5 @@ about their fitness. Squad Six only works if people trust the standings and trus
 
 - Users can delete their account in the app. Deletion removes their personal data and auth user. Ledger rows
   that affect other people's standings are anonymized, not left pointing at a person.
+- The app deletes the person's photo files (profile pictures and chat photos) first. Any file left behind
+  can't be read by anyone, because Storage only serves a file while a profile or a live message points at it.

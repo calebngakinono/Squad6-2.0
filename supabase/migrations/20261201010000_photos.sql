@@ -1,3 +1,5 @@
+-- destructive-ok: the only DELETE is inside delete_squad_message (recreated unchanged apart from clearing the
+-- photo), which clears a message's reactions when a member deletes it. This migration removes no existing data.
 -- Profile pictures and photos in squad chat (Caleb, 2026-12-01).
 --
 -- Profile pictures: every signed-in user can see them (Standings, squads, chat), and anyone can report

@@ -34,7 +34,7 @@ describe.skipIf(!isLocal)("settings against local Supabase", () => {
       email, displayName: "After", cityId: 5546220, city: "Saint George, Utah", homeTimezone: "America/Denver", weeklyCommitment: 5,
     });
 
-    await settingsApi.deleteAccount();
+    await settingsApi.deleteAccount(userId);
     const again = createClient<Database>(url!, key!, { auth: { persistSession: false } });
     const signIn = await again.auth.signInWithPassword({ email, password: "test-password-123" });
     expect(signIn.error).not.toBeNull();

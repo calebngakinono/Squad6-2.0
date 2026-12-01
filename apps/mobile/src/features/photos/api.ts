@@ -125,7 +125,8 @@ export async function setMyAvatar(userId: string, uri: string): Promise<string> 
 
 /** Removes my profile picture and deletes its file. */
 export async function removeMyAvatar(): Promise<void> {
-  const { data: old, error } = await supabase.rpc("set_my_avatar", { path: null });
+  // The function takes null to remove the picture; the generated types don't say SQL arguments can be null.
+  const { data: old, error } = await supabase.rpc("set_my_avatar", { path: null as unknown as string });
   if (error) throw error;
   if (old) void supabase.storage.from("avatars").remove([old]);
 }
@@ -150,23 +151,6 @@ export function deleteMyChatPhoto(path: string): void {
 export async function reportProfilePhoto(path: string): Promise<void> {
   const { error } = await supabase.rpc("report_profile_photo", { path });
   if (error) throw error;
-}
-
-/**
- * Deletes every photo I uploaded (profile pictures and chat photos), before my account is deleted.
- * Best effort: files that are left behind are unreadable once the account is gone.
- */
-export async function deleteAllMyPhotos(userId: string): Promise<void> {
-  const avatars = await supabase.storage.from("avatars").list(userId, { limit: 1000 });
-  const avatarPaths = (avatars.data ?? []).map((f) => `${userId}/${f.name}`);
-  if (avatarPaths.length) await supabase.storage.from("avatars").remove(avatarPaths);
-
-  const squads = await supabase.storage.from("squad-photos").list(userId, { limit: 1000 });
-  for (const folder of squads.data ?? []) {
-    const files = await supabase.storage.from("squad-photos").list(`${userId}/${folder.name}`, { limit: 1000 });
-    const paths = (files.data ?? []).map((f) => `${userId}/${folder.name}/${f.name}`);
-    if (paths.length) await supabase.storage.from("squad-photos").remove(paths);
-  }
 }
 
 const ERRORS: Record<string, string> = {
