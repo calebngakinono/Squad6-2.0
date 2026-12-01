@@ -1,0 +1,122 @@
+import { describe, expect, it } from "vitest";
+import { addSet, asRoutine, estimateMinutes, markDone, moveItem, reconcile, removeItem, removeSet, replaceItem, setProblem, updateSet, type Plan, type PlanItem } from "./plan";
+import { formatSeconds, formatWeight, fromKg, parseNumber, toKg } from "./units";
+
+let n = 0;
+const newId = () => `n${n++}`;
+
+const item = (id: string, name: string, sets = 3): PlanItem => ({
+  id,
+  exerciseId: null,
+  name,
+  measure: "reps",
+  loaded: true,
+  target: [8, 12],
+  restS: 90,
+  last: null,
+  progressed: false,
+  sets: Array.from({ length: sets }, (_, k) => ({ id: `${id}s${k}`, reps: 10, seconds: null, weightKg: 60, doneId: null })),
+});
+
+const plan = (...items: PlanItem[]): Plan => ({ title: "Test", focus: null, items });
+const describeName = (s: { exercise: string }) => ({ exerciseId: null, name: s.exercise, measure: "reps" as const, loaded: true, target: null, restS: 90 });
+
+describe("editing a plan", () => {
+  it("reorders exercises and ignores moves off the ends", () => {
+    const p = plan(item("a", "A"), item("b", "B"));
+    expect(moveItem(p, "b", -1).items.map((i) => i.id)).toEqual(["b", "a"]);
+    expect(moveItem(p, "a", -1)).toBe(p);
+  });
+
+  it("removes an exercise, but keeps sets that were already done", () => {
+    const p = markDone(plan(item("a", "A"), item("b", "B")), "a", "as0", "logged1");
+    const after = removeItem(p, "a");
+    expect(after.items.map((i) => [i.id, i.sets.length])).toEqual([["a", 1], ["b", 3]]);
+    expect(removeItem(after, "b").items).toHaveLength(1);
+  });
+
+  it("swaps an exercise keeping the set count", () => {
+    const p = replaceItem(plan(item("a", "Squat", 4)), "a", item("b", "Leg press", 3), newId);
+    expect(p.items.map((i) => [i.name, i.sets.length])).toEqual([["Leg press", 4]]);
+  });
+
+  it("swapping mid-exercise keeps what was lifted and moves the rest to the new exercise", () => {
+    const p = markDone(plan(item("a", "Squat", 4)), "a", "as0", "logged1");
+    const after = replaceItem(p, "a", item("b", "Leg press", 3), newId);
+    expect(after.items.map((i) => [i.name, i.sets.length])).toEqual([["Squat", 1], ["Leg press", 3]]);
+    expect(after.items[0].sets[0].doneId).toBe("logged1");
+  });
+
+  it("adds a set like the last one", () => {
+    const p = addSet(updateSet(plan(item("a", "A", 1)), "a", "as0", { reps: 7 }), "a", newId);
+    expect(p.items[0].sets.map((s) => [s.reps, s.weightKg, s.doneId])).toEqual([[7, 60], [7, 60]].map((x) => [...x, null]));
+  });
+
+  it("removes planned sets but never a done one", () => {
+    const p = markDone(plan(item("a", "A", 2)), "a", "as0", "logged1");
+    expect(removeSet(p, "a", "as0").items[0].sets).toHaveLength(2);
+    expect(removeSet(p, "a", "as1").items[0].sets).toHaveLength(1);
+  });
+
+  it("carries a new weight forward to the sets not done yet", () => {
+    const p = markDone(plan(item("a", "A", 3)), "a", "as0", "logged1");
+    const after = updateSet(p, "a", "as1", { weightKg: 65 });
+    expect(after.items[0].sets.map((s) => s.weightKg)).toEqual([60, 65, 65]);
+  });
+
+  it("checks set values before logging", () => {
+    expect(setProblem({ measure: "reps" }, { reps: 0, seconds: null, weightKg: null })).toMatch(/reps/);
+    expect(setProblem({ measure: "reps" }, { reps: 10, seconds: null, weightKg: 600 })).toMatch(/Weight/);
+    expect(setProblem({ measure: "time" }, { reps: null, seconds: 45, weightKg: null })).toBeNull();
+  });
+
+  it("turns a finished plan into a routine with nothing done", () => {
+    const r = asRoutine(markDone(plan(item("a", "A")), "a", "as0", "logged1"), newId);
+    expect(r.items[0].sets.every((s) => s.doneId === null)).toBe(true);
+    expect(r.items[0].sets[0].weightKg).toBe(60);
+  });
+
+  it("estimates the length from sets and rest", () => {
+    expect(estimateMinutes(plan(item("a", "A", 4), item("b", "B", 4), item("c", "C", 4)))).toBe(25);
+  });
+});
+
+describe("reconciling with logged sets", () => {
+  const logged = (id: string, exercise: string, deleted = false) => ({ id, exercise, reps: 8, durationS: null, weightKg: 50, deleted });
+
+  it("rebuilds a plan from sets logged without one (recovered on another phone)", () => {
+    const p = reconcile(plan(), [logged("1", "Squat"), logged("2", "Squat"), logged("3", "Bench")], describeName);
+    expect(p.items.map((i) => [i.name, i.sets.length])).toEqual([["Squat", 2], ["Bench", 1]]);
+    expect(p.items[0].sets.every((s) => s.doneId)).toBe(true);
+  });
+
+  it("puts a set whose log was removed back to planned", () => {
+    const p = markDone(plan(item("a", "Squat")), "a", "as0", "1");
+    expect(reconcile(p, [logged("1", "Squat", true)], describeName).items[0].sets[0].doneId).toBeNull();
+  });
+
+  it("leaves a plan that matches alone", () => {
+    const p = markDone(plan(item("a", "Squat")), "a", "as0", "1");
+    expect(reconcile(p, [logged("1", "Squat")], describeName).items[0].sets).toHaveLength(3);
+  });
+});
+
+describe("units", () => {
+  it("round-trips pounds through the database's 0.1 kg", () => {
+    for (const lb of [45, 135, 137.5, 225, 315]) expect(fromKg(toKg(lb, "lb"), "lb")).toBe(lb);
+    expect(formatWeight(61.2, "lb")).toBe("135 lb");
+    expect(formatWeight(62.5, "kg")).toBe("62.5 kg");
+  });
+
+  it("parses typed numbers", () => {
+    expect(parseNumber("62,5")).toBe(62.5);
+    expect(parseNumber("")).toBeNull();
+    expect(parseNumber("abc")).toBeNaN();
+  });
+
+  it("formats holds", () => {
+    expect(formatSeconds(45)).toBe("45s");
+    expect(formatSeconds(90)).toBe("1:30");
+    expect(formatSeconds(120)).toBe("2 min");
+  });
+});

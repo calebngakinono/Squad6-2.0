@@ -202,6 +202,15 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   once there are three to show; the list carries on below.
 - **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
   a level is reached); Join is the primary button.
+- **Strength** (2026-12-01): the Strength tile opens "What are we training today?" (no timer yet): Equipment
+  (Gym / Dumbbells / No equipment) and Experience segments, then Your workouts (Repeat last workout, saved
+  routines), then focuses grouped Push, pull, legs · Upper, lower, full body · One muscle group. The footer
+  offers Just start (timer now, add exercises as you go) and Build my own. A focus opens the suggested plan:
+  one `ExerciseCard` per exercise (name, "3 × 8–12 reps", last time, a small set table: set · weight · reps),
+  an ⋯ menu (How to do it, Swap, Move, Remove), Add exercise, Save as routine, and Start workout pinned at the
+  bottom. During the workout the same cards gain a round tick per set (ticked rows tint `accentSoft`), with a
+  sunken rest card above them (rest time, teal once the suggested rest is up, and the next set). The exercise
+  picker is a modal: search, muscle pills, Create your own (remembered), Good swaps, Your exercises, library.
 - **Start a workout:** a tile per activity, each captioned with what lets it earn points ("GPS records your
   distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
   never a surprise; below the tiles, a Connect Apple Health card while it is off.

@@ -128,9 +128,11 @@ export default function HomeScreen() {
       <Button label="Other workout" variant="secondary" onPress={() => router.push("/start-workout")} />
       <Button
         label={`${activityInfo(lastActivity).label} again`}
-        accessibilityHint="Starts the timer now"
+        accessibilityHint={lastActivity === "strength" ? "Choose your workout, then start" : "Starts the timer now"}
         onPress={() => {
-          if (startWorkout(lastActivity)) router.push("/workout");
+          // Strength opens its planner (with "Repeat last workout" at the top) rather than an empty log.
+          if (lastActivity === "strength") router.push("/strength");
+          else if (startWorkout(lastActivity)) router.push("/workout");
         }}
       />
     </ButtonRow>
