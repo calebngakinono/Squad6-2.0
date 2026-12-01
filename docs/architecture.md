@@ -79,7 +79,7 @@ or out-of-order request is refused instead of corrupting the session.
   time and an `offline` flag. Active time is computed on the server from this log.
 - `workout_metrics`: one row per measurement with `source` (gps, healthkit, health_connect, ble_hr,
   pedometer, manual) and `provenance` (`live`, `synced`, `manual`, `estimated`).
-- `strength_sets`: exercise, set number, reps, weight (manual, labeled as such).
+- `strength_sets`: exercise, reps or seconds held, weight (manual, labeled as such). Only sets ticked done are logged; the strength plan (suggested or custom exercises) stays on the phone (`apps/mobile/src/features/strength`).
 
 ### Failure handling
 

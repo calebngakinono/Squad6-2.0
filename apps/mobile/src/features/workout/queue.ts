@@ -7,8 +7,10 @@ import type { Activity, EventKind } from "./machine";
 export type Command =
   | { type: "start"; id: string; clientSessionId: string; activity: Activity; at: number }
   | { type: "transition"; id: string; clientSessionId: string; kind: Exclude<EventKind, "start">; at: number }
-  | { type: "log_set"; id: string; clientSessionId: string; exercise: string; reps: number; weightKg: number | null; at: number }
-  | { type: "delete_set"; id: string; clientSessionId: string; setId: string };
+  // durationS: seconds for a timed set (then reps is null). Optional: commands saved by older builds lack it.
+  | { type: "log_set"; id: string; clientSessionId: string; exercise: string; reps: number | null; durationS?: number | null; weightKg: number | null; at: number }
+  | { type: "delete_set"; id: string; clientSessionId: string; setId: string }
+  | { type: "update_set"; id: string; clientSessionId: string; setId: string; exercise: string; reps: number | null; durationS: number | null; weightKg: number | null };
 
 export type ServerSession = {
   id: string;
@@ -36,6 +38,7 @@ export interface Transport {
   transition(session: ServerSession, cmd: Extract<Command, { type: "transition" }>): Promise<ServerSession>;
   logSet(session: ServerSession, cmd: Extract<Command, { type: "log_set" }>): Promise<string>;
   deleteSet(session: ServerSession, setServerId: string): Promise<void>;
+  updateSet(session: ServerSession, setServerId: string, cmd: Extract<Command, { type: "update_set" }>): Promise<void>;
   fetchSession(id: string): Promise<ServerSession | null>;
 }
 
@@ -102,6 +105,12 @@ async function send(cmd: Command, ctx: SyncContext, t: Transport): Promise<void>
       const serverId = ctx.sets[cmd.setId];
       if (!serverId) return; // Never reached the server: nothing to delete there.
       await t.deleteSet(session, serverId);
+      return;
+    }
+    case "update_set": {
+      const serverId = ctx.sets[cmd.setId];
+      if (!serverId) return; // Its log never reached the server (refused): nothing to correct there.
+      await t.updateSet(session, serverId, cmd);
       return;
     }
   }

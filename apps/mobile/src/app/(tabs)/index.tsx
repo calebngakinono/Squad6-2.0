@@ -27,6 +27,7 @@ import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/wor
 import { loadMyWorkouts } from "@/features/history/api";
 import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
+import { canPlan } from "@/features/guide/templates";
 import { useWorkout } from "@/features/workout/use-workout";
 import { SquadPanel } from "@/features/squads/squad-panel";
 import { PressScale } from "@/components/press-scale";
@@ -128,9 +129,12 @@ export default function HomeScreen() {
       <Button label="Other workout" variant="secondary" onPress={() => router.push("/start-workout")} />
       <Button
         label={`${activityInfo(lastActivity).label} again`}
-        accessibilityHint="Starts the timer now"
+        accessibilityHint={lastActivity === "strength" || canPlan(lastActivity) ? "Choose your session, then start" : "Starts the timer now"}
         onPress={() => {
-          if (startWorkout(lastActivity)) router.push("/workout");
+          // Planners open with "Repeat" at the top, so the usual session is still two taps away.
+          if (lastActivity === "strength") router.push("/strength");
+          else if (canPlan(lastActivity)) router.push({ pathname: "/plan-workout", params: { activity: lastActivity } });
+          else if (startWorkout(lastActivity)) router.push("/workout");
         }}
       />
     </ButtonRow>

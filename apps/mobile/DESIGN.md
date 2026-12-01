@@ -202,6 +202,30 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   once there are three to show; the list carries on below.
 - **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
   a level is reached); Join is the primary button.
+- **Strength** (2026-12-01): the Strength tile opens "What are we training today?" (no timer yet): Equipment
+  (Gym / Dumbbells / No equipment) and Experience segments, then Your workouts (Repeat last workout, saved
+  routines), then focuses grouped Push, pull, legs · Upper, lower, full body · One muscle group. The footer
+  offers Just start (timer now, add exercises as you go) and Build my own. A focus opens the suggested plan:
+  one `ExerciseCard` per exercise (name, "3 × 8–12 reps", last time, a small set table: set · weight · reps),
+  an ⋯ menu (How to do it, Swap, Move, Remove), Add exercise, Save as routine, and Start workout pinned at the
+  bottom. During the workout the same cards gain a round tick per set (ticked rows tint `accentSoft`), with a
+  sunken rest card above them (rest time, teal once the suggested rest is up, and the next set). The exercise
+  picker is a modal: search, muscle pills, Create your own (remembered), Good swaps, Your exercises, library.
+- **Exercise videos:** a teal play button on an exercise card opens a modal with a looping, silent wger.de clip
+  (mixes with the person's music), the stream size, the exercise tip, and the credit line (author, wger.de,
+  CC BY-SA 4.0) with Video source and License links. Exercises without a clip use a video search instead.
+- **Planned sessions** (every activity except Strength and Other, 2026-12-01): the activity tile opens "What kind
+  of run today?" (ride, swim, circuit, flow…): Your plans (Repeat last, saved) and Suggested sessions, each row
+  with what it's for and its totals ("28 min · 2.4 km · 13 steps", never a guessed pace); footer Just start /
+  Build my own. The plan screen shows the session's settings as −/+ steppers (`SettingsCard`), the moves or
+  poses for circuits and flows, the steps (`StepList`, lengths editable in place, ⋯ to move, remove or make a
+  step open-ended), Add step, Save this plan, and Start workout pinned at the bottom. While recording, a card
+  under the timer shows the current step in `headline`, what's left of it in `metric` teal, a progress bar,
+  "Step 3 of 13 · Next: …" and a Next step button; the step list below it tints the current step. Steps move
+  on from the workout timer and GPS distance with a success haptic; distance in a pool waits for Next.
+  With the phone locked, each step change is a local notification (title: the step; body: its length and what
+  comes next). Time steps are scheduled ahead, distance steps fire from GPS updates; nothing shows while the app
+  is open. If notifications are off, a Notice under the card offers Open Settings.
 - **Start a workout:** a tile per activity, each captioned with what lets it earn points ("GPS records your
   distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
   never a surprise; below the tiles, a Connect Apple Health card while it is off.

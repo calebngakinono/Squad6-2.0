@@ -541,14 +541,14 @@ isOneToOne: false
                   ]
                 },"strength_sets": {
                   Row: {
-                    "after_finish": boolean,"client_at": string | null,"client_set_id": string,"deleted_at": string | null,"effective_at": string,"exercise": string,"id": string,"offline": boolean,"reps": number,"server_at": string,"session_id": string,"weight_kg": number | null
+                    "after_finish": boolean,"client_at": string | null,"client_set_id": string,"deleted_at": string | null,"duration_s": number | null,"effective_at": string,"exercise": string,"id": string,"offline": boolean,"reps": number | null,"server_at": string,"session_id": string,"weight_kg": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "after_finish"?: boolean,"client_at"?: string | null,"client_set_id": string,"deleted_at"?: string | null,"effective_at": string,"exercise": string,"id"?: string,"offline"?: boolean,"reps": number,"server_at"?: string,"session_id": string,"weight_kg"?: number | null
+                    "after_finish"?: boolean,"client_at"?: string | null,"client_set_id": string,"deleted_at"?: string | null,"duration_s"?: number | null,"effective_at": string,"exercise": string,"id"?: string,"offline"?: boolean,"reps"?: number | null,"server_at"?: string,"session_id": string,"weight_kg"?: number | null
                   }
                   Update: {
-                    "after_finish"?: boolean,"client_at"?: string | null,"client_set_id"?: string,"deleted_at"?: string | null,"effective_at"?: string,"exercise"?: string,"id"?: string,"offline"?: boolean,"reps"?: number,"server_at"?: string,"session_id"?: string,"weight_kg"?: number | null
+                    "after_finish"?: boolean,"client_at"?: string | null,"client_set_id"?: string,"deleted_at"?: string | null,"duration_s"?: number | null,"effective_at"?: string,"exercise"?: string,"id"?: string,"offline"?: boolean,"reps"?: number | null,"server_at"?: string,"session_id"?: string,"weight_kg"?: number | null
                   }
                   Relationships: [
                     {
@@ -1034,16 +1034,17 @@ isOneToOne: true
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
 "log_strength_set":
-{ Args: { "client_at"?: string,"client_set_id": string,"exercise": string,"reps": number,"session_id": string,"weight_kg"?: number }; Returns: {
+{ Args: { "client_at"?: string,"client_set_id": string,"duration_s"?: number,"exercise": string,"reps": number,"session_id": string,"weight_kg"?: number }; Returns: {
               "after_finish": boolean,
 "client_at": string | null,
 "client_set_id": string,
 "deleted_at": string | null,
+"duration_s": number | null,
 "effective_at": string,
 "exercise": string,
 "id": string,
 "offline": boolean,
-"reps": number,
+"reps": number | null,
 "server_at": string,
 "session_id": string,
 "weight_kg": number | null
@@ -1356,6 +1357,28 @@ isOneToOne: true
 "transfer_captaincy":
 { Args: { "new_captain": string }; Returns: undefined
                            },
+"update_strength_set":
+{ Args: { "duration_s"?: number,"exercise": string,"reps": number,"session_id": string,"set_id": string,"weight_kg"?: number }; Returns: {
+              "after_finish": boolean,
+"client_at": string | null,
+"client_set_id": string,
+"deleted_at": string | null,
+"duration_s": number | null,
+"effective_at": string,
+"exercise": string,
+"id": string,
+"offline": boolean,
+"reps": number | null,
+"server_at": string,
+"session_id": string,
+"weight_kg": number | null
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "strength_sets"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "workout_active_intervals":
 { Args: { "target": string }; Returns: {
               "from_at": string,"to_at": string
