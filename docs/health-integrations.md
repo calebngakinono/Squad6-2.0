@@ -126,3 +126,28 @@ Requirements for later: a native Swift watchOS target added to the Expo project 
 - Store derived summaries (duration, distance, average HR, coverage %), not raw sample streams. Routes stay
   owner-only.
 - Disconnecting an integration stops reads. Account deletion removes all stored health-derived data.
+
+## Imported workouts (2026-12-01)
+
+People can train with Ladder, Apple Fitness or a watch and still have the workout count in Squad Six.
+
+- **Detection.** Once Apple Health is connected, the app watches for new workouts with an observer query
+  and background delivery (`enableBackgroundDelivery`, immediate; the `background` entitlement in
+  app.json), and reads only what changed with an anchored query (`queryWorkoutSamplesWithAnchor`, anchor
+  saved per account). iOS decides when to wake the app and may not do it at once (low power, force-quit), so
+  the app also checks every time it opens and when Home is shown. Nothing polls in the background.
+- **What's offered** (`features/workout/import/candidates.ts`): auto-recorded by another app, ≥ 5 minutes,
+  ended in the last 7 days, not already added or dismissed, and not the same session as a Squad Six workout
+  (half of the shorter one overlaps). A notification ("Workout detected") opens `import-workout`, which
+  also shows whether a watch recorded heart rate, so the person knows before adding whether it can earn
+  points. Home lists waiting ones. An optional setting adds them without asking.
+- **Adding** (`import_health_workout`): creates a finished workout with `origin = 'imported'`, the record's
+  times and duration, the person's current squad, and the record attached as evidence (overlap 1). The
+  normal scorer runs; see the scoring decision of 2026-12-01 for the extra heart-rate condition.
+- **Duplicates.** A record id backs one workout ever (`workout_evidence` unique); an overlapping workout is
+  returned instead of creating one; a live workout still picks the watch record up as evidence at its finish.
+- **Deletions.** The anchored query reports deleted records; `health_records_removed` withdraws imports made
+  from them (state `abandoned`, points reversed in the ledger) and removes them as evidence from live
+  workouts (rescored), within 7 days.
+- **Permissions.** iOS never says whether reading was denied: with no access, nothing is found and nothing is
+  offered. Settings → Notifications explains and offers Connect Apple Health.

@@ -232,7 +232,7 @@ const styles = StyleSheet.create({
   block: { gap: space.lg },
   welcome: { flexGrow: 1, justifyContent: "flex-end", gap: space.xl, paddingBottom: space.lg },
   seats: { alignItems: "center", justifyContent: "center", borderRadius: radius.card, borderCurve: "continuous", paddingVertical: space.lg },
-  gapNumber: { fontSize: 72, lineHeight: 80, letterSpacing: -2.5 },
+  gapNumber: { fontSize: 72, lineHeight: 76, letterSpacing: -0.5 },
   figure: { gap: space.xxs },
   items: { gap: space.lg },
   item: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },

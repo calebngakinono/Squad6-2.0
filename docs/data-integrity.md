@@ -43,6 +43,14 @@ about their fitness. Squad Six only works if people trust the standings and trus
   are stripped of metadata on the phone (JPEG segments; MP4 `udta`/`meta`/`uuid` boxes blanked in place) and
   refused if a location tag remains. Squad-only posts reach current squad members only, and Social never reads
   squad chat. A profile shows the squad and season points only for people who appear in the rankings.
+- **Imported workouts** (2026-12-01) say where they came from: "Imported from Ladder through Apple Health",
+  duration "Recorded by Ladder", heart rate "Synced from Apple Health", and active energy "Estimated by
+  Ladder" (calories are always someone's estimate). Squad Six never claims it recorded them live. Nothing is
+  imported without the person's choice (asked each time, or the automatic setting they turned on).
+- **Push notifications** carry only what the person would see in the app anyway: points from the scorer,
+  a teammate's name, activity and points, and the first 100 characters of a squad chat message (iOS "Show
+  Previews" decides whether that shows on the Lock Screen). Never location, routes, heart rate or another
+  squad's content. Each kind can be turned off; quiet hours hold them back; daily caps stop floods.
 - **Step cues** on the lock screen are local notifications scheduled on the phone. Nothing about the plan or the
   workout is sent to a notification service.
 

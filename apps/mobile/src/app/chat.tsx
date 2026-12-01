@@ -163,7 +163,7 @@ export default function ChatScreen() {
       {squad && chat.error != null && <Notice message={loadErrorMessage("the chat", chat.error)} />}
       {squad && !chat.messages && chat.error == null && <Loading label="Loading messages" fill />}
       {squad && chat.messages && chat.messages.length === 0 && (
-        <EmptyState title="Say hi to your squad" message="Messages and photos here are only for your squad. Share a workout from its summary." />
+        <EmptyState title="Say hi to your squad" message="Only your squad sees these messages." />
       )}
       {squad && chat.messages && chat.messages.length > 0 && (
         <FlatList

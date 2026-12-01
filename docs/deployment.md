@@ -148,6 +148,27 @@ update public.social_reports set reviewed_at = now() where post_id = '<post_id>'
 To remove a post for good, leave it hidden (it stays invisible to everyone but its author) or ask the author to
 delete it; hidden posts never appear in feeds.
 
+## Push notifications
+
+Pushes are sent by the database (no extra service): events queue rows in `notification_outbox`, and a pg_cron
+job posts due ones every minute to Expo's push service, which relays them to Apple. Two one-time steps:
+
+1. **Apple push key (once, for the app).** The first build after this change asks whether to set up push
+   notifications; answer yes and sign in with your Apple ID, and EAS creates and stores the APNs key. To do it
+   without building: `cd apps/mobile && npx eas-cli@latest credentials` → iOS → testflight/production →
+   Push Notifications: set up. There is nothing to put in the repo.
+2. **Switch sending on per environment** (it is off everywhere by default, so local and test databases never
+   send). In the Supabase SQL editor of staging (and production when it's released):
+
+   ```sql
+   update public.push_config set enabled = true;
+   ```
+
+To check it: `select kind, title, send_after, sent_at, error from public.notification_outbox order by created_at
+desc limit 20;` (`error = 'delivered_to_expo'` means Expo accepted it; `no_device` means the person has no
+phone registered yet: they need a build with push and to allow notifications). To stop all pushes at once:
+`update public.push_config set enabled = false;`
+
 ## Exercise videos
 
 The app plays our own small copies of the wger.de exercise clips from the public `exercise-videos` bucket,
@@ -260,6 +281,11 @@ production. To use it after a promotion:
    that email on the `insert into demo_settings` line near the top of the script, then run it. The presenter
    becomes captain of "Demo · Summit Crew" with 8 weeks of training, a goal streak, a high place in Saint George,
    unread chat and someone waiting to join. Today is left open, so finishing a workout live paints today's mark.
+
+   **Demo photos** (version 3: profile pictures of 9 demo athletes, photos on their Social posts; CC0 stock in
+   `supabase/demo/media`): upload them to staging once, the same way as the exercise videos:
+   `SUPABASE_URL=https://<staging>.supabase.co SUPABASE_SECRET_KEY=<staging secret key> node scripts/demo-media/upload.mjs`
+   (it refuses the production project). Until then demo avatars show initials and photo posts an empty frame.
 
    **Remove it all**: `supabase/demo/staging-demo-remove.sql` deletes the demo athletes, the "Demo · ..." squads and
    their chat, the seed's workouts and the points awarded for them. The presenter account is kept (out of the

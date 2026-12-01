@@ -1,5 +1,5 @@
 // Single source of visual tokens for the app ("Squad Night": a near-black ground, raised rounded cards,
-// one electric-teal accent and big bold numbers; a matching light appearance follows the phone setting).
+// one electric-teal accent and scoreboard numbers; dark by default, with a matching light look in Settings).
 // Screens and components read these instead of one-off colors and sizes, so a designer can replace the
 // look by editing this file. See apps/mobile/DESIGN.md for what each token is for.
 //
@@ -8,7 +8,7 @@
 import type { TextStyle } from "react-native";
 
 // ---------------------------------------------------------------------------------------------------
-// Color. Semantic roles, one set per appearance. The app follows the phone's light/dark setting.
+// Color. Semantic roles, one set per appearance. Dark by default; Light or System in Settings > Appearance.
 // Dark is the reference: near-black ground, raised graphite cards, electric teal on the one primary
 // action, selections and your own progress. Light keeps the same teal fills on a cool grey ground with
 // white cards. The week board stays a deep teal-black card in both appearances: it is the app's hero.
@@ -116,16 +116,19 @@ export type ColorRole = keyof (typeof palette)["light"];
 export type Palette = { [K in ColorRole]: string };
 
 // ---------------------------------------------------------------------------------------------------
-// Type. One family, Inter, loaded at runtime in app/_layout.tsx, used at two temperatures: ExtraBold with
-// tight tracking for the big moments (the timer, hero numbers, the squad's name, stat numbers) and the
-// regular weights for everything else. If the fonts fail to load, text falls back to the system font at
-// the same sizes and weights. Numbers use tabular figures so timers and scores do not jitter.
+// Type. Two families, loaded at runtime in app/_layout.tsx (2026-12-01, replacing Inter):
+// - display: Barlow Condensed, a condensed sports face like a scoreboard, for the timer, numbers, the
+//   squad's name and screen titles. Condensed, so numbers stand out without being huge.
+// - text: Figtree, friendly and rounded, for everything people read.
+// If the fonts fail to load, text falls back to the system font at the same sizes and weights. Numbers use
+// tabular figures so timers and scores do not jitter. Sizes are deliberately modest: hierarchy comes from
+// the two faces and weight, not from size.
 // ---------------------------------------------------------------------------------------------------
 
 /** Runtime font names registered by useFonts, per family and weight. */
 export const fontFaces = {
-  display: { "800": "Inter_800ExtraBold" },
-  text: { "400": "Inter_400Regular", "500": "Inter_500Medium", "600": "Inter_600SemiBold", "700": "Inter_700Bold" },
+  display: { "600": "BarlowCondensed_600SemiBold", "700": "BarlowCondensed_700Bold", "800": "BarlowCondensed_800ExtraBold" },
+  text: { "400": "Figtree_400Regular", "500": "Figtree_500Medium", "600": "Figtree_600SemiBold", "700": "Figtree_700Bold" },
 } as const;
 
 export type FontFamilyToken = keyof typeof fontFaces;
@@ -136,25 +139,25 @@ type TypeToken = TextStyle & { fontSize: number; lineHeight: number; fontWeight:
 // All sizes scale with the phone's text-size setting (Dynamic Type).
 export const type = {
   /** The live workout timer only: readable at arm's length, mid-run. */
-  timer: { family: "display", fontSize: 84, lineHeight: 92, fontWeight: "800", letterSpacing: -2.5, fontVariant: ["tabular-nums"] },
+  timer: { family: "display", fontSize: 80, lineHeight: 84, fontWeight: "700", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
   /** Hero numbers: a season total, a finished workout's points. */
-  display: { family: "display", fontSize: 56, lineHeight: 62, fontWeight: "800", letterSpacing: -1.8, fontVariant: ["tabular-nums"] },
+  display: { family: "display", fontSize: 44, lineHeight: 48, fontWeight: "700", letterSpacing: -0.3, fontVariant: ["tabular-nums"] },
   /** The squad's name on Home: the one big headline. */
-  sign: { family: "display", fontSize: 36, lineHeight: 42, fontWeight: "800", letterSpacing: -1.2 },
+  sign: { family: "display", fontSize: 32, lineHeight: 36, fontWeight: "700", letterSpacing: -0.2 },
   /** Screen title. One per screen. */
-  title: { family: "text", fontSize: 30, lineHeight: 36, fontWeight: "700", letterSpacing: -0.9 },
+  title: { family: "display", fontSize: 28, lineHeight: 32, fontWeight: "700", letterSpacing: -0.1 },
   /** Section heading inside a screen. */
-  headline: { family: "text", fontSize: 20, lineHeight: 26, fontWeight: "700", letterSpacing: -0.4 },
+  headline: { family: "text", fontSize: 17, lineHeight: 22, fontWeight: "700", letterSpacing: -0.2 },
   /** A number in a row of stats: distance, pace, points, rank. */
-  metric: { family: "display", fontSize: 30, lineHeight: 36, fontWeight: "800", letterSpacing: -0.9, fontVariant: ["tabular-nums"] },
+  metric: { family: "display", fontSize: 26, lineHeight: 30, fontWeight: "700", letterSpacing: 0, fontVariant: ["tabular-nums"] },
   /** Default reading text. */
-  body: { family: "text", fontSize: 16, lineHeight: 24, fontWeight: "400" },
+  body: { family: "text", fontSize: 16, lineHeight: 22, fontWeight: "400" },
   /** Field labels, card titles, row titles. */
   label: { family: "text", fontSize: 15, lineHeight: 20, fontWeight: "600" },
   /** Text inside buttons. */
   button: { family: "text", fontSize: 16, lineHeight: 20, fontWeight: "700" },
   /** Secondary lines, helper text. */
-  small: { family: "text", fontSize: 14, lineHeight: 20, fontWeight: "400" },
+  small: { family: "text", fontSize: 14, lineHeight: 19, fontWeight: "400" },
   /** Footnotes, data sources, badges. The smallest size (12pt) in the app. */
   caption: { family: "text", fontSize: 12, lineHeight: 16, fontWeight: "600", letterSpacing: 0.1 },
 } satisfies Record<string, TypeToken>;

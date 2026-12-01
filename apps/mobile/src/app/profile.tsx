@@ -113,7 +113,7 @@ export default function ProfileScreen() {
             <ListRow
               key={w.id}
               title={activityLabel(w.activity)}
-              subtitle={`${dayLabel(w.local_date, today)}${SEP}${formatDuration(w.active_seconds ?? 0)}`}
+              subtitle={`${dayLabel(w.local_date, today)}${SEP}${formatDuration(w.active_seconds ?? 0)}${w.origin === "imported" ? `${SEP}Imported` : ""}`}
               value={
                 scoringFrom === undefined
                   ? undefined

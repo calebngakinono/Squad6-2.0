@@ -373,3 +373,13 @@ walking and hiking; the two goals are separate (15 km running plus 24 km walking
 
 **Deferred:** activity-specific challenges, squad collective km, seasonal/monthly events, ranked city events, Pro
 custom challenges, leaving a challenge, a past-weeks challenge history screen, notifications.
+
+**Decision of 2026-12-01 (Caleb): imported workouts.** A workout another app saved to Apple Health can be
+added without a Squad Six session (an *imported* workout). It is scored by the same v1 rules, with one extra
+condition: the Apple Health record alone is not enough evidence. It earns competitive points only if the
+record is auto-recorded by another app **and** watch data passes too (heart rate covering ≥ 70 % with
+readings that vary, or a GPS route). Otherwise it is kept as personal activity (history, weekly goal,
+streaks) with 0 points, and the app says why. Hand-entered records and Squad Six's own are refused. One record
+backs one workout ever, and a record overlapping a workout the athlete already has is answered with that
+workout. Deleting the record in Apple Health within 7 days withdraws the import and reverses its points.
+Production scoring still needs Caleb's sign-off at release (decision 10).

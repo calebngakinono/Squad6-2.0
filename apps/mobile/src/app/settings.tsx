@@ -26,6 +26,7 @@ import { useWorkout } from "@/features/workout/use-workout";
 import { getWebsiteUrl } from "@/lib/env";
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
+import { unregisterPush } from "@/lib/push";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
 
@@ -190,8 +191,8 @@ export default function SettingsScreen() {
                 <Badge label={health.connected ? "Connected" : "Not connected"} tone={health.connected ? "success" : "neutral"} />
                 <T variant="small" tone="textMuted">
                   {health.connected
-                    ? "After a workout, Squad Six looks for a matching workout from your watch or another app and attaches it as evidence. It reads workouts and heart rate only and never writes anything. To stop, turn off access in the Health app → Sharing → Apps → Squad Six."
-                    : "Wore a watch or used another fitness app? Connect Apple Health and matching workouts are attached as evidence. Squad Six reads workouts and heart rate only and never writes anything."}
+                    ? "Watch workouts are attached as evidence. Reads workouts and heart rate only; never writes anything. To stop, turn off access in the Health app → Sharing → Apps → Squad Six."
+                    : "Use your watch or other apps as evidence. Reads workouts and heart rate only; never writes anything."}
                 </T>
                 {!health.connected && <Button label="Connect Apple Health" variant="secondary" onPress={() => void connectAppleHealth()} />}
               </Card>
@@ -207,8 +208,8 @@ export default function SettingsScreen() {
                 </T>
                 <T variant="small" tone="textMuted">
                   {settings.hideFromRankings
-                    ? "You're hidden: others don't see you on the People board. Your points still count, and your squad still ranks."
-                    : "Others see your name, city and points on the People board. Turn this off to stay off it; your points still count."}
+                    ? "Hidden from the People board. Your points still count."
+                    : "Others see your name, city and points."}
                 </T>
               </View>
               <Switch
@@ -226,7 +227,14 @@ export default function SettingsScreen() {
           </View>
 
           <View style={styles.section}>
-            <SectionHeader title="Social" subtitle="Hiding from the People rankings also hides your squad and points on your Social profile." />
+            <SectionHeader title="Notifications" />
+            <ListGroup>
+              <ListRow title="Notifications" chevron onPress={() => router.push("/notification-settings")} />
+            </ListGroup>
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeader title="Social" />
             <ListGroup>
               <ListRow title="Blocked people" chevron onPress={() => router.push("/blocked-people")} />
             </ListGroup>
@@ -234,7 +242,7 @@ export default function SettingsScreen() {
 
           {appearance && (
             <View style={styles.section}>
-              <SectionHeader title="Appearance" subtitle="System follows your phone's light or dark setting." />
+              <SectionHeader title="Appearance" />
               <Segmented
                 label="Appearance"
                 options={APPEARANCE_CHOICES}
@@ -255,11 +263,18 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <SectionHeader title="Account" />
         <ListGroup>
-          <ListRow title="Email" value={session?.user.email ?? settings?.email ?? "–"} />
+          <ListRow title="Email" subtitle={session?.user.email ?? settings?.email ?? "–"} />
         </ListGroup>
         {/* Only accounts that sign in with email have a password to change. */}
         {session?.user.identities?.some((i) => i.provider === "email") && <ChangePassword />}
-        <Button label="Sign out" variant="secondary" onPress={() => supabase.auth.signOut()} />
+        <Button
+          label="Sign out"
+          variant="secondary"
+          onPress={async () => {
+            await unregisterPush(); // this phone stops getting this account's pushes
+            await supabase.auth.signOut();
+          }}
+        />
         <Button label="Delete account" variant="destructiveGhost" busy={saving === "delete"} onPress={confirmDelete} />
       </View>
 
