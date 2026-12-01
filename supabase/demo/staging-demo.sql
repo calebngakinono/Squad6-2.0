@@ -1,4 +1,4 @@
--- STAGING DEMO DATA (version 2). Never run on production.
+-- STAGING DEMO DATA (version 3). Never run on production.
 --
 -- Fills staging with clearly fake squads, athletes, workouts, challenges and chat so every screen has
 -- something to show, plus an optional PRESENTER account: a real login you create in the app, placed as
@@ -16,6 +16,9 @@
 --     one live during a presentation paints today's mark.
 --   * Weekly tiers and Squad week joined for this week; chat messages, workout shares and reactions in every
 --     demo squad; one demo athlete hidden from the People rankings.
+--   * Profile pictures on 9 demo athletes and a Social feed: photo, text and workout posts with likes,
+--     comments and follows (version 3). Photos are CC0 stock (supabase/demo/media), uploaded with
+--     scripts/demo-media/upload.mjs.
 --   * Points are NOT inserted: the real scoring engine scores the workouts (and challenges) when this script
 --     runs, exactly as it scores real ones, so every point traces to a workout and rule v1. Workout shares in
 --     chat copy the server's own score, like the app's Share button.
@@ -328,6 +331,86 @@ on conflict do nothing;
 insert into public.squad_chat_reads (squad_id, user_id, last_read_at)
 select pg_temp.id('squad-8'), p.user_id, now() - interval '30 hours' from demo_presenter p
 on conflict (squad_id, user_id) do nothing;
+
+-- 8. Profile pictures and Social (version 3) ------------------------------------------------------------
+-- Photos (CC0 stock, supabase/demo/media) are uploaded separately with scripts/demo-media/upload.mjs; until
+-- then avatars show initials and photo posts show an empty frame. Paths are fixed per demo athlete.
+
+create temp table demo_faces (squad int, p int, n int) on commit drop;
+insert into demo_faces values (8, 1, 1), (8, 2, 2), (8, 3, 3), (8, 4, 4), (8, 5, 5), (1, 1, 6), (1, 2, 7), (1, 3, 8), (1, 4, 9);
+update public.profiles pr set avatar_path = d.user_id || '/demo-face-' || f.n || '.jpg'
+from demo_faces f join demo_people d on d.squad = f.squad and d.p = f.p
+where pr.id = d.user_id and pr.avatar_path is null;
+
+create temp table demo_posts (n int primary key, squad int, p int, body text, photo int, hours_ago int) on commit drop;
+insert into demo_posts values
+  (1, 8, 1, 'Sunrise loop above town. Legs were heavy, the view was worth it.', 1, 3),
+  (2, 8, 2, 'Commute miles count too.', 2, 9),
+  (3, 1, 1, 'Balance work after a long week.', 3, 20),
+  (4, 1, 2, 'Trail day with the crew. Eight miles, two wrong turns.', 4, 30),
+  (5, 8, 3, 'First swim back since summer.', 5, 44),
+  (6, 1, 3, 'The dog approved of this walk.', 6, 56),
+  (7, 8, 4, 'Back day. Coffee after.', 7, 70),
+  (8, 1, 4, 'Race morning nerves.', 8, 90),
+  (9, 8, 5, 'Six weeks of not skipping Mondays. Who''s in tomorrow at 6?', null, 5),
+  (10, 2, 1, 'Tip: lay your shoes out the night before. Works every time.', null, 14),
+  (11, 4, 1, 'Rest day. Back at it tomorrow.', null, 26),
+  (12, 6, 2, 'Hit my weekly goal by Thursday for the first time.', null, 50);
+
+insert into public.social_posts (id, author_id, kind, body, city_id, media_path, media_width, media_height, created_at)
+select pg_temp.id('post-' || x.n), d.user_id, case when x.photo is null then 'text' else 'photo' end, x.body, d.city_id,
+       case when x.photo is not null then d.user_id || '/demo-post-' || x.photo || '.jpg' end,
+       case when x.photo is not null then 1200 end, case when x.photo is not null then 900 end,
+       now() - make_interval(hours => x.hours_ago)
+from demo_posts x join demo_people d on d.squad = x.squad and d.p = x.p
+on conflict do nothing;
+
+-- Workout shares, built from each athlete's latest scored demo workout (like the app's Share button).
+insert into public.social_posts (id, author_id, kind, body, city_id, workout_session_id, card, created_at)
+select pg_temp.id('post-w-' || d.squad || '-' || d.p), d.user_id, 'workout', 'Another one in the books.', d.city_id, w.id,
+       jsonb_build_object('activity', w.activity, 'active_minutes', round(w.active_seconds / 60.0), 'local_date', w.local_date,
+         'outcome', case when sc.status = 'accepted' then 'counted'
+                         when sc.status = 'recorded' and cardinality(sc.categories) = 0 then 'unverified' else 'other' end,
+         'points', case when sc.status = 'accepted' then sc.total else 0 end),
+       least(now() - interval '1 hour', w.ended_at + interval '15 minutes')
+from demo_people d
+cross join lateral (select * from public.workout_sessions ws where ws.user_id = d.user_id and ws.device_id = 'demo-seed'
+                    and ws.state in ('submitted', 'accepted') order by ws.started_at desc limit 1) w
+left join public.workout_scores sc on sc.session_id = w.id
+where (d.squad, d.p) in ((2, 1), (5, 2), (7, 1), (8, 2))
+on conflict do nothing;
+
+-- Likes and comments from other demo athletes.
+insert into public.social_likes (post_id, user_id, created_at)
+select sp.id, d.user_id, sp.created_at + interval '30 minutes'
+from public.social_posts sp
+join demo_people d on d.user_id <> sp.author_id
+where sp.author_id in (select user_id from demo_people) and pg_temp.h(sp.id::text || d.user_id::text) < 110
+on conflict do nothing;
+
+insert into public.social_comments (id, post_id, author_id, body, created_at)
+select pg_temp.id('comment-' || c.n), pg_temp.id('post-' || c.post), d.user_id, c.body, now() - make_interval(hours => c.hours_ago)
+from (values (1, 1, 8, 2, 'That view!', 2), (2, 1, 1, 1, 'Worth every step.', 2), (3, 9, 8, 1, 'I''m in. 6 sharp.', 4),
+             (4, 12, 6, 1, 'Huge. Keep it going!', 48), (5, 4, 1, 3, 'Which trail?', 28), (6, 5, 8, 5, 'Welcome back to the water.', 40))
+     as c (n, post, squad, p, body, hours_ago)
+join demo_people d on d.squad = c.squad and d.p = c.p
+on conflict (id) do nothing;
+
+update public.social_posts sp
+set like_count = (select count(*) from public.social_likes l where l.post_id = sp.id),
+    comment_count = (select count(*) from public.social_comments c where c.post_id = sp.id and c.deleted_at is null)
+where sp.author_id in (select user_id from demo_people);
+
+-- Follows: demo athletes follow a few others, and the presenter follows Red Rocks Runners (so For you has
+-- people to show first).
+insert into public.user_follows (follower_id, followed_id, created_at)
+select a.user_id, b.user_id, now() - interval '20 days'
+from demo_people a join demo_people b on a.user_id <> b.user_id
+where pg_temp.h('follow' || a.user_id || b.user_id) < 50
+on conflict do nothing;
+insert into public.squad_follows (follower_id, squad_id, created_at)
+select p.user_id, pg_temp.id('squad-1'), now() - interval '1 day' from demo_presenter p
+on conflict do nothing;
 
 commit;
 

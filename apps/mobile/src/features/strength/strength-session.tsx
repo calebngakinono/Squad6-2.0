@@ -104,7 +104,7 @@ export function StrengthSession({ workout, open, running }: { workout: LocalWork
 
       <T variant="caption" tone="textMuted">
         {open
-          ? "A set is logged when you tick it, at that moment. Six or more sets spread through the workout earn points; planned numbers and weight never do."
+          ? "Tick each set as you finish it. Six or more live sets earn points."
           : "Entered by you (manual). Weight is never used for points."}
       </T>
 

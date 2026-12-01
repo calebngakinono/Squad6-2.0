@@ -159,8 +159,8 @@ export default function StandingsScreen() {
               tone="info"
               message={
                 board === "squads"
-                  ? "Showing squads worldwide. City and country standings appear once you've joined a squad or chosen a city."
-                  : "Showing people worldwide. City and country rankings appear once you've chosen a city in Settings."
+                  ? "Worldwide. Join a squad or set your city for local standings."
+                  : "Worldwide. Set your city in Settings for local rankings."
               }
             />
           )}
@@ -242,8 +242,8 @@ export default function StandingsScreen() {
       {current && !empty && (
         <T variant="small" tone="textMuted">
           {board === "squads"
-            ? "A squad's score is every point its members earned while in it. A squad is ranked once it has four members, and keeps everything it earned before that."
-            : "Everyone's counted points this season, from workouts and challenges. Unverified workouts don't count."}
+            ? "Squads rank once they have four members."
+            : "Counted points from workouts and challenges."}
         </T>
       )}
     </Screen>

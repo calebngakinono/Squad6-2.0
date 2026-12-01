@@ -129,8 +129,8 @@ export default function ImportWorkoutScreen() {
             {already
               ? "You recorded this workout here too, so it counts once."
               : result.points > 0
-                ? "Verified with your watch's heart rate. The points count for your season, and for your squad if you're in one."
-                : "It counts toward your weekly goal and history. It didn't earn points: imported workouts need heart rate from a watch, or scoring isn't on yet."}
+                ? "Verified by your watch's heart rate."
+                : "Counts toward your weekly goal. No points: it needs heart rate from a watch."}
           </T>
         </View>
       </Screen>
@@ -179,15 +179,15 @@ export default function ImportWorkoutScreen() {
             {heart === undefined
               ? "In Apple Health, for the time of this workout."
               : canScore
-                ? "That's the evidence it needs: it can earn points once added."
-                : "It counts toward your weekly goal and history, but won't earn points. Wear your watch next time."}
+                ? "It can earn points."
+                : "Counts toward your weekly goal, but no points."}
           </T>
         </View>
       </View>
       <View style={styles.question}>
         <T variant="headline">Did you just complete this workout?</T>
         <T tone="textMuted">
-          {`It's added as a ${activityLabel(candidate.squadActivity).toLowerCase()} workout and checked like any other workout.`}
+          {`Added as a ${activityLabel(candidate.squadActivity).toLowerCase()} workout.`}
         </T>
       </View>
       {error && <Notice message={error} tone="warning" />}

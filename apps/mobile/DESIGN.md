@@ -17,51 +17,51 @@ colors:
   success: "#007D48"
 typography:
   timer:
-    fontFamily: "Inter"
-    fontSize: "84px"
-    fontWeight: 800
-    lineHeight: "92px"
-    letterSpacing: "-2.5px"
+    fontFamily: "Barlow Condensed"
+    fontSize: "80px"
+    fontWeight: 700
+    lineHeight: "84px"
+    letterSpacing: "-0.5px"
   display:
-    fontFamily: "Inter"
-    fontSize: "56px"
-    fontWeight: 800
-    lineHeight: "62px"
-    letterSpacing: "-1.8px"
+    fontFamily: "Barlow Condensed"
+    fontSize: "44px"
+    fontWeight: 700
+    lineHeight: "48px"
+    letterSpacing: "-0.3px"
   sign:
-    fontFamily: "Inter"
-    fontSize: "36px"
-    fontWeight: 800
-    lineHeight: "42px"
-    letterSpacing: "-1.2px"
+    fontFamily: "Barlow Condensed"
+    fontSize: "32px"
+    fontWeight: 700
+    lineHeight: "36px"
+    letterSpacing: "-0.2px"
   metric:
-    fontFamily: "Inter"
-    fontSize: "30px"
-    fontWeight: 800
-    lineHeight: "36px"
+    fontFamily: "Barlow Condensed"
+    fontSize: "26px"
+    fontWeight: 700
+    lineHeight: "30px"
   title:
-    fontFamily: "Inter"
-    fontSize: "30px"
+    fontFamily: "Barlow Condensed"
+    fontSize: "28px"
     fontWeight: 700
-    lineHeight: "36px"
-    letterSpacing: "-0.9px"
+    lineHeight: "32px"
+    letterSpacing: "-0.1px"
   headline:
-    fontFamily: "Inter"
-    fontSize: "20px"
+    fontFamily: "Figtree"
+    fontSize: "17px"
     fontWeight: 700
-    lineHeight: "26px"
+    lineHeight: "22px"
   body:
-    fontFamily: "Inter"
+    fontFamily: "Figtree"
     fontSize: "16px"
     fontWeight: 400
-    lineHeight: "24px"
+    lineHeight: "22px"
   label:
-    fontFamily: "Inter"
+    fontFamily: "Figtree"
     fontSize: "15px"
     fontWeight: 600
     lineHeight: "20px"
   caption:
-    fontFamily: "Inter"
+    fontFamily: "Figtree"
     fontSize: "12px"
     fontWeight: 600
     lineHeight: "16px"
@@ -141,25 +141,44 @@ week mark at 3:1, so a palette change that breaks contrast fails `pnpm test`.
 
 ## Typography
 
-One family, **Inter**, loaded at runtime in `app/_layout.tsx` (no native rebuild), at two temperatures:
-ExtraBold (800) with tight tracking for the big moments, regular weights for everything else. Always go
-through `T` or `useTheme().text(variant)`. Numbers use tabular figures (they also keep their width while
-counting up). Everything follows the iOS text size; the large variants stop growing at a cap set in `T`
-(`timer` 1.3x, `display` 1.4x, `sign` 1.3x, `title` and `metric` 1.5x). Reading text is never capped.
+Two families (2026-12-01, replacing Inter, which read as generic), loaded at runtime in `app/_layout.tsx` (no
+native rebuild):
 
-| Variant | Size / line | Weight | Use |
-|---|---|---|---|
-| `timer` | 84 / 92 | 800 | The live workout timer only. |
-| `display` | 56 / 62 | 800 | One hero number per screen. |
-| `sign` | 36 / 42 | 800 | The squad's name on Home. |
-| `metric` | 30 / 36 | 800 | Numbers in a row of stats; the week board's goal line. |
-| `title` | 30 / 36 | 700 | Screen title; onboarding questions. |
-| `headline` | 20 / 26 | 700 | Section heading; figures on list rows; plan values. |
-| `body` | 16 / 24 | 400 | Reading text, row titles. |
-| `label` | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
-| `button` | 16 / 20 | 700 | Button text. |
-| `small` | 14 / 20 | 400 | Secondary lines, helper text. |
-| `caption` | 12 / 16 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+- **Barlow Condensed** (`display`), a condensed sports face like a scoreboard: the timer, hero numbers, the
+  squad's name, stat numbers, screen titles and the words on photo tiles. Condensed, so numbers stand out
+  without being huge.
+- **Figtree** (`text`), friendly and rounded: everything people read.
+
+Sizes are deliberately modest: hierarchy comes from the two faces and weight, not from size. Always go through `T`
+or `useTheme().text(variant)`. Numbers use tabular figures. Everything follows the iOS text size; the large variants
+stop growing at a cap set in `T` (`timer` 1.3x, `display` 1.4x, `sign` 1.3x, `title` and `metric` 1.5x). Reading text
+is never capped.
+
+| Variant | Face | Size / line | Weight | Use |
+|---|---|---|---|---|
+| `timer` | Barlow Condensed | 80 / 84 | 700 | The live workout timer only. |
+| `display` | Barlow Condensed | 44 / 48 | 700 | One hero number per screen. |
+| `sign` | Barlow Condensed | 32 / 36 | 700 | The squad's name on Home. |
+| `title` | Barlow Condensed | 28 / 32 | 700 | Screen title; onboarding questions; words on photos. |
+| `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats; the week board's goal line. |
+| `headline` | Figtree | 17 / 22 | 700 | Section heading; figures on list rows. |
+| `body` | Figtree | 16 / 22 | 400 | Reading text, row titles. |
+| `label` | Figtree | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
+| `button` | Figtree | 16 / 20 | 700 | Button text. |
+| `small` | Figtree | 14 / 19 | 400 | Secondary lines, helper text. |
+| `caption` | Figtree | 12 / 16 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+
+**Words.** Say it once, short. No intro sentence that repeats what the screen shows; one line of help at most
+where a choice has a real consequence (points, privacy). Facts about where numbers come from always stay.
+
+## Photography
+
+Real photographs (CC0, `assets/images/photos`, sources in `PHOTO_CREDITS.md`, `theme/photos.ts`) bring the
+sport in, used sparingly: the activity tiles on Start a workout (photo filling the tile, a dark scrim at the bottom,
+the activity in `title` white, the points hint in `caption`), the "Find your squad" card on Home and the Squad
+tab's empty state (runners on a park road), and the first-post empty state in Social (two runners on a bridge).
+`Photo` draws a rounded photo with optional words on a scrim; `Scrim` keeps white text readable on any photo in
+both appearances. Never put photos behind numbers, in lists, or as decoration in the middle of a task.
 
 ## Layout
 
@@ -176,7 +195,7 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   → main action in `footer`. A section is a `SectionHeader` plus its content, `layout.headingGap` apart.
 - **Lists:** wrap `ListRow`s in a `ListGroup` (a rounded card). A row wrapper component must pass ListGroup's
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
-- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), teal tint, Inter labels, SF Symbols: Home ·
+- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), teal tint, Figtree labels, SF Symbols: Home ·
   Squad · Standings · Challenges · Social (2026-12-01; Social replaced Me). My profile opens from my avatar on
   Home, over the tabs with a back button. Full-screen tasks and short detours open over the tabs from the root Stack.
 - **The week rings** (`features/goals/week-strip.tsx`), top of Home: a `board` card with the teal glow, in
@@ -258,7 +277,7 @@ counting up). Everything follows the iOS text size; the large variants stop grow
   arrives while the app is open shows as a small raised card at the top (title, two lines, slides down, gone
   after 4.5 s, tap to open), unless you're already on that screen. Every notification opens what it's about.
   Settings → Notifications lists each kind with what it says and how often (switches), and quiet hours.
-- **Start a workout:** a tile per activity, each captioned with what lets it earn points ("GPS records your
+- **Start a workout:** a photo tile per activity, each captioned with what lets it earn points ("GPS records your
   distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
   never a surprise; below the tiles, a Connect Apple Health card while it is off.
 - **Workout:** while recording, the timer is `T variant="timer"` under a state `Badge`; distance, pace and

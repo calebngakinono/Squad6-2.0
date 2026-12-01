@@ -63,7 +63,6 @@ export default function StrengthScreen() {
         <T variant="title" accessibilityRole="header">
           What are we training today?
         </T>
-        <T tone="textMuted">Pick a focus for a suggested workout you can change. The timer starts when you do.</T>
       </View>
 
       <View style={styles.setup}>

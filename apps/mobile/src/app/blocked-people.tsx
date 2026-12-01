@@ -38,7 +38,7 @@ export default function BlockedPeopleScreen() {
   return (
     <Screen header>
       <Stack.Screen options={{ headerShown: true, title: "Blocked people" }} />
-      <T tone="textMuted">People you block can&apos;t see your posts or profile, and you won&apos;t see theirs.</T>
+      <T tone="textMuted">You don&apos;t see each other&apos;s posts or profiles.</T>
       {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
       {rows === null && !error && <Loading label="Loading blocked people" />}
       {rows?.length === 0 && <EmptyState title="You haven't blocked anyone" action={{ label: "Back", onPress: () => router.back() }} />}
