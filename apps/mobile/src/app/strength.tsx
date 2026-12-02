@@ -1,129 +1,58 @@
-import { router, Stack } from "expo-router";
-import { Alert, StyleSheet, View } from "react-native";
-import { Button } from "@/components/button";
-import { ButtonRow } from "@/components/button-row";
-import { ListGroup } from "@/components/list-group";
-import { ListRow } from "@/components/list-row";
-import { Screen } from "@/components/screen";
-import { T } from "@/components/screen-text";
-import { SectionHeader } from "@/components/section-header";
-import { Segmented } from "@/components/segmented";
+import { router } from "expo-router";
+import { useState } from "react";
 import { useSession } from "@/lib/session";
-import { setDraft } from "@/features/strength/draft";
-import { repeatPlan } from "@/features/strength/history";
-import { ACCESS, type Access } from "@/features/strength/library";
-import { asRoutine } from "@/features/strength/plan";
-import { EMPTY_PLAN } from "@/features/strength/session";
-import { newId, savePrefs, useStrength } from "@/features/strength/store";
-import { FOCUS_GROUPS, FOCUSES, suggestWorkout, type Level } from "@/features/strength/templates";
-import { startWorkout } from "@/features/workout/store";
-import { space } from "@/theme/tokens";
+import { pickOwnExercises, previewPlan } from "@/features/strength/actions";
+import { ReadyView } from "@/features/strength/ready-view";
+import { answersFrom, goalOf, setupFrom, type Answers } from "@/features/strength/setup";
+import { SetupFlow } from "@/features/strength/setup-flow";
+import { newId, savePrefs, saveSetup, useStrength } from "@/features/strength/store";
+import { focusById, suggestWorkout } from "@/features/strength/templates";
 
-const LEVELS: readonly { value: Level; label: string }[] = [
-  { value: "new", label: "Getting started" },
-  { value: "experienced", label: "Experienced" },
-];
-
-const dayLabel = (at: number) => new Date(at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
-
-// Strength step 1: what to train. Pick a focus for a suggested workout, repeat your last one or a saved
-// routine, or build your own. Nothing here starts the timer except "Just start".
+// Strength: the first time, a few setup questions (equipment, experience, plan or not, then the goal and
+// days or today's focus). The answers are remembered, so afterwards this opens straight on today's
+// session. "Change setup" asks again; "Train something else" asks only today's focus. Nothing here
+// starts the timer until the person taps Start or Just start.
 export default function StrengthScreen() {
   const { session } = useSession();
   const s = useStrength(session!.user.id);
-  const ctx = { level: s.level, unit: s.unit, history: s.history, newId };
-  const last = s.workouts[0];
+  const setup = s.prefs.setup;
+  const [asking, setAsking] = useState<"setup" | "today" | null>(setup ? null : "setup");
 
-  const open = (plan: Parameters<typeof setDraft>[0]) => {
-    setDraft(plan);
-    router.push("/strength-plan");
+  /** Today's suggested workout for a focus, ready to look over and start. */
+  const openFocus = (focusId: string | null | undefined) => {
+    const focus = focusById(focusId);
+    if (!focus) return pickOwnExercises();
+    previewPlan({ plan: suggestWorkout(focus, s.prefs.access, { level: s.level, unit: s.unit, history: s.history, newId, goal: goalOf(s.prefs.setup) }), routineId: null });
   };
 
-  return (
-    <Screen
-      header
-      footer={
-        <ButtonRow>
-          <Button
-            label="Just start"
-            variant="secondary"
-            accessibilityHint="Starts the timer now. Add exercises as you go."
-            onPress={() => {
-              if (!startWorkout("strength", EMPTY_PLAN)) return Alert.alert("You already have a workout open", "Finish or discard it first.");
-              router.dismissAll();
-              router.push("/workout");
-            }}
-          />
-          <Button label="Build my own" variant="secondary" onPress={() => open({ plan: { title: "My workout", focus: null, items: [] }, routineId: null })} />
-        </ButtonRow>
-      }
-    >
-      <Stack.Screen options={{ headerShown: true, title: "Strength" }} />
-      <View style={styles.intro}>
-        <T variant="title" accessibilityRole="header">
-          What are we training today?
-        </T>
-      </View>
+  function finishSetup(a: Answers) {
+    const next = setupFrom(a);
+    if (!next || !a.access || !a.level) return;
+    saveSetup(next, a.access, a.level);
+    setAsking(null);
+    // Without a plan, the last question was today's focus: show that workout straight away.
+    if (next.mode === "free") openFocus(next.focus);
+  }
 
-      <View style={styles.setup}>
-        <Segmented<Access> label="Equipment" options={ACCESS} value={s.prefs.access} onChange={(access) => savePrefs({ access })} />
-        <Segmented<Level> label="Experience" options={LEVELS} value={s.level} onChange={(level) => savePrefs({ level })} />
-      </View>
+  function finishToday(a: Answers) {
+    setAsking(null);
+    // Without a plan, today's pick becomes the usual focus.
+    if (setup?.mode === "free" && a.focus) savePrefs({ setup: { mode: "free", focus: a.focus } });
+    openFocus(a.focus);
+  }
 
-      {(last || s.routines.length > 0) && (
-        <View style={styles.section}>
-          <SectionHeader title="Your workouts" />
-          <ListGroup>
-            {last ? (
-              <ListRow
-                inset
-                title="Repeat last workout"
-                subtitle={`${dayLabel(last.at)} · ${last.exercises.map((e) => e.name).slice(0, 3).join(", ")}${last.exercises.length > 3 ? "…" : ""}`}
-                divider={s.routines.length > 0}
-                onPress={() => open({ plan: repeatPlan(last, ctx), routineId: null })}
-              />
-            ) : null}
-            {s.routines.map((r, k) => (
-              <ListRow
-                key={r.id}
-                inset
-                title={r.name}
-                subtitle={`Saved routine · ${r.plan.items.length} ${r.plan.items.length === 1 ? "exercise" : "exercises"}`}
-                divider={k < s.routines.length - 1}
-                onPress={() => open({ plan: asRoutine(r.plan, newId), routineId: r.id })}
-              />
-            ))}
-          </ListGroup>
-        </View>
-      )}
+  if (asking || !setup) {
+    const today = asking === "today" && !!setup;
+    return (
+      <SetupFlow
+        key={asking ?? "setup"}
+        initial={today ? {} : answersFrom({ access: s.prefs.access, level: s.prefs.level, setup })}
+        todayOnly={today}
+        onCancel={() => (setup ? setAsking(null) : router.back())}
+        onDone={today ? finishToday : finishSetup}
+      />
+    );
+  }
 
-      {FOCUS_GROUPS.map((g) => {
-        const list = FOCUSES.filter((f) => f.group === g.id);
-        return (
-          <View key={g.id} style={styles.section}>
-            <SectionHeader title={g.title} />
-            <ListGroup>
-              {list.map((f, k) => (
-                <ListRow
-                  key={f.id}
-                  inset
-                  title={f.label}
-                  subtitle={f.summary}
-                  divider={k < list.length - 1}
-                  accessibilityHint="Shows a suggested workout you can change"
-                  onPress={() => open({ plan: suggestWorkout(f, s.prefs.access, ctx), routineId: null })}
-                />
-              ))}
-            </ListGroup>
-          </View>
-        );
-      })}
-    </Screen>
-  );
+  return <ReadyView userId={session!.user.id} setup={setup} onPickFocus={() => setAsking("today")} onChangeSetup={() => setAsking("setup")} />;
 }
-
-const styles = StyleSheet.create({
-  intro: { gap: space.xs },
-  setup: { gap: space.md },
-  section: { gap: space.sm },
-});

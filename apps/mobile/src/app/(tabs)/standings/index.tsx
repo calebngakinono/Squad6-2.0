@@ -15,6 +15,7 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { Segmented } from "@/components/segmented";
+import { FilterChip } from "@/components/filter-chip";
 import { loadSquadHome } from "@/features/squads/api";
 import {
   loadAthleteStandings,
@@ -142,17 +143,25 @@ export default function StandingsScreen() {
               { value: "people", label: "People" },
             ]}
           />
-          {place && (
-            <Segmented
-              label={board === "squads" ? "Squads in" : "People in"}
-              value={shownScope}
-              onChange={setScope}
-              options={[
-                { value: "city", label: place.city },
-                { value: "country", label: place.country },
-                { value: "world", label: "World" },
-              ]}
-            />
+          {/* Place and season as small filters on one line, so the board starts higher up. */}
+          {(place || years.length > 1) && (
+            <View style={styles.filters}>
+              {place && (
+                <FilterChip
+                  label={board === "squads" ? "Squads in" : "People in"}
+                  value={shownScope}
+                  onChange={setScope}
+                  options={[
+                    { value: "city", label: place.city },
+                    { value: "country", label: place.country },
+                    { value: "world", label: "World" },
+                  ]}
+                />
+              )}
+              {years.length > 1 && (
+                <FilterChip label="Season" value={season} onChange={setSeason} options={years.map((y) => ({ value: y, label: String(y) }))} />
+              )}
+            </View>
           )}
           {place === null && (
             <Notice
@@ -163,9 +172,6 @@ export default function StandingsScreen() {
                   : "Worldwide. Set your city in Settings for local rankings."
               }
             />
-          )}
-          {years.length > 1 && (
-            <Segmented label="Season" value={season} onChange={setSeason} options={years.map((y) => ({ value: y, label: String(y) }))} />
           )}
         </View>
       )}
@@ -314,6 +320,7 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
 
 const styles = StyleSheet.create({
   controls: { gap: layout.headingGap },
+  filters: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   section: { gap: layout.headingGap },
   personLead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   rank: { minWidth: 22 },

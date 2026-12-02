@@ -8,7 +8,7 @@ import { Tile } from "@/components/tile";
 import { canPlan } from "@/features/guide/templates";
 import { pointsHint } from "@/features/workout/evidence-tips";
 import { ACTIVITIES } from "@/features/workout/machine";
-import { ACTIVITY_PHOTOS } from "@/theme/photos";
+import { ACTIVITY_SYMBOL } from "@/features/workout/activity-symbol";
 import { connectAppleHealth, startWorkout } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 
@@ -27,7 +27,7 @@ export default function StartWorkoutScreen() {
               key={a.value}
               title={a.label}
               caption={hint}
-              image={ACTIVITY_PHOTOS[a.value]}
+              symbol={ACTIVITY_SYMBOL[a.value]}
               accessibilityLabel={`Start ${a.label}. ${hint}`}
               accessibilityHint={a.value === "other" ? "Starts the timer now" : "Choose your session first"}
               onPress={() => {

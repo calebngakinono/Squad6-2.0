@@ -54,7 +54,7 @@ export function WeekStrip({ rows, inSquad, error, onRetry, onPress, onMine, onSe
   const pressedBg = (pressed: boolean) => ({ backgroundColor: pressed ? t.color.boardPressed : "transparent" });
 
   return (
-    <View style={[styles.board, { backgroundColor: t.color.board }, elevationStyle(t.elevation.glow, t.color)]}>
+    <View style={[styles.board, { backgroundColor: t.color.board }, elevationStyle(t.elevation.raised, t.color)]}>
       <PressScale
         accessible
         accessibilityRole={mineAction ? "button" : undefined}

@@ -1,4 +1,5 @@
 import { Image, StyleSheet, View, type ImageSourcePropType } from "react-native";
+import { Icon, type SFSymbol } from "@/components/icon";
 import { Scrim } from "@/components/photo";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
@@ -12,6 +13,8 @@ type Props = {
   caption?: string;
   /** A photograph filling the tile; the words sit on a dark scrim at the bottom. */
   image?: ImageSourcePropType;
+  /** A small figure doing the activity, in a teal disc above the title (instead of a photo). */
+  symbol?: SFSymbol;
   onPress: () => void;
   accessibilityLabel?: string;
   accessibilityHint?: string;
@@ -20,7 +23,7 @@ type Props = {
 // A large tappable card for a grid of choices that start something (the activity picker). Lay tiles
 // out in a Grid so they share the width. With a photo it becomes a picture card: the activity in the
 // display face over the image.
-export function Tile({ title, caption, image, onPress, accessibilityLabel, accessibilityHint }: Props) {
+export function Tile({ title, caption, image, symbol, onPress, accessibilityLabel, accessibilityHint }: Props) {
   const t = useTheme();
   return (
     <PressScale
@@ -55,6 +58,11 @@ export function Tile({ title, caption, image, onPress, accessibilityLabel, acces
         </>
       ) : (
         <>
+          {symbol ? (
+            <View style={[styles.symbol, { backgroundColor: t.color.accentSoft }]}>
+              <Icon name={symbol} size={28} color={t.color.accentText} />
+            </View>
+          ) : null}
           <T variant="headline">{title}</T>
           {caption ? (
             <T variant="small" tone="textMuted">
@@ -81,6 +89,7 @@ const styles = StyleSheet.create({
   },
   photoTile: { minHeight: 168, overflow: "hidden", justifyContent: "flex-end", padding: space.md },
   photoText: { gap: 2 },
+  symbol: { width: 52, height: 52, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   onPhoto: { color: "#FFFFFF" },
   onPhotoMuted: { color: "rgba(255,255,255,0.82)" },
 });

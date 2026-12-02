@@ -5,12 +5,11 @@ import { EmptyState } from "@/components/empty-state";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { useSession } from "@/lib/session";
-import { itemMenu, openPicker } from "@/features/strength/actions";
+import { itemMenu, openPicker, startStrength } from "@/features/strength/actions";
 import { setDraft, updateDraft, useDraft } from "@/features/strength/draft";
 import { ExerciseCard } from "@/features/strength/exercise-card";
 import { addSet, asRoutine, estimateMinutes, removeSet, setCount, updateSet } from "@/features/strength/plan";
 import { deleteRoutine, newId, saveRoutine, useStrength } from "@/features/strength/store";
-import { startWorkout } from "@/features/workout/store";
 import { space } from "@/theme/tokens";
 
 // Strength step 2: the workout before it starts. Every part is a suggestion: change numbers, swap, add,
@@ -29,23 +28,17 @@ export default function StrengthPlanScreen() {
     );
   }
 
-  const { plan, routineId } = draft;
+  const { plan, routineId, planDay } = draft;
   const count = plan.items.length;
 
   function start() {
-    if (!startWorkout("strength", plan)) {
-      Alert.alert("You already have a workout open", "Finish or discard it first.");
-      return;
-    }
-    setDraft(null);
-    router.dismissAll();
-    router.push("/workout");
+    if (startStrength(plan, planDay)) setDraft(null);
   }
 
   function save() {
     const store = (name: string) => {
       const r = saveRoutine(name, asRoutine(plan, newId));
-      setDraft({ plan: { ...plan, title: r.name }, routineId: r.id });
+      setDraft({ plan: { ...plan, title: r.name }, routineId: r.id, planDay });
     };
     if (Platform.OS === "ios") {
       Alert.prompt("Save as routine", "Find it next time under Your workouts.", (name) => name?.trim() && store(name), "plain-text", plan.title);
