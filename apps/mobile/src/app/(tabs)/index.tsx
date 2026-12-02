@@ -16,7 +16,7 @@ import { takeRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { readPendingInvite } from "@/features/squads/pending-invite";
 import { loadWeekGoals } from "@/features/goals/api";
 import { WeekStrip } from "@/features/goals/week-strip";
-import type { Progress, SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
+import type { MyWorkout, Progress, SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { inviteMessage, inviteReason } from "@/features/squads/invite";
@@ -26,7 +26,7 @@ import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/wor
 import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
 import { ActivityCard } from "@/features/history/activity-card";
-import { loadSquadStandings } from "@/features/standings/api";
+import { loadAthleteStandings, loadSquadStandings } from "@/features/standings/api";
 import { SectionHeader } from "@/components/section-header";
 import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
@@ -68,6 +68,10 @@ export default function HomeScreen() {
   // Teammates' latest workouts (summaries from squad_activity) and my squad's place in its city.
   const [lately, setLately] = useState<SquadActivityRow[] | null>(null);
   const [squadRank, setSquadRank] = useState<{ rank: number; city: string } | null>(null);
+  // My own place on the People board in my city: points count for everyone, squad or not.
+  const [myRank, setMyRank] = useState<{ rank: number; city: string } | null>(null);
+  // My latest workouts, shown on Home when I have no squad (with a squad, teammates' come instead).
+  const [myRecent, setMyRecent] = useState<MyWorkout[] | null>(null);
   const teammates = (lately ?? []).filter((r) => !r.is_me).slice(0, LATELY_ROWS);
   const avatars = useAvatarPaths([userId, ...teammates.map((r) => r.user_id)]);
   const myAvatar = avatars[userId] ?? null;
@@ -84,9 +88,19 @@ export default function HomeScreen() {
 
   const load = useCallback(async () => {
     void loadGoals();
-    loadMyWorkouts(1)
-      .then(([last]) => setLastActivity(ACTIVITIES.find((a) => a.value === last?.activity && a.value !== "other")?.value ?? null))
-      .catch(() => {});
+    loadMyWorkouts(LATELY_ROWS)
+      .then((rows) => {
+        setMyRecent(rows);
+        const last = rows[0];
+        setLastActivity(ACTIVITIES.find((a) => a.value === last?.activity && a.value !== "other")?.value ?? null);
+      })
+      .catch(() => setMyRecent(null));
+    loadAthleteStandings(season, "city")
+      .then((rows) => {
+        const me = rows.find((r) => r.is_me);
+        setMyRank(me?.rank && me.city ? { rank: me.rank, city: me.city } : null);
+      })
+      .catch(() => setMyRank(null));
     loadSquadActivity(7)
       .then(setLately)
       .catch(() => setLately(null));
@@ -169,6 +183,7 @@ export default function HomeScreen() {
   return (
     <Screen
       footer={footer}
+      aboveTabBar
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -226,16 +241,38 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
-      {/* Without a squad, finding one comes right after the person's own week (not instead of it) and above
-          the season card, so it is on the first screen: the squad is the product. */}
+      {/* My season in one line: the tiles and history live on the Me tab, so Home stays about this week. */}
+      {progress && (
+        <Enter index={2}>
+          <ListGroup>
+            <ListRow
+              title={`Your ${season} season`}
+              subtitle={[
+                `${progress.season_workouts} ${progress.season_workouts === 1 ? "workout" : "workouts"}`,
+                myRank ? `You #${myRank.rank} in ${myRank.city}` : null,
+                squad && squadRank ? `Squad #${squadRank.rank}` : null,
+              ]
+                .filter(Boolean)
+                .join(SEP)}
+              value={`${formatPoints(progress.season_points)} pts`}
+              figure
+              accessibilityHint="Opens your season and workouts"
+              onPress={() => router.push("/profile")}
+            />
+          </ListGroup>
+        </Enter>
+      )}
+
+      {/* Without a squad: everything above already works on your own (points, People rankings); a squad is
+          the invitation that comes next, still on the first screen. */}
       {home?.kind === "no-squad" && (
         <Card>
           <Photo source={HERO_PHOTOS.squad} aspectRatio={16 / 9}>
             <T variant="title" style={styles.onPhoto}>
-              Find your squad
+              Train with a squad
             </T>
             <T variant="small" style={styles.onPhotoMuted}>
-              Five people counting on you.
+              Your points count either way. A squad keeps you showing up.
             </T>
           </Photo>
           {home.pending.map((r) => (
@@ -261,24 +298,32 @@ export default function HomeScreen() {
         </Card>
       )}
 
-      {/* My season in one line: the tiles and history live on the Me tab, so Home stays about this week. */}
-      {progress && (
-        <Enter index={2}>
-          <ListGroup>
-            <ListRow
-              title={`Your ${season} season`}
-              subtitle={[
-                `${progress.season_workouts} ${progress.season_workouts === 1 ? "workout" : "workouts"}`,
-                squad && squadRank ? `Squad #${squadRank.rank} in ${squadRank.city}` : null,
-              ]
-                .filter(Boolean)
-                .join(SEP)}
-              value={`${formatPoints(progress.season_points)} pts`}
-              figure
-              accessibilityHint="Opens your season and workouts"
-              onPress={() => router.push("/profile")}
-            />
-          </ListGroup>
+      {/* No squad yet: my own latest workouts fill the space teammates' would. */}
+      {home?.kind === "no-squad" && myRecent && myRecent.length > 0 && (
+        <Enter index={3}>
+          <View style={styles.section}>
+            <SectionHeader title="Your recent workouts" action={{ label: "See all", onPress: () => router.push("/profile") }} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.carousel}>
+              {myRecent.map((w) => {
+                const score = w.workout_scores;
+                const earned = score?.status === "accepted";
+                return (
+                  <ActivityCard
+                    key={w.id}
+                    width={LATELY_CARD}
+                    name="You"
+                    nameForInitials={goals?.find((r) => r.is_me)?.display_name ?? null}
+                    avatarPath={myAvatar}
+                    when={dayLabel(w.local_date, new Date())}
+                    activity={activityLabel(w.activity)}
+                    minutes={Math.round((w.active_seconds ?? 0) / 60)}
+                    outcome={earned ? `+${score.total}` : outcomeLabel(score?.status, score?.total ?? 0)}
+                    earned={earned}
+                  />
+                );
+              })}
+            </ScrollView>
+          </View>
         </Enter>
       )}
 

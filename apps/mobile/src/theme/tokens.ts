@@ -11,7 +11,8 @@ import type { TextStyle } from "react-native";
 // Color. Semantic roles, one set per appearance. Dark by default; Light or System in Settings > Appearance.
 // Dark is the reference: near-black ground, raised graphite cards, electric teal on the one primary
 // action, selections and your own progress. Light keeps the same teal fills on a cool grey ground with
-// white cards. The week board stays a deep teal-black card in both appearances: it is the app's hero.
+// white cards. The week board is a plain graphite card in both appearances (2026-12-02: the teal-black tint read
+// as a green background); teal stays only on rings and marks.
 // `accent` is a fill (buttons, selected pills, filled marks) with dark `onAccent` text on it; text and
 // links that must read in teal use `accentText`, which is darker in light mode so it stays legible.
 // Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1).
@@ -48,16 +49,16 @@ export const palette = {
     accentSoftPressed: "#C9F0E7",
     /** Soft teal light behind the primary button and the week board. */
     glow: "rgba(20, 209, 175, 0.32)",
-    /** The week board on Home and the workout summary: a deep teal-black card in both appearances. */
-    board: "#0F2422",
+    /** The week board on Home and the workout summary: a graphite card in both appearances (no tint). */
+    board: "#15191E",
     /** Pressed state of the week board. */
-    boardPressed: "#143029",
+    boardPressed: "#1D2228",
     /** Text on the board. */
     onBoard: "#F4F7F8",
     /** Secondary text and teammates' filled marks on the board. */
-    onBoardMuted: "#8FB0AA",
+    onBoardMuted: "#98A3AE",
     /** Unfilled week marks and the hairline on the board. */
-    boardTrack: "#24423D",
+    boardTrack: "#2A3139",
     /** My own filled marks on the board. */
     boardFill: "#2EE6C5",
     /** Unfilled part of a progress track: visible against the background and a card. */
@@ -92,11 +93,11 @@ export const palette = {
     accentSoft: "#0D2A27",
     accentSoftPressed: "#12352F",
     glow: "rgba(46, 230, 197, 0.30)",
-    board: "#0F2422",
-    boardPressed: "#143029",
+    board: "#15191E",
+    boardPressed: "#1D2228",
     onBoard: "#F4F7F8",
-    onBoardMuted: "#8FB0AA",
-    boardTrack: "#24423D",
+    onBoardMuted: "#98A3AE",
+    boardTrack: "#2A3139",
     boardFill: "#2EE6C5",
     track: "#232930",
     success: "#3DDC84",
