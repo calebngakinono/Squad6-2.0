@@ -130,10 +130,10 @@ the phone setting unless the person picks Light or Dark in Settings > Appearance
 | `accentText` | #00766A | #2EE6C5 | Teal **text**: links, ghost buttons, "You" badges, my rank, the chosen number in onboarding. (`T tone="accent"` maps here.) |
 | `accentSoft` | #DDF7F1 | #0D2A27 | Highlighted things: a chosen answer row, my row, my chat bubble. |
 | `glow` | teal 32% | teal 30% | Soft light under the primary button, the week board and the celebration ring. |
-| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #0F2422 / #F4F7F8 / #8FB0AA / #24423D / teal | The week board: a deep teal-black card in both appearances. My marks are `boardFill`, teammates' `onBoardMuted`. |
+| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #15191E / #F4F7F8 / #98A3AE / #2A3139 / teal | The week board: a plain graphite card in both appearances (2026-12-02: no teal tint); teal only on the rings and marks. My marks are `boardFill`, teammates' `onBoardMuted`. |
 | `text` / `textMuted` | #0A0C0F / #56616B | #F4F7F8 / mist #98A3AE | Reading text / secondary text. |
 | `border` / `borderStrong` | #DDE3E7 / #77838D | #262D35 / #6C7884 | Dividers / control outlines (3:1). |
-| `track` | #DCE3E7 | #232930 | Segmented track, progress track, ring tracks and empty bars off the board. |
+| `track` | #DCE3E7 | #232930 | Progress track, ring tracks and empty bars off the board. |
 | `success`, `warning`, `danger` (+ `…Soft`) | #007D48, #8A5A00, #C8102E | #3DDC84, #F5B94A, #FF6B6B | Status only, never decoration. |
 
 `src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control outline and filled-vs-empty
@@ -174,8 +174,7 @@ where a choice has a real consequence (points, privacy). Facts about where numbe
 ## Photography
 
 Real photographs (CC0, `assets/images/photos`, sources in `PHOTO_CREDITS.md`, `theme/photos.ts`) bring the
-sport in, used sparingly: the activity tiles on Start a workout (photo filling the tile, a dark scrim at the bottom,
-the activity in `title` white, the points hint in `caption`), the "Find your squad" card on Home and the Squad
+sport in, used sparingly: the "Train with a squad" card on Home and the Squad
 tab's empty state (runners on a park road), and the first-post empty state in Social (two runners on a bridge).
 `Photo` draws a rounded photo with optional words on a scrim; `Scrim` keeps white text readable on any photo in
 both appearances. Never put photos behind numbers, in lists, or as decoration in the middle of a task.
@@ -207,9 +206,12 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   colours.
 - **Home** is today and this week (Apple Fitness Summary layout): the squad name in `sign`, today's date
   and the squad's city under it, my teal avatar (opens Me) → the week rings → captain's Waiting to join → a
-  "Fill your squad" card with an Invite button while there are open seats → Find your squad (no squad) →
-  my season as one row (points, workouts; opens Me). Blocks rise in on first show (`Enter`). Footer:
-  "<last activity> again" beside "Other workout".
+  "Fill your squad" card with an Invite button while there are open seats → my season as one row (points,
+  workouts, my place on the People board in my city, the squad's place; opens Profile) → with a squad, Squad
+  lately (teammates' last workouts as a sideways row of activity cards); without one, a "Train with a squad"
+  card (points count either way) and Your recent workouts in the same cards. Everything works without a squad
+  (2026-12-02: individual-first; squads stay the invitation). Blocks rise in on first show (`Enter`). Footer:
+  "<last activity> again" beside "Other workout", clear of the floating tab bar (`Screen aboveTabBar`).
 - **Squad tab** (Strava layout): a Squad chat card (icon, unread count) → invite while short of members → This
   week as a sideways carousel of member cards (ring with initials, name, days) → Recent workouts as one
   `ListGroup` of rows (avatar, "name · activity", "day · minutes", points or outcome) → the squad itself.
@@ -277,7 +279,8 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   arrives while the app is open shows as a small raised card at the top (title, two lines, slides down, gone
   after 4.5 s, tap to open), unless you're already on that screen. Every notification opens what it's about.
   Settings → Notifications lists each kind with what it says and how often (switches), and quiet hours.
-- **Start a workout:** a photo tile per activity, each captioned with what lets it earn points ("GPS records your
+- **Start a workout:** a tile per activity with a small figure doing it (SF Symbols' fitness figures in a teal
+  disc, `features/workout/activity-symbol.ts`; photos removed 2026-12-02), each captioned with what lets it earn points ("GPS records your
   distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
   never a surprise; below the tiles, a Connect Apple Health card while it is off.
 - **Workout:** while recording, the timer is `T variant="timer"` under a state `Badge`; distance, pace and
@@ -307,7 +310,7 @@ Quick and physical. Tokens in `motion` (`tokens.ts`): `spring.press` (snappy, no
 | `Enter` | A block fades up into place on first mount, `index × stagger` after the first. |
 | `useCountUp` / `Stat` | Plain numbers ("1,280", "5.24") count up from 0 (or their old value) and land exactly on the given text. Times and words are shown as they are. |
 | `Progress` | Glides to the new step on a spring. |
-| `Segmented` | The teal thumb slides between options. |
+| `Segmented` | The teal underline slides between options. |
 | `Ring` / `WeekStrip` | Rings sweep to their value, mine first then teammates one after another; after a workout my ring fills last. |
 | `CelebrationRing` | The ring springs in, the check pops, two soft pulses go out, success haptic. |
 
@@ -354,7 +357,8 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `ShowMoreRow` | The last row of a long list shown collapsed: "Show all 23 workouts ⌄" / "Show fewer ⌃". | `expanded`, `total`, `noun`, `onToggle` |
 | `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
-| `Segmented` | 2–4 options that switch a whole view. | `label`, `options`, `value`, `onChange` |
+| `Segmented` | 2–4 options that switch a whole view, drawn as text tabs on a hairline with a sliding teal underline (no pill track). | `label`, `options`, `value`, `onChange` |
+| `FilterChip` | A secondary filter (place, season): a small pill with the current choice and a chevron that opens the system sheet. Put several on one line. | `label`, `options`, `value`, `onChange` |
 | `Pill` (`badge.tsx`) | Selectable chips from a short set. Selected is teal. | `label`, `selected`, `onPress` |
 | `Badge` (`badge.tsx`) | One- or two-word status ("You", "Captain", "Verified"). | `label`, `tone` |
 | `ListRow` / `ListGroup` | Lines in a list; a rounded group with dividers that start at the text. | see the files |

@@ -29,12 +29,14 @@ type Props = {
   refreshControl?: ReactElement<RefreshControlProps>;
   /** Extra styles for the content area (it already has the gutter and section gap). */
   contentStyle?: StyleProp<ViewStyle>;
+  /** On a tab screen: keeps the footer's buttons clear of the floating tab bar instead of touching it. */
+  aboveTabBar?: boolean;
   testID?: string;
 };
 
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
-export function Screen({ children, footer, header = false, scroll = true, refreshControl, contentStyle, testID }: Props) {
+export function Screen({ children, footer, header = false, scroll = true, refreshControl, contentStyle, aboveTabBar = false, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   // Undefined outside a navigator. Under a native header the keyboard offset must include it.
@@ -77,7 +79,7 @@ export function Screen({ children, footer, header = false, scroll = true, refres
             styles.footer,
             {
               backgroundColor: t.color.background,
-              paddingBottom: Math.max(insets.bottom, space.md),
+              paddingBottom: Math.max(insets.bottom, space.md) + (aboveTabBar ? space.md : 0),
               paddingLeft: insets.left + layout.gutter,
               paddingRight: insets.right + layout.gutter,
             },
