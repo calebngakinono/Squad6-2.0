@@ -4,7 +4,8 @@ import type { Plan } from "./plan";
 // The plan being looked at before the workout starts (the timer isn't running yet). In memory only:
 // it becomes the workout's plan, saved on the phone, the moment the person taps Start.
 
-export type Draft = { plan: Plan; routineId: string | null };
+/** `planDay`: which session of the person's weekly plan this is, so starting it moves the plan on. */
+export type Draft = { plan: Plan; routineId: string | null; planDay?: number };
 
 let draft: Draft | null = null;
 const listeners = new Set<() => void>();

@@ -14,6 +14,7 @@ import { applyTo, type Target } from "@/features/strength/actions";
 import { useDraft } from "@/features/strength/draft";
 import { alternativesFor, canDo, exerciseById, EXERCISES, MUSCLE_LABEL, searchExercises, type Exercise, type Measure, type Muscle } from "@/features/strength/library";
 import { addItem, replaceItem, type PlanItem } from "@/features/strength/plan";
+import { goalOf } from "@/features/strength/setup";
 import { newId, ownExercises, rememberCustom, useStrength } from "@/features/strength/store";
 import { buildItem, customItem, roleFor } from "@/features/strength/templates";
 import { currentPlan } from "@/features/workout/store";
@@ -39,7 +40,7 @@ export default function ExercisePickerScreen() {
   const swapping = swap ? plan?.items.find((i) => i.id === swap) : undefined;
   const swapFrom = exerciseById(swapping?.exerciseId);
   const inPlan = new Set(plan?.items.map((i) => i.exerciseId).filter(Boolean));
-  const ctx = { level: strength.level, unit: strength.unit, history: strength.history, newId };
+  const ctx = { level: strength.level, unit: strength.unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) };
 
   const matches = (e: Exercise) => (muscle === null || e.muscles.includes(muscle)) && (allEquipment || canDo(e, strength.prefs.access));
   const swaps = swapFrom && !query && muscle === null ? alternativesFor(swapFrom, strength.prefs.access).slice(0, 5) : [];

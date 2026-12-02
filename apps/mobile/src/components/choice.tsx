@@ -13,17 +13,19 @@ type Props = {
   /** radio: one of a set. Otherwise a checkbox: any number of a set. */
   radio?: boolean;
   disabled?: boolean;
+  /** One short muted line under the label ("Chest, shoulders, triceps"). */
+  detail?: string;
 };
 
 // A full-width answer row: onboarding questions and other short lists of written-out options. Picked,
 // it lights up: a teal outline, a teal-tinted fill and a filled teal mark that pops in. Use Pill for
 // one-word options and Segmented to switch a view.
-export function Choice({ label, selected, onPress, radio = false, disabled = false }: Props) {
+export function Choice({ label, selected, onPress, radio = false, disabled = false, detail }: Props) {
   const t = useTheme();
   return (
     <PressScale
       accessibilityRole={radio ? "radio" : "checkbox"}
-      accessibilityLabel={label}
+      accessibilityLabel={detail ? `${label}, ${detail}` : label}
       accessibilityState={radio ? { selected, disabled } : { checked: selected, disabled }}
       disabled={disabled}
       scaleTo={0.98}
@@ -40,9 +42,18 @@ export function Choice({ label, selected, onPress, radio = false, disabled = fal
         },
       ]}
     >
-      <T style={styles.label} variant="label">
-        {label}
-      </T>
+      {detail ? (
+        <View style={[styles.label, styles.text]}>
+          <T variant="label">{label}</T>
+          <T variant="small" tone="textMuted">
+            {detail}
+          </T>
+        </View>
+      ) : (
+        <T style={styles.label} variant="label">
+          {label}
+        </T>
+      )}
       <View
         style={[styles.mark, radio ? styles.round : styles.square, { borderColor: selected ? t.color.accent : t.color.borderStrong }]}
         accessibilityElementsHidden
@@ -87,4 +98,5 @@ const styles = StyleSheet.create({
     transform: [{ translateY: -space.xxs / 2 }, { rotate: "-45deg" }],
   },
   label: { flex: 1 },
+  text: { gap: space.xxs },
 });

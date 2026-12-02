@@ -241,10 +241,20 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   once there are three to show; the list carries on below.
 - **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
   a level is reached); Join is the primary button.
-- **Strength** (2026-12-01): the Strength tile opens "What are we training today?" (no timer yet): Equipment
-  (Gym / Dumbbells / No equipment) and Experience segments, then Your workouts (Repeat last workout, saved
-  routines), then focuses grouped Push, pull, legs · Upper, lower, full body · One muscle group. The footer
-  offers Just start (timer now, add exercises as you go) and Build my own. A focus opens the suggested plan:
+- **Strength** (2026-12-02): the first time, the Strength tile opens a short setup in the onboarding's style
+  (`OnboardingHeader` back + progress, `StepHeading`, one `Choice` per answer, one-tap answers move on,
+  Continue pinned): What can you train with? · How much have you lifted? · Want a weekly plan? Yes → What's
+  your goal? (Build muscle / Get stronger / Stay fit / Tone and endurance, each with a one-line detail) · How
+  many days a week? (`NumberKeys`, 2–6) · Your plan (numbered sessions, Save plan). No → What do you want to
+  hit today? (focuses grouped Push, pull, legs · Upper, lower, full body · One muscle group, with "Pick my own
+  exercises" in the footer), which opens that suggested workout. The answers are remembered (on the phone and the account),
+  so afterwards the tile opens the ready screen (no timer yet): a raised card with today's session ("Day 2 of
+  3 · Build muscle" or "Your usual", its name in `title`, "5 exercises · 16 sets · about 45 min", each
+  exercise with "3 × 8–12 reps", See or change), Your plan (each day, "Next" highlighted), then Or: Repeat
+  last workout, saved routines, Train something else (asks just the focus question), Pick exercises, Just
+  start. Start {session} is pinned at the bottom; a ghost Change setup at the end reruns the questions. The
+  goal changes the numbers only (strength: heavy big lifts, 3–5 reps; endurance: 12–20 reps, short rest),
+  never the exercises, which all come from the library. A focus or See or change opens the suggested plan:
   one `ExerciseCard` per exercise (name, "3 × 8–12 reps", last time, a small set table: set · weight · reps),
   an ⋯ menu (How to do it, Swap, Move, Remove), Add exercise, Save as routine, and Start workout pinned at the
   bottom. During the workout the same cards gain a round tick per set (ticked rows tint `accentSoft`), with a
