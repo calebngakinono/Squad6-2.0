@@ -6,24 +6,18 @@ import { usesMiles } from "@/features/workout/tracking/track";
 import { summarize, type LoggedRow, type PastWorkout } from "./history";
 import { exerciseByName, type Access, type Measure } from "./library";
 import type { Plan } from "./plan";
-import { isAccess, parseProgress, parseSetup, type PlanProgress, type Setup } from "./setup";
+import { DEFAULT_PREFS, localCopy, readLocalPrefs, syncDecision, type Prefs } from "./prefs";
+import { fetchServerPrefs, pushServerPrefs } from "./prefs-api";
+import type { Setup } from "./setup";
 import { levelFromHistory, type History, type Level } from "./templates";
 import type { WeightUnit } from "./units";
 
 // Everything the strength screens remember for one account: lifting history (read from the server,
-// with the last copy kept on the phone for offline use), equipment and level, the weight unit, saved
-// routines, and the strength setup (plan or usual focus, and where they are in the plan). Everything
-// but the history is kept on this phone only.
+// with the last copy kept on the phone for offline use), the preferences (equipment, level, weight unit,
+// the strength setup and where they are in the plan: on the phone first, copied to the account), and
+// saved routines and custom exercises (on this phone only).
 
-export type Prefs = {
-  access: Access;
-  level: Level | null;
-  unit: WeightUnit | null;
-  /** The setup questions' answers; null until they have been answered once. */
-  setup: Setup | null;
-  /** The plan session last started (see nextSessionIndex). */
-  progress: PlanProgress | null;
-};
+export type { Prefs } from "./prefs";
 export type Routine = { id: string; name: string; plan: Plan; savedAt: number };
 /** An exercise the person created (not in the library), remembered for next time. */
 export type CustomExercise = { name: string; measure: Measure };
@@ -35,24 +29,13 @@ type State = {
   workouts: PastWorkout[];
   loaded: boolean;
   prefs: Prefs;
+  /** When the preferences last changed (ms), on this phone or, after a sync, on the account. */
+  prefsAt: number;
   routines: Routine[];
   custom: CustomExercise[];
 };
 
-const DEFAULT_PREFS: Prefs = { access: "gym", level: null, unit: null, setup: null, progress: null };
-
-// Read defensively: the saved copy may come from an older version of the app.
-function readPrefs(key: string): Prefs {
-  const raw = read<Partial<Record<keyof Prefs, unknown>>>(key, {});
-  return {
-    access: isAccess(raw.access) ? raw.access : DEFAULT_PREFS.access,
-    level: raw.level === "new" || raw.level === "experienced" ? raw.level : null,
-    unit: raw.unit === "kg" || raw.unit === "lb" ? raw.unit : null,
-    setup: parseSetup(raw.setup),
-    progress: parseProgress(raw.progress),
-  };
-}
-let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, routines: [], custom: [] };
+let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [] };
 const listeners = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -80,7 +63,8 @@ function load(userId: string) {
   const k = keys(userId);
   const rows = read<LoggedRow[]>(k.rows, []);
   // Called while rendering, so it sets the state without notifying (the caller reads it right after).
-  state = { userId, rows, ...summarize(rows), loaded: false, prefs: readPrefs(k.prefs), routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []) };
+  const local = readLocalPrefs(read<unknown>(k.prefs, null));
+  state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []) };
 }
 
 const HISTORY_ROWS = 600; // roughly the last 15–20 strength workouts
@@ -130,17 +114,57 @@ export function useStrength(userId: string) {
   const s = useSyncExternalStore(store.subscribe, store.get);
   useEffect(() => {
     void refreshLifts();
+    void syncPrefs();
   }, [userId]);
   const unit: WeightUnit = s.prefs.unit ?? (usesMiles(Intl.DateTimeFormat().resolvedOptions().locale) ? "lb" : "kg");
   const level: Level = s.prefs.level ?? levelFromHistory(s.workouts.length);
   return { ...s, unit, level };
 }
 
+function writePrefs(userId: string, prefs: Prefs, at: number) {
+  Storage.setItemSync(keys(userId).prefs, JSON.stringify(localCopy(prefs, at)));
+  emit({ prefs, prefsAt: at });
+}
+
+// One request to the account at a time, in order, so an older copy never lands after a newer one.
+let accountQueue: Promise<void> = Promise.resolve();
+const queue = (job: () => Promise<void>) => {
+  accountQueue = accountQueue.then(job).catch(() => {
+    // Offline or the server said no: the phone's copy stands, and the next save or visit tries again.
+  });
+  return accountQueue;
+};
+let syncedFor: string | null = null;
+
+/** Sends the phone's current preferences to the account. */
+const pushPrefs = (userId: string) =>
+  queue(async () => {
+    if (state.userId === userId) await pushServerPrefs(userId, state.prefs, state.prefsAt);
+  });
+
+/**
+ * Brings the phone's preferences and the account's copy together, once per account per app run (until it
+ * succeeds): the newer one wins. Never blocks the screens, which show the phone's copy meanwhile.
+ */
+export function syncPrefs(): Promise<void> {
+  const userId = state.userId;
+  if (!userId || syncedFor === userId) return Promise.resolve();
+  return queue(async () => {
+    const server = await fetchServerPrefs(userId);
+    if (state.userId !== userId) return;
+    const decision = syncDecision({ prefs: state.prefs, at: state.prefsAt }, server);
+    if (decision === "pull" && server) writePrefs(userId, server.prefs, server.at);
+    if (decision === "push") await pushServerPrefs(userId, state.prefs, state.prefsAt);
+    syncedFor = userId;
+  });
+}
+
 export function savePrefs(patch: Partial<Prefs>) {
-  if (!state.userId) return;
-  const prefs = { ...state.prefs, ...patch };
-  Storage.setItemSync(keys(state.userId).prefs, JSON.stringify(prefs));
-  emit({ prefs });
+  const userId = state.userId;
+  if (!userId) return;
+  // Always later than the copy it replaces, even if this phone's clock is behind the one that saved it.
+  writePrefs(userId, { ...state.prefs, ...patch }, Math.max(Date.now(), state.prefsAt + 1));
+  void pushPrefs(userId);
 }
 
 /** Saves the setup questions' answers. A new setup starts its plan from the first session. */

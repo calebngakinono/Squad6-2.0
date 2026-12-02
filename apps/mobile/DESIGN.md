@@ -245,7 +245,7 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   your goal? (Build muscle / Get stronger / Stay fit / Tone and endurance, each with a one-line detail) · How
   many days a week? (`NumberKeys`, 2–6) · Your plan (numbered sessions, Save plan). No → What do you want to
   hit today? (focuses grouped Push, pull, legs · Upper, lower, full body · One muscle group, with "Pick my own
-  exercises" in the footer), which opens that suggested workout. The answers are remembered (on the phone),
+  exercises" in the footer), which opens that suggested workout. The answers are remembered (on the phone and the account),
   so afterwards the tile opens the ready screen (no timer yet): a raised card with today's session ("Day 2 of
   3 · Build muscle" or "Your usual", its name in `title`, "5 exercises · 16 sets · about 45 min", each
   exercise with "3 × 8–12 reps", See or change), Your plan (each day, "Next" highlighted), then Or: Repeat

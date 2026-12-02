@@ -1,10 +1,11 @@
+import { STRENGTH_PLAN_DAYS, strengthProgressSchema, strengthSetupSchema } from "@squad-six/shared";
 import { ACCESS, type Access } from "./library";
 import { focusById, type Focus, type Goal, type Level } from "./templates";
 
 // The strength setup: a few questions asked the first time someone opens Strength (and again when they
 // choose "Change setup"). The answers decide what Strength suggests from then on: either a weekly plan
 // that rotates through sessions, or the focus they usually train. Pure, so it is unit-tested; the
-// screens only render it. Kept on the phone with the other strength preferences.
+// screens only render it. Saved with the other strength preferences (see prefs.ts).
 
 /** A weekly plan (goal and days) or no plan (the focus they picked last, or null for "my own exercises"). */
 export type Setup = { mode: "plan"; goal: Goal; days: number } | { mode: "free"; focus: string | null };
@@ -12,8 +13,8 @@ export type Setup = { mode: "plan"; goal: Goal; days: number } | { mode: "free";
 /** The plan session someone last started, and when, so the next visit knows which one is next. */
 export type PlanProgress = { index: number; at: number };
 
-export const MIN_DAYS = 2;
-export const MAX_DAYS = 6;
+export const MIN_DAYS = STRENGTH_PLAN_DAYS.min;
+export const MAX_DAYS = STRENGTH_PLAN_DAYS.max;
 export const DAY_OPTIONS = Array.from({ length: MAX_DAYS - MIN_DAYS + 1 }, (_, i) => MIN_DAYS + i);
 
 export const GOALS: readonly { value: Goal; label: string; detail: string }[] = [
@@ -119,29 +120,25 @@ export function answersFrom(p: { access: Access; level: Level | null; setup: Set
   return a;
 }
 
-const GOAL_VALUES = new Set<string>(GOALS.map((g) => g.value));
 const ACCESS_VALUES = new Set<string>(ACCESS.map((x) => x.value));
 
-/** A setup read back from the phone, or null if it is missing or from a shape this version doesn't know. */
+/**
+ * A setup read back (from the phone or the account), or null if it is missing, malformed, or names a
+ * focus this version doesn't have.
+ */
 export function parseSetup(raw: unknown): Setup | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  if (r.mode === "plan" && typeof r.goal === "string" && GOAL_VALUES.has(r.goal) && typeof r.days === "number" && Number.isFinite(r.days)) {
-    return { mode: "plan", goal: r.goal as Goal, days: clampDays(r.days) };
-  }
-  if (r.mode === "free" && (r.focus === null || (typeof r.focus === "string" && focusById(r.focus)))) {
-    return { mode: "free", focus: r.focus as string | null };
-  }
-  return null;
+  const r = strengthSetupSchema.safeParse(raw);
+  if (!r.success) return null;
+  if (r.data.mode === "free" && r.data.focus !== null && !focusById(r.data.focus)) return null;
+  return r.data;
 }
 
 export function parseProgress(raw: unknown): PlanProgress | null {
-  if (!raw || typeof raw !== "object") return null;
-  const r = raw as Record<string, unknown>;
-  return Number.isInteger(r.index) && (r.index as number) >= 0 && typeof r.at === "number" ? { index: r.index as number, at: r.at } : null;
+  const r = strengthProgressSchema.safeParse(raw);
+  return r.success ? r.data : null;
 }
 
 /** The goal suggestions are built for: the plan's goal, or the standard ranges without a plan. */
 export const goalOf = (setup: Setup | null): Goal | undefined => (setup?.mode === "plan" ? setup.goal : undefined);
 
-export const isAccess =(v: unknown): v is Access => typeof v === "string" && ACCESS_VALUES.has(v);
+export const isAccess = (v: unknown): v is Access => typeof v === "string" && ACCESS_VALUES.has(v);
