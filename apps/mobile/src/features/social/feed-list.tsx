@@ -28,8 +28,10 @@ export function FeedList({ feed, header, empty, trendingIntro }: Props) {
   const renderItem = ({ item, index }: { item: SocialPost; index: number }) =>
     index === feed.trendingFrom ? (
       <View style={styles.gap}>
-        <SectionHeader title="Trending" subtitle="Popular posts from the whole community this week" />
-        {index === 0 && trendingIntro ? trendingIntro : null}
+        <View style={[styles.gap, { paddingLeft: insets.left + layout.gutter, paddingRight: insets.right + layout.gutter }]}>
+          <SectionHeader title="Trending" subtitle="Popular posts from the whole community this week" />
+          {index === 0 && trendingIntro ? trendingIntro : null}
+        </View>
         <PostCard post={item} />
       </View>
     ) : (
@@ -44,16 +46,17 @@ export function FeedList({ feed, header, empty, trendingIntro }: Props) {
       style={{ backgroundColor: t.color.background }}
       contentContainerStyle={[
         styles.content,
-        { paddingLeft: insets.left + layout.gutter, paddingRight: insets.right + layout.gutter, paddingBottom: insets.bottom + layout.gutter },
+        // Posts run edge to edge, like an activity feed; the header and the empty state keep the gutter.
+        { paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom + layout.gutter },
       ]}
       ListHeaderComponent={
-        <View style={[styles.gap, styles.header]}>
+        <View style={[styles.gap, styles.header, { paddingHorizontal: layout.gutter }]}>
           {header}
           {feed.error ? <Notice message={feed.error} action={{ label: "Try again", onPress: () => void feed.refresh() }} /> : null}
           {feed.rows === null && !feed.error ? <ActivityIndicator style={styles.spinner} color={t.color.textMuted} accessibilityLabel="Loading posts" /> : null}
         </View>
       }
-      ListEmptyComponent={feed.rows !== null && !feed.error ? empty : undefined}
+      ListEmptyComponent={feed.rows !== null && !feed.error ? <View style={{ paddingHorizontal: layout.gutter }}>{empty}</View> : undefined}
       ListFooterComponent={feed.loadingMore ? <ActivityIndicator style={styles.spinner} color={t.color.textMuted} accessibilityLabel="Loading more posts" /> : undefined}
       ItemSeparatorComponent={Separator}
       onEndReached={feed.loadMore}
@@ -74,6 +77,6 @@ const styles = StyleSheet.create({
   content: { paddingTop: layout.gutter, flexGrow: 1 },
   gap: { gap: layout.sectionGap },
   header: { paddingBottom: space.md },
-  separator: { height: space.md },
+  separator: { height: space.sm },
   spinner: { paddingVertical: space.lg },
 });

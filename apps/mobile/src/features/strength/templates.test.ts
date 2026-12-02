@@ -77,6 +77,37 @@ describe("suggested workouts", () => {
   });
 });
 
+describe("goals", () => {
+  const bench = exerciseById("bench_press")!;
+
+  it("keeps the standard numbers for muscle and general fitness", () => {
+    expect(prescribe(bench, "main", "experienced", "general")).toEqual(prescribe(bench, "main", "experienced"));
+    expect(prescribe(bench, "main", "experienced", "muscle")).toEqual({ sets: 4, target: [6, 8], restS: 150 });
+  });
+
+  it("goes heavier with fewer reps and longer rest on the big lifts for strength", () => {
+    expect(prescribe(bench, "main", "experienced", "strength")).toEqual({ sets: 5, target: [3, 5], restS: 180 });
+    expect(prescribe(bench, "main", "new", "strength").target).toEqual([5, 8]);
+    // Accessories and bodyweight moves don't change.
+    expect(prescribe(exerciseById("push_up")!, "main", "experienced", "strength")).toEqual(prescribe(exerciseById("push_up")!, "main", "experienced"));
+  });
+
+  it("uses more reps and shorter rest for endurance", () => {
+    const p = prescribe(bench, "main", "experienced", "endurance");
+    expect(p.target).toEqual([12, 15]);
+    expect(p.restS).toBeLessThan(prescribe(bench, "main", "experienced").restS);
+    // Hard bodyweight moves keep low reps whatever the goal.
+    expect(prescribe(exerciseById("pull_up")!, "main", "new", "endurance").target).toEqual([3, 6]);
+  });
+
+  it("flows into suggested workouts through the build context", () => {
+    const plan = suggestWorkout(focusById("legs")!, "gym", ctx({ goal: "strength" }));
+    expect(plan.items[0].name).toBe("Back squat");
+    expect(plan.items[0].target).toEqual([3, 5]);
+    expect(plan.items[0].sets).toHaveLength(5);
+  });
+});
+
 describe("weights from last time", () => {
   const bench = exerciseById("bench_press")!;
 

@@ -131,8 +131,9 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
   }
 }
 
-// Days-a-week answers: the chosen number large, then a grid of keys in thumb reach.
-function NumberKeys({ values, value, onChange }: { values: number[]; value: number | undefined; onChange: (v: number) => void }) {
+// Days-a-week answers: the chosen number large, then a grid of keys in thumb reach. Also used by the
+// strength setup.
+export function NumberKeys({ values, value, onChange }: { values: number[]; value: number | undefined; onChange: (v: number) => void }) {
   const t = useTheme();
   return (
     <View style={styles.keysBlock}>

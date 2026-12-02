@@ -5,16 +5,15 @@ import { Alert, Image, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
-import { Card } from "@/components/card";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
-import { activityLabel } from "@/features/history/view";
+import { activityLabel, dayLabel } from "@/features/history/view";
 import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
 import { usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
-import { medal, minTouch, motion, radius, space } from "@/theme/tokens";
+import { borderWidth, layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
 
@@ -28,18 +27,20 @@ type Props = {
 const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
 const MAX_RATIO = 16 / 9; // widest
 
-// One post: who and when, the words, the photo, video, workout or achievement, then likes and comments.
-// Built from the app's own pieces: a raised card, the avatar, the week board's deep teal for shared
-// workouts, the podium's metals for challenge tiers.
+// One post, laid out like an activity feed: edge to edge on the screen (no floating card), who and when,
+// a workout's name in display type with its numbers in a labelled stat row, the words, a photo or video
+// full width, then likes and comments in an action bar under a hairline. Challenge tiers use the podium's
+// metals.
 export const PostCard = memo(function PostCard({ post, full = false, onDeleted }: Props) {
   const t = useTheme();
   const [expanded, setExpanded] = useState(full);
   const open = () => router.push({ pathname: "/social-post/[id]", params: { id: post.id } });
   const name = post.author_name || "Squad Six athlete";
 
+  const workout = post.workout;
   return (
-    <Card>
-      <View style={styles.head}>
+    <View style={[styles.post, { backgroundColor: t.color.surface }]}>
+      <View style={[styles.head, styles.inset]}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={`${name}'s profile`}
@@ -52,8 +53,8 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
             <T variant="label" numberOfLines={1}>
               {name}
             </T>
-            <T variant="small" tone="textMuted" numberOfLines={1}>
-              {[post.author_city, timeAgo(post.created_at, new Date())].filter(Boolean).join(" · ")}
+            <T variant="caption" tone="textMuted" numberOfLines={1}>
+              {[workout ? workoutDay(workout.local_date) : timeAgo(post.created_at, new Date()), post.author_city].filter(Boolean).join(" · ")}
             </T>
           </View>
         </Pressable>
@@ -69,14 +70,16 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
         </Pressable>
       </View>
 
+      {workout ? <WorkoutHeadline card={workout} /> : null}
+
       {post.hidden && (
-        <T variant="small" tone="warning">
+        <T variant="small" tone="warning" style={styles.inset}>
           Hidden from others while it&apos;s reviewed, after reports from the community.
         </T>
       )}
 
       {post.body ? (
-        <Pressable disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
+        <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
           <T numberOfLines={expanded ? undefined : 6}>{post.body}</T>
           {!expanded && post.body.length > 280 ? (
             <T variant="label" tone="accent">
@@ -87,11 +90,11 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       ) : null}
 
       {(post.kind === "photo" || post.kind === "video") && post.media_path ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
-      {post.workout ? <WorkoutTile card={post.workout} /> : null}
+      {workout ? <WorkoutStats card={workout} /> : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
       <Actions post={post} onComments={full ? undefined : open} />
-    </Card>
+    </View>
   );
 });
 
@@ -210,38 +213,62 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
-/** A shared workout on the week board's deep teal: points first, then what it was. */
-function WorkoutTile({ card }: { card: SocialWorkoutCard }) {
+/** "Today", "Yesterday" or "Thu, Nov 27": the day the workout was done (the athlete's own calendar). */
+function workoutDay(localDate: string): string {
+  return dayLabel(localDate, new Date());
+}
+
+/** The workout's name, big: the activity in display type, like the title of an activity. */
+function WorkoutHeadline({ card }: { card: SocialWorkoutCard }) {
+  return (
+    <T variant="title" style={styles.inset} numberOfLines={1}>
+      {activityLabel(card.activity)}
+    </T>
+  );
+}
+
+/**
+ * The numbers under the title in a labelled row: Time, Distance (only when the athlete chose to include
+ * it), Points. A small line under it says when a workout did not count. All from the server's card.
+ */
+function WorkoutStats({ card }: { card: SocialWorkoutCard }) {
   const t = useTheme();
   const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
   const counted = card.outcome === "counted";
-  const details = [`${card.active_minutes} min`, card.distance_m ? formatDistance(card.distance_m, miles) : null].filter(Boolean).join(" · ");
+  const cells = [
+    { label: "Time", value: duration(card.active_minutes) },
+    ...(card.distance_m ? [{ label: "Distance", value: formatDistance(card.distance_m, miles) }] : []),
+    ...(counted ? [{ label: "Points", value: `+${card.points}`, accent: true }] : []),
+  ];
+  const note = counted ? null : card.outcome === "unverified" ? "Timer only, no points" : "Points pending";
   return (
-    <View style={[styles.board, { backgroundColor: t.color.board }]} accessible accessibilityLabel={`${activityLabel(card.activity)}, ${details}. ${counted ? `${card.points} points` : "No points"}`}>
-      <View style={styles.boardText}>
-        <T variant="headline" tone="onBoard">
-          {activityLabel(card.activity)}
-        </T>
-        <T variant="small" tone="onBoardMuted">
-          {details}
-        </T>
-        <T variant="caption" tone="onBoardMuted">
-          {counted ? "Counted workout" : card.outcome === "unverified" ? "Timer only, no points" : "Points pending"}
-        </T>
+    <View style={[styles.inset, styles.statsBlock]} accessible accessibilityLabel={`${activityLabel(card.activity)}. ${cells.map((c) => `${c.label} ${c.value}`).join(", ")}${note ? `. ${note}` : ""}`}>
+      <View style={styles.stats}>
+        {cells.map((c, i) => (
+          <View key={c.label} style={[styles.stat, i > 0 && { borderLeftWidth: borderWidth.thin, borderLeftColor: t.color.border, paddingLeft: space.md }]}>
+            <T variant="caption" tone="textMuted">
+              {c.label}
+            </T>
+            <T variant="metric" numeric style={c.accent ? { color: t.color.accentText } : undefined}>
+              {c.value}
+            </T>
+          </View>
+        ))}
       </View>
-      {counted ? (
-        <View style={styles.points}>
-          <T variant="metric" numeric style={{ color: t.color.accent }}>
-            {`+${card.points}`}
-          </T>
-          <T variant="caption" tone="onBoardMuted">
-            points
-          </T>
-        </View>
+      {note ? (
+        <T variant="caption" tone="textMuted">
+          {note}
+        </T>
       ) : null}
     </View>
   );
 }
+
+/** 42 → "42m", 95 → "1h 35m". */
+const duration = (minutes: number) => {
+  const m = Math.round(minutes);
+  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
+};
 
 const TIER_METAL: Record<string, (typeof medal)[1 | 2 | 3]> = { gold: medal[1], silver: medal[2], bronze: medal[3] };
 
@@ -251,7 +278,7 @@ function AchievementTile({ card }: { card: SocialAchievementCard }) {
   const metal = TIER_METAL[card.tier] ?? medal[1];
   const tier = card.tier.charAt(0).toUpperCase() + card.tier.slice(1);
   return (
-    <View style={[styles.board, { backgroundColor: t.color.board }]} accessible accessibilityLabel={`${tier} in ${card.challenge}, ${card.points} points`}>
+    <View style={[styles.board, styles.inset, { backgroundColor: t.color.board }]} accessible accessibilityLabel={`${tier} in ${card.challenge}, ${card.points} points`}>
       <View style={[styles.medal, { backgroundColor: metal.mid, borderColor: metal.top, boxShadow: metal.glow }]}>
         <Icon name="medal.fill" size={22} color={metal.ink} />
       </View>
@@ -274,7 +301,7 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
   const scale = useSharedValue(1);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
-    <View style={styles.actions}>
+    <View style={[styles.actions, { borderTopColor: t.color.border }]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={post.liked_by_me ? "Unlike" : "Like"}
@@ -311,19 +338,23 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
 }
 
 const styles = StyleSheet.create({
+  post: { paddingTop: space.md, gap: space.md },
+  inset: { marginHorizontal: layout.gutter },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   author: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: minTouch },
   authorText: { flex: 1, gap: 2 },
   iconButton: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginRight: -space.sm },
-  media: { borderRadius: radius.tile, borderCurve: "continuous", overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  media: { overflow: "hidden", alignItems: "center", justifyContent: "center" },
   play: { width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", paddingLeft: 3 },
   duration: { position: "absolute", right: space.sm, bottom: space.sm, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: "rgba(0,0,0,0.55)" },
   onScrim: { color: "#FFFFFF" },
   bigHeart: { position: "absolute" },
   board: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.tile, borderCurve: "continuous" },
   boardText: { flex: 1, gap: 2 },
-  points: { alignItems: "flex-end" },
+  statsBlock: { gap: space.sm },
+  stats: { flexDirection: "row", gap: space.md },
+  stat: { gap: 2, minWidth: 64 },
   medal: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  actions: { flexDirection: "row", gap: space.lg, marginBottom: -space.xs },
-  action: { flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: minTouch - 8, paddingRight: space.xs },
+  actions: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth },
+  action: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs, minHeight: minTouch },
 });

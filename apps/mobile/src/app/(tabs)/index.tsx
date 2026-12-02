@@ -1,7 +1,7 @@
 import { SEP } from "@squad-six/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, RefreshControl, Share, StyleSheet, View } from "react-native";
+import { Alert, RefreshControl, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Enter } from "@/components/enter";
@@ -16,14 +16,18 @@ import { takeRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { readPendingInvite } from "@/features/squads/pending-invite";
 import { loadWeekGoals } from "@/features/goals/api";
 import { WeekStrip } from "@/features/goals/week-strip";
-import type { Progress, WeekGoalRow } from "@squad-six/shared";
+import type { MyWorkout, Progress, SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { inviteMessage, inviteReason } from "@/features/squads/invite";
 import { loadMyProgress } from "@/features/progress/api";
 import { formatPoints, seasonYears } from "@/features/standings/view";
 import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/workout/machine";
-import { loadMyWorkouts } from "@/features/history/api";
+import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
+import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
+import { ActivityCard } from "@/features/history/activity-card";
+import { loadAthleteStandings, loadSquadStandings } from "@/features/standings/api";
+import { SectionHeader } from "@/components/section-header";
 import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { canPlan } from "@/features/guide/templates";
@@ -35,13 +39,13 @@ import { PressScale } from "@/components/press-scale";
 import { Avatar } from "@/components/avatar";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { initials } from "@/features/goals/view";
-import { space } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 import { Photo } from "@/components/photo";
 import { HERO_PHOTOS } from "@/theme/photos";
 import { loadErrorMessage } from "@/lib/errors";
 
 // Home tab. Top to bottom: the squad's sign, this week's rings, anything waiting on you, your season
-// in one line (the details are on Me). The one main action (start or return to a workout) is pinned at the bottom, in thumb reach.
+// in one line (the details are on Profile), then what teammates did lately. The one main action (start or return to a workout) is pinned at the bottom, in thumb reach.
 // Everything else has its own tab; the squad's members and invite code are on the Squad tab.
 export default function HomeScreen() {
   const { session } = useSession();
@@ -61,7 +65,16 @@ export default function HomeScreen() {
   const { workout } = useWorkout();
   // Workouts other apps saved to Apple Health, waiting to be added.
   const detected = usePendingImports(userId);
-  const myAvatar = useAvatarPaths([userId])[userId] ?? null;
+  // Teammates' latest workouts (summaries from squad_activity) and my squad's place in its city.
+  const [lately, setLately] = useState<SquadActivityRow[] | null>(null);
+  const [squadRank, setSquadRank] = useState<{ rank: number; city: string } | null>(null);
+  // My own place on the People board in my city: points count for everyone, squad or not.
+  const [myRank, setMyRank] = useState<{ rank: number; city: string } | null>(null);
+  // My latest workouts, shown on Home when I have no squad (with a squad, teammates' come instead).
+  const [myRecent, setMyRecent] = useState<MyWorkout[] | null>(null);
+  const teammates = (lately ?? []).filter((r) => !r.is_me).slice(0, LATELY_ROWS);
+  const avatars = useAvatarPaths([userId, ...teammates.map((r) => r.user_id)]);
+  const myAvatar = avatars[userId] ?? null;
   const workoutState = workout ? stateOf(workout.events) : null;
 
   const loadGoals = useCallback(async () => {
@@ -75,9 +88,28 @@ export default function HomeScreen() {
 
   const load = useCallback(async () => {
     void loadGoals();
-    loadMyWorkouts(1)
-      .then(([last]) => setLastActivity(ACTIVITIES.find((a) => a.value === last?.activity && a.value !== "other")?.value ?? null))
-      .catch(() => {});
+    loadMyWorkouts(LATELY_ROWS)
+      .then((rows) => {
+        setMyRecent(rows);
+        const last = rows[0];
+        setLastActivity(ACTIVITIES.find((a) => a.value === last?.activity && a.value !== "other")?.value ?? null);
+      })
+      .catch(() => setMyRecent(null));
+    loadAthleteStandings(season, "city")
+      .then((rows) => {
+        const me = rows.find((r) => r.is_me);
+        setMyRank(me?.rank && me.city ? { rank: me.rank, city: me.city } : null);
+      })
+      .catch(() => setMyRank(null));
+    loadSquadActivity(7)
+      .then(setLately)
+      .catch(() => setLately(null));
+    loadSquadStandings(season, "city")
+      .then((rows) => {
+        const mine = rows.find((r) => r.is_mine);
+        setSquadRank(mine?.rank ? { rank: mine.rank, city: mine.city } : null);
+      })
+      .catch(() => setSquadRank(null));
     try {
       setHome(await loadSquadHome(userId));
       setLoadError(null);
@@ -151,6 +183,7 @@ export default function HomeScreen() {
   return (
     <Screen
       footer={footer}
+      aboveTabBar
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -208,16 +241,38 @@ export default function HomeScreen() {
         </Card>
       ) : null}
 
-      {/* Without a squad, finding one comes right after the person's own week (not instead of it) and above
-          the season card, so it is on the first screen: the squad is the product. */}
+      {/* My season in one line: the tiles and history live on the Me tab, so Home stays about this week. */}
+      {progress && (
+        <Enter index={2}>
+          <ListGroup>
+            <ListRow
+              title={`Your ${season} season`}
+              subtitle={[
+                `${progress.season_workouts} ${progress.season_workouts === 1 ? "workout" : "workouts"}`,
+                myRank ? `You #${myRank.rank} in ${myRank.city}` : null,
+                squad && squadRank ? `Squad #${squadRank.rank}` : null,
+              ]
+                .filter(Boolean)
+                .join(SEP)}
+              value={`${formatPoints(progress.season_points)} pts`}
+              figure
+              accessibilityHint="Opens your season and workouts"
+              onPress={() => router.push("/profile")}
+            />
+          </ListGroup>
+        </Enter>
+      )}
+
+      {/* Without a squad: everything above already works on your own (points, People rankings); a squad is
+          the invitation that comes next, still on the first screen. */}
       {home?.kind === "no-squad" && (
         <Card>
           <Photo source={HERO_PHOTOS.squad} aspectRatio={16 / 9}>
             <T variant="title" style={styles.onPhoto}>
-              Find your squad
+              Train with a squad
             </T>
             <T variant="small" style={styles.onPhotoMuted}>
-              Five people counting on you.
+              Your points count either way. A squad keeps you showing up.
             </T>
           </Photo>
           {home.pending.map((r) => (
@@ -243,24 +298,71 @@ export default function HomeScreen() {
         </Card>
       )}
 
-      {/* My season in one line: the tiles and history live on the Me tab, so Home stays about this week. */}
-      {progress && (
-        <Enter index={2}>
-          <ListGroup>
-            <ListRow
-              title={`Your ${season} season`}
-              subtitle={`${progress.season_workouts} ${progress.season_workouts === 1 ? "workout" : "workouts"}`}
-              value={`${formatPoints(progress.season_points)} pts`}
-              figure
-              accessibilityHint="Opens your season and workouts"
-              onPress={() => router.push("/profile")}
-            />
-          </ListGroup>
+      {/* No squad yet: my own latest workouts fill the space teammates' would. */}
+      {home?.kind === "no-squad" && myRecent && myRecent.length > 0 && (
+        <Enter index={3}>
+          <View style={styles.section}>
+            <SectionHeader title="Your recent workouts" action={{ label: "See all", onPress: () => router.push("/profile") }} />
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.carousel}>
+              {myRecent.map((w) => {
+                const score = w.workout_scores;
+                const earned = score?.status === "accepted";
+                return (
+                  <ActivityCard
+                    key={w.id}
+                    width={LATELY_CARD}
+                    name="You"
+                    nameForInitials={goals?.find((r) => r.is_me)?.display_name ?? null}
+                    avatarPath={myAvatar}
+                    when={dayLabel(w.local_date, new Date())}
+                    activity={activityLabel(w.activity)}
+                    minutes={Math.round((w.active_seconds ?? 0) / 60)}
+                    outcome={earned ? `+${score.total}` : outcomeLabel(score?.status, score?.total ?? 0)}
+                    earned={earned}
+                  />
+                );
+              })}
+            </ScrollView>
+          </View>
+        </Enter>
+      )}
+
+      {/* Squad lately: what teammates did this week, the accountability part of the squad, right on Home. */}
+      {squad && lately && (
+        <Enter index={3}>
+          <View style={styles.section}>
+            <SectionHeader title="Squad lately" action={{ label: "See squad", onPress: () => router.navigate("/squad") }} />
+            {teammates.length === 0 ? (
+              <T tone="textMuted">No teammate workouts this week yet.</T>
+            ) : (
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.carousel}>
+                {teammates.map((r) => (
+                  <ActivityCard
+                    key={r.session_id}
+                    width={LATELY_CARD}
+                    name={r.display_name ?? "Athlete"}
+                    nameForInitials={r.display_name}
+                    avatarPath={avatars[r.user_id] ?? null}
+                    when={dayLabel(r.local_date, new Date())}
+                    activity={activityLabel(r.activity)}
+                    minutes={r.active_minutes}
+                    outcome={r.status === "accepted" ? `+${r.points}` : outcomeLabel(r.status, r.points)}
+                    earned={r.status === "accepted"}
+                  />
+                ))}
+              </ScrollView>
+            )}
+          </View>
         </Enter>
       )}
     </Screen>
   );
 }
+
+/** How many teammate workouts "Squad lately" shows; the full list is on the Squad tab. */
+const LATELY_ROWS = 6;
+/** Width of one card in the "Squad lately" row: the next card peeks in, so it reads as scrollable. */
+const LATELY_CARD = 212;
 
 const squadActions = {
   decide: squadApi.decide,
@@ -301,6 +403,10 @@ const styles = StyleSheet.create({
   headerText: { flex: 1, gap: space.xxs },
   avatar: { marginTop: space.xs },
   cardText: { gap: space.xs },
+  section: { gap: layout.headingGap },
+  // The row runs edge to edge while its first card lines up with the screen's content.
+  bleed: { marginHorizontal: -layout.gutter },
+  carousel: { gap: space.sm + space.xs, paddingHorizontal: layout.gutter },
   actions: { gap: space.xs },
   onPhoto: { color: "#FFFFFF" },
   onPhotoMuted: { color: "rgba(255,255,255,0.85)" },

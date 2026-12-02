@@ -767,6 +767,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"strength_prefs": {
+                  Row: {
+                    "prefs": NonNullable<Json>,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "prefs": NonNullable<Json>,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "prefs"?: NonNullable<Json>,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "strength_prefs_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"strength_sets": {
                   Row: {
                     "after_finish": boolean,"client_at": string | null,"client_set_id": string,"deleted_at": string | null,"duration_s": number | null,"effective_at": string,"exercise": string,"id": string,"offline": boolean,"reps": number | null,"server_at": string,"session_id": string,"weight_kg": number | null

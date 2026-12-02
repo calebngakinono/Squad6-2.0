@@ -15,7 +15,7 @@ import { addComment, deleteComment, loadComments, loadPost, reportComment, socia
 import { confirm, PostCard } from "@/features/social/post-card";
 import { patchFeeds } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { layout, minTouch, radius, space } from "@/theme/tokens";
 
 // One post with its comments, and a comment box in thumb reach at the bottom.
 export default function PostScreen() {
@@ -100,7 +100,12 @@ export default function PostScreen() {
       <Stack.Screen options={{ headerShown: true, title: "Post" }} />
       {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
       {post === undefined && !error && <Loading label="Loading post" />}
-      {post && <PostCard post={post} full onDeleted={() => router.back()} />}
+      {/* The post runs edge to edge, as in the feed. */}
+      {post && (
+        <View style={{ marginHorizontal: -layout.gutter, marginTop: -layout.gutter }}>
+          <PostCard post={post} full onDeleted={() => router.back()} />
+        </View>
+      )}
       {comments && comments.length === 0 && (
         <T tone="textMuted" align="center">
           No comments yet. Say something encouraging.

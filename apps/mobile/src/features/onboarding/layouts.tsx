@@ -69,7 +69,7 @@ export function SquadSeats() {
   const orbit = 92;
   return (
     <View
-      style={[styles.seats, { backgroundColor: t.color.board }, elevationStyle(t.elevation.glow, t.color)]}
+      style={[styles.seats, { backgroundColor: t.color.board }, elevationStyle(t.elevation.raised, t.color)]}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
     >

@@ -9,7 +9,6 @@ import { HERO_PHOTOS } from "@/theme/photos";
 import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
-import { ListRow } from "@/components/list-row";
 import { ShowMoreRow } from "@/components/show-more-row";
 import { needsToggle, previewRows } from "@/lib/preview";
 import { PressScale } from "@/components/press-scale";
@@ -21,6 +20,7 @@ import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
+import { FeedRow } from "@/features/history/feed-row";
 import { loadWeekGoals } from "@/features/goals/api";
 import { goalLabel } from "@/features/goals/view";
 import { ringShare } from "@/features/goals/week-strip";
@@ -248,37 +248,6 @@ function MemberCard({ row: m, order, avatarPath }: { row: WeekGoalRow; order: nu
         {reached ? "Goal reached" : m.weekly_goal === null ? label : `${m.days_this_week}/${m.weekly_goal} days`}
       </T>
     </View>
-  );
-}
-
-/**
- * A workout in the squad's feed as one row: who, what, when and how long, with the outcome on the right
- * (points in the accent when earned). Two weeks of a full squad stays a short scroll.
- */
-function FeedRow(p: {
-  name: string;
-  nameForInitials: string | null;
-  mine: boolean;
-  activity: string;
-  when: string;
-  minutes: number;
-  outcome: string;
-  earned: boolean;
-  avatarPath: string | null;
-  inset?: boolean;
-  divider?: boolean;
-}) {
-  return (
-    <ListRow
-      inset={p.inset}
-      divider={p.divider}
-      title={`${p.name}${SEP}${p.activity}`}
-      subtitle={`${p.when}${SEP}${p.minutes} min`}
-      value={p.outcome}
-      figure={p.earned}
-      accessibilityLabel={`${p.name}, ${p.activity}, ${p.when}, ${p.minutes} minutes, ${p.outcome}`}
-      leading={<Avatar name={p.nameForInitials} path={p.avatarPath} size={36} tone={p.mine ? "accent" : "raised"} reportable={!p.mine} />}
-    />
   );
 }
 
