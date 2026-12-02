@@ -1,9 +1,10 @@
 import { router } from "expo-router";
-import { Linking } from "react-native";
+import { Alert, Linking } from "react-native";
 import { chooseAction } from "@/lib/action-sheet";
-import { updatePlan } from "@/features/workout/store";
-import { updateDraft } from "./draft";
+import { startWorkout, updatePlan } from "@/features/workout/store";
+import { setDraft, updateDraft, type Draft } from "./draft";
 import { moveItem, removeItem, type Plan, type PlanItem } from "./plan";
+import { markPlanStarted } from "./store";
 import { videoFor } from "./videos";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
@@ -12,6 +13,33 @@ export type Target = "draft" | "live";
 export function applyTo(target: Target, fn: (plan: Plan) => Plan) {
   if (target === "draft") updateDraft(fn);
   else updatePlan(fn);
+}
+
+/**
+ * Starts a strength workout (the timer starts now) and opens it. A session from the weekly plan is
+ * remembered, so the next one comes up after it. False if another workout is still open.
+ */
+export function startStrength(plan: Plan | null, planDay?: number): boolean {
+  if (!startWorkout("strength", plan)) {
+    Alert.alert("You already have a workout open", "Finish or discard it first.");
+    return false;
+  }
+  if (planDay !== undefined) markPlanStarted(planDay);
+  router.dismissAll();
+  router.push("/workout");
+  return true;
+}
+
+/** Opens a plan to look over and change before starting. */
+export function previewPlan(draft: Draft) {
+  setDraft(draft);
+  router.push("/strength-plan");
+}
+
+/** An empty plan with the exercise picker open on it: the person picks every exercise. */
+export function pickOwnExercises() {
+  previewPlan({ plan: { title: "My workout", focus: null, items: [] }, routineId: null });
+  router.push({ pathname: "/exercise-picker", params: { target: "draft" } });
 }
 
 /** A video search for the exercise (works for every exercise, including ones people create). */

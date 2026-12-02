@@ -6,14 +6,24 @@ import { usesMiles } from "@/features/workout/tracking/track";
 import { summarize, type LoggedRow, type PastWorkout } from "./history";
 import { exerciseByName, type Access, type Measure } from "./library";
 import type { Plan } from "./plan";
+import { isAccess, parseProgress, parseSetup, type PlanProgress, type Setup } from "./setup";
 import { levelFromHistory, type History, type Level } from "./templates";
 import type { WeightUnit } from "./units";
 
 // Everything the strength screens remember for one account: lifting history (read from the server,
-// with the last copy kept on the phone for offline use), equipment and level, the weight unit, and
-// saved routines (kept on this phone).
+// with the last copy kept on the phone for offline use), equipment and level, the weight unit, saved
+// routines, and the strength setup (plan or usual focus, and where they are in the plan). Everything
+// but the history is kept on this phone only.
 
-export type Prefs = { access: Access; level: Level | null; unit: WeightUnit | null };
+export type Prefs = {
+  access: Access;
+  level: Level | null;
+  unit: WeightUnit | null;
+  /** The setup questions' answers; null until they have been answered once. */
+  setup: Setup | null;
+  /** The plan session last started (see nextSessionIndex). */
+  progress: PlanProgress | null;
+};
 export type Routine = { id: string; name: string; plan: Plan; savedAt: number };
 /** An exercise the person created (not in the library), remembered for next time. */
 export type CustomExercise = { name: string; measure: Measure };
@@ -29,7 +39,19 @@ type State = {
   custom: CustomExercise[];
 };
 
-const DEFAULT_PREFS: Prefs = { access: "gym", level: null, unit: null };
+const DEFAULT_PREFS: Prefs = { access: "gym", level: null, unit: null, setup: null, progress: null };
+
+// Read defensively: the saved copy may come from an older version of the app.
+function readPrefs(key: string): Prefs {
+  const raw = read<Partial<Record<keyof Prefs, unknown>>>(key, {});
+  return {
+    access: isAccess(raw.access) ? raw.access : DEFAULT_PREFS.access,
+    level: raw.level === "new" || raw.level === "experienced" ? raw.level : null,
+    unit: raw.unit === "kg" || raw.unit === "lb" ? raw.unit : null,
+    setup: parseSetup(raw.setup),
+    progress: parseProgress(raw.progress),
+  };
+}
 let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, routines: [], custom: [] };
 const listeners = new Set<() => void>();
 const emit = (next: Partial<State>) => {
@@ -58,7 +80,7 @@ function load(userId: string) {
   const k = keys(userId);
   const rows = read<LoggedRow[]>(k.rows, []);
   // Called while rendering, so it sets the state without notifying (the caller reads it right after).
-  state = { userId, rows, ...summarize(rows), loaded: false, prefs: { ...DEFAULT_PREFS, ...read<Partial<Prefs>>(k.prefs, {}) }, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []) };
+  state = { userId, rows, ...summarize(rows), loaded: false, prefs: readPrefs(k.prefs), routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []) };
 }
 
 const HISTORY_ROWS = 600; // roughly the last 15–20 strength workouts
@@ -119,6 +141,16 @@ export function savePrefs(patch: Partial<Prefs>) {
   const prefs = { ...state.prefs, ...patch };
   Storage.setItemSync(keys(state.userId).prefs, JSON.stringify(prefs));
   emit({ prefs });
+}
+
+/** Saves the setup questions' answers. A new setup starts its plan from the first session. */
+export function saveSetup(setup: Setup, access: Access, level: Level) {
+  savePrefs({ setup, access, level, progress: null });
+}
+
+/** Remembers that a plan session was started, so the next one comes up once it is logged. */
+export function markPlanStarted(index: number) {
+  savePrefs({ progress: { index, at: Date.now() } });
 }
 
 function writeRoutines(routines: Routine[]) {

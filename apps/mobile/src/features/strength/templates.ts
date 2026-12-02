@@ -9,6 +9,12 @@ import { fromKg, toKg, weightStep, type WeightUnit } from "./units";
 // little less volume. Weights come only from what the person lifted before (never invented).
 
 export type Level = "new" | "experienced";
+/**
+ * What the person is training for. It changes the numbers, not the exercises: strength means fewer,
+ * heavier reps on the big lifts with longer rest; endurance means more reps and shorter rest; muscle and
+ * general fitness use the standard ranges.
+ */
+export type Goal = "muscle" | "strength" | "general" | "endurance";
 export type Role = "main" | "secondary" | "accessory";
 type Slot = { patterns: readonly Pattern[]; role: Role };
 
@@ -108,8 +114,17 @@ export const focusById = (id: string | null | undefined) => FOCUSES.find((f) => 
 export type Prescription = { sets: number; target: readonly [number, number]; restS: number };
 
 /** Sets, rep (or seconds) range and rest for an exercise in a role. */
-export function prescribe(e: Pick<Exercise, "measure" | "loaded" | "hard">, role: Role, level: Level): Prescription {
+export function prescribe(e: Pick<Exercise, "measure" | "loaded" | "hard">, role: Role, level: Level, goal: Goal = "muscle"): Prescription {
   const n = level === "new";
+  if (goal === "strength" && e.loaded && e.measure === "reps") {
+    if (role === "main") return n ? { sets: 3, target: [5, 8], restS: 150 } : { sets: 5, target: [3, 5], restS: 180 };
+    if (role === "secondary") return n ? { sets: 3, target: [8, 10], restS: 120 } : { sets: 4, target: [5, 8], restS: 150 };
+  }
+  if (goal === "endurance" && !e.hard) {
+    if (e.measure === "time") return { sets: 3, target: n ? [30, 40] : [45, 60], restS: 30 };
+    if (role === "accessory") return { sets: n ? 2 : 3, target: n ? [12, 15] : [15, 20], restS: 45 };
+    return { sets: 3, target: [12, 15], restS: 60 };
+  }
   if (e.measure === "time") return { sets: 3, target: n ? [20, 30] : [30, 45], restS: 45 };
   if (e.hard) return { sets: 3, target: n ? [3, 6] : [5, 10], restS: 120 };
   if (!e.loaded) {
@@ -130,7 +145,7 @@ export function prescribe(e: Pick<Exercise, "measure" | "loaded" | "hard">, role
 export type History = ReadonlyMap<string, LastTime>;
 export const historyKey = (name: string) => name.trim().toLowerCase();
 
-export type BuildContext = { level: Level; unit: WeightUnit; history: History; newId: NewId };
+export type BuildContext = { level: Level; unit: WeightUnit; history: History; newId: NewId; goal?: Goal };
 
 /**
  * A plan entry for a library exercise. Numbers start from last time when there is a last time: the same
@@ -138,7 +153,7 @@ export type BuildContext = { level: Level; unit: WeightUnit; history: History; n
  * (double progression). Without history the weight is left empty for the person to fill in.
  */
 export function buildItem(e: Exercise, role: Role, ctx: BuildContext): PlanItem {
-  const p = prescribe(e, role, ctx.level);
+  const p = prescribe(e, role, ctx.level, ctx.goal);
   const last = ctx.history.get(historyKey(e.name)) ?? null;
   const [lo, hi] = p.target;
   const clamp = (v: number | null | undefined) => (v == null ? lo : Math.min(hi, Math.max(lo, v)));
