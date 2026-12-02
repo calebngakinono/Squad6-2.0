@@ -1,7 +1,7 @@
 import { SEP } from "@squad-six/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
-import { Alert, RefreshControl, Share, StyleSheet, View } from "react-native";
+import { Alert, RefreshControl, ScrollView, Share, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { Enter } from "@/components/enter";
@@ -25,7 +25,7 @@ import { formatPoints, seasonYears } from "@/features/standings/view";
 import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/workout/machine";
 import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
-import { FeedRow } from "@/features/history/feed-row";
+import { ActivityCard } from "@/features/history/activity-card";
 import { loadSquadStandings } from "@/features/standings/api";
 import { SectionHeader } from "@/components/section-header";
 import { ButtonRow } from "@/components/button-row";
@@ -290,22 +290,22 @@ export default function HomeScreen() {
             {teammates.length === 0 ? (
               <T tone="textMuted">No teammate workouts this week yet.</T>
             ) : (
-              <ListGroup>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.bleed} contentContainerStyle={styles.carousel}>
                 {teammates.map((r) => (
-                  <FeedRow
+                  <ActivityCard
                     key={r.session_id}
+                    width={LATELY_CARD}
                     name={r.display_name ?? "Athlete"}
                     nameForInitials={r.display_name}
-                    mine={false}
-                    activity={activityLabel(r.activity)}
-                    when={dayLabel(r.local_date, new Date())}
-                    minutes={r.active_minutes}
-                    outcome={outcomeLabel(r.status, r.points)}
-                    earned={r.status === "accepted"}
                     avatarPath={avatars[r.user_id] ?? null}
+                    when={dayLabel(r.local_date, new Date())}
+                    activity={activityLabel(r.activity)}
+                    minutes={r.active_minutes}
+                    outcome={r.status === "accepted" ? `+${r.points}` : outcomeLabel(r.status, r.points)}
+                    earned={r.status === "accepted"}
                   />
                 ))}
-              </ListGroup>
+              </ScrollView>
             )}
           </View>
         </Enter>
@@ -315,7 +315,9 @@ export default function HomeScreen() {
 }
 
 /** How many teammate workouts "Squad lately" shows; the full list is on the Squad tab. */
-const LATELY_ROWS = 4;
+const LATELY_ROWS = 6;
+/** Width of one card in the "Squad lately" row: the next card peeks in, so it reads as scrollable. */
+const LATELY_CARD = 212;
 
 const squadActions = {
   decide: squadApi.decide,
@@ -357,6 +359,9 @@ const styles = StyleSheet.create({
   avatar: { marginTop: space.xs },
   cardText: { gap: space.xs },
   section: { gap: layout.headingGap },
+  // The row runs edge to edge while its first card lines up with the screen's content.
+  bleed: { marginHorizontal: -layout.gutter },
+  carousel: { gap: space.sm + space.xs, paddingHorizontal: layout.gutter },
   actions: { gap: space.xs },
   onPhoto: { color: "#FFFFFF" },
   onPhotoMuted: { color: "rgba(255,255,255,0.85)" },
