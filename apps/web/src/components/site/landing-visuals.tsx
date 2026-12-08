@@ -189,7 +189,7 @@ const categories = [
   { icon: Activity, label: "Motion", note: "Steps and cadence" },
   { icon: HeartPulse, label: "Heart rate", note: "Watch or strap" },
   { icon: Smartphone, label: "Platform record", note: "Apple Health" },
-  { icon: Dumbbell, label: "Live set log", note: "Strength sets" },
+  { icon: Dumbbell, label: "Live set log", note: "Gym sets" },
 ] as const;
 
 export function EvidenceVisual() {

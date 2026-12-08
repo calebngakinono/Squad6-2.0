@@ -1,5 +1,5 @@
 import { router, Stack } from "expo-router";
-import { Alert, Linking, StyleSheet, View } from "react-native";
+import { Alert, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Badge, type BadgeTone } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
@@ -15,13 +15,19 @@ import { FinishTrail } from "@/features/goals/finish-trail";
 import { activityInfo, formatDuration, stateOf } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
 import { OutcomeCard } from "@/features/workout/outcome-card";
+import { GymDock } from "@/features/strength/gym-dock";
 import { StrengthSession } from "@/features/strength/strength-session";
+import { useStrength } from "@/features/strength/store";
+import { useSession } from "@/lib/session";
 import { GuideLive } from "@/features/guide/guide-live";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
 import { formatDistance, formatPace, formatSpeed, usesMiles } from "@/features/workout/tracking/track";
+import { PLACES, paceStatus, usesGps } from "@/features/workout/session-setup";
+import { formatPaceGoal } from "@/features/guide/format";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useNow, useWorkout } from "@/features/workout/use-workout";
-import { space } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { minTouch, radius, space, state as pressState } from "@/theme/tokens";
 
 const STATE_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
   active: { label: "Recording", tone: "success" },
@@ -39,6 +45,9 @@ export default function WorkoutScreen() {
   // What happened to the workout once it is on the server (read again while it is being scored).
   const finishedOnServer = state === "finished" && pending === 0 && server && server.state !== "active" && server.state !== "paused";
   const result = useOutcome(finishedOnServer ? server : null, score);
+  const { session } = useSession();
+  const { unit } = useStrength(session!.user.id);
+  const t = useTheme();
 
   if (!workout || !state) {
     return (
@@ -54,6 +63,10 @@ export default function WorkoutScreen() {
   }
 
   const info = activityInfo(workout.activity);
+  // Indoors (treadmill, trainer) the phone records no GPS, so nothing here waits for a signal.
+  const gpsOn = usesGps(workout.activity, workout.indoor);
+  const place = PLACES[workout.activity];
+  const title = workout.indoor && place ? `${place.indoor} ${info.label.toLowerCase()}` : info.label;
   const open = state === "active" || state === "paused";
   const synced = pending === 0 && !tracking.pending;
   // After finishing, show the server's official active time once it has it.
@@ -91,7 +104,7 @@ export default function WorkoutScreen() {
     steps != null && { label: "Steps", text: steps.toLocaleString(), source: "Phone step counter" },
   ].filter((x) => x !== false);
 
-  const gpsNote = !info.gps || !open
+  const gpsNote = !gpsOn || !open
     ? null
     : tracking.gps === "denied"
       ? "Location is turned off for Squad Six, so this workout is recording time only."
@@ -121,7 +134,18 @@ export default function WorkoutScreen() {
     </Card>
   );
 
-  const footer = open ? (
+  const confirmFinish = () =>
+    Alert.alert("Finish this workout?", `Active time ${formatDuration(seconds)}.`, [
+      { text: "Keep going", style: "cancel" },
+      { text: "Finish", onPress: () => transitionWorkout("finish") },
+    ]);
+  // The gym keeps the thumb on the sets: the next set and Log set sit at the bottom, Pause beside the
+  // timer at the top and Finish in the top corner, where it is out of the way until it is wanted.
+  const gym = info.sets && open;
+
+  const footer = gym ? (
+    <GymDock workout={workout} running={state === "active"} unit={unit} onFinish={confirmFinish} />
+  ) : open ? (
     <ButtonRow>
       {state === "active" ? (
         <Button label="Pause" variant="secondary" onPress={() => transitionWorkout("pause")} />
@@ -131,12 +155,7 @@ export default function WorkoutScreen() {
       <Button
         label="Finish"
         variant={state === "active" ? "primary" : "secondary"}
-        onPress={() =>
-          Alert.alert("Finish this workout?", `Active time ${formatDuration(seconds)}.`, [
-            { text: "Keep going", style: "cancel" },
-            { text: "Finish", onPress: () => transitionWorkout("finish") },
-          ])
-        }
+        onPress={confirmFinish}
       />
     </ButtonRow>
   ) : (
@@ -154,12 +173,49 @@ export default function WorkoutScreen() {
 
   return (
     <Screen header footer={footer}>
-      <Stack.Screen options={{ headerShown: true, title: info.label, headerBackVisible: !open, gestureEnabled: !open }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title,
+          headerBackVisible: !open,
+          gestureEnabled: !open,
+          headerRight: gym
+            ? () => (
+                <Pressable accessibilityRole="button" onPress={confirmFinish} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: pressState.pressedOpacity }]}>
+                  <T variant="label" tone="accent">
+                    Finish
+                  </T>
+                </Pressable>
+              )
+            : undefined,
+        }}
+      />
 
       {/* Finished and safely on the server: the "you did it" moment, before the numbers. */}
       {finished && synced && <CelebrationRing size={96} />}
 
-      {open ? (
+      {gym ? (
+        <View style={styles.gymBar}>
+          <View style={styles.gymTime}>
+            <T variant="display" numeric numberOfLines={1} accessibilityRole="timer" accessibilityLabel={`Active time ${Math.floor(seconds / 60)} minutes ${seconds % 60} seconds`}>
+              {formatDuration(seconds)}
+            </T>
+            <T variant="caption" tone={synced ? "textMuted" : "warning"} accessibilityLiveRegion="polite">
+              {state === "paused" ? "Paused" : syncLabel}
+            </T>
+          </View>
+          {state === "active" && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Pause workout"
+              onPress={() => transitionWorkout("pause")}
+              style={({ pressed }) => [styles.pause, { backgroundColor: t.color.surfaceRaised }, pressed && { opacity: pressState.pressedOpacity }]}
+            >
+              <T variant="label">Pause</T>
+            </Pressable>
+          )}
+        </View>
+      ) : open ? (
         <View style={styles.timer}>
           <Badge label={badge.label} tone={badge.tone} />
           <T
@@ -205,7 +261,7 @@ export default function WorkoutScreen() {
       )}
 
       {/* A guided plan leads while recording: the step you're on is the thing to glance at. */}
-      {open && workout.guide && <GuideLive workout={workout} open seconds={seconds} distM={info.gps ? tracking.distanceM : null} miles={miles} />}
+      {open && workout.guide && <GuideLive workout={workout} open seconds={seconds} distM={gpsOn ? tracking.distanceM : null} miles={miles} />}
 
       {finished && synced && result.outcome && (
         <OutcomeCard
@@ -216,6 +272,7 @@ export default function WorkoutScreen() {
           retry={() => void result.retry()}
           retrying={result.retrying}
           retryFailed={result.retryFailed}
+          knownPlace={PLACES[workout.activity] ? (workout.indoor ? "indoors" : "outdoors") : null}
         />
       )}
       {/* Then where the week stands. Mounted while recording too, to read the day count from before. */}
@@ -236,7 +293,7 @@ export default function WorkoutScreen() {
                   activity: workout.activity,
                   minutes: String(Math.round(seconds / 60)),
                   points: result.outcome?.kind === "counted" ? String(result.outcome.points) : "0",
-                  gps: info.gps ? "1" : "0",
+                  gps: gpsOn ? "1" : "0",
                 },
               })
             }
@@ -252,6 +309,7 @@ export default function WorkoutScreen() {
       )}
 
       {measurements}
+      {open && workout.paceGoalS ? <PaceGoal goal={workout.paceGoalS} distanceM={distance ?? null} seconds={seconds} miles={miles} /> : null}
 
       {!open && workout.guide && <GuideLive workout={workout} open={false} seconds={seconds} distM={null} miles={miles} />}
 
@@ -308,7 +366,39 @@ export default function WorkoutScreen() {
   );
 }
 
+/** The pace goal against the average so far: "Goal 5:30 /km · 12 s ahead". Phone GPS, live. */
+function PaceGoal({ goal, distanceM, seconds, miles }: { goal: number; distanceM: number | null; seconds: number; miles: boolean }) {
+  const status = paceStatus(goal, distanceM, seconds);
+  // Seconds per km shown in the person's unit.
+  const shown = status ? Math.abs(Math.round(status.aheadS * (miles ? 1.609344 : 1))) : 0;
+  const text = !status
+    ? "Shows once you've covered a little ground"
+    : shown < 3
+      ? "On pace"
+      : status.aheadS > 0
+        ? `${shown} s ahead`
+        : `${shown} s behind`;
+  return (
+    <Card variant="sunken">
+      <View style={styles.paceRow} accessible accessibilityLabel={`Pace goal ${formatPaceGoal(goal, miles)}. ${text}`}>
+        <T variant="label">{`Goal ${formatPaceGoal(goal, miles)}`}</T>
+        <T variant="label" tone={status && status.aheadS >= -2 ? "accent" : "textMuted"} numeric>
+          {text}
+        </T>
+      </View>
+      <T variant="caption" tone="textMuted">
+        Average pace from Phone GPS, live
+      </T>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
+  paceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: space.sm, flexWrap: "wrap" },
   timer: { alignItems: "center", gap: space.xs, paddingVertical: space.md },
+  gymBar: { flexDirection: "row", alignItems: "center", gap: space.md },
+  gymTime: { flex: 1, gap: space.xxs },
+  pause: { minHeight: minTouch, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  headerButton: { minHeight: minTouch, minWidth: minTouch, alignItems: "center", justifyContent: "center" },
   done: { alignItems: "center", gap: space.xs },
 });

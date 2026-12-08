@@ -58,7 +58,14 @@ export function formatParam(p: Param, value: number, miles: boolean): string {
       return formatMeters(value, miles);
     case "count":
       return `${value}`;
+    case "pace":
+      return formatPaceGoal(value, miles);
   }
+}
+
+/** "5:30 /km" or "8:51 /mi", from seconds per kilometre. */
+export function formatPaceGoal(secPerKm: number, miles: boolean): string {
+  return `${formatClock(miles ? secPerKm * (METRES_PER_MILE / 1000) : secPerKm)} /${miles ? "mi" : "km"}`;
 }
 
 /** One stepper press. Long distances step by half a mile for people who use miles. */
@@ -66,6 +73,11 @@ export function stepParam(p: Param, value: number, dir: 1 | -1, miles: boolean):
   if (p.kind === "distance" && miles) {
     const mi = Math.round((value / METRES_PER_MILE) * 2) / 2 + dir * 0.5;
     return Math.min(p.max, Math.max(p.min, Math.round(mi * METRES_PER_MILE)));
+  }
+  if (p.kind === "pace" && miles) {
+    // Whole steps of the shown unit, so "8:50 /mi" goes to "8:55 /mi", not to an odd number of seconds.
+    const perMi = Math.round((value * (METRES_PER_MILE / 1000)) / p.step) * p.step + dir * p.step;
+    return Math.min(p.max, Math.max(p.min, perMi / (METRES_PER_MILE / 1000)));
   }
   return Math.min(p.max, Math.max(p.min, Math.round((value + dir * p.step) * 100) / 100));
 }

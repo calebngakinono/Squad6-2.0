@@ -1,11 +1,11 @@
 import { router } from "expo-router";
 import { Alert, Linking } from "react-native";
 import { chooseAction } from "@/lib/action-sheet";
-import { startWorkout, updatePlan } from "@/features/workout/store";
+import { enableCues } from "@/features/guide/cues";
+import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
 import { setDraft, updateDraft, type Draft } from "./draft";
-import { moveItem, removeItem, type Plan, type PlanItem } from "./plan";
+import { removeItem, type Plan, type PlanItem } from "./plan";
 import { markPlanStarted } from "./store";
-import { videoFor } from "./videos";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
 export type Target = "draft" | "live";
@@ -25,6 +25,8 @@ export function startStrength(plan: Plan | null, planDay?: number): boolean {
     return false;
   }
   if (planDay !== undefined) markPlanStarted(planDay);
+  // Asked once, when a gym workout starts: lets "Rest's up" reach a locked phone.
+  void enableCues().then((ok) => ok && refreshRestCue());
   router.dismissAll();
   router.push("/workout");
   return true;
@@ -47,10 +49,14 @@ export function openHowTo(name: string) {
   void Linking.openURL(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} exercise how to`)}`);
 }
 
-/** The in-app clip when there is one (wger.de), otherwise a video search. */
+/** The exercise screen (demo, how to, your numbers, alternatives), over whatever is open. */
 export function showHowTo(item: Pick<PlanItem, "exerciseId" | "name">) {
-  if (videoFor(item.exerciseId)) router.push({ pathname: "/exercise-video", params: { id: item.exerciseId! } });
-  else openHowTo(item.name);
+  router.push({ pathname: "/exercise", params: item.exerciseId ? { id: item.exerciseId } : { name: item.name } });
+}
+
+/** The drag-to-reorder sheet for the plan or the open workout. */
+export function openReorder(target: Target) {
+  router.push({ pathname: "/reorder", params: { target } });
 }
 
 export function openPicker(target: Target, swapItemId?: string) {
@@ -59,17 +65,15 @@ export function openPicker(target: Target, swapItemId?: string) {
 
 /** The exercise's menu: how to, swap, move, remove. */
 export async function itemMenu(target: Target, plan: Plan, item: PlanItem) {
-  const index = plan.items.findIndex((i) => i.id === item.id);
   const done = item.sets.some((s) => s.doneId);
   const choice = await chooseAction(item.name, [
-    { label: videoFor(item.exerciseId) ? "Watch how to do it" : "Find a how-to video", value: "howto" as const },
+    { label: "How to do it", value: "howto" as const },
     { label: done ? "Swap for the remaining sets" : "Swap exercise", value: "swap" as const },
-    ...(index > 0 ? [{ label: "Move up", value: "up" as const }] : []),
-    ...(index < plan.items.length - 1 ? [{ label: "Move down", value: "down" as const }] : []),
+    ...(plan.items.length > 1 ? [{ label: "Reorder exercises", value: "reorder" as const }] : []),
     { label: done ? "Remove the sets not done" : "Remove exercise", value: "remove" as const, destructive: true },
   ]);
   if (choice === "howto") showHowTo(item);
   else if (choice === "swap") openPicker(target, item.id);
-  else if (choice === "up" || choice === "down") applyTo(target, (p) => moveItem(p, item.id, choice === "up" ? -1 : 1));
+  else if (choice === "reorder") openReorder(target);
   else if (choice === "remove") applyTo(target, (p) => removeItem(p, item.id));
 }

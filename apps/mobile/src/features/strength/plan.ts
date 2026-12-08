@@ -190,3 +190,20 @@ export function estimateMinutes(plan: Plan): number {
 }
 
 export const setCount = (plan: Plan) => plan.items.reduce((n, i) => n + i.sets.length, 0);
+
+/** Puts the exercises in this order (ids from the plan). Unknown ids are ignored; missing ones keep their place at the end. */
+export function reorderItems(plan: Plan, ids: readonly string[]): Plan {
+  const byId = new Map(plan.items.map((i) => [i.id, i]));
+  const ordered = ids.map((id) => byId.get(id)).filter((i): i is PlanItem => !!i);
+  const seen = new Set(ordered.map((i) => i.id));
+  return { ...plan, items: [...ordered, ...plan.items.filter((i) => !seen.has(i.id))] };
+}
+
+/** Moves one id to a new index in a list (for dragging). */
+export function moveTo<T>(list: readonly T[], from: number, to: number): T[] {
+  const out = [...list];
+  if (from < 0 || from >= out.length) return out;
+  const [x] = out.splice(from, 1);
+  out.splice(Math.max(0, Math.min(out.length, to)), 0, x);
+  return out;
+}

@@ -2,17 +2,30 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
 import type { Activity } from "@/features/workout/machine";
+import type { GoalKind } from "@/features/workout/session-setup";
 import type { GuidePlan } from "./model";
+import type { YogaFocus, YogaLevel } from "./yoga";
 
 // What the planner remembers for one account, on this phone: the last plan started per activity, saved
 // plans, and the settings last used for each template (so "Intervals" opens the way you like it).
 // Also the plan being looked at before starting (the draft), which is in memory only.
 
 export type SavedPlan = { id: string; name: string; plan: GuidePlan; savedAt: number };
-type Memory = { last: Partial<Record<Activity, GuidePlan>>; saved: SavedPlan[]; settings: Record<string, { values: Record<string, number>; moves: string[] | null }> };
-type State = { userId: string | null; memory: Memory; draft: { plan: GuidePlan; savedId: string | null } | null };
+/** The quick-start choices last used for an activity: where, which goal, and each goal's number. */
+export type YogaChoice = { focus: YogaFocus; minutes: number; level: YogaLevel };
+export type QuickChoice = { indoor: boolean; goal: GoalKind; values: Partial<Record<GoalKind, number>> };
+type Memory = {
+  last: Partial<Record<Activity, GuidePlan>>;
+  saved: SavedPlan[];
+  settings: Record<string, { values: Record<string, number>; moves: string[] | null }>;
+  quick: Partial<Record<Activity, QuickChoice>>;
+  /** Build-a-flow choices last used for yoga. */
+  yoga?: YogaChoice;
+};
+/** `indoor`: started from the quick-start screen with Indoor chosen (no GPS). */
+type State = { userId: string | null; memory: Memory; draft: { plan: GuidePlan; savedId: string | null; indoor?: boolean } | null };
 
-const EMPTY: Memory = { last: {}, saved: [], settings: {} };
+const EMPTY: Memory = { last: {}, saved: [], settings: {}, quick: {} };
 let state: State = { userId: null, memory: EMPTY, draft: null };
 const listeners = new Set<() => void>();
 const emit = (next: Partial<State>) => {
@@ -66,6 +79,16 @@ export function rememberStarted(plan: GuidePlan) {
   const m = state.memory;
   const settings = plan.templateId && plan.values ? { ...m.settings, [plan.templateId]: { values: plan.values, moves: plan.moves } } : m.settings;
   save({ ...m, last: { ...m.last, [plan.activity]: plan }, settings });
+}
+
+/** Remembers the quick-start choices, so the screen opens the way it was left. */
+export function rememberQuick(activity: Activity, choice: QuickChoice) {
+  const m = state.memory;
+  save({ ...m, quick: { ...m.quick, [activity]: choice } });
+}
+
+export function rememberYoga(choice: YogaChoice) {
+  save({ ...state.memory, yoga: choice });
 }
 
 const MAX_SAVED = 40;

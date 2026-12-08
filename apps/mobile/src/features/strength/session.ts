@@ -3,7 +3,7 @@ import { reconcile, type LoggedSet, type Plan, type PlanItem } from "./plan";
 
 // The plan of the workout on screen: what was planned, brought in line with the sets actually logged.
 
-export const EMPTY_PLAN: Plan = { title: "Strength", focus: null, items: [] };
+export const EMPTY_PLAN: Plan = { title: "Gym workout", focus: null, items: [] };
 
 /** How to show a logged set's exercise when the plan doesn't have it (library details when it's a known one). */
 export function describeLogged(s: Pick<LoggedSet, "exercise" | "durationS" | "weightKg">): Omit<PlanItem, "id" | "sets" | "last" | "progressed"> {

@@ -241,28 +241,69 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   once there are three to show; the list carries on below.
 - **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
   a level is reached); Join is the primary button.
-- **Strength** (2026-12-02): the first time, the Strength tile opens a short setup in the onboarding's style
-  (`OnboardingHeader` back + progress, `StepHeading`, one `Choice` per answer, one-tap answers move on,
-  Continue pinned): What can you train with? · How much have you lifted? · Want a weekly plan? Yes → What's
-  your goal? (Build muscle / Get stronger / Stay fit / Tone and endurance, each with a one-line detail) · How
-  many days a week? (`NumberKeys`, 2–6) · Your plan (numbered sessions, Save plan). No → What do you want to
-  hit today? (focuses grouped Push, pull, legs · Upper, lower, full body · One muscle group, with "Pick my own
-  exercises" in the footer), which opens that suggested workout. The answers are remembered (on the phone and the account),
-  so afterwards the tile opens the ready screen (no timer yet): a raised card with today's session ("Day 2 of
-  3 · Build muscle" or "Your usual", its name in `title`, "5 exercises · 16 sets · about 45 min", each
-  exercise with "3 × 8–12 reps", See or change), Your plan (each day, "Next" highlighted), then Or: Repeat
-  last workout, saved routines, Train something else (asks just the focus question), Pick exercises, Just
-  start. Start {session} is pinned at the bottom; a ghost Change setup at the end reruns the questions. The
-  goal changes the numbers only (strength: heavy big lifts, 3–5 reps; endurance: 12–20 reps, short rest),
-  never the exercises, which all come from the library. A focus or See or change opens the suggested plan:
-  one `ExerciseCard` per exercise (name, "3 × 8–12 reps", last time, a small set table: set · weight · reps),
-  an ⋯ menu (How to do it, Swap, Move, Remove), Add exercise, Save as routine, and Start workout pinned at the
-  bottom. During the workout the same cards gain a round tick per set (ticked rows tint `accentSoft`), with a
-  sunken rest card above them (rest time, teal once the suggested rest is up, and the next set). The exercise
-  picker is a modal: search, muscle pills, Create your own (remembered), Good swaps, Your exercises, library.
-- **Exercise videos:** a teal play button on an exercise card opens a modal with a looping, silent wger.de clip
-  (mixes with the person's music), the stream size, the exercise tip, and the credit line (author, wger.de,
-  CC BY-SA 4.0) with Video source and License links. Exercises without a clip use a video search instead.
+- **Gym** (2026-12-02; renamed from Strength and refined 2026-12-07; the activity value stays `strength`): the
+  first time, the Gym tile opens a short setup in the onboarding's style (`OnboardingHeader` back + progress,
+  `StepHeading`, one `Choice` per answer, Continue pinned): What can you train with? · How much have you lifted? ·
+  Want a weekly plan? Yes → What's your goal? (Build muscle / Get stronger / Stay fit / Tone and endurance, each
+  with a one-line detail) · How many days a week? (`NumberKeys`, 2–6) · Your plan (numbered sessions, Save plan).
+  No → What do you want to hit today? (focuses grouped, "Pick my own exercises" in the footer). **Pacing:** the
+  three short either/or questions move on by themselves 420 ms after the check lands (`AUTO_ADVANCE`,
+  `ADVANCE_DELAY_MS`); the goal, days and focus wait for Continue. The progress total counts the longer route until
+  the plan question is answered, so it never runs backwards. The leaving question fades out towards where it came
+  from (150 ms, ease-out) while the next lands on a soft spring 90 ms later. Going back keeps every answer.
+  Finishing lands on the ready screen (blocks rise in with `Enter`), never a screen further in. The ready screen
+  (no timer yet): a raised card with today's session ("Day 2 of 3 · Build muscle", "Your usual" or "Today's pick",
+  its name in `title`, totals, each exercise with "3 × 8–12 reps", See or change, and "Back to day 2 of your plan"
+  after Train something else), Your plan, then Or: Repeat last workout, saved routines, Train something else
+  (asks just the focus, shown on this screen), Pick exercises, Just start. Start {session} is pinned; a ghost
+  Change setup reruns the questions. The plan screen: one `ExerciseCard` per exercise (name, target, last time, a
+  set table), a how-to button (play icon with a clip, info icon without), ⋯ (How to do it, Swap, Move, Remove),
+  Add exercise, Save as routine, Start workout pinned.
+  **While recording** the gym screen is built for the thumb: a compact bar at the top (time in `display`, the
+  save state, a Pause pill), Finish as text in the header's right corner, and a dock in the footer
+  (`GymDock`): the rest countdown after each set (`metric` time, −15 / +15 / Skip pills, a progress bar; a
+  success haptic when it is up and a local "Rest's up" notification on a locked phone), then the next set
+  (exercise, "Set 2 of 3", its numbers in `headline`) and the primary **Log set** (the same as ticking the set on
+  its card). Paused, the dock is Resume; with every set done, Finish workout. The exercise the next set belongs to
+  has a 2pt teal outline; finished exercises fold into one row (teal check disc, "3 sets · 70 kg × 5", tap to
+  open). A set that beats the person's history shows "PB" in its set column and an accent `Badge` ("Heaviest
+  yet", "Best set yet", "Most reps yet", "Longest hold yet") on the card, one per exercise, never on a first log.
+  The exercise picker is a modal: search, muscle pills, Create your own (remembered), Good swaps, Your exercises,
+  library; tapping a row adds it, the info button on the right previews it.
+  **Reorder** (modal, from the plan, the live workout or ⋯): equal-height rows (number, name, sets) with a
+  drag handle (three lines) on the right; the dragged row lifts (raised surface, 2pt teal outline, 1.03 scale)
+  and the others spring aside; the order saves on release; VoiceOver gets Move up / Move down. Each exercise
+  on the ready card shows "Last time 60 kg × 8" under its name. **Exercise library** (ready screen → Or) is
+  the picker without adding: rows open the exercise screen.
+  **Past gym workouts** list each exercise with its sets and top set, "Entered by you (manual)", and Do this
+  workout again.
+- **Exercise screen** (`app/exercise.tsx`, modal, 2026-12-07; replaces the video page): the demo at the top
+  (16:9, `radius.card`, silent looping clip that mixes with music, tap to pause; without a clip or when it fails, a
+  sunken panel with the figure in a teal disc, the muscles and "Search for a video"), the name in `title`, muscles
+  and equipment, the tip, then **Your numbers** (entered by you: Heaviest, Estimated 1-rep max (Epley, explained
+  in a caption), Most reps or Longest hold, Workouts; recent sessions as rows with the top set), **How to do it**
+  (numbered steps, `features/strength/form.ts`). With two or more workouts, Your numbers leads with a
+  progress chart (`ProgressChart`): a 24pt-max teal bar per workout (last eight, oldest left) from a zero
+  baseline on a hairline, 4pt rounded tops, 2pt gaps; only the latest and the best carry their value in
+  `caption`; tapping a bar dims the others and puts its day and value in the header; the session rows below
+  are its table view, **Common mistakes**, **Alternatives** (open their own screen),
+  and the clip's credit line with Source and License links. Opened with a target it has Add to workout / Swap in
+  pinned. Media source is pending a licensing decision (`docs/exercise-media.md`).
+- **Quick start** (run, walk, hike, ride; 2026-12-07): the tile opens a screen whose primary button is
+  "Start run" (or "Start 5 km run" with a goal), so it starts in one tap. Above it, remembered per activity: a
+  `Segmented` Outdoor / Treadmill (runs, walks) or Outdoor / Indoor (rides) with the points line for that place
+  under it (`placeHint`), and **Goal (Optional)**: pills No goal · Distance · Time · Pace (pace for outdoor runs;
+  indoors offers time only), the chosen one as a single `SettingsCard` stepper. Below: Your plans, then "Or follow a
+  session" with the suggested sessions and Build my own. Indoors the phone records no GPS (the live screen titles it
+  "Treadmill run" / "Indoor ride" and shows no GPS notes). A pace goal shows as a sunken card under the
+  measurements: "Goal 5:30 /km" and "12 s ahead" / "On pace" (teal) / "8 s behind", from Phone GPS, live.
+- **Home "again"** for a run, walk, hike or ride starts it at once with the place and goal used last time
+  ("Treadmill run again", "Indoor ride again"); other activities still open their planner.
+- **Yoga** (2026-12-07): opens on **Build a flow**: focus pills (Full body, Hips and legs, Back and shoulders, Calm),
+  `Segmented` 10 / 20 / 30 min and Gentle / Flowing, and one row with the flow (poses, minutes, the first three; opens
+  it to change). "Start 20-minute flow" is pinned. Suggested flows, Just start and Build my own follow. While
+  recording yoga or HIIT, the step card adds a one-line cue for the pose or move under its name, and the step
+  countdown is set in `display` (teal for work, plain for rest).
 - **Planned sessions** (every activity except Strength and Other, 2026-12-01): the activity tile opens "What kind
   of run today?" (ride, swim, circuit, flow…): Your plans (Repeat last, saved) and Suggested sessions, each row
   with what it's for and its totals ("28 min · 2.4 km · 13 steps", never a guessed pace); footer Just start /

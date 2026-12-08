@@ -95,6 +95,18 @@ export async function fetchOpenWorkout() {
   return { session, events: events.data, sets: sets.data };
 }
 
+/** The sets logged in one of my workouts (not removed), in the order they were done. */
+export async function fetchWorkoutSets(serverSessionId: string) {
+  const { data, error } = await supabase
+    .from("strength_sets")
+    .select("session_id, exercise, reps, duration_s, weight_kg, effective_at")
+    .eq("session_id", serverSessionId)
+    .is("deleted_at", null)
+    .order("effective_at");
+  if (error) throw classify(error);
+  return data;
+}
+
 /** Uploads of GPS fixes and steps (see tracking/upload.ts). */
 export const trackingApi: TrackingApi = {
   sendPoints: async (serverSessionId, points) => {
