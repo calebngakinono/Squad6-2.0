@@ -31,6 +31,7 @@ const ICONS = {
   "figure.walk": "directions_walk",
   "figure.yoga": "self_improvement",
   "flag.checkered": "sports_score",
+  "fork.knife": "restaurant",
   flame: "local_fire_department",
   "flame.fill": "local_fire_department",
   heart: "favorite",

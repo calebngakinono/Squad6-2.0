@@ -13,7 +13,7 @@ import { addDays, dayKey, sum, type Totals } from "./model";
 export type SaveState = "saved" | "saving" | "failed";
 export type LocalMeal = MealPayload & Totals & { id: string | null; estimated: boolean; state: SaveState; error: string | null };
 
-type Queued = { kind: "save"; payload: MealPayload } | { kind: "delete"; clientId: string; id: string };
+type Queued = { kind: "save"; payload: MealPayload } | { kind: "delete"; clientId: string; id: string; photo?: string | null };
 
 type State = {
   userId: string | null;
@@ -165,6 +165,8 @@ export function flushDiary(): Promise<void> {
           const { error } = await supabase.rpc("delete_meal", { meal_id: next.id });
           if (state.userId !== userId) return;
           if (error && error.code !== "P0001") return; // try again later; "meal_not_found" means it's already gone
+          // The meal's photo goes with it (only its owner could read it anyway).
+          if (next.photo) void supabase.storage.from("meal-photos").remove([next.photo]);
           emit({ queue: state.queue.slice(1) });
         }
       }
@@ -204,7 +206,7 @@ export function deleteMeal(clientId: string) {
   const days = { ...state.days };
   for (const d of Object.keys(days)) days[d] = days[d].filter((m) => m.client_meal_id !== clientId);
   const queue = state.queue.filter((q) => !(q.kind === "save" && q.payload.client_meal_id === clientId));
-  if (meal?.id) queue.push({ kind: "delete", clientId, id: meal.id });
+  if (meal?.id) queue.push({ kind: "delete", clientId, id: meal.id, photo: meal.photo_path });
   emit({ days, queue });
   void flushDiary();
 }

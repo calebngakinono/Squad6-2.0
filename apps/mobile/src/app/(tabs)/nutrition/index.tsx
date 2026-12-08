@@ -16,6 +16,7 @@ import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
 import { dayTotals, flushDiary, refreshDays, refreshGoals, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
 import { loadFuel } from "@/features/nutrition/fuel";
+import { MealThumb } from "@/features/nutrition/meal-photo";
 import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart } from "@/features/nutrition/model";
 import { editMeal } from "@/features/nutrition/plate";
 import { dismissScan, openScan, retryScan, useScans, type Scan } from "@/features/nutrition/scans";
@@ -121,6 +122,7 @@ export default function NutritionScreen() {
                 key={m.client_meal_id}
                 title={m.title}
                 subtitle={mealSubtitle(m)}
+                leading={<MealThumb path={m.photo_path} />}
                 value={`${kcalText(m.kcal, m.estimated)} kcal`}
                 figure
                 onPress={() => open(m)}
