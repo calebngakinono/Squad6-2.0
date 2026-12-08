@@ -21,7 +21,7 @@ type Props = {
   buzz?: boolean;
 };
 
-// The "you did it" moment: a teal ring that springs in, a check that pops inside it, then two soft
+// The "you did it" moment: a accent ring that springs in, a check that pops inside it, then two soft
 // pulses going out. Decorative (hidden from screen readers; the heading next to it says what
 // happened). Under Reduce Motion it simply appears.
 export function CelebrationRing({ size = 132, buzz = true }: Props) {

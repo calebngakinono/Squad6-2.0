@@ -47,7 +47,7 @@ export function Medal({ tier, reached, size = MEDAL_SIZE }: { tier: string; reac
 
 /**
  * Bronze, Silver and Gold side by side on a track, each with its goal and points. The track fills in
- * teal up to the highest level the server reported.
+ * accent up to the highest level the server reported.
  */
 export function MedalLadder({ tiers, reported, goals }: { tiers: ChallengeTier[]; reported: string | null; goals: Parameters<typeof tierGoal>[1] }) {
   const t = useTheme();
@@ -127,7 +127,7 @@ export function GoalBar({ text, level, share, delay }: { text: string; level: st
   );
 }
 
-/** One circle per squad member when the week started: teal with a tick once they've done their part. */
+/** One circle per squad member when the week started: accent with a tick once they've done their part. */
 export function SquadSeats({ seats }: { seats: boolean[] }) {
   const t = useTheme();
   return (

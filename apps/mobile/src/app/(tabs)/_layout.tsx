@@ -3,7 +3,7 @@ import { useUnread } from "@/features/chat/unread";
 import { useTheme } from "@/theme/theme";
 
 // The five places in the app: Home, Squad (activity, challenges, members), Standings, Nutrition, Social
-// (your profile opens from the avatar on Home), on the native iOS tab bar (Liquid Glass on iOS 26): teal tint, Inter
+// (your profile opens from the avatar on Home), on the native iOS tab bar (Liquid Glass on iOS 26): accent tint, Inter
 // labels, SF Symbols. Screens that cover the tab bar (live workout, join, settings…) live in the root
 // Stack instead.
 export default function TabsLayout() {

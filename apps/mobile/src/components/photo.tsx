@@ -52,6 +52,6 @@ export function Photo({ source, aspectRatio = 3 / 2, style, children, label }: P
 }
 
 const styles = StyleSheet.create({
-  frame: { borderRadius: radius.tile, borderCurve: "continuous", overflow: "hidden", backgroundColor: "#111417" },
+  frame: { borderRadius: radius.tile, borderCurve: "continuous", overflow: "hidden", backgroundColor: "#121211" },
   overlay: { position: "absolute", left: 0, right: 0, bottom: 0, padding: 16, gap: 2 },
 });

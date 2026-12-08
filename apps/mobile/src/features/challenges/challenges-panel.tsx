@@ -248,7 +248,7 @@ function TieredBody({ c }: { c: Extract<MyChallenge, { kind: "individual_tiered"
   );
 }
 
-/** Squad week: one seat per member when the week started, teal once they've done their part. */
+/** Squad week: one seat per member when the week started, accent once they've done their part. */
 function SquadBody({ c }: { c: Extract<MyChallenge, { kind: "squad_participation" }> }) {
   const seats = squadSeats(c);
   const line = squadProgress(c);

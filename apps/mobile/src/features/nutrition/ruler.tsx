@@ -24,7 +24,7 @@ type Props = {
 
 const TICK = 12;
 
-// A ruler to swipe for a number (height, weight): the value large above, a teal needle in the middle and
+// A ruler to swipe for a number (height, weight): the value large above, a accent needle in the middle and
 // marks that snap under it with a light tick each step. Adjustable for VoiceOver (swipe up or down).
 export function Ruler({ min, max, step, value, onChange, format, unit, label, major = 10 }: Props) {
   const t = useTheme();

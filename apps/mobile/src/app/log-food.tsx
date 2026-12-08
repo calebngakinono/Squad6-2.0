@@ -200,7 +200,7 @@ export default function LogFoodScreen() {
               style={[styles.scan, { backgroundColor: t.color.board }]}
             >
               <View style={[styles.scanIcon, { backgroundColor: t.color.boardFill }]}>
-                <Icon name="camera.fill" size={26} color={t.color.onAccent} />
+                <Icon name="camera.fill" size={26} color={t.color.board} />
               </View>
               <View style={styles.scanText}>
                 <T variant="headline" tone="onBoard">

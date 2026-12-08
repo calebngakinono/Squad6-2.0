@@ -9,7 +9,7 @@ import { elevationStyle, useTheme } from "@/theme/theme";
 import { radius, space } from "@/theme/tokens";
 
 type Props = {
-  /** What it is ("Points", "Workouts"), in teal at the top. */
+  /** What it is ("Points", "Workouts"), in accent at the top. */
   title: string;
   /** An SF Symbol beside the title. */
   icon?: SFSymbol;
@@ -30,7 +30,7 @@ type Props = {
   accessibilityHint?: string;
 };
 
-// A rounded metric tile, two to a row: a teal title, its period, a big ExtraBold number and where it
+// A rounded metric tile, two to a row: a accent title, its period, a big ExtraBold number and where it
 // came from. Lay tiles out in a row with `TileGrid`.
 export function MetricTile({ title, icon, caption, value, spokenValue, unit, source, children, wide = false, onPress, accessibilityHint }: Props) {
   const t = useTheme();

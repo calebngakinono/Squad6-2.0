@@ -27,7 +27,7 @@ type Props = {
 type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; glow?: boolean };
 
 const looks: Record<ButtonVariant, Look> = {
-  // Electric teal with a soft teal light under it: the one thing on the screen to press.
+  // Electric accent with a soft accent light under it: the one thing on the screen to press.
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
   // A filled graphite (or white-on-grey) pill: the quiet alternative beside a primary.
   secondary: { bg: "surfaceRaised", pressedBg: "surfacePressed", fg: "text" },
