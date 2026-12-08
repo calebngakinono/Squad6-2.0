@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0A0C0F",
+        "backgroundColor": "#0C0C0B",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -43,7 +43,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0A0C0F",
+          "backgroundColor": "#0C0C0B",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }
@@ -51,9 +51,18 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Squad Six lets you choose a photo for your profile or to send to your squad's chat. Location and other details are removed before it is shared.",
-          "cameraPermission": "Squad Six lets you take a photo for your profile or to send to your squad's chat.",
+          "photosPermission": "Squad Six lets you choose a photo for your profile, your squad's chat or a meal you log. Location and other details are removed before it is shared.",
+          "cameraPermission": "Squad Six lets you take a photo for your profile, your squad's chat or a meal you log, and scan a food's barcode.",
           "microphonePermission": false
+        }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Squad Six lets you take a photo for your profile, your squad's chat or a meal you log, and scan a food's barcode.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": true
         }
       ],
       [
@@ -100,7 +109,7 @@
       [
         "expo-notifications",
         {
-          "color": "#14D1AF"
+          "color": "#CDF24E"
         }
       ]
     ],

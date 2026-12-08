@@ -120,7 +120,7 @@ export function GapLayout({ step, answers }: { step: InfoStep; answers: Answers 
   );
 }
 
-/** The gap screen's figure: the person's own number, counting up in teal. */
+/** The gap screen's figure: the person's own number, counting up in accent. */
 function GapNumber({ value }: { value: string }) {
   const shown = useCountUp(value);
   return (

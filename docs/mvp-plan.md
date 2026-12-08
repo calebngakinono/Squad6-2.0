@@ -26,6 +26,7 @@ squad's standing on the season leaderboard. Teammates see the activity. Nothing 
 | 8b | **Solo experience** (Caleb, 2026-11-22): personal season card (points, workouts, goal streak, 12 weeks, milestones), Weekly tiers without a squad, People rankings | ✅ |
 | 9 | Marketing site (one page) plus privacy policy, terms and support pages (App Store needs the privacy and support URLs) | ✅ built 2026-11-17 (`apps/web`) |
 | 10 | Pro: entitlements table, server checks, RevenueCat sandbox | stretch; no live purchases |
+| After | **Nutrition** (Caleb, 2026-12-08): Nutrition tab replaces Challenges (moved into Squad); diary, USDA search, barcode, label photos, typed numbers, saved/recent meals, targets with a get-started setup, Fuel XP, optional water and weight, a weekly view. Photo/description estimates approved with Claude Haiku 5.5 (2026-12-08), live once the API key is set on Railway; rewards proposed, not built ([proposal](nutrition-proposal.md)) | built on `feature/nutrition`, after Dec 9 |
 | Later | Progress Intelligence, Squad Leadership, Athlete Legacy, achievements beyond streaks, BLE heart-rate, watchOS app, cloud wearable APIs, camera verification, season prizes and monthly drawings (need funding and legal review), organization accounts, sponsored challenges | ❌ documented, not built |
 
 ## Schedule

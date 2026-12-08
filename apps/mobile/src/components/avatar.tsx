@@ -14,7 +14,7 @@ type Props = {
   /** Profile picture path (avatars bucket); initials show without one, or until it loads. */
   path?: string | null;
   size: number;
-  /** Fill behind the initials: teal for me, raised graphite for others. */
+  /** Fill behind the initials: accent for me, raised graphite for others. */
   tone?: "accent" | "raised";
   /** A ring around the picture (the podium's metals). */
   ringColor?: string;

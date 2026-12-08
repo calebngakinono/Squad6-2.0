@@ -1,5 +1,5 @@
-// Single source of visual tokens for the app ("Squad Night": a near-black ground, raised rounded cards,
-// one electric-teal accent and scoreboard numbers; dark by default, with a matching light look in Settings).
+// Single source of visual tokens for the app ("Carbon & Volt": a warm carbon ground, raised rounded cards,
+// one volt accent and scoreboard numbers; dark by default, with a matching light look in Settings).
 // Screens and components read these instead of one-off colors and sizes, so a designer can replace the
 // look by editing this file. See apps/mobile/DESIGN.md for what each token is for.
 //
@@ -8,63 +8,66 @@
 import type { TextStyle } from "react-native";
 
 // ---------------------------------------------------------------------------------------------------
-// Color. Semantic roles, one set per appearance. Dark by default; Light or System in Settings > Appearance.
-// Dark is the reference: near-black ground, raised graphite cards, electric teal on the one primary
-// action, selections and your own progress. Light keeps the same teal fills on a cool grey ground with
-// white cards. The week board is a plain graphite card in both appearances (2026-12-02: the teal-black tint read
-// as a green background); teal stays only on rings and marks.
-// `accent` is a fill (buttons, selected pills, filled marks) with dark `onAccent` text on it; text and
-// links that must read in teal use `accentText`, which is darker in light mode so it stays legible.
+// Color: "Carbon & Volt" (2026-12-08, replacing Squad Night's blue-black and teal). Semantic roles, one set
+// per appearance. Dark by default; Light or System in Settings > Appearance.
+// Dark is the reference: warm carbon ground (not blue-black: warm neutrals read as material, not tech),
+// raised graphite cards, and one volt-lime accent on the primary action, selections and your own progress.
+// Lime is the most visible colour at a glance outdoors and lets the podium's metals stay the most precious
+// thing on screen. Light can't carry lime on white, so its action fills are ink with volt lettering
+// (premium sportswear: black and volt), on warm paper with white cards; lime stays on the graphite board.
+// `accent` is a fill (buttons, selected pills, filled marks) with `onAccent` text on it; text and links
+// that must read in the accent use `accentText` (lime in dark, deep olive in light). Success is a cool
+// emerald so "done" never reads as the accent.
 // Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1).
 // ---------------------------------------------------------------------------------------------------
 export const palette = {
   light: {
-    /** Screen background: cool light grey, so white cards stand off it. */
-    background: "#F2F5F6",
+    /** Screen background: warm paper, so white cards stand off it. */
+    background: "#F3F2EE",
     /** Cards, inputs, list groups. */
     surface: "#FFFFFF",
     /** Things that sit above a surface: sheets, a raised tile inside a card. */
     surfaceRaised: "#FFFFFF",
     /** Recessed wells: notes, sources. */
-    surfaceSunken: "#E6EBEE",
+    surfaceSunken: "#E9E7E1",
     /** Pressed state for rows and quiet buttons. */
-    surfacePressed: "#E9EEF0",
-    text: "#0A0C0F",
+    surfacePressed: "#ECEAE4",
+    text: "#141412",
     /** Secondary text, captions, placeholders. Still meets 4.5:1 on every surface. */
-    textMuted: "#56616B",
+    textMuted: "#5C5952",
     /** Hairlines and dividers (decorative, not a control boundary). */
-    border: "#DDE3E7",
+    border: "#E0DDD6",
     /** Control boundaries such as text-field outlines (3:1 against the surface). */
-    borderStrong: "#77838D",
-    /** The one action fill: primary buttons, selected pills and segments, filled marks. */
-    accent: "#14D1AF",
-    accentPressed: "#10B899",
-    /** Text and marks on an accent fill. */
-    onAccent: "#03201B",
-    /** Teal text and links on the ground or a card. */
-    accentText: "#00766A",
+    borderStrong: "#7A766E",
+    /** The one action fill: primary buttons, selected pills and segments, filled marks. Ink in light. */
+    accent: "#141412",
+    accentPressed: "#2B2A27",
+    /** Text and marks on an accent fill: volt on ink. */
+    onAccent: "#D2F55C",
+    /** Accent text and links on the ground or a card: deep olive, the volt's dark side. */
+    accentText: "#4A6300",
     /** Background for highlighted things ("you", "your squad"); put `accentText` or `text` on it. */
-    accentSoft: "#DDF7F1",
+    accentSoft: "#EEF5D3",
     /** Pressed state of something on accentSoft. */
-    accentSoftPressed: "#C9F0E7",
-    /** Soft teal light behind the primary button and the week board. */
-    glow: "rgba(20, 209, 175, 0.32)",
-    /** The week board on Home and the workout summary: a graphite card in both appearances (no tint). */
-    board: "#15191E",
+    accentSoftPressed: "#E3EEC0",
+    /** Soft shadow-light behind the primary button and the week board. */
+    glow: "rgba(20, 20, 18, 0.22)",
+    /** The week board on Home and the workout summary: a carbon card in both appearances. */
+    board: "#171715",
     /** Pressed state of the week board. */
-    boardPressed: "#1D2228",
+    boardPressed: "#21201D",
     /** Text on the board. */
-    onBoard: "#F4F7F8",
+    onBoard: "#F5F4F0",
     /** Secondary text and teammates' filled marks on the board. */
-    onBoardMuted: "#98A3AE",
+    onBoardMuted: "#A6A39C",
     /** Unfilled week marks and the hairline on the board. */
-    boardTrack: "#2A3139",
-    /** My own filled marks on the board. */
-    boardFill: "#2EE6C5",
+    boardTrack: "#302F2B",
+    /** My own filled marks on the board: volt. */
+    boardFill: "#CDF24E",
     /** Unfilled part of a progress track: visible against the background and a card. */
-    track: "#DCE3E7",
-    success: "#007D48",
-    successSoft: "#E3F4EA",
+    track: "#E0DDD6",
+    success: "#00785A",
+    successSoft: "#E0F3EC",
     warning: "#8A5A00",
     warningSoft: "#FBF1DC",
     danger: "#C8102E",
@@ -72,43 +75,43 @@ export const palette = {
     onDanger: "#FFFFFF",
     dangerSoft: "#FCE8EA",
     /** Focus ring for the active text field. */
-    focus: "#00766A",
+    focus: "#4A6300",
     /** Dims content behind a sheet or dialog. */
-    scrim: "rgba(10, 12, 15, 0.45)",
+    scrim: "rgba(12, 12, 11, 0.45)",
   },
   dark: {
-    background: "#0A0C0F",
-    surface: "#15191E",
-    surfaceRaised: "#1D2228",
-    surfaceSunken: "#07090B",
-    surfacePressed: "#232930",
-    text: "#F4F7F8",
-    textMuted: "#98A3AE",
-    border: "#262D35",
-    borderStrong: "#6C7884",
-    accent: "#2EE6C5",
-    accentPressed: "#25CDB0",
-    onAccent: "#03201B",
-    accentText: "#2EE6C5",
-    accentSoft: "#0D2A27",
-    accentSoftPressed: "#12352F",
-    glow: "rgba(46, 230, 197, 0.30)",
-    board: "#15191E",
-    boardPressed: "#1D2228",
-    onBoard: "#F4F7F8",
-    onBoardMuted: "#98A3AE",
-    boardTrack: "#2A3139",
-    boardFill: "#2EE6C5",
-    track: "#232930",
-    success: "#3DDC84",
-    successSoft: "#0E2A1C",
+    background: "#0C0C0B",
+    surface: "#171715",
+    surfaceRaised: "#21201D",
+    surfaceSunken: "#080807",
+    surfacePressed: "#292825",
+    text: "#F5F4F0",
+    textMuted: "#A6A39C",
+    border: "#2B2A27",
+    borderStrong: "#77746C",
+    accent: "#CDF24E",
+    accentPressed: "#B8DC3C",
+    onAccent: "#161A05",
+    accentText: "#CDF24E",
+    accentSoft: "#1F2511",
+    accentSoftPressed: "#283016",
+    glow: "rgba(205, 242, 78, 0.24)",
+    board: "#171715",
+    boardPressed: "#21201D",
+    onBoard: "#F5F4F0",
+    onBoardMuted: "#A6A39C",
+    boardTrack: "#302F2B",
+    boardFill: "#CDF24E",
+    track: "#2B2A27",
+    success: "#34D3A0",
+    successSoft: "#0E2620",
     warning: "#F5B94A",
     warningSoft: "#2E2412",
     danger: "#FF6B6B",
     dangerPressed: "#FF8A8A",
     onDanger: "#1A0606",
     dangerSoft: "#2E1515",
-    focus: "#2EE6C5",
+    focus: "#CDF24E",
     scrim: "rgba(0, 0, 0, 0.6)",
   },
 } as const;
@@ -210,7 +213,7 @@ export const borderWidth = { thin: 1, thick: 2 } as const;
  * The podium's metals: brushed gold, silver and bronze for 1st, 2nd and 3rd. Each is a vertical
  * gradient (`top` → `mid` → `deep`) with a light top edge (`edge`), a dark ink for the rank number on the
  * metal, and a soft glow in the metal's own colour. Muted rather than saturated, so they sit with the
- * teal and graphite instead of shouting over them. The same in light and dark mode.
+ * volt and carbon instead of shouting over them; gold leans warm so it never reads as the lime. The same in light and dark mode.
  */
 export const medal = {
   1: { name: "Gold", top: "#F7E7B0", mid: "#D9B458", deep: "#9E7A2B", edge: "rgba(255, 249, 225, 0.85)", ink: "#3A2A08", glow: "0px 10px 26px rgba(217, 180, 88, 0.34)" },
@@ -242,7 +245,7 @@ export const size = {
 
 // ---------------------------------------------------------------------------------------------------
 // Elevation. In dark mode layers separate by surface colour; in light mode white cards carry a soft,
-// wide shadow. The `glow` level is teal light under the primary button and the week board.
+// wide shadow. The `glow` level is accent light (a soft shadow in light mode) under the primary button and the week board.
 // ---------------------------------------------------------------------------------------------------
 export const elevation = {
   light: {

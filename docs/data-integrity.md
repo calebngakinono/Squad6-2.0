@@ -13,6 +13,12 @@ about their fitness. Squad Six only works if people trust the standings and trus
 - Insights, trends and analytics (including Pro) are computed from recorded data only. With too little data,
   say so ("Log 3 more workouts to see your weekly trend"). No generic filler insights.
 - Demo, onboarding and marketing content uses obviously fictional people and is labeled "Demo".
+- **Nutrition** (2026-12-08): every food records where its numbers came from (`usda`, `open_food_facts`,
+  `label`, `manual` or `estimate`). Photo and description estimates name foods and guess grams only; the
+  numbers always come from a USDA reference food times those grams, are marked `estimated` and shown with
+  "≈", and the person checks every food before saving. A food with no reference match gets no numbers until
+  the person finds it or types them in. The server refuses impossible items. Food logs never earn
+  competitive points (they can't be verified); see [nutrition-proposal.md](nutrition-proposal.md).
 
 ## 2. Points are earned, not claimed
 
