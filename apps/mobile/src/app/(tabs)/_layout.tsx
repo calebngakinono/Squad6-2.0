@@ -2,7 +2,8 @@ import { NativeTabs } from "expo-router/native-tabs";
 import { useUnread } from "@/features/chat/unread";
 import { useTheme } from "@/theme/theme";
 
-// The five places in the app (your profile opens from the avatar on Home), on the native iOS tab bar (Liquid Glass on iOS 26): teal tint, Inter
+// The five places in the app: Home, Squad (activity, challenges, members), Standings, Nutrition, Social
+// (your profile opens from the avatar on Home), on the native iOS tab bar (Liquid Glass on iOS 26): teal tint, Inter
 // labels, SF Symbols. Screens that cover the tab bar (live workout, join, settings…) live in the root
 // Stack instead.
 export default function TabsLayout() {
@@ -29,9 +30,9 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>Standings</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf="list.number" md="leaderboard" />
       </NativeTabs.Trigger>
-      <NativeTabs.Trigger name="challenges" {...shared}>
-        <NativeTabs.Trigger.Label>Challenges</NativeTabs.Trigger.Label>
-        <NativeTabs.Trigger.Icon sf={{ default: "flag", selected: "flag.fill" }} md="flag" />
+      <NativeTabs.Trigger name="nutrition" {...shared}>
+        <NativeTabs.Trigger.Label>Nutrition</NativeTabs.Trigger.Label>
+        <NativeTabs.Trigger.Icon sf={{ default: "fork.knife.circle", selected: "fork.knife.circle.fill" }} md="restaurant" />
       </NativeTabs.Trigger>
       <NativeTabs.Trigger name="social" {...shared}>
         <NativeTabs.Trigger.Label>Social</NativeTabs.Trigger.Label>

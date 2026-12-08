@@ -1,7 +1,7 @@
 import { WEEKLY_CHALLENGE_CAP, type MyChallenge } from "@squad-six/shared";
-import { Stack, useFocusEffect } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { RefreshControl, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -9,10 +9,12 @@ import { EmptyState } from "@/components/empty-state";
 import { Enter } from "@/components/enter";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
-import { joinChallenge, loadMyChallenges } from "@/features/challenges/api";
-import { Bar, GoalBar, MedalLadder, SquadSeats } from "@/features/challenges/medal-ladder";
+import { loadErrorMessage } from "@/lib/errors";
+import { formatPoints } from "@/features/standings/view";
+import { layout, space } from "@/theme/tokens";
+import { joinChallenge, loadMyChallenges } from "./api";
+import { Bar, GoalBar, MedalLadder, SquadSeats } from "./medal-ladder";
 import {
   formatKm,
   goalLabel,
@@ -27,20 +29,19 @@ import {
   timeLeft,
   weekPoints,
   workoutTarget,
-} from "@/features/challenges/view";
-import { formatPoints } from "@/features/standings/view";
-import { layout, space } from "@/theme/tokens";
-import { loadErrorMessage } from "@/lib/errors";
+} from "./view";
 
 type Join = (c: MyChallenge, week: "current" | "next") => void;
 
-// This week's official challenges: the week at the top (days left, challenge points against the weekly
-// cap), then each challenge as a medal ladder or the squad's seats. Progress, tiers and points all come
-// from the server (my_challenges); this screen only shows them and sends Join.
-export default function ChallengesScreen() {
+// This week's official challenges, shown inside the Squad tab (Challenges segment), for everyone: the
+// weekly Bronze, Silver and Gold tiers need no squad; Squad week does. The week at the top (days left,
+// challenge points against the weekly cap), then each challenge as a medal ladder or the squad's seats.
+// Progress, tiers and points all come from the server (my_challenges); this only shows them and sends
+// Join. The host screen puts `footer` in its footer (one primary Join) and calls `load` on refresh.
+
+export function useChallenges() {
   const [challenges, setChallenges] = useState<MyChallenge[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const [joining, setJoining] = useState<string | null>(null);
   const [joinError, setJoinError] = useState<{ id: string; message: string } | null>(null);
 
@@ -77,35 +78,19 @@ export default function ChallengesScreen() {
     return action ? [{ c, week: action.week }] : [];
   });
   const lead = offers.find((o) => o.week === "current") ?? offers[0];
-  const scoringOff = challenges?.some((c) => !c.scoring_on);
 
-  return (
-    <Screen
-      header
-      aboveTabBar
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await load();
-            setRefreshing(false);
-          }}
-        />
-      }
-      footer={
-        lead && (
-          <Button
-            label={joinLabel(lead.c.title, lead.week)}
-            variant="primary"
-            busy={joining === lead.c.challenge_id}
-            disabled={joining !== null}
-            onPress={() => join(lead.c, lead.week)}
-          />
-        )
-      }
-    >
-      <Stack.Screen options={{ headerShown: true, title: "Challenges" }} />
+  const footer = lead ? (
+    <Button
+      label={joinLabel(lead.c.title, lead.week)}
+      variant="primary"
+      busy={joining === lead.c.challenge_id}
+      disabled={joining !== null}
+      onPress={() => join(lead.c, lead.week)}
+    />
+  ) : null;
+
+  const content = (
+    <>
       {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
       {challenges === null && !error && <Loading label="Loading challenges" />}
       {challenges?.length === 0 && (
@@ -133,12 +118,14 @@ export default function ChallengesScreen() {
       ))}
       {challenges && challenges.length > 0 && (
         <T variant="small" tone="textMuted">
-          {scoringOff ? "Challenge points show here once they're awarded. Your progress already counts. " : ""}
+          {challenges.some((c) => !c.scoring_on) ? "Challenge points show here once they're awarded. Your progress already counts. " : ""}
           Only counted workouts count. Weeks run Monday to Sunday in your home time zone.
         </T>
       )}
-    </Screen>
+    </>
   );
+
+  return { load, content, footer };
 }
 
 /** Days left this week, and challenge points against the weekly cap. */

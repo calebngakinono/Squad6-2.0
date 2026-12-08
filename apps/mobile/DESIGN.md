@@ -195,7 +195,8 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
 - **Lists:** wrap `ListRow`s in a `ListGroup` (a rounded card). A row wrapper component must pass ListGroup's
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
 - **Tab bar:** the native iOS tab bar (Liquid Glass, floating), teal tint, Figtree labels, SF Symbols: Home ·
-  Squad · Standings · Challenges · Social (2026-12-01; Social replaced Me). My profile opens from my avatar on
+  Squad · Standings · Nutrition · Social (2026-12-08: Nutrition replaced Challenges, which moved into Squad;
+  2026-12-01: Social replaced Me). My profile opens from my avatar on
   Home, over the tabs with a back button. Full-screen tasks and short detours open over the tabs from the root Stack.
 - **The week rings** (`features/goals/week-strip.tsx`), top of Home: a `board` card with the teal glow, in
   two tappable areas. Mine: a big ring (days this week over my goal, numbers inside) beside my goal line; it
@@ -212,9 +213,15 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   card (points count either way) and Your recent workouts in the same cards. Everything works without a squad
   (2026-12-02: individual-first; squads stay the invitation). Blocks rise in on first show (`Enter`). Footer:
   "<last activity> again" beside "Other workout", clear of the floating tab bar (`Screen aboveTabBar`).
-- **Squad tab** (Strava layout): a Squad chat card (icon, unread count) → invite while short of members → This
-  week as a sideways carousel of member cards (ring with initials, name, days) → Recent workouts as one
-  `ListGroup` of rows (avatar, "name · activity", "day · minutes", points or outcome) → the squad itself.
+- **Squad tab** (2026-12-08): a `Segmented` row under the title switches **Activity · Challenges · Members**;
+  the squad chat is the header's right button (bubble icon, teal unread count on it), one tap from any
+  segment. Activity: invite while short of members → This week as a sideways carousel of member cards (ring
+  with initials, name, days) → Recent workouts as one `ListGroup` of rows (avatar, "name · activity", "day ·
+  minutes", points or outcome). Challenges: the medal ladder below, with its one Join pinned in the footer
+  only on this segment. Members: the squad itself (members, invite code, leave). **Without a squad** the
+  segments are **Challenges · Find a squad** and it opens on Challenges, so the weekly Bronze, Silver and Gold
+  tiers stay one tap from the tab bar for solo athletes; Squad week explains it needs a squad.
+  `/squad?view=challenges` opens a segment directly.
 - **Profile** (`app/profile.tsx`, the former Me tab, opened from my avatar on Home and the week board) is my history (Strava profile): big teal avatar, name and city → **Your season** as a tile grid
   (`SeasonCard`: Points, Workouts, Goal streak with the best, Next up, and a wide Last 12 weeks tile with the
   bar chart; numbers count up) → Activities.
