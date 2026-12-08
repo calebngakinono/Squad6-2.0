@@ -137,7 +137,7 @@ export default function MealScreen() {
           <T variant="label">Worth checking</T>
           {plate.questions.map((q) => (
             <T key={q} variant="small" tone="textMuted">
-              {`· ${q}`}
+              {q}
             </T>
           ))}
           <T variant="caption" tone="textMuted">

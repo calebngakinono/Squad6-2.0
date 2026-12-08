@@ -7,6 +7,7 @@ import { Icon, type SFSymbol } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
+import { PressScale } from "@/components/press-scale";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
@@ -123,10 +124,10 @@ export default function LogFoodScreen() {
           { key: "camera", title: "Scan a meal", detail: "Take a photo for an estimate you can check", symbol: "camera.fill" as const, onPress: () => void photo("camera") },
           { key: "library", title: "Choose a photo", detail: "A meal photo you already took", symbol: "photo.on.rectangle" as const, onPress: () => void photo("library") },
         ]),
-    { key: "barcode", title: "Scan a barcode", detail: "Packaged food, using its label", symbol: "barcode.viewfinder", onPress: () => router.push({ pathname: "/barcode", params: params.replace ? { replace: params.replace } : intoMeal ? { add: "1" } : {} }) },
+    { key: "barcode", title: "Scan a barcode", detail: "Packaged food, from its label", symbol: "barcode.viewfinder", onPress: () => router.push({ pathname: "/barcode", params: params.replace ? { replace: params.replace } : intoMeal ? { add: "1" } : {} }) },
     ...(intoMeal
       ? []
-      : [{ key: "describe", title: "Describe it", detail: "\"Two eggs, toast and a latte\"", symbol: "text.bubble" as const, onPress: () => router.push("/describe-meal") }]),
+      : [{ key: "describe", title: "Describe it", detail: "“Two eggs, toast and a latte”", symbol: "text.bubble" as const, onPress: () => router.push("/describe-meal") }]),
     { key: "manual", title: "Enter the numbers", detail: "From a label or menu, or your own estimate", symbol: "number", onPress: () => router.push({ pathname: "/quick-add", params: params.replace ? { replace: params.replace } : intoMeal ? { add: "1" } : {} }) },
   ];
 
@@ -189,26 +190,44 @@ export default function LogFoodScreen() {
         </View>
       ) : (
         <>
-          <View style={styles.methods}>
-            {methods.map((m) => (
-              <Pressable
-                key={m.key}
-                accessibilityRole="button"
-                accessibilityLabel={m.title}
-                accessibilityHint={m.detail}
-                onPress={m.onPress}
-                style={({ pressed }) => [styles.method, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface }]}
-              >
-                <View style={[styles.methodIcon, { backgroundColor: m.key === "camera" ? t.color.accent : t.color.accentSoft }]}>
-                  <Icon name={m.symbol} size={20} color={m.key === "camera" ? t.color.onAccent : t.color.accentText} />
-                </View>
-                <T variant="label">{m.title}</T>
-                <T variant="small" tone="textMuted" numberOfLines={2}>
-                  {m.detail}
+          {!intoMeal ? (
+            <PressScale
+              accessibilityRole="button"
+              accessibilityLabel="Scan a meal"
+              accessibilityHint="Take a photo for an estimate you check before saving"
+              onPress={() => void photo("camera")}
+              style={[styles.scan, { backgroundColor: t.color.board }]}
+            >
+              <View style={[styles.scanIcon, { backgroundColor: t.color.boardFill }]}>
+                <Icon name="camera.fill" size={26} color={t.color.onAccent} />
+              </View>
+              <View style={styles.scanText}>
+                <T variant="headline" tone="onBoard">
+                  Scan a meal
                 </T>
-              </Pressable>
-            ))}
-          </View>
+                <T variant="small" tone="onBoardMuted">
+                  An estimate from a photo. You check every food before it’s saved.
+                </T>
+              </View>
+            </PressScale>
+          ) : null}
+
+          <ListGroup>
+            {methods
+              .filter((m) => m.key !== "camera")
+              .map((m, i) => (
+                <ListRow
+                  key={m.key}
+                  title={m.title}
+                  subtitle={m.detail}
+                  leading={<Icon name={m.symbol} size={20} color={t.color.accentText} />}
+                  onPress={m.onPress}
+                  chevron
+                  divider={i > 0}
+                  inset
+                />
+              ))}
+          </ListGroup>
 
           {saved.length > 0 ? (
             <View style={styles.section}>
@@ -258,7 +277,7 @@ export default function LogFoodScreen() {
 const styles = StyleSheet.create({
   headerButton: { minHeight: 44, justifyContent: "center" },
   section: { gap: layout.headingGap },
-  methods: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  method: { flexBasis: "48%", flexGrow: 1, minHeight: 128, padding: space.md, gap: space.xs, borderRadius: radius.tile, borderCurve: "continuous" },
-  methodIcon: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginBottom: space.xs },
+  scan: { flexDirection: "row", alignItems: "center", gap: space.md, padding: layout.cardPadding, borderRadius: radius.card, borderCurve: "continuous" },
+  scanIcon: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  scanText: { flex: 1, gap: space.xxs },
 });
