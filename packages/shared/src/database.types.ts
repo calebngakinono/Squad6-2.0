@@ -143,6 +143,66 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"foods": {
+                  Row: {
+                    "carbs_100g": number,"category": string | null,"fat_100g": number,"fiber_100g": number | null,"id": number,"kcal_100g": number,"name": string,"portions": NonNullable<Json>,"protein_100g": number,"source": string,"source_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "carbs_100g": number,"category"?: string | null,"fat_100g": number,"fiber_100g"?: number | null,"id"?: never,"kcal_100g": number,"name": string,"portions"?: NonNullable<Json>,"protein_100g": number,"source": string,"source_id": string
+                  }
+                  Update: {
+                    "carbs_100g"?: number,"category"?: string | null,"fat_100g"?: number,"fiber_100g"?: number | null,"id"?: never,"kcal_100g"?: number,"name"?: string,"portions"?: NonNullable<Json>,"protein_100g"?: number,"source"?: string,"source_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"meal_items": {
+                  Row: {
+                    "amount": string | null,"carbs_g": number,"confidence": string | null,"estimated": boolean,"fat_g": number,"grams": number | null,"id": string,"kcal": number,"meal_id": string,"name": string,"position": number,"protein_g": number,"source": string,"source_ref": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount"?: string | null,"carbs_g": number,"confidence"?: string | null,"estimated": boolean,"fat_g": number,"grams"?: number | null,"id"?: string,"kcal": number,"meal_id": string,"name": string,"position": number,"protein_g": number,"source": string,"source_ref"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "amount"?: string | null,"carbs_g"?: number,"confidence"?: string | null,"estimated"?: boolean,"fat_g"?: number,"grams"?: number | null,"id"?: string,"kcal"?: number,"meal_id"?: string,"name"?: string,"position"?: number,"protein_g"?: number,"source"?: string,"source_ref"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meal_items_meal_id_fkey"
+      columns: ["meal_id"]
+isOneToOne: false
+      referencedRelation: "meals"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "meal_items_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"meals": {
+                  Row: {
+                    "carbs_g": number,"client_meal_id": string,"created_at": string,"deleted_at": string | null,"eaten_at": string,"estimated": boolean,"fat_g": number,"id": string,"kcal": number,"local_date": string,"method": string,"note": string | null,"photo_path": string | null,"protein_g": number,"slot": string,"title": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "carbs_g"?: number,"client_meal_id": string,"created_at"?: string,"deleted_at"?: string | null,"eaten_at": string,"estimated"?: boolean,"fat_g"?: number,"id"?: string,"kcal"?: number,"local_date": string,"method": string,"note"?: string | null,"photo_path"?: string | null,"protein_g"?: number,"slot": string,"title": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "carbs_g"?: number,"client_meal_id"?: string,"created_at"?: string,"deleted_at"?: string | null,"eaten_at"?: string,"estimated"?: boolean,"fat_g"?: number,"id"?: string,"kcal"?: number,"local_date"?: string,"method"?: string,"note"?: string | null,"photo_path"?: string | null,"protein_g"?: number,"slot"?: string,"title"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "meals_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_outbox": {
                   Row: {
                     "attempts": number,"body": string,"created_at": string,"dedupe_key": string,"error": string | null,"id": string,"kind": string,"request_id": number | null,"send_after": string,"sent_at": string | null,"title": string,"url": string,"user_id": string
@@ -177,6 +237,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "notification_preferences_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"nutrition_goals": {
+                  Row: {
+                    "activity": string | null,"birth_year": number | null,"calories": number,"carbs_g": number,"fat_g": number,"goal": string,"height_cm": number | null,"method": string,"protein_g": number,"sex": string | null,"updated_at": string,"user_id": string,"weight_kg": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "activity"?: string | null,"birth_year"?: number | null,"calories": number,"carbs_g": number,"fat_g": number,"goal": string,"height_cm"?: number | null,"method": string,"protein_g": number,"sex"?: string | null,"updated_at"?: string,"user_id": string,"weight_kg"?: number | null
+                  }
+                  Update: {
+                    "activity"?: string | null,"birth_year"?: number | null,"calories"?: number,"carbs_g"?: number,"fat_g"?: number,"goal"?: string,"height_cm"?: number | null,"method"?: string,"protein_g"?: number,"sex"?: string | null,"updated_at"?: string,"user_id"?: string,"weight_kg"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nutrition_goals_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: true
       referencedRelation: "profiles"
@@ -329,6 +409,26 @@ isOneToOne: false
                   Relationships: [
                     {
       foreignKeyName: "push_tokens_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"saved_meals": {
+                  Row: {
+                    "created_at": string,"id": string,"items": NonNullable<Json>,"last_used_at": string | null,"name": string,"use_count": number,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"items": NonNullable<Json>,"last_used_at"?: string | null,"name": string,"use_count"?: number,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"items"?: NonNullable<Json>,"last_used_at"?: string | null,"name"?: string,"use_count"?: number,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "saved_meals_user_id_fkey"
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
@@ -859,6 +959,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"weight_entries": {
+                  Row: {
+                    "created_at": string,"local_date": string,"user_id": string,"weight_kg": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"local_date": string,"user_id": string,"weight_kg": number
+                  }
+                  Update: {
+                    "created_at"?: string,"local_date"?: string,"user_id"?: string,"weight_kg"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "weight_entries_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"workout_evidence": {
                   Row: {
                     "activity": string | null,"device_name": string | null,"distance_m": number | null,"ended_at": string,"energy_kcal": number | null,"external_record_id": string,"hr_avg": number | null,"hr_max": number | null,"hr_min": number | null,"hr_minutes": number | null,"hr_samples": number | null,"id": string,"overlap": number,"provider": string,"received_at": string,"session_id": string,"source_bundle_id": string,"source_name": string | null,"started_at": string
@@ -1251,6 +1371,9 @@ isOneToOne: true
 "decide_join_request":
 { Args: { "approve": boolean,"request_id": string }; Returns: undefined
                            },
+"delete_meal":
+{ Args: { "meal_id": string }; Returns: undefined
+                           },
 "delete_my_account":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1575,6 +1698,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"save_meal":
+{ Args: { "meal": Json }; Returns: string
+                           },
 "save_onboarding_progress":
 { Args: { "answers": Json,"current_step": string,"flow_version": number }; Returns: undefined
                            },
@@ -1598,6 +1724,26 @@ isOneToOne: true
               "country": string,"country_code": string,"id": number,"name": string,"population": number,"region": string
             }[]
                            },
+"search_foods":
+{ Args: { "max_rows"?: number,"q": string }; Returns: {
+              "carbs_100g": number,
+"category": string | null,
+"fat_100g": number,
+"fiber_100g": number | null,
+"id": number,
+"kcal_100g": number,
+"name": string,
+"portions": NonNullable<Json>,
+"protein_100g": number,
+"source": string,
+"source_id": string
+            }[]
+                          SetofOptions: {
+        from: "*"
+        to: "foods"
+        isOneToOne: false
+        isSetofReturn: true
+      } },
 "season_now":
 { Args: { "target_user": string }; Returns: number
                            },
