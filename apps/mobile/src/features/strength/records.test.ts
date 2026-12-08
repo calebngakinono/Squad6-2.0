@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PastWorkout } from "./history";
 import type { PlanItem } from "./plan";
-import { bestsFrom, e1rm, recordKind, sessionRecords } from "./records";
+import { bestsFrom, e1rm, recordKind, sessionRecords, sessionsOf, topSet } from "./records";
 
 const w = (sessionId: string, at: number, exercises: PastWorkout["exercises"]): PastWorkout => ({ sessionId, at, exercises });
 const set = (reps: number | null, weightKg: number | null, seconds: number | null = null) => ({ reps, weightKg, seconds });
@@ -58,5 +58,24 @@ describe("personal bests", () => {
     };
     const r = sessionRecords(item, bestsFrom(history).get("bench press"));
     expect([...r.entries()]).toEqual([["s2", "weight"]]);
+  });
+});
+
+describe("one exercise's history", () => {
+  const history = [
+    w("b", 2000, [{ name: "Bench press", sets: [set(8, 60), set(6, 65)] }]),
+    w("a", 1000, [{ name: "bench press", sets: [set(5, 70)] }, { name: "Plank", sets: [set(null, null, 30), set(null, null, 40)] }]),
+  ];
+
+  it("lists sessions newest first, matching the name loosely", () => {
+    expect(sessionsOf(history, "BENCH PRESS").map((s) => s.at)).toEqual([2000, 1000]);
+    expect(sessionsOf(history, "Bench press", 1)).toHaveLength(1);
+    expect(sessionsOf(history, "Squat")).toEqual([]);
+  });
+
+  it("picks the top set of a session", () => {
+    expect(topSet(sessionsOf(history, "Bench press")[0].sets)).toEqual(set(6, 65));
+    expect(topSet(sessionsOf(history, "Plank")[0].sets)?.seconds).toBe(40);
+    expect(topSet([])).toBeNull();
   });
 });

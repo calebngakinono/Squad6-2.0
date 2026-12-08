@@ -6,7 +6,6 @@ import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/sto
 import { setDraft, updateDraft, type Draft } from "./draft";
 import { moveItem, removeItem, type Plan, type PlanItem } from "./plan";
 import { markPlanStarted } from "./store";
-import { videoFor } from "./videos";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
 export type Target = "draft" | "live";
@@ -50,10 +49,9 @@ export function openHowTo(name: string) {
   void Linking.openURL(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} exercise how to`)}`);
 }
 
-/** The in-app clip when there is one (wger.de), otherwise a video search. */
+/** The exercise screen (demo, how to, your numbers, alternatives), over whatever is open. */
 export function showHowTo(item: Pick<PlanItem, "exerciseId" | "name">) {
-  if (videoFor(item.exerciseId)) router.push({ pathname: "/exercise-video", params: { id: item.exerciseId! } });
-  else openHowTo(item.name);
+  router.push({ pathname: "/exercise", params: item.exerciseId ? { id: item.exerciseId } : { name: item.name } });
 }
 
 export function openPicker(target: Target, swapItemId?: string) {
@@ -65,7 +63,7 @@ export async function itemMenu(target: Target, plan: Plan, item: PlanItem) {
   const index = plan.items.findIndex((i) => i.id === item.id);
   const done = item.sets.some((s) => s.doneId);
   const choice = await chooseAction(item.name, [
-    { label: videoFor(item.exerciseId) ? "Watch how to do it" : "Find a how-to video", value: "howto" as const },
+    { label: "How to do it", value: "howto" as const },
     { label: done ? "Swap for the remaining sets" : "Swap exercise", value: "swap" as const },
     ...(index > 0 ? [{ label: "Move up", value: "up" as const }] : []),
     ...(index < plan.items.length - 1 ? [{ label: "Move down", value: "down" as const }] : []),

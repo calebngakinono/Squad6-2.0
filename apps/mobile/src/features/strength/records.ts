@@ -99,3 +99,21 @@ export const RECORD_LABEL: Record<RecordKind, string> = {
   reps: "Most reps yet",
   time: "Longest hold yet",
 };
+
+/** The person's sessions of one exercise, newest first (for the exercise screen). */
+export function sessionsOf(workouts: readonly PastWorkout[], name: string, limit = 6): { at: number; sets: SetValues[] }[] {
+  const k = historyKey(name);
+  const out: { at: number; sets: SetValues[] }[] = [];
+  for (const w of workouts) {
+    const e = w.exercises.find((x) => historyKey(x.name) === k);
+    if (e) out.push({ at: w.at, sets: e.sets });
+    if (out.length >= limit) break;
+  }
+  return out;
+}
+
+/** The heaviest set of a session ("60 kg × 8"), or the most reps / longest hold without weight. */
+export function topSet(sets: readonly SetValues[]): SetValues | null {
+  if (sets.length === 0) return null;
+  return [...sets].sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0) || (b.reps ?? 0) - (a.reps ?? 0) || (b.seconds ?? 0) - (a.seconds ?? 0))[0];
+}

@@ -1,6 +1,8 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
-import { Alert, Platform, StyleSheet, View } from "react-native";
+import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Icon } from "@/components/icon";
+import { useTheme } from "@/theme/theme";
 import { Pill } from "@/components/badge";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -19,7 +21,7 @@ import { newId, ownExercises, rememberCustom, useStrength } from "@/features/str
 import { buildItem, customItem, roleFor } from "@/features/strength/templates";
 import { currentPlan } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
-import { space } from "@/theme/tokens";
+import { minTouch, radius, space } from "@/theme/tokens";
 
 const MUSCLES = Object.keys(MUSCLE_LABEL) as Muscle[];
 
@@ -91,7 +93,10 @@ export default function ExercisePickerScreen() {
       title={e.name}
       subtitle={[e.muscles.map((m) => MUSCLE_LABEL[m]).join(", "), inPlan.has(e.id) ? "In your plan" : null].filter(Boolean).join(" · ")}
       divider={k < list.length - 1}
+      chevron={false}
       onPress={() => choose(buildItem(e, roleFor(e), ctx))}
+      accessibilityHint={swapping ? `Swaps it in for ${swapping.name}` : "Adds it to your workout"}
+      trailing={<PreviewButton name={e.name} onPress={() => router.push({ pathname: "/exercise", params: { id: e.id, target, ...(swap ? { swap } : {}) } })} />}
     />
   );
 
@@ -160,7 +165,24 @@ export default function ExercisePickerScreen() {
   );
 }
 
+/** Opens the exercise (demo, how to, your numbers) before choosing it. */
+function PreviewButton({ name, onPress }: { name: string; onPress: () => void }) {
+  const t = useTheme();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`Preview ${name}`}
+      hitSlop={space.xs}
+      onPress={onPress}
+      style={({ pressed }) => [styles.preview, pressed && { backgroundColor: t.color.surfacePressed }]}
+    >
+      <Icon name="info.circle" size={22} color={t.color.accentText} />
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  preview: { width: minTouch, height: minTouch, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginRight: -space.sm },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   section: { gap: space.sm },
 });
