@@ -263,6 +263,26 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"nutrition_scans": {
+                  Row: {
+                    "created_at": string,"id": number,"kind": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"kind": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"kind"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "nutrition_scans_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"onboarding_flows": {
                   Row: {
                     "active": boolean,"created_at": string,"definition": NonNullable<Json>,"version": number
@@ -1270,6 +1290,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"begin_food_scan":
+{ Args: { "kind": string }; Returns: number
+                           },
 "block_user":
 { Args: { "target": string }; Returns: undefined
                            },

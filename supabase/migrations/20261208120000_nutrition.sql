@@ -318,3 +318,49 @@ create policy "meal-photos: owner reads own files"
 create policy "meal-photos: owner deletes own files"
   on storage.objects for delete to authenticated
   using (bucket_id = 'meal-photos' and (storage.foldername(name))[1] = (select auth.uid())::text);
+
+-- 7. Scan allowance ---------------------------------------------------------------------------------
+
+-- Each photo or description sent for an estimate (the website's /api/food-scan, which calls a paid AI model)
+-- is counted here first, so one account can't run up the bill: 40 in any 24 hours. Kept for 30 days of
+-- usage reports; the owner can see their own.
+create table public.nutrition_scans (
+  id bigint generated always as identity primary key,
+  user_id uuid not null references public.profiles (id) on delete cascade,
+  kind text not null check (kind in ('photo', 'text')),
+  created_at timestamptz not null default now()
+);
+comment on table public.nutrition_scans is 'One row per food estimate requested, for the daily allowance. Written only by begin_food_scan.';
+create index nutrition_scans_user_time on public.nutrition_scans (user_id, created_at);
+
+alter table public.nutrition_scans enable row level security;
+create policy "nutrition_scans: owner reads own" on public.nutrition_scans
+  for select to authenticated using (user_id = (select auth.uid()));
+revoke all on public.nutrition_scans from anon, authenticated;
+grant select on public.nutrition_scans to authenticated;
+
+-- Counts one estimate against my allowance and returns how many are left today. Errors (P0001):
+-- not_signed_in, invalid_kind, scan_limit (40 in the last 24 hours).
+create function public.begin_food_scan(kind text)
+returns int
+language plpgsql
+security definer
+set search_path = ''
+as $$
+declare
+  me uuid := (select auth.uid());
+  used int;
+begin
+  if me is null then raise exception 'not_signed_in'; end if;
+  if begin_food_scan.kind not in ('photo', 'text') then raise exception 'invalid_kind'; end if;
+  -- One at a time per person, so two quick requests can't both slip under the limit.
+  perform pg_advisory_xact_lock(hashtext('food_scan:' || me::text));
+  select count(*) into used from public.nutrition_scans s
+  where s.user_id = me and s.created_at > now() - interval '24 hours';
+  if used >= 40 then raise exception 'scan_limit'; end if;
+  insert into public.nutrition_scans (user_id, kind) values (me, begin_food_scan.kind);
+  return 40 - used - 1;
+end;
+$$;
+revoke all on function public.begin_food_scan(text) from public, anon;
+grant execute on function public.begin_food_scan(text) to authenticated;

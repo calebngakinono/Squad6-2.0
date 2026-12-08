@@ -1,5 +1,5 @@
 begin;
-select plan(33);
+select plan(37);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
@@ -109,6 +109,18 @@ select is((select title from public.meals), 'Lunch bowl', 'my meal is unchanged'
 -- Deleting hides the meal.
 select lives_ok($$select public.delete_meal((select id from public.meals limit 1))$$, 'the owner can delete a meal');
 select isnt((select deleted_at from public.meals), null, 'it is marked deleted');
+
+-- The scan allowance: 40 estimates in 24 hours, counted on the server.
+select is(public.begin_food_scan('photo'), 39, 'a scan is counted and the rest reported');
+select throws_ok($$select public.begin_food_scan('video')$$, 'P0001', 'invalid_kind', 'only photo or text scans');
+reset role;
+insert into public.nutrition_scans (user_id, kind)
+  select '00000000-0000-0000-0000-00000000000a', 'text' from generate_series(1, 39);
+set local role authenticated;
+select pg_temp.act_as('a');
+select throws_ok($$select public.begin_food_scan('text')$$, 'P0001', 'scan_limit', 'the 41st scan in a day is refused');
+select throws_ok($$insert into public.nutrition_scans (user_id, kind) values ('00000000-0000-0000-0000-00000000000a', 'photo')$$,
+  '42501', null, 'scans are counted only by the function');
 
 reset role;
 set local role anon;
