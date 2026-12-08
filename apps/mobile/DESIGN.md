@@ -495,8 +495,10 @@ Button looks: `primary` is a teal pill with teal-ink text and a teal glow; `seco
 
 ## Not done yet
 
-- Icons are SF Symbols (`Icon`, expo-symbols) on iPhone only; Android shows none yet. Chevrons and check
-  marks are still drawn with borders.
+- Icons (`Icon`, expo-symbols, 2026-12-08): SF Symbols on iPhone, the matching Google Material Symbols on
+  Android, from one table in `components/icon.tsx`; a name without an Android match doesn't compile.
+  Material draws outline and filled the same, so a state never relies on fill alone (colour too). Chevrons
+  and check marks in rows are still drawn with borders.
 - **App icon** (`assets/images/`, 2026-11-30): an "S6" monogram in white Inter ExtraBold inside a teal ring
   that is five sixths closed, on night #0A0C0F with a soft teal glow. Splash: the same mark, transparent, on
   night. Android: adaptive foreground and background layers plus a white monochrome layer. The files were
