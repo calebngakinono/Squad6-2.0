@@ -1,9 +1,9 @@
 # Nutrition: technical approach, costs and rewards (for Caleb's approval)
 
-Status, 2026-12-08: food logging is built and works **without any paid service**. Two decisions are waiting
-on you:
+Status, 2026-12-08: food logging is built and works **without any paid service**. Two decisions:
 
-1. **Photo and description estimates:** whether to switch them on. This costs money, so nothing is set up yet.
+1. **Photo and description estimates:** ✅ **approved by Caleb on 2026-12-08 with Claude Haiku 5.5.** They go
+   live once `ANTHROPIC_API_KEY` is set on Railway (steps at the end of §2).
 2. **Nutrition rewards:** which approach to use. Nothing is active.
 
 The release on 2026-12-09 does not depend on either. Nutrition can ship after it.
@@ -16,7 +16,7 @@ The release on 2026-12-09 does not depend on either. Nutrition can ship after it
 | Barcode | Open Food Facts live API, called from the phone. ODbL licence, credited on the barcode screen. About 15 reads a minute per user allowed. | Free |
 | Enter the numbers | Typed by the person; they say whether it's "from a label" or "my own estimate" (≈) | Free |
 | Saved meals, recent foods, edit, delete | Our database | Free |
-| Photo / description estimates | **Off.** The endpoint exists, but it returns "not switched on" until an API key is set. The app then tells people to search, scan or type instead. | See §2 |
+| Photo / description estimates | Approved (Haiku 5.5); live once the API key is set. Until then the endpoint answers "not switched on" and the app points people to search, barcode or typing. | See §2 |
 
 Every food records its source (`usda`, `open_food_facts`, `label`, `manual`, `estimate`). Estimates show as
 "≈" everywhere. The server refuses numbers that can't be right: more calories from the macros than the
@@ -69,10 +69,13 @@ error is portion size. That's why:
 - it makes portions easy to change,
 - and it never says an estimate is exact.
 
-**To switch it on (needs your approval):**
+**To switch it on (approved 2026-12-08):**
 1. Create an Anthropic API key with a monthly spending limit (suggested: $50 to start).
 2. Set `ANTHROPIC_API_KEY` on the Railway web service.
 3. Optionally set `FOOD_SCAN_MODEL` to change the model without a code change.
+4. In the first week, check spend in the Anthropic console against the estimate above (about $0.0004 per
+   estimate before reasoning tokens). If it's well above, lower the daily limit in `begin_food_scan` with a
+   new migration.
 
 ## 3. Nutrition rewards: recommendation
 
