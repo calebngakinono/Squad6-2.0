@@ -171,3 +171,8 @@ export const offProductSchema = z.object({
     .optional(),
 });
 export type OffProduct = z.infer<typeof offProductSchema>;
+
+/** Fuel XP (my_fuel): personal, never competitive. One row per week with counted days. */
+export const FUEL = { xpPerDay: 10, daysPerWeek: 5, minMeals: 2, minHoursApart: 2 } as const;
+export const fuelWeekSchema = z.object({ week_start: z.string(), days: z.int().min(0).max(FUEL.daysPerWeek), xp: z.int().min(0) });
+export type FuelWeek = z.infer<typeof fuelWeekSchema>;

@@ -4,7 +4,7 @@ Status, 2026-12-08: food logging is built and works **without any paid service**
 
 1. **Photo and description estimates:** ✅ **approved by Caleb on 2026-12-08 with Claude Haiku 5.5.** They go
    live once `ANTHROPIC_API_KEY` is set on Railway (steps at the end of §2).
-2. **Nutrition rewards:** which approach to use. Nothing is active.
+2. **Nutrition rewards:** ✅ **Caleb chose separate Fuel XP on 2026-12-08.** Built as described in §3.
 
 The release on 2026-12-09 does not depend on either. Nutrition can ship after it.
 
@@ -93,7 +93,7 @@ unverified. Putting nutrition on the leaderboard would break that rule.
 
 That's why I don't recommend it.
 
-**Proposed "Fuel" XP (personal progression, never on any leaderboard or squad total):**
+**Fuel XP, as built (approved 2026-12-08; personal progression, never on any leaderboard or squad total):**
 
 | Rule | Value |
 |---|---|
@@ -101,20 +101,21 @@ That's why I don't recommend it.
 | XP for a counted day | 10 |
 | Most a week | 50 (5 counted days); weekends aren't required |
 | What never earns XP | Eating less, being under target, a deficit, any calorie or macro amount, weight change |
-| Backfilling | Only meals logged by noon the next day count, so nobody can fill a week in at once |
-| Corrections | Deleting meals that a counted day relied on takes the XP back (a ledger adjustment, never an edit) |
-| Who calculates it | The server, from the meals table, once per day per user (unique key: user and date) |
+| Backfilling | Only meals logged by the end of the next day (UTC) count, so nobody can fill a week in at once |
+| Corrections | Deleting a meal that a counted day relied on takes the XP away at once |
+| Who calculates it | The server: `my_fuel(season)` works it out from the meals every time it's read. Nothing is stored, so it can't be awarded twice and needs no adjustments |
 | Shown as | "Fuel: 4 of 5 days this week", private to the person. No streak pressure and no paid restores. |
 
 **Abuse protections:**
-- one award per day, enforced by a unique key;
+- at most one counted day per date (the function groups by day);
 - the 2-hour spacing stops someone logging two empty meals at once;
 - the 50-per-week cap;
 - no reward tied to any number eaten;
 - the XP never touches competitive points, squad totals or challenges.
 
-**Your options:** approve Fuel XP as above, change the numbers, choose the capped competitive bonus anyway, or
-have no nutrition rewards. Nothing will be built until you decide.
+The Nutrition tab shows a Fuel card: five marks for the week, the season's XP, a hint for today, and an
+info button that explains the rules. pgTAP tests are in `supabase/tests/fuel.test.sql`. A week that spans
+New Year is split between the two seasons.
 
 ## 4. Privacy (built in)
 

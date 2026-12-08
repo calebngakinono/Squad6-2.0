@@ -133,7 +133,15 @@ function GoalsForm({ initial }: { initial: NutritionGoals | null }) {
   }
 
   return (
-    <Screen header footer={<Button label="Save targets" busy={busy} onPress={() => void save()} />}>
+    <Screen
+      header
+      footer={
+        <>
+          <Button label="Save targets" busy={busy} onPress={() => void save()} />
+          <Button label="Answer the questions again" variant="ghost" disabled={busy} onPress={() => router.replace("/nutrition-setup")} />
+        </>
+      }
+    >
       <Stack.Screen options={{ headerShown: true, title: "Daily targets" }} />
 
       <View style={styles.section}>

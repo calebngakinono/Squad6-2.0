@@ -1,6 +1,11 @@
 import { router, Stack } from "expo-router";
-import { useState } from "react";
-import { ActivityIndicator, Image, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { FUEL, type FuelWeek } from "@squad-six/shared";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { useCountUp } from "@/components/count-up";
+import { Enter } from "@/components/enter";
+import { Loading } from "@/components/loading";
+import { Ring } from "@/components/ring";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
@@ -9,13 +14,14 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
-import { dayTotals, flushDiary, refreshDays, refreshGoals, useDiary, type LocalMeal } from "@/features/nutrition/diary";
-import { addDays, dayKey, kcalText, remaining, SLOT_LABEL } from "@/features/nutrition/model";
+import { dayTotals, flushDiary, refreshDays, refreshGoals, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
+import { loadFuel } from "@/features/nutrition/fuel";
+import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart } from "@/features/nutrition/model";
 import { editMeal } from "@/features/nutrition/plate";
 import { dismissScan, openScan, retryScan, useScans, type Scan } from "@/features/nutrition/scans";
 import { Bar, MacroRow } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
-import { layout, radius, space, state } from "@/theme/tokens";
+import { layout, motion, radius, space, state } from "@/theme/tokens";
 
 // The Nutrition tab: the day at a glance (calories left, protein, carbs, fat), the meals logged, and one
 // obvious way to log more. Private: nothing here is shown to the squad or on Social. When any of the
@@ -31,6 +37,18 @@ export default function NutritionScreen() {
   const [day, setDay] = useState(today);
   const [refreshing, setRefreshing] = useState(false);
 
+  // Fuel: re-read whenever a meal this week reaches the server (it's worked out there from the meals).
+  const thisWeek = weekStart(today);
+  const savedThisWeek = Array.from({ length: 7 }, (_, i) => diary.days[addDays(thisWeek, i)] ?? [])
+    .flat()
+    .filter((m) => m.state === "saved")
+    .map((m) => `${m.client_meal_id}:${m.eaten_at}`)
+    .join(",");
+  const [fuel, setFuel] = useState<FuelWeek[] | null>(null);
+  useEffect(() => {
+    loadFuel(new Date().getFullYear()).then(setFuel, () => {});
+  }, [savedThisWeek]);
+
   const meals = diary.days[day] ?? [];
   const totals = dayTotals(meals);
   const goals = diary.goals;
@@ -40,6 +58,18 @@ export default function NutritionScreen() {
     setRefreshing(true);
     await Promise.all([flushDiary(), refreshDays(addDays(today, -13), today), refreshGoals()]);
     setRefreshing(false);
+  }
+
+  if (!diary.goals && !diary.setupSkipped) {
+    if (!diary.goalsLoaded) {
+      return (
+        <Screen header aboveTabBar>
+          <Stack.Screen options={{ headerShown: true, title: "Nutrition" }} />
+          <Loading label="Loading" fill />
+        </Screen>
+      );
+    }
+    return <GetStarted />;
   }
 
   function open(m: LocalMeal) {
@@ -56,9 +86,11 @@ export default function NutritionScreen() {
     >
       <Stack.Screen options={{ headerShown: true, title: "Nutrition", headerRight: () => <GoalsButton /> }} />
 
-      <DayStrip today={today} selected={day} onSelect={setDay} logged={(d) => (diary.days[d]?.length ?? 0) > 0} />
+      <Enter index={0}>
+        <DayStrip today={today} selected={day} onSelect={setDay} logged={(d) => (diary.days[d]?.length ?? 0) > 0} />
+      </Enter>
 
-      <View style={styles.summary}>
+      <Enter index={1} style={styles.summary}>
         <CalorieBoard eaten={totals.kcal} target={target?.kcal ?? null} estimated={totals.estimated} isToday={day === today} />
         <MacroRow eaten={totals} target={target} estimated={totals.estimated} />
         {totals.estimated ? (
@@ -66,7 +98,7 @@ export default function NutritionScreen() {
             ≈ includes estimates from a photo or description. They can be off by a third or more, so check the portions.
           </T>
         ) : null}
-      </View>
+      </Enter>
 
       {day === today && scans.length > 0 ? (
         <View style={styles.stack}>
@@ -76,7 +108,7 @@ export default function NutritionScreen() {
         </View>
       ) : null}
 
-      <View style={styles.section}>
+      <Enter index={2} style={styles.section}>
         <SectionHeader title={day === today ? "Today's meals" : "Meals"} />
         {meals.length === 0 ? (
           <T variant="body" tone="textMuted">
@@ -99,8 +131,107 @@ export default function NutritionScreen() {
             ))}
           </ListGroup>
         )}
+      </Enter>
+
+      {day === today ? (
+        <Enter index={3}>
+          <FuelCard weeks={fuel} thisWeek={thisWeek} today={fuelToday(meals)} />
+        </Enter>
+      ) : null}
+    </Screen>
+  );
+}
+
+/** First visit: a short welcome that leads into the target questions. Logging works without them. */
+function GetStarted() {
+  const t = useTheme();
+  return (
+    <Screen
+      header
+      aboveTabBar
+      footer={
+        <>
+          <Button label="Get started" onPress={() => router.push("/nutrition-setup")} accessibilityHint="A few questions to set your daily calories" />
+          <Button label="Skip for now" variant="ghost" onPress={() => skipSetup()} />
+        </>
+      }
+    >
+      <Stack.Screen options={{ headerShown: true, title: "Nutrition" }} />
+      <View style={styles.welcome}>
+        <Enter index={0} style={styles.welcomeArt}>
+          <Ring size={168} stroke={14} progress={0.72} color={t.color.accent} track={t.color.track}>
+            <Ring size={118} stroke={10} progress={0.5} delay={180} color={t.color.boardFill} track={t.color.track}>
+              <Ring size={74} stroke={8} progress={0.86} delay={360} color={t.color.accentText} track={t.color.track} />
+            </Ring>
+          </Ring>
+        </Enter>
+        <Enter index={1} style={styles.welcomeText}>
+          <T variant="display" align="center">
+            Your daily target, in a minute
+          </T>
+          <T variant="body" tone="textMuted" align="center">
+            Six quick questions about your goal and your body, then calories, protein, carbs and fat for each day. Change any of it later.
+          </T>
+        </Enter>
+        <Enter index={2} style={styles.promises}>
+          {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line) => (
+            <View key={line} style={styles.promise}>
+              <Icon name="checkmark.circle.fill" size={18} color={t.color.accentText} />
+              <T variant="small" tone="textMuted" style={styles.flex}>
+                {line}
+              </T>
+            </View>
+          ))}
+        </Enter>
       </View>
     </Screen>
+  );
+}
+
+/** Fuel: personal XP for logging consistently. Never on a leaderboard; amounts never matter. */
+function FuelCard({ weeks, thisWeek, today }: { weeks: FuelWeek[] | null; thisWeek: string; today: { counts: boolean; hint: string } }) {
+  const t = useTheme();
+  const week = weeks?.find((w) => w.week_start === thisWeek);
+  const days = week?.days ?? 0;
+  const season = weeks?.reduce((sum, w) => sum + w.xp, 0) ?? 0;
+  const explain = () =>
+    Alert.alert(
+      "How Fuel works",
+      `A day counts when you log at least ${FUEL.minMeals} meals, ${FUEL.minHoursApart} or more hours apart, by the next day. Each counted day is ${FUEL.xpPerDay} XP, up to ${FUEL.daysPerWeek} days a week.\n\nWhat or how much you eat never matters, and Fuel never counts toward points, your squad or any ranking. It's just for you.`,
+    );
+  return (
+    <View style={[styles.fuel, { backgroundColor: t.color.surface }]}>
+      <View style={styles.fuelHead}>
+        <View style={styles.flex}>
+          <T variant="headline">Fuel</T>
+          <T variant="small" tone="textMuted" numeric>
+            {weeks === null ? "Days you log consistently" : `${days} of ${FUEL.daysPerWeek} days this week · ${season.toLocaleString()} XP this season`}
+          </T>
+        </View>
+        <Pressable accessibilityRole="button" accessibilityLabel="How Fuel works" onPress={explain} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}>
+          <Icon name="info.circle" size={20} color={t.color.accentText} />
+        </Pressable>
+      </View>
+      <View style={styles.fuelMarks} accessible accessibilityLabel={`${days} of ${FUEL.daysPerWeek} Fuel days this week`}>
+        {Array.from({ length: FUEL.daysPerWeek }, (_, i) => (
+          <FuelMark key={i} filled={i < days} index={i} />
+        ))}
+      </View>
+      <T variant="small" tone={today.counts ? "accent" : "textMuted"}>
+        {days >= FUEL.daysPerWeek ? "All five this week. Nice work." : today.hint}
+      </T>
+    </View>
+  );
+}
+
+function FuelMark({ filled, index }: { filled: boolean; index: number }) {
+  return (
+    <View style={styles.fuelMark}>
+      <Bar value={filled ? 1 : 0} total={1} height={8} delay={index * motion.stagger} />
+      <T variant="caption" tone={filled ? "accent" : "textMuted"} numeric align="center">
+        {filled ? `+${FUEL.xpPerDay}` : " "}
+      </T>
+    </View>
   );
 }
 
@@ -171,7 +302,7 @@ function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; ta
         <T variant="small" tone="onBoardMuted">
           calories eaten{isToday ? " today" : ""}
         </T>
-        <Pressable accessibilityRole="button" onPress={() => router.push("/nutrition-goals")} hitSlop={space.sm} style={({ pressed }) => [styles.boardLink, pressed && { opacity: state.pressedOpacity }]}>
+        <Pressable accessibilityRole="button" onPress={() => router.push("/nutrition-setup")} hitSlop={space.sm} style={({ pressed }) => [styles.boardLink, pressed && { opacity: state.pressedOpacity }]}>
           <T variant="label" style={{ color: t.color.boardFill }}>
             Set a daily target
           </T>
@@ -186,10 +317,7 @@ function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; ta
       accessible
       accessibilityLabel={`${approx}${over > 0 ? `${over} calories over` : `${left} calories left`} of ${target}`}
     >
-      <T variant="display" tone="onBoard" numeric>
-        {approx}
-        {(over > 0 ? over : left).toLocaleString()}
-      </T>
+      <BigCount text={(over > 0 ? over : left).toLocaleString()} prefix={approx} />
       <T variant="small" tone="onBoardMuted">
         {over > 0 ? "calories over the target" : "calories left"}
       </T>
@@ -198,6 +326,17 @@ function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; ta
         {`${kcalText(eaten, estimated)} eaten · ${target.toLocaleString()} target`}
       </T>
     </View>
+  );
+}
+
+/** The board's big number, counting to its value. */
+function BigCount({ text, prefix }: { text: string; prefix: string }) {
+  const shown = useCountUp(text);
+  return (
+    <T variant="display" tone="onBoard" numeric>
+      {prefix}
+      {shown}
+    </T>
   );
 }
 
@@ -255,4 +394,14 @@ const styles = StyleSheet.create({
   thumb: { width: 56, height: 56, borderRadius: radius.field },
   scanText: { flex: 1, gap: space.xxs },
   scanActions: { gap: space.sm },
+  flex: { flex: 1 },
+  welcome: { flexGrow: 1, justifyContent: "center", gap: space.xl, paddingVertical: space.lg },
+  welcomeArt: { alignItems: "center" },
+  welcomeText: { gap: space.sm },
+  promises: { gap: space.sm, alignSelf: "center" },
+  promise: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  fuel: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.md },
+  fuelHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  fuelMarks: { flexDirection: "row", gap: space.xs },
+  fuelMark: { flex: 1, gap: space.xxs },
 });

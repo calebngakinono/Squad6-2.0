@@ -229,6 +229,20 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   meal…", then "3 foods found. Check the portions") → the day's meals as one `ListGroup`. One footer button,
   **Log food**; targets behind the header's target icon. Any estimate shows "≈" and a caption says how
   rough estimates are.
+- **Nutrition: first visit** (2026-12-08): with no targets yet the tab shows a welcome instead of the diary:
+  three nested teal rings sweeping in → "Your daily target, in a minute" in `display` → three check lines →
+  **Get started** and "Skip for now". Get started opens `nutrition-setup`, one question per screen in the
+  onboarding style (goal, formula sex, age, height, weight, activity): one-tap answers move on by
+  themselves, and numbers use the `Ruler` (big teal value over snapping marks, a teal needle, a selection
+  haptic per mark; cm/ft and kg/lb pills). It ends on the reveal: a ring fills while the three steps of
+  the real calculation fade in, then the target counts up on the graphite board and three macro rings
+  sweep in one after another, with the explanation and the "not medical advice" caption.
+- **Fuel card** (under today's meals): "Fuel", "3 of 5 days this week · 240 XP this season", five short bars
+  that fill in turn with "+10" under each counted day, today's hint ("One more meal, 2 or more hours after
+  your first…"), and an info button with the rules. Personal only; never shown to the squad.
+- **Motion on the Nutrition tab:** blocks rise in with `Enter`, the calories-left number counts, and every
+  bar glides to its value on the settle spring (macro bars staggered). All of it is skipped under Reduce
+  Motion.
 - **Log food** (sheet): search at the top (USDA foods) → one graphite **Scan a meal** row with a teal camera
   disc (camera in two taps from the tab) → the other ways as `ListRow`s with icons (Choose a photo, Scan a
   barcode, Describe it, Enter the numbers) → Saved meals → Logged lately. Not a grid of equal cards.

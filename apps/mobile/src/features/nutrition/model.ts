@@ -1,4 +1,4 @@
-import { CALORIE_LIMITS, type ActivityLevel, type FoodRow, type MealItem, type MealSlot, type NutritionGoal, type OffProduct, type ScanFood } from "@squad-six/shared";
+import { CALORIE_LIMITS, FUEL, type ActivityLevel, type FoodRow, type MealItem, type MealSlot, type NutritionGoal, type OffProduct, type ScanFood } from "@squad-six/shared";
 
 // The arithmetic of the food diary, kept pure so it is unit-tested: scaling a food to a portion, a meal's
 // and a day's totals, what is left of the targets, and the suggested targets. Nothing here invents a
@@ -166,6 +166,31 @@ export function suggestTargets(goal: NutritionGoal, b: Body): Targets {
   return { calories, protein_g: protein, carbs_g: carbs, fat_g: fat };
 }
 
+/** How a suggestion was reached, in plain words, for the reveal at the end of the setup. */
+export function explainTargets(goal: NutritionGoal, b: Body): { maintenance: number; lines: string[] } {
+  const tdee = maintenanceCalories(b);
+  const maintenance = Math.round(tdee / 10) * 10;
+  const perKg = goal === "lose_fat" ? 2.0 : goal === "build_muscle" ? 1.8 : 1.6;
+  const change =
+    goal === "lose_fat"
+      ? `About ${Math.round(Math.min(500, tdee * 0.15) / 10) * 10} kcal under that, for steady fat loss`
+      : goal === "build_muscle"
+        ? `About ${Math.round(Math.min(300, tdee * 0.1) / 10) * 10} kcal over that, for lean gains`
+        : "No deficit or surplus";
+  return {
+    maintenance,
+    lines: [`You burn about ${maintenance.toLocaleString()} kcal a day (an estimate)`, change, `Protein at ${perKg} g per kg of body weight`],
+  };
+}
+
+// Units for the setup questions (stored in metric).
+export const lbToKg = (lb: number) => Math.round((lb / 2.20462) * 10) / 10;
+export const kgToLb = (kg: number) => Math.round(kg * 2.20462);
+export const inToCm = (inches: number) => Math.round(inches * 2.54);
+export const cmToIn = (cm: number) => Math.round(cm / 2.54);
+/** 69 → "5′ 9″". */
+export const feetText = (inches: number) => `${Math.floor(inches / 12)}′ ${inches % 12}″`;
+
 /** Calories implied by macro targets: shown when someone edits the macros by hand. */
 export const macroCalories = (t: Pick<Targets, "protein_g" | "carbs_g" | "fat_g">) => t.protein_g * 4 + t.carbs_g * 4 + t.fat_g * 9;
 
@@ -179,4 +204,26 @@ export const GOAL_LABEL: Record<NutritionGoal, { label: string; detail: string }
 /** "≈ 640" for estimates, "640" otherwise. */
 export function kcalText(kcal: number, estimated: boolean): string {
   return `${estimated ? "≈ " : ""}${Math.round(kcal).toLocaleString()}`;
+}
+
+// Fuel (personal XP for logging consistently; the server's my_fuel is the record) -------------------
+
+/** Monday of the week a day falls in (YYYY-MM-DD), matching the server's weeks. */
+export function weekStart(key: string): string {
+  const [y, m, d] = key.split("-").map(Number);
+  const back = (new Date(y, m - 1, d).getDay() + 6) % 7;
+  return addDays(key, -back);
+}
+
+/**
+ * Where today stands for Fuel, from the meals on the phone: it counts with 2 meals at least 2 hours apart.
+ * Only a hint for the person; the XP comes from the server. Amounts never matter.
+ */
+export function fuelToday(meals: readonly { eaten_at: string }[]): { counts: boolean; hint: string } {
+  if (meals.length === 0) return { counts: false, hint: "Log 2 meals today, at least 2 hours apart, to count today." };
+  const times = meals.map((m) => new Date(m.eaten_at).getTime());
+  const span = (Math.max(...times) - Math.min(...times)) / 3_600_000;
+  if (meals.length >= FUEL.minMeals && span >= FUEL.minHoursApart) return { counts: true, hint: "Today counts." };
+  if (meals.length === 1) return { counts: false, hint: "One more meal, 2 or more hours after your first, and today counts." };
+  return { counts: false, hint: "Your meals are close together. One logged 2 hours from the others makes today count." };
 }

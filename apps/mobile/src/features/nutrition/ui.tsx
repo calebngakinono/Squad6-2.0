@@ -1,22 +1,33 @@
 import type { MealItem } from "@squad-six/shared";
 import { router } from "expo-router";
+import { useEffect } from "react";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from "react-native-reanimated";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
-import { layout, radius, space, state } from "@/theme/tokens";
+import { layout, motion, radius, space, state } from "@/theme/tokens";
 import type { Totals } from "./model";
 
 // Small pieces shared by the Nutrition screens. Numbers that come from an estimate carry "≈"; the
 // words under each food say where its numbers came from.
 
-/** A thin track with a fill; over the target fills completely (never red: eating isn't failing). */
-export function Bar({ value, total, onBoard = false, height = 6 }: { value: number; total: number; onBoard?: boolean; height?: number }) {
+/**
+ * A thin track with a fill that glides to its value on a spring (first appearance and every change).
+ * Over the target fills completely; never red, because eating isn't failing.
+ */
+export function Bar({ value, total, onBoard = false, height = 6, delay = 0 }: { value: number; total: number; onBoard?: boolean; height?: number; delay?: number }) {
   const t = useTheme();
+  const reduced = useReducedMotion();
   const share = total > 0 ? Math.min(1, value / total) : 0;
+  const width = useSharedValue(reduced ? share : 0);
+  useEffect(() => {
+    width.value = reduced ? share : withDelay(delay, withSpring(share, motion.spring.settle));
+  }, [share, reduced, delay, width]);
+  const fill = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
   return (
     <View style={[styles.track, { height, backgroundColor: onBoard ? t.color.boardTrack : t.color.track }]}>
-      <View style={[styles.fill, { width: `${share * 100}%`, backgroundColor: onBoard ? t.color.boardFill : t.color.accent }]} />
+      <Animated.View style={[styles.fill, { backgroundColor: onBoard ? t.color.boardFill : t.color.accent }, fill]} />
     </View>
   );
 }
@@ -33,7 +44,7 @@ export function MacroRow({ eaten, target, estimated, onBoard = false }: { eaten:
   ] as const;
   return (
     <View style={styles.macros}>
-      {macros.map((m) => (
+      {macros.map((m, i) => (
         <View key={m.key} style={styles.macro} accessible accessibilityLabel={`${m.label}: ${approx}${r(eaten[m.key])} grams${target ? ` of ${r(target[m.key])}` : ""}`}>
           <T variant="small" tone={onBoard ? "onBoardMuted" : "textMuted"}>
             {m.label}
@@ -43,7 +54,7 @@ export function MacroRow({ eaten, target, estimated, onBoard = false }: { eaten:
             {r(eaten[m.key])}
             {target ? <T variant="small" tone={onBoard ? "onBoardMuted" : "textMuted"} numeric>{` / ${r(target[m.key])} g`}</T> : " g"}
           </T>
-          {target ? <Bar value={eaten[m.key]} total={target[m.key]} onBoard={onBoard} height={4} /> : null}
+          {target ? <Bar value={eaten[m.key]} total={target[m.key]} onBoard={onBoard} height={4} delay={120 + i * motion.stagger} /> : null}
         </View>
       ))}
     </View>

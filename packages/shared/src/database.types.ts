@@ -1571,6 +1571,11 @@ isOneToOne: true
 "my_current_squad":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"my_fuel":
+{ Args: { "season": number }; Returns: {
+              "days": number,"week_start": string,"xp": number
+            }[]
+                           },
 "my_progress":
 { Args: { "season": number }; Returns: {
               "all_time_workouts": number,"best_streak": number,"counted_workouts": number,"goal_streak": number,"season_points": number,"season_workouts": number,"weekly_goal": number,"weeks": Json

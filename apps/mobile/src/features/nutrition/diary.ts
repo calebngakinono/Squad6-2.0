@@ -22,11 +22,13 @@ type State = {
   queue: Queued[];
   goals: NutritionGoals | null;
   goalsLoaded: boolean;
+  /** Chose "Skip for now" on the get-started screen (this phone only). */
+  setupSkipped: boolean;
   /** Days fetched from the server this session. */
   fetched: Record<string, true>;
 };
 
-const EMPTY: State = { userId: null, days: {}, queue: [], goals: null, goalsLoaded: false, fetched: {} };
+const EMPTY: State = { userId: null, days: {}, queue: [], goals: null, goalsLoaded: false, setupSkipped: false, fetched: {} };
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
 const key = (userId: string) => `squadsix.nutrition.${userId}`;
@@ -34,8 +36,8 @@ const key = (userId: string) => `squadsix.nutrition.${userId}`;
 function emit(next: Partial<State>, persist = true) {
   state = { ...state, ...next };
   if (persist && state.userId) {
-    const { days, queue, goals } = state;
-    Storage.setItemSync(key(state.userId), JSON.stringify({ days, queue, goals }));
+    const { days, queue, goals, setupSkipped } = state;
+    Storage.setItemSync(key(state.userId), JSON.stringify({ days, queue, goals, setupSkipped }));
   }
   listeners.forEach((l) => l());
 }
@@ -49,7 +51,7 @@ function load(userId: string) {
     saved = {};
   }
   // Called while rendering: set without notifying (the caller reads it straight after).
-  state = { ...EMPTY, userId, days: saved.days ?? {}, queue: saved.queue ?? [], goals: saved.goals ?? null };
+  state = { ...EMPTY, userId, days: saved.days ?? {}, queue: saved.queue ?? [], goals: saved.goals ?? null, setupSkipped: saved.setupSkipped ?? false };
 }
 
 const fromRow = (r: MealRow): LocalMeal => ({
@@ -234,6 +236,11 @@ export async function saveGoals(goals: NutritionGoals): Promise<void> {
   const { error } = await supabase.from("nutrition_goals").upsert({ user_id: userId, ...parsed, updated_at: new Date().toISOString() });
   if (error) throw error;
   emit({ goals: parsed });
+}
+
+/** "Skip for now" on the get-started screen: show the diary; targets can be set later. */
+export function skipSetup(skipped = true) {
+  emit({ setupSkipped: skipped });
 }
 
 // Hooks -------------------------------------------------------------------------------------------

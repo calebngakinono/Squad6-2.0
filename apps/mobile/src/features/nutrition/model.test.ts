@@ -1,6 +1,6 @@
 import type { FoodRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { addDays, dayKey, displayName, gramStep, itemFromEstimate, itemFromFood, itemFromProduct, maintenanceCalories, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
+import { addDays, cmToIn, dayKey, displayName, explainTargets, feetText, inToCm, kgToLb, lbToKg, fuelToday, weekStart, gramStep, itemFromEstimate, itemFromFood, itemFromProduct, maintenanceCalories, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
 
 const rice: FoodRow = {
   id: 1, source: "usda_fndds", source_id: "2708408", name: "Rice, white, cooked, no added fat", category: "Rice",
@@ -80,5 +80,35 @@ describe("itemFromEstimate", () => {
   it("uses the reference food's values at the estimated grams and marks it as an estimate", () => {
     const i = itemFromEstimate(rice, { name: "Jasmine rice", lookup: "Rice, white, cooked", grams: 200, amount: "1 bowl", confidence: "medium" });
     expect(i).toMatchObject({ name: "Jasmine rice", grams: 200, kcal: 258, source: "estimate", source_ref: "usda_fndds:2708408", confidence: "medium", estimated: true, amount: "1 bowl" });
+  });
+});
+
+describe("Fuel", () => {
+  it("weeks start on Monday", () => {
+    expect(weekStart("2026-12-08")).toBe("2026-12-07");
+    expect(weekStart("2026-12-13")).toBe("2026-12-07");
+    expect(weekStart("2026-12-07")).toBe("2026-12-07");
+  });
+  it("today counts with 2 meals at least 2 hours apart, whatever was eaten", () => {
+    expect(fuelToday([]).counts).toBe(false);
+    expect(fuelToday([{ eaten_at: "2026-12-08T08:00:00Z" }]).counts).toBe(false);
+    expect(fuelToday([{ eaten_at: "2026-12-08T08:00:00Z" }, { eaten_at: "2026-12-08T09:00:00Z" }]).counts).toBe(false);
+    expect(fuelToday([{ eaten_at: "2026-12-08T08:00:00Z" }, { eaten_at: "2026-12-08T10:00:00Z" }]).counts).toBe(true);
+  });
+});
+
+describe("setup helpers", () => {
+  it("converts units both ways", () => {
+    expect(lbToKg(154)).toBe(69.9);
+    expect(kgToLb(70)).toBe(154);
+    expect(inToCm(69)).toBe(175);
+    expect(cmToIn(175)).toBe(69);
+    expect(feetText(69)).toBe("5′ 9″");
+  });
+  it("explains a suggestion in plain words", () => {
+    const e = explainTargets("lose_fat", { sex: "female", age: 30, heightCm: 165, weightKg: 65, activity: "moderate" });
+    expect(e.maintenance).toBeGreaterThan(1800);
+    expect(e.lines[1]).toMatch(/under that/);
+    expect(e.lines[2]).toBe("Protein at 2 g per kg of body weight");
   });
 });

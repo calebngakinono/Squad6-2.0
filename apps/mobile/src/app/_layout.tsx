@@ -113,6 +113,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="barcode" options={{ presentation: "modal" }} />
           <Stack.Screen name="describe-meal" options={{ presentation: "modal" }} />
           <Stack.Screen name="nutrition-goals" />
+          <Stack.Screen name="nutrition-setup" />
           <Stack.Protected guard={__DEV__}>
             <Stack.Screen name="device-check" />
           </Stack.Protected>

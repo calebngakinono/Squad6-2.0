@@ -205,3 +205,7 @@ or Social, and nothing here awards points.
 - `nutrition_scans`: one row per photo/text estimate, written only by `begin_food_scan(kind)`, which allows 40
   per rolling 24 h (`scan_limit`). The owner can read their own rows.
 - Storage bucket `meal-photos`: private, JPEG, 5 MB; the owner inserts, reads and deletes in `<uid>/` only.
+- `my_fuel(season)` (2026-12-08, `20261208140000_fuel_xp.sql`, pgTAP `fuel.test.sql`): personal Fuel XP, read-only
+  and worked out from `meals` on every call, nothing stored. A day counts with 2+ meals (each with a food)
+  eaten 2+ hours apart and logged by the end of the next day (UTC); 10 XP a day, at most 5 days a Monday
+  week. Never touches points, the ledger or squads.
