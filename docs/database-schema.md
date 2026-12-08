@@ -182,3 +182,26 @@ costs no points.
   the phone's and the account's copy wins). Preferences only, nothing scored, so the owner writes it directly. The
   app checks it with `strengthPrefsSchema` (packages/shared) when reading it back; an invalid copy counts as none.
   Removed with the account (cascade from `profiles`).
+
+### Nutrition (2026-12-08)
+
+Private food diary; see [nutrition-proposal.md](nutrition-proposal.md). Migrations `20261208120000_nutrition.sql`
+and `20261208130000_foods_usda.sql` (data only); pgTAP in `nutrition.test.sql`. Everything is owner-only and
+removed with the account (cascade from `profiles`); `anon` has no access. Nothing here is shared with the squad
+or Social, and nothing here awards points.
+
+- `nutrition_goals`: one row per person (goal, calories 1,200–5,000, protein/carbs/fat, `suggested` or
+  `custom`, optional sex, birth year, height, weight and activity used only for the suggestion). The owner
+  selects, inserts and updates.
+- `meals` and `meal_items`: select only for the owner. Written only through `save_meal(meal jsonb)` (security
+  definer): it upserts on `(user_id, client_meal_id)` so a retry never duplicates, replaces the items, sums
+  the totals on the server and refuses impossible items (`implausible_item`: macro calories above the total
+  by more than 30 % + 25, or more than 9.5 kcal per gram) and photos outside the caller's folder
+  (`photo_not_mine`). `delete_meal(meal_id)` soft-deletes. Each item records `source` (`usda`,
+  `open_food_facts`, `label`, `manual`, `estimate`), `source_ref`, `confidence` and `estimated`.
+- `saved_meals` (items as JSON, at most 30 and 16 KB) and `weight_entries` (one per day): owner CRUD.
+- `foods`: USDA FoodData Central reference foods (public domain), per 100 g with portions. Authenticated users
+  read; nobody writes from the app. `search_foods(q, max_rows)` matches every word in any order (pg_trgm).
+- `nutrition_scans`: one row per photo/text estimate, written only by `begin_food_scan(kind)`, which allows 40
+  per rolling 24 h (`scan_limit`). The owner can read their own rows.
+- Storage bucket `meal-photos`: private, JPEG, 5 MB; the owner inserts, reads and deletes in `<uid>/` only.

@@ -222,6 +222,21 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   segments are **Challenges · Find a squad** and it opens on Challenges, so the weekly Bronze, Silver and Gold
   tiers stay one tap from the tab bar for solo athletes; Squad week explains it needs a squad.
   `/squad?view=challenges` opens a segment directly.
+- **Nutrition tab** (2026-12-08): private food diary. A seven-day strip (today last, a dot on days with
+  meals) → the graphite board with calories **left** in `display` (or "over the target", never a negative
+  and never red; with no target, calories eaten and "Set a daily target") and a thick teal bar → protein,
+  carbs and fat as three thin bars → photo estimates in progress as cards (thumbnail, "Looking at your
+  meal…", then "3 foods found. Check the portions") → the day's meals as one `ListGroup`. One footer button,
+  **Log food**; targets behind the header's target icon. Any estimate shows "≈" and a caption says how
+  rough estimates are.
+- **Log food** (sheet): search at the top (USDA foods) → one graphite **Scan a meal** row with a teal camera
+  disc (camera in two taps from the tab) → the other ways as `ListRow`s with icons (Choose a photo, Scan a
+  barcode, Describe it, Enter the numbers) → Saved meals → Logged lately. Not a grid of equal cards.
+- **Check your meal** (sheet): photo → a warning `Notice` counting foods that need a look → "Worth checking"
+  questions (oil, sauce, sugar) → name and meal (`Segmented`) → one surface card per food: name and kcal,
+  where the numbers came from (`caption`; "Unsure" `Badge` on low confidence), macros, − grams + stepper and
+  common portions as chips, "Wrong food?" and "Remove" → Add a food → graphite total. A food without a
+  reference match shows "No numbers yet" with Find it / Enter numbers; the app never fills them in.
 - **Profile** (`app/profile.tsx`, the former Me tab, opened from my avatar on Home and the week board) is my history (Strava profile): big teal avatar, name and city → **Your season** as a tile grid
   (`SeasonCard`: Points, Workouts, Goal streak with the best, Next up, and a wide Last 12 weeks tile with the
   bar chart; numbers count up) → Activities.
