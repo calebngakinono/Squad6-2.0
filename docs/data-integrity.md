@@ -1,0 +1,95 @@
+# Data integrity and privacy rules
+
+Mandatory for anything that touches workouts, metrics, points, location or anything the app tells a user
+about their fitness. Squad Six only works if people trust the standings and trust us with their data.
+
+## 1. Never fabricate fitness data
+
+- Show only metrics that were actually measured or entered. If a metric is unavailable, show nothing or say
+  "not available", never a placeholder number.
+- Every metric carries a **source** (gps, healthkit, health_connect, ble_hr, pedometer, manual) and a
+  **provenance**: `live`, `synced` (arrived after the workout), `manual` or `estimated`.
+- Manual and estimated values are labeled in the UI. Estimated calories are never shown as sensor data.
+- Insights, trends and analytics (including Pro) are computed from recorded data only. With too little data,
+  say so ("Log 3 more workouts to see your weekly trend"). No generic filler insights.
+- Demo, onboarding and marketing content uses obviously fictional people and is labeled "Demo".
+- **Nutrition** (2026-12-08): every food records where its numbers came from (`usda`, `open_food_facts`,
+  `label`, `manual` or `estimate`). Photo and description estimates name foods and guess grams only; the
+  numbers always come from a USDA reference food times those grams, are marked `estimated` and shown with
+  "≈", and the person checks every food before saving. A food with no reference match gets no numbers until
+  the person finds it or types them in. The server refuses impossible items. Food logs never earn
+  competitive points (they can't be verified); see [nutrition-proposal.md](nutrition-proposal.md).
+
+## 2. Points are earned, not claimed
+
+- The server calculates every award from the session, its evidence and the active scoring-rule version.
+- One session can be awarded once. Corrections are reversing ledger rows with a reason.
+- Evidence can add a small verification bonus, judged by data quality and independent evidence categories,
+  never by device brand. Every activity must have a realistic phone-only path to most of that bonus.
+- Performance rewards validated, activity-specific measurements. It never rewards calories, heart rate above
+  safe zones, or duration beyond the cap.
+- No pay-to-win: Pro never changes points, eligibility or rankings.
+- Sponsored challenges, if added later, stay outside competitive points.
+- No uncapped duration rewards and no calorie-based rankings. Caps exist partly to avoid rewarding overtraining.
+- **Strength plans are not evidence** (2026-12-01). A suggested or custom strength workout (exercises, target
+  sets, reps and weights) lives only on the phone. A set reaches the server only when the athlete ticks it
+  done, with the time of that tap, and only those logged sets feed the live-set-log check. Correcting a logged
+  set's numbers (`update_strength_set`) keeps its original time, so a fix never looks like a new set.
+  Suggested weights come only from the athlete's own past sets (one step up after topping the rep range on
+  every set); with no history the weight field starts empty. Log set in the gym dock is the same tick.
+- **Gym rest timer and personal bests are phone-side views** (2026-12-07). The rest countdown is wall-clock on
+  the phone and never sent. Personal bests and the estimated 1-rep max (Epley, sets of 1–12 reps) are worked
+  out on the phone from the athlete's own logged sets, labelled "Entered by you", and never feed points.
+  Nothing is a "best" the first time an exercise is logged.
+- **Guided plans are not evidence either** (runs, rides, swims, HIIT, indoor cardio, yoga). The steps live only
+  on the phone and move on from the workout timer and the phone's own GPS distance; they never add a
+  measurement, never change points, and "followed 12 of 13 steps" is shown only to the athlete. Plan
+  summaries show planned minutes and distance, never an estimated pace or time for a distance.
+- **Exercise videos** come from wger.de (CC BY-SA 4.0). We host copies re-encoded smaller for phones (format only,
+  which the license allows) and always show the author, source and license.
+- **Social is opt-in, every time** (2026-12-01). Nothing is posted automatically. A shared workout or
+  challenge tier is a card the server builds from the record (activity, minutes, outcome, points; distance only
+  if the athlete ticks it), never routes, heart rate, Apple Health data or precise location. Photos and videos
+  are stripped of metadata on the phone (JPEG segments; MP4 `udta`/`meta`/`uuid` boxes blanked in place) and
+  refused if a location tag remains. Squad-only posts reach current squad members only, and Social never reads
+  squad chat. A profile shows the squad and season points only for people who appear in the rankings.
+- **Imported workouts** (2026-12-01) say where they came from: "Imported from Ladder through Apple Health",
+  duration "Recorded by Ladder", heart rate "Synced from Apple Health", and active energy "Estimated by
+  Ladder" (calories are always someone's estimate). Squad Six never claims it recorded them live. Nothing is
+  imported without the person's choice (asked each time, or the automatic setting they turned on).
+- **Push notifications** carry only what the person would see in the app anyway: points from the scorer,
+  a teammate's name, activity and points, and the first 100 characters of a squad chat message (iOS "Show
+  Previews" decides whether that shows on the Lock Screen). Never location, routes, heart rate or another
+  squad's content. Each kind can be turned off; quiet hours hold them back; daily caps stop floods.
+- **Step cues** on the lock screen are local notifications scheduled on the phone. Nothing about the plan or the
+  workout is sent to a notification service.
+
+## 3. Location
+
+- Precise coordinates and GPS routes are visible to their owner only. Teammates, feeds and leaderboards show
+  city at most.
+- Location is collected only during a workout that uses it, and only with permission.
+- Photos (profile pictures, chat photos) are re-encoded on the phone and have their metadata (EXIF GPS,
+  XMP, camera details) stripped before upload (`apps/mobile/src/lib/jpeg.ts`, unit-tested); the upload is
+  refused if any location block remains.
+
+## 4. Health data
+
+- Read health-platform data only after the user grants permission, only the types the feature needs, and only
+  for the purpose shown in the permission prompt.
+- Apple and Google restrict how health data may be used (no advertising, no selling). Follow their current
+  rules before shipping any health integration.
+- Measurements (weight, height etc.) are optional and owner-only.
+
+## 5. Prizes and rewards
+
+- Physical prizes and drawings are planned, not promised. Copy must not imply they exist at launch.
+- Drawings give Pro members no extra entries and need a free entry method and published official rules.
+- No prize campaign goes live without funding, eligibility rules and legal review, approved by Caleb.
+
+## 6. Account deletion
+
+- Users can delete their account in the app. Deletion removes their personal data and auth user. Ledger rows
+  that affect other people's standings are anonymized, not left pointing at a person.
+- The app deletes the person's photo files (profile pictures and chat photos) first. Any file left behind
+  can't be read by anyone, because Storage only serves a file while a profile or a live message points at it.

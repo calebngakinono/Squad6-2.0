@@ -1,0 +1,147 @@
+import { describe, expect, it } from "vitest";
+import { alternativesFor, canDo, exerciseById, EXERCISES, searchExercises } from "./library";
+import { buildItem, FOCUSES, focusById, levelFromHistory, prescribe, suggestWorkout, type BuildContext } from "./templates";
+
+let n = 0;
+const ctx = (over: Partial<BuildContext> = {}): BuildContext => ({ level: "experienced", unit: "kg", history: new Map(), newId: () => `id${n++}`, ...over });
+
+describe("exercise library", () => {
+  it("has unique ids and names", () => {
+    expect(new Set(EXERCISES.map((e) => e.id)).size).toBe(EXERCISES.length);
+    expect(new Set(EXERCISES.map((e) => e.name.toLowerCase())).size).toBe(EXERCISES.length);
+  });
+
+  it("only offers what your equipment allows", () => {
+    expect(canDo(exerciseById("back_squat")!, "dumbbells")).toBe(false);
+    expect(canDo(exerciseById("goblet_squat")!, "dumbbells")).toBe(true);
+    expect(canDo(exerciseById("push_up")!, "bodyweight")).toBe(true);
+  });
+
+  it("suggests swaps for the same movement first, then the same muscle", () => {
+    const alts = alternativesFor(exerciseById("bench_press")!, "dumbbells");
+    expect(alts[0].pattern).toBe("horizontal_push");
+    expect(alts.every((e) => canDo(e, "dumbbells"))).toBe(true);
+    expect(alts.map((e) => e.id)).not.toContain("bench_press");
+  });
+
+  it("searches names and muscles", () => {
+    expect(searchExercises("curl").map((e) => e.id)).toContain("hammer_curl");
+    expect(searchExercises("calv").map((e) => e.id)).toContain("calf_raise");
+  });
+});
+
+describe("suggested workouts", () => {
+  it("builds a complete leg day in a gym, big lift first", () => {
+    const plan = suggestWorkout(focusById("legs")!, "gym", ctx());
+    expect(plan.items.map((i) => i.name)).toEqual(["Back squat", "Romanian deadlift", "Bulgarian split squat", "Leg curl", "Standing calf raise"]);
+    expect(plan.items[0].sets).toHaveLength(4);
+    expect(plan.items[0].target).toEqual([6, 8]);
+    expect(plan.items[4].target).toEqual([10, 15]);
+  });
+
+  it("never needs equipment the person doesn't have", () => {
+    for (const access of ["gym", "dumbbells", "bodyweight"] as const) {
+      for (const focus of FOCUSES) {
+        const plan = suggestWorkout(focus, access, ctx());
+        expect(plan.items.length, `${focus.id} with ${access}`).toBeGreaterThanOrEqual(3);
+        for (const item of plan.items) expect(canDo(exerciseById(item.exerciseId)!, access)).toBe(true);
+        expect(new Set(plan.items.map((i) => i.exerciseId)).size).toBe(plan.items.length); // no repeats
+      }
+    }
+  });
+
+  it("gives beginners easier exercises and less volume", () => {
+    const plan = suggestWorkout(focusById("pull")!, "gym", ctx({ level: "new" }));
+    expect(plan.items[0].name).toBe("Lat pulldown"); // not pull-ups
+    expect(plan.items.length).toBeLessThanOrEqual(5);
+    expect(plan.items[0].sets).toHaveLength(3);
+  });
+
+  it("prefers an exercise the person already does", () => {
+    const history = new Map([["dumbbell bench press", { at: 1, sets: [{ reps: 8, seconds: null, weightKg: 30 }] }]]);
+    const plan = suggestWorkout(focusById("chest")!, "gym", ctx({ history }));
+    expect(plan.items[0].name).toBe("Dumbbell bench press");
+  });
+
+  it("uses timed holds for planks", () => {
+    const plan = suggestWorkout(focusById("core")!, "bodyweight", ctx());
+    const plank = plan.items.find((i) => i.name === "Plank")!;
+    expect(plank.measure).toBe("time");
+    expect(plank.sets[0].seconds).toBe(30);
+    expect(plank.sets[0].reps).toBeNull();
+    expect(plank.loaded).toBe(false);
+  });
+
+  it("prescribes fewer reps for hard bodyweight moves", () => {
+    expect(prescribe(exerciseById("pull_up")!, "main", "new").target).toEqual([3, 6]);
+  });
+});
+
+describe("goals", () => {
+  const bench = exerciseById("bench_press")!;
+
+  it("keeps the standard numbers for muscle and general fitness", () => {
+    expect(prescribe(bench, "main", "experienced", "general")).toEqual(prescribe(bench, "main", "experienced"));
+    expect(prescribe(bench, "main", "experienced", "muscle")).toEqual({ sets: 4, target: [6, 8], restS: 150 });
+  });
+
+  it("goes heavier with fewer reps and longer rest on the big lifts for strength", () => {
+    expect(prescribe(bench, "main", "experienced", "strength")).toEqual({ sets: 5, target: [3, 5], restS: 180 });
+    expect(prescribe(bench, "main", "new", "strength").target).toEqual([5, 8]);
+    // Accessories and bodyweight moves don't change.
+    expect(prescribe(exerciseById("push_up")!, "main", "experienced", "strength")).toEqual(prescribe(exerciseById("push_up")!, "main", "experienced"));
+  });
+
+  it("uses more reps and shorter rest for endurance", () => {
+    const p = prescribe(bench, "main", "experienced", "endurance");
+    expect(p.target).toEqual([12, 15]);
+    expect(p.restS).toBeLessThan(prescribe(bench, "main", "experienced").restS);
+    // Hard bodyweight moves keep low reps whatever the goal.
+    expect(prescribe(exerciseById("pull_up")!, "main", "new", "endurance").target).toEqual([3, 6]);
+  });
+
+  it("flows into suggested workouts through the build context", () => {
+    const plan = suggestWorkout(focusById("legs")!, "gym", ctx({ goal: "strength" }));
+    expect(plan.items[0].name).toBe("Back squat");
+    expect(plan.items[0].target).toEqual([3, 5]);
+    expect(plan.items[0].sets).toHaveLength(5);
+  });
+});
+
+describe("weights from last time", () => {
+  const bench = exerciseById("bench_press")!;
+
+  it("leaves the weight empty with no history (nothing invented)", () => {
+    const item = buildItem(bench, "main", ctx());
+    expect(item.sets.every((s) => s.weightKg === null)).toBe(true);
+    expect(item.sets[0].reps).toBe(6);
+  });
+
+  it("repeats last time's weight and reps when the range wasn't topped", () => {
+    const history = new Map([["bench press", { at: 1, sets: [{ reps: 8, seconds: null, weightKg: 60 }, { reps: 7, seconds: null, weightKg: 60 }] }]]);
+    const item = buildItem(bench, "main", ctx({ history }));
+    expect(item.progressed).toBe(false);
+    expect(item.sets.map((s) => [s.weightKg, s.reps])).toEqual([[60, 8], [60, 7], [60, 7], [60, 7]]);
+  });
+
+  it("moves up one step when every set reached the top of the range", () => {
+    const top = { reps: 8, seconds: null, weightKg: 60 };
+    const history = new Map([["bench press", { at: 1, sets: [top, top, top, top] }]]);
+    const item = buildItem(bench, "main", ctx({ history }));
+    expect(item.progressed).toBe(true);
+    expect(item.sets[0]).toMatchObject({ weightKg: 62.5, reps: 6 });
+  });
+
+  it("steps in pounds for people who lift in pounds", () => {
+    const top = { reps: 8, seconds: null, weightKg: 61.2 }; // 135 lb
+    const history = new Map([["bench press", { at: 1, sets: [top, top, top, top] }]]);
+    expect(buildItem(bench, "main", ctx({ history, unit: "lb" })).sets[0].weightKg).toBe(63.5); // 140 lb
+  });
+});
+
+describe("level", () => {
+  it("counts as experienced after three strength workouts", () => {
+    expect(levelFromHistory(2)).toBe("new");
+    expect(levelFromHistory(3)).toBe("experienced");
+  });
+});

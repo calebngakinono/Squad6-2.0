@@ -1,0 +1,209 @@
+import type { Measure } from "./library";
+
+// A strength plan: the exercises and sets someone intends to do, with the numbers they expect to use.
+// It lives only on the phone. A set becomes real when the person marks it done: that logs a set to the
+// server (the evidence used for points), and `doneId` links the plan set to it. Nothing in a plan
+// (targets, suggested weights) is ever sent or counted on its own. Every function here is pure.
+
+export type PlanSet = {
+  id: string;
+  reps: number | null;
+  seconds: number | null;
+  weightKg: number | null;
+  /** The logged set (LocalSet id) once done; null while it is only planned. */
+  doneId: string | null;
+};
+
+/** What the person did for this exercise last time, for the "last time" line and weight suggestions. */
+export type LastTime = { at: number; sets: { reps: number | null; seconds: number | null; weightKg: number | null }[] };
+
+export type PlanItem = {
+  id: string;
+  /** Library exercise, or null for one the person typed in. */
+  exerciseId: string | null;
+  name: string;
+  measure: Measure;
+  /** Shows a weight field. */
+  loaded: boolean;
+  /** Suggested range (reps, or seconds for a hold); null for exercises the person added without one. */
+  target: readonly [number, number] | null;
+  /** Suggested rest after each set, in seconds. */
+  restS: number;
+  last: LastTime | null;
+  /** The weight was raised from last time because every set reached the top of the range. */
+  progressed: boolean;
+  sets: PlanSet[];
+};
+
+export type Plan = { title: string; focus: string | null; items: PlanItem[] };
+
+export type NewId = () => string;
+
+/** The set's values, or why they can't be logged. */
+export function setProblem(item: Pick<PlanItem, "measure">, s: Pick<PlanSet, "reps" | "seconds" | "weightKg">): string | null {
+  if (item.measure === "time") {
+    if (s.seconds == null || !Number.isInteger(s.seconds) || s.seconds < 1 || s.seconds > 3600) return "Enter the seconds you held it (1 to 3600).";
+  } else if (s.reps == null || !Number.isInteger(s.reps) || s.reps < 1 || s.reps > 100) {
+    return "Enter your reps (1 to 100).";
+  }
+  if (s.weightKg != null && (!Number.isFinite(s.weightKg) || s.weightKg < 0 || s.weightKg > 500)) return "Weight must be between 0 and 500 kg.";
+  return null;
+}
+
+const mapItem = (plan: Plan, itemId: string, fn: (item: PlanItem) => PlanItem): Plan => ({
+  ...plan,
+  items: plan.items.map((i) => (i.id === itemId ? fn(i) : i)),
+});
+
+export const isDone = (s: PlanSet) => s.doneId !== null;
+export const doneCount = (item: PlanItem) => item.sets.filter(isDone).length;
+
+export function addItem(plan: Plan, item: PlanItem): Plan {
+  return { ...plan, items: [...plan.items, item] };
+}
+
+/** Removes an exercise. Sets already done stay (they were logged): only the planned ones go. */
+export function removeItem(plan: Plan, itemId: string): Plan {
+  return {
+    ...plan,
+    items: plan.items.flatMap((i) => {
+      if (i.id !== itemId) return [i];
+      const done = i.sets.filter(isDone);
+      return done.length > 0 ? [{ ...i, sets: done }] : [];
+    }),
+  };
+}
+
+export function moveItem(plan: Plan, itemId: string, by: -1 | 1): Plan {
+  const from = plan.items.findIndex((i) => i.id === itemId);
+  const to = from + by;
+  if (from < 0 || to < 0 || to >= plan.items.length) return plan;
+  const items = [...plan.items];
+  [items[from], items[to]] = [items[to], items[from]];
+  return { ...plan, items };
+}
+
+/**
+ * Swaps an exercise for another, keeping the number of sets. If some sets are already done, those stay
+ * under the old exercise (that is what was lifted) and the new one takes the remaining sets right after it.
+ */
+export function replaceItem(plan: Plan, itemId: string, next: PlanItem, newId: NewId): Plan {
+  return {
+    ...plan,
+    items: plan.items.flatMap((i) => {
+      if (i.id !== itemId) return [i];
+      const done = i.sets.filter(isDone);
+      const remaining = Math.max(1, i.sets.length - done.length);
+      const fresh = { ...next, sets: resize(next.sets, remaining, newId) };
+      return done.length > 0 ? [{ ...i, sets: done }, fresh] : [fresh];
+    }),
+  };
+}
+
+function resize(sets: PlanSet[], count: number, newId: NewId): PlanSet[] {
+  if (sets.length >= count) return sets.slice(0, count);
+  const last = sets[sets.length - 1] ?? { id: "", reps: null, seconds: null, weightKg: null, doneId: null };
+  return [...sets, ...Array.from({ length: count - sets.length }, () => ({ ...last, id: newId(), doneId: null }))];
+}
+
+/** Adds a set like the last one (same reps and weight), ready to edit. */
+export function addSet(plan: Plan, itemId: string, newId: NewId): Plan {
+  return mapItem(plan, itemId, (i) => {
+    const last = i.sets[i.sets.length - 1];
+    const set: PlanSet = last
+      ? { id: newId(), reps: last.reps, seconds: last.seconds, weightKg: last.weightKg, doneId: null }
+      : { id: newId(), reps: i.measure === "reps" ? (i.target?.[0] ?? null) : null, seconds: i.measure === "time" ? (i.target?.[0] ?? null) : null, weightKg: null, doneId: null };
+    return { ...i, sets: [...i.sets, set] };
+  });
+}
+
+/** Removes a planned set. A done set can't be removed here: undo it first (that removes the logged set). */
+export function removeSet(plan: Plan, itemId: string, setId: string): Plan {
+  return mapItem(plan, itemId, (i) => ({ ...i, sets: i.sets.filter((s) => s.id !== setId || isDone(s)) }));
+}
+
+export function updateSet(plan: Plan, itemId: string, setId: string, patch: Partial<Pick<PlanSet, "reps" | "seconds" | "weightKg">>): Plan {
+  return mapItem(plan, itemId, (i) => {
+    const index = i.sets.findIndex((s) => s.id === setId);
+    if (index < 0) return i;
+    // A new weight carries forward to the sets after it that aren't done yet (people change weight once).
+    return {
+      ...i,
+      sets: i.sets.map((s, k) => {
+        if (k === index) return { ...s, ...patch };
+        if (k > index && !isDone(s) && patch.weightKg !== undefined && s.weightKg === i.sets[index].weightKg) return { ...s, weightKg: patch.weightKg };
+        return s;
+      }),
+    };
+  });
+}
+
+export function markDone(plan: Plan, itemId: string, setId: string, doneId: string | null): Plan {
+  return mapItem(plan, itemId, (i) => ({ ...i, sets: i.sets.map((s) => (s.id === setId ? { ...s, doneId } : s)) }));
+}
+
+export type LoggedSet = { id: string; exercise: string; reps: number | null; durationS: number | null; weightKg: number | null; deleted: boolean };
+
+/**
+ * Brings a plan in line with the sets actually logged. A logged set that the plan doesn't know about
+ * (a workout recovered from the server on another phone, or from before plans existed) is added under
+ * its exercise; a plan set whose logged set was removed goes back to planned.
+ */
+export function reconcile(plan: Plan, logged: readonly LoggedSet[], describe: (set: LoggedSet) => Omit<PlanItem, "id" | "sets" | "last" | "progressed">): Plan {
+  const live = new Map(logged.filter((s) => !s.deleted).map((s) => [s.id, s]));
+  let items = plan.items.map((i) => ({ ...i, sets: i.sets.map((s) => (s.doneId && !live.has(s.doneId) ? { ...s, doneId: null } : s)) }));
+  const known = new Set(items.flatMap((i) => i.sets.map((s) => s.doneId)).filter(Boolean));
+  for (const s of live.values()) {
+    if (known.has(s.id)) continue;
+    const set: PlanSet = { id: `logged-${s.id}`, reps: s.reps, seconds: s.durationS, weightKg: s.weightKg, doneId: s.id };
+    const at = items.findIndex((i) => i.name.toLowerCase() === s.exercise.toLowerCase());
+    if (at >= 0) {
+      // After the last done set of that exercise, so the order matches what happened.
+      const sets = [...items[at].sets];
+      const lastDone = sets.map(isDone).lastIndexOf(true);
+      sets.splice(lastDone + 1, 0, set);
+      items = items.map((i, k) => (k === at ? { ...i, sets } : i));
+    } else {
+      items = [...items, { ...describe(s), id: `logged-${s.id}`, last: null, progressed: false, sets: [set] }];
+    }
+  }
+  return { ...plan, items };
+}
+
+/** The plan as a reusable routine: same exercises, sets and numbers, nothing done. */
+export function asRoutine(plan: Plan, newId: NewId): Plan {
+  return {
+    ...plan,
+    items: plan.items.map((i) => ({ ...i, id: newId(), sets: i.sets.map((s) => ({ ...s, id: newId(), doneId: null })) })),
+  };
+}
+
+const WORK_S = 40; // a typical working set, for the time estimate
+
+/** Rough length in minutes (work plus rest), rounded to 5. Shown as "about". */
+export function estimateMinutes(plan: Plan): number {
+  const seconds = plan.items.reduce(
+    (sum, i) => sum + i.sets.reduce((t, s) => t + (i.measure === "time" ? (s.seconds ?? WORK_S) : WORK_S) + i.restS, 0),
+    0,
+  );
+  return Math.max(5, Math.round(seconds / 60 / 5) * 5);
+}
+
+export const setCount = (plan: Plan) => plan.items.reduce((n, i) => n + i.sets.length, 0);
+
+/** Puts the exercises in this order (ids from the plan). Unknown ids are ignored; missing ones keep their place at the end. */
+export function reorderItems(plan: Plan, ids: readonly string[]): Plan {
+  const byId = new Map(plan.items.map((i) => [i.id, i]));
+  const ordered = ids.map((id) => byId.get(id)).filter((i): i is PlanItem => !!i);
+  const seen = new Set(ordered.map((i) => i.id));
+  return { ...plan, items: [...ordered, ...plan.items.filter((i) => !seen.has(i.id))] };
+}
+
+/** Moves one id to a new index in a list (for dragging). */
+export function moveTo<T>(list: readonly T[], from: number, to: number): T[] {
+  const out = [...list];
+  if (from < 0 || from >= out.length) return out;
+  const [x] = out.splice(from, 1);
+  out.splice(Math.max(0, Math.min(out.length, to)), 0, x);
+  return out;
+}

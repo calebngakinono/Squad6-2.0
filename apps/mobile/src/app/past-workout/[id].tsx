@@ -1,0 +1,153 @@
+import { loadErrorMessage } from "@/lib/errors";
+import type { WorkoutMetric, WorkoutScore } from "@squad-six/shared";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+import { Card } from "@/components/card";
+import { Grid, GridCell } from "@/components/grid";
+import { Loading } from "@/components/loading";
+import { Notice } from "@/components/notice";
+import { Screen } from "@/components/screen";
+import { T } from "@/components/screen-text";
+import { splitUnit, Stat } from "@/components/stat";
+import { loadMyWorkout } from "@/features/history/api";
+import { activityLabel, dayLabel } from "@/features/history/view";
+import { formatDuration } from "@/features/workout/machine";
+import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
+import { OutcomeCard } from "@/features/workout/outcome-card";
+import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
+import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
+import type { LoggedRow } from "@/features/strength/history";
+import { PastSets } from "@/features/strength/past-sets";
+import { useOutcome } from "@/features/workout/use-outcome";
+import { useWorkout } from "@/features/workout/use-workout";
+
+type Loaded = {
+  workout: NonNullable<Awaited<ReturnType<typeof loadMyWorkout>>>;
+  score: WorkoutScore | null;
+  metrics: WorkoutMetric[];
+  /** The app that recorded it, for an imported workout ("Ladder"). */
+  source: string | null;
+  /** Gym sets logged in it. */
+  sets: LoggedRow[];
+};
+
+// One past workout: how the server scored it, then what was measured (each with its source).
+export default function PastWorkoutScreen() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const [loaded, setLoaded] = useState<Loaded | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const { health } = useWorkout();
+  const result = useOutcome(loaded?.workout ?? null, loaded?.score ?? null);
+
+  useEffect(() => {
+    let cancelled = false;
+    (async () => {
+      try {
+        const workout = await loadMyWorkout(id);
+        if (!workout) throw new Error("not found");
+        const [score, metrics, evidence, sets] = await Promise.all([
+          fetchWorkoutScore(id),
+          fetchWorkoutMetrics(id),
+          fetchEvidence(id).catch(() => []),
+          workout.activity === "strength" ? fetchWorkoutSets(id).catch(() => []) : Promise.resolve([]),
+        ]);
+        const source = evidence.find((e) => e.provider === "healthkit")?.source_name ?? null;
+        if (!cancelled) setLoaded({ workout, score, metrics, source, sets });
+      } catch (e) {
+        if (!cancelled) setError(loadErrorMessage("this workout", e));
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [id]);
+
+  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const metric = (name: WorkoutMetric["metric"], sources: WorkoutMetric["source"][]) =>
+    loaded?.metrics.find((m) => m.metric === name && sources.includes(m.source));
+  const distance = metric("distance_m", ["gps"]);
+  const watchDistance = metric("distance_m", ["healthkit", "health_connect"]);
+  const steps = metric("steps", ["pedometer"]);
+  const heartRate = metric("avg_heart_rate", ["healthkit", "health_connect"]);
+  const energy = metric("active_energy_kcal", ["healthkit", "health_connect"]);
+  const imported = loaded?.workout.origin === "imported";
+  const recordedBy = loaded?.source ?? "another app";
+  // A GPS distance of zero means GPS recorded none (no signal, location off), not that the person covered
+  // zero: prefer Apple Health's distance then, and otherwise say "Not recorded" instead of "0.00 mi".
+  const shownDistance =
+    distance && distance.value > 0
+      ? { ...splitUnit(formatDistance(distance.value, miles)), source: "Phone GPS" }
+      : watchDistance && watchDistance.value > 0
+        ? { ...splitUnit(formatDistance(watchDistance.value, miles)), source: "Synced from Apple Health" }
+        : distance
+          ? { value: "Not recorded", unit: undefined, source: "Phone GPS" }
+          : null;
+
+  return (
+    <Screen header>
+      <Stack.Screen options={{ headerShown: true, title: loaded ? activityLabel(loaded.workout.activity) : "Workout" }} />
+      {error && <Notice message={error} action={{ label: "Back", onPress: () => router.back() }} />}
+      {!loaded && !error && <Loading label="Loading workout" />}
+      {loaded && (
+        <>
+          <T variant="title" accessibilityRole="header">
+            {dayLabel(loaded.workout.local_date, new Date())}
+          </T>
+          {imported && (
+            <T tone="textMuted">{`Imported from ${recordedBy} via Apple Health.`}</T>
+          )}
+
+          {result.outcome && (
+            <OutcomeCard
+              outcome={result.outcome}
+              score={result.score}
+              activity={loaded.workout.activity}
+              healthConnected={health.connected}
+              retry={() => void result.retry()}
+              retrying={result.retrying}
+              retryFailed={result.retryFailed}
+            />
+          )}
+          {result.outcome && ["counted", "unverified", "not_counted", "in_review", "not_scored"].includes(result.outcome.kind) && (
+            <ShareWorkoutButton sessionId={loaded.workout.id} />
+          )}
+
+          <Card>
+            <Grid gap="lg">
+              <GridCell>
+                <Stat
+                  value={formatDuration(loaded.workout.active_seconds ?? 0)}
+                  label={imported ? "Duration" : "Active time"}
+                  source={imported ? `Recorded by ${recordedBy}` : "Squad Six timer"}
+                />
+              </GridCell>
+              {shownDistance && (
+                <GridCell>
+                  <Stat value={shownDistance.value} unit={shownDistance.unit} label="Distance" source={shownDistance.source} />
+                </GridCell>
+              )}
+              {steps && (
+                <GridCell>
+                  <Stat value={steps.value.toLocaleString("en-US")} label="Steps" source="Phone step counter" />
+                </GridCell>
+              )}
+              {heartRate && (
+                <GridCell>
+                  <Stat value={`${Math.round(heartRate.value)}`} unit="bpm" label="Average heart rate" source="Synced from Apple Health" />
+                </GridCell>
+              )}
+              {energy && (
+                <GridCell>
+                  {/* Calories are always someone's estimate: say whose. */}
+                  <Stat value={`${Math.round(energy.value)}`} unit="kcal" label="Active energy" source={`Estimated by ${recordedBy}, synced from Apple Health`} />
+                </GridCell>
+              )}
+            </Grid>
+          </Card>
+
+          {loaded.sets.length > 0 && <PastSets rows={loaded.sets} />}
+        </>
+      )}
+    </Screen>
+  );
+}
