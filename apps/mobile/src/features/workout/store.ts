@@ -7,6 +7,7 @@ import { planOf } from "@/features/strength/session";
 import { advance, skip, type GuidePlan, type Mark } from "@/features/guide/model";
 import { adjustRest, restLeft, startRest, type Rest } from "@/features/strength/rest";
 import { cancelRestCue, scheduleRestCue } from "@/features/strength/rest-cue";
+import { liftsChanged } from "@/features/strength/store";
 import { cancelCues, cueNow, scheduleCues } from "@/features/guide/cues";
 import { matchAndAttach } from "./evidence/attach";
 import { startImportDetection } from "./import/store";
@@ -192,7 +193,10 @@ export const workoutStore = {
 /** Load this account's saved workout; if there is none, ask the server for an open one (recovery). */
 export async function hydrateWorkout(forUser: string) {
   if (userId !== forUser) {
-    if (userId !== null) void stopTracking(); // another account was signed in: its sensors go off
+    if (userId !== null) {
+      void stopTracking(); // another account was signed in: its sensors go off
+      void cancelRestCue(); // and its "rest's up" cue
+    }
     userId = forUser;
     const raw = Storage.getItemSync(key());
     data = raw ? { ...EMPTY, ...(JSON.parse(raw) as Persisted) } : EMPTY;
@@ -571,6 +575,15 @@ export function skipWorkoutRest() {
   refreshRestCue();
 }
 
+/** Clears a rest that has run out (so nothing keeps ticking). Only that rest: a newer one stays. */
+export function endRestIfOver(startedAt: number) {
+  const w = data.workout;
+  if (!w?.rest || w.rest.startedAt !== startedAt || restLeft(w.rest, Date.now()) > 0) return;
+  data = { ...data, workout: withRest(w, null) };
+  publish();
+  refreshRestCue();
+}
+
 // Strength plan ------------------------------------------------------------------------------------
 // The plan is edited freely while the workout is open. Marking a set done is what logs it: the set gets
 // the time of that tap (the live-set-log evidence, docs/scoring-proposal.md §1.2.1). Planned numbers
@@ -632,7 +645,7 @@ export function completeSet(itemId: string, setId: string): string | null {
   return null;
 }
 
-/** Undoes a done set: the logged set is removed (also on the server) and the set goes back to planned. */
+/** Undoes a done set: the logged set is removed (also on the server) and the set goes back to planned. A rest after this exercise ends too. */
 export function undoSet(itemId: string, setId: string) {
   const w = data.workout;
   if (!isOpen(w)) return;
@@ -641,7 +654,7 @@ export function undoSet(itemId: string, setId: string) {
   if (!doneId) return;
   data = {
     ...data,
-    workout: { ...w, sets: w.sets.map((s) => (s.id === doneId ? { ...s, deleted: true } : s)), plan: markDone(plan, itemId, setId, null), rest: null },
+    workout: { ...w, sets: w.sets.map((s) => (s.id === doneId ? { ...s, deleted: true } : s)), plan: markDone(plan, itemId, setId, null), rest: w.rest?.itemId === itemId ? null : w.rest },
   };
   refreshRestCue();
   enqueue({ type: "delete_set", id: Crypto.randomUUID(), clientSessionId: w.clientSessionId, setId: doneId });
@@ -707,6 +720,7 @@ export async function syncWorkout() {
     const result = await drain(sent, data.context, createTransport(deviceId()));
     // Keep commands added while we were sending.
     data = { ...data, queue: [...result.remaining, ...data.queue.slice(sent.length)], context: result.context };
+    if (sent.some((c) => c.type === "log_set" || c.type === "delete_set" || c.type === "update_set" || c.type === "transition")) liftsChanged();
     if (result.rejected.length > 0) {
       const code = result.rejected[0].code;
       notice = MESSAGES[code] ?? "Some changes couldn't be saved.";

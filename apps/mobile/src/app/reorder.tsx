@@ -1,6 +1,7 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View, type GestureResponderEvent } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
+import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
 import { Icon } from "@/components/icon";
 import { Screen } from "@/components/screen";
@@ -33,7 +34,8 @@ export default function ReorderScreen() {
   const [dragging, setDragging] = useState<string | null>(null);
   // Where the dragged row is drawn (its top, following the finger).
   const dragTop = useSharedValue(0);
-
+  // The order while a drag is under way, kept outside render so fast moves never read a stale list.
+  const live = useRef<string[]>([]);
 
   const save = (ids: string[]) => {
     setOrder(ids);
@@ -46,12 +48,15 @@ export default function ReorderScreen() {
   const rows = ids.map((id) => byId.get(id)!);
 
   return (
+    <GestureHandlerRootView style={styles.root}>
     <Screen header scrollEnabled={!dragging}>
       <Stack.Screen
         options={{
           headerShown: true,
           title: "Reorder",
           presentation: "modal",
+          // A swipe down on the sheet would fight a drag down the list.
+          gestureEnabled: false,
           headerRight: () => (
             <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={({ pressed }) => [styles.done, pressed && { opacity: state.pressedOpacity }]}>
               <T variant="label" tone="accent">
@@ -75,24 +80,27 @@ export default function ReorderScreen() {
             dragTop={dragTop}
             onStart={() => {
               haptic.select();
+              live.current = ids;
               setDragging(item.id);
             }}
             onHover={(to) => {
-              const from = ids.indexOf(item.id);
-              if (to !== from) {
+              const from = live.current.indexOf(item.id);
+              if (from >= 0 && to !== from) {
                 haptic.select();
-                setOrder(moveTo(ids, from, to));
+                live.current = moveTo(live.current, from, to);
+                setOrder(live.current);
               }
             }}
             onEnd={() => {
               setDragging(null);
-              save(ids);
+              save(live.current);
             }}
             onMove={(by) => save(moveTo(ids, index, index + by))}
           />
         ))}
       </View>
     </Screen>
+    </GestureHandlerRootView>
   );
 }
 
@@ -118,31 +126,28 @@ function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, o
     top.set(reduced ? index * SLOT : withSpring(index * SLOT, motion.spring.settle));
   }, [index, dragging, reduced, top]);
 
-  // The drag: where the row and the finger were when it began. Plain responder events on the handle
-  // (no gesture library needed), so it works in every build.
-  const start = useRef({ top: 0, pageY: 0 });
-  const finish = () => {
-    // Spring into its slot from where it was let go.
-    top.set(dragTop.get());
-    onEnd();
-  };
-  const handlers = {
-    onStartShouldSetResponder: () => true,
-    onMoveShouldSetResponder: () => true,
-    onResponderTerminationRequest: () => false,
-    onResponderGrant: (e: GestureResponderEvent) => {
-      start.current = { top: index * SLOT, pageY: e.nativeEvent.pageY };
-      dragTop.set(start.current.top);
+  // The drag, on the handle. A native pan gesture, so once it starts the list's scroll view and the
+  // sheet can't take the touch away. Callbacks run on the JS thread (the list order is React state).
+  const start = useRef(0);
+  const pan = usePanGesture({
+    runOnJS: true,
+    minDistance: 0,
+    onActivate: () => {
+      start.current = index * SLOT;
+      dragTop.set(start.current);
       onStart();
     },
-    onResponderMove: (e: GestureResponderEvent) => {
-      const y = Math.max(-SLOT / 2, Math.min((count - 0.5) * SLOT, start.current.top + e.nativeEvent.pageY - start.current.pageY));
+    onUpdate: (e) => {
+      const y = Math.max(-SLOT / 2, Math.min((count - 0.5) * SLOT, start.current + e.translationY));
       dragTop.set(y);
       onHover(Math.max(0, Math.min(count - 1, Math.round(y / SLOT))));
     },
-    onResponderRelease: finish,
-    onResponderTerminate: finish,
-  };
+    onDeactivate: () => {
+      // Spring into its slot from where it was let go.
+      top.set(dragTop.get());
+      onEnd();
+    },
+  });
 
   const style = useAnimatedStyle(() => ({
     transform: [{ translateY: dragging ? dragTop.get() : top.get() }, { scale: dragging ? 1.03 : 1 }],
@@ -169,14 +174,17 @@ function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, o
           {done > 0 ? `${done} of ${item.sets.length} sets done` : `${item.sets.length} ${item.sets.length === 1 ? "set" : "sets"}`}
         </T>
       </View>
-      <View {...handlers} style={styles.handle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <Icon name="line.3.horizontal" size={22} color={t.color.textMuted} />
-      </View>
+      <GestureDetector gesture={pan}>
+        <View style={styles.handle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+          <Icon name="line.3.horizontal" size={22} color={t.color.textMuted} />
+        </View>
+      </GestureDetector>
     </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
+  root: { flex: 1 },
   row: {
     position: "absolute",
     left: 0,

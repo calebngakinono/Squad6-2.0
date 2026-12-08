@@ -4,7 +4,7 @@ import { Button } from "@/components/button";
 import { Progress } from "@/components/progress";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
-import { adjustWorkoutRest, completeSet, currentPlan, skipWorkoutRest, transitionWorkout, type LocalWorkout } from "@/features/workout/store";
+import { adjustWorkoutRest, completeSet, endRestIfOver, currentPlan, skipWorkoutRest, transitionWorkout, type LocalWorkout } from "@/features/workout/store";
 import { useNow } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, space, state } from "@/theme/tokens";
@@ -27,12 +27,15 @@ export function GymDock({ workout, running, unit, onFinish }: Props) {
   const left = rest ? restLeft(rest, now) : 0;
   const resting = rest !== null && left > 0;
 
-  // The moment rest is up, while the app is open: a buzz (the lock screen gets a notification instead).
+  // The moment rest is up, while the app is open: a buzz (the lock screen gets a notification instead),
+  // but not when coming back to the app long after it ended. Then the rest is cleared, so the clock
+  // stops ticking.
   const wasResting = useRef(resting);
   useEffect(() => {
-    if (wasResting.current && !resting && rest !== null) haptic.success();
+    if (wasResting.current && !resting && rest !== null && now - rest.endsAt < 2000) haptic.success();
     wasResting.current = resting;
-  }, [resting, rest]);
+    if (rest !== null && !resting) endRestIfOver(rest.startedAt);
+  }, [resting, rest, now]);
 
   if (!running) {
     return <Button label="Resume" onPress={() => transitionWorkout("resume")} />;

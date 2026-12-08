@@ -1,6 +1,6 @@
 import { useEvent, useEventListener } from "expo";
 import { useVideoPlayer, VideoView } from "expo-video";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
@@ -31,14 +31,25 @@ function Clip({ sources, name, muscles, onSearch }: { sources: { url: string; mb
     p.play();
   });
   const { status } = useEvent(player, "statusChange", { status: player.status });
-  useEventListener(player, "statusChange", ({ status: s }) => {
-    if (s !== "error" || attempt >= sources.length - 1) return;
+  const [gaveUp, setGaveUp] = useState(false);
+  const last = attempt >= sources.length - 1;
+  // An error, or still loading after 12 seconds (a stalled connection): try the next source, then give up.
+  const fail = () => {
+    if (last) return setGaveUp(true);
     const next = attempt + 1;
     setAttempt(next);
     player.replace(sources[next].url);
-    player.play();
+    if (!paused) player.play();
+  };
+  useEventListener(player, "statusChange", ({ status: s }) => {
+    if (s === "error") fail();
   });
-  if (status === "error" && attempt >= sources.length - 1) return <Fallback muscles={muscles} onSearch={onSearch} failed />;
+  useEffect(() => {
+    if (status !== "loading" || gaveUp) return;
+    const t = setTimeout(fail, 12_000);
+    return () => clearTimeout(t);
+  });
+  if (gaveUp) return <Fallback muscles={muscles} onSearch={onSearch} failed />;
 
   return (
     <Pressable
@@ -53,7 +64,7 @@ function Clip({ sources, name, muscles, onSearch }: { sources: { url: string; mb
       style={[styles.frame, { backgroundColor: t.color.surfaceSunken }]}
     >
       <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls={false} allowsPictureInPicture={false} />
-      {status === "loading" || (status === "error" && attempt < sources.length - 1) ? (
+      {status === "loading" || status === "error" ? (
         <View style={styles.center} pointerEvents="none">
           <ActivityIndicator color={t.color.textMuted} />
         </View>
