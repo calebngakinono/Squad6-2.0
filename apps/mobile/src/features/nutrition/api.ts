@@ -1,4 +1,4 @@
-import { foodRowSchema, offProductSchema, savedMealRowSchema, scanResultSchema, type FoodRow, type MealItem, type OffProduct, type SavedMealRow, type ScanResult } from "@squad-six/shared";
+import { foodRowSchema, labelResultSchema, offProductSchema, savedMealRowSchema, scanResultSchema, type FoodRow, type LabelResult, type MealItem, type OffProduct, type SavedMealRow, type ScanResult } from "@squad-six/shared";
 import { preparePhoto, upload } from "@/features/photos/api";
 import { getWebsiteUrl } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
@@ -54,8 +54,10 @@ export async function lookupBarcode(code: string): Promise<Barcode> {
 export type ScanError = "scanning_off" | "scan_limit" | "offline" | "unavailable" | "not_signed_in";
 export type ScanAnswer = { ok: true; result: ScanResult; left: number | null } | { ok: false; error: ScanError };
 
-/** Sends a photo (base64 JPEG) or a description to the website for an estimate. */
-export async function requestScan(body: { kind: "photo"; image_base64: string; note?: string } | { kind: "text"; text: string }): Promise<ScanAnswer> {
+type ScanBody = { kind: "photo"; image_base64: string; note?: string } | { kind: "text"; text: string } | { kind: "label"; image_base64: string };
+
+/** Posts to the website's food-scan endpoint; the raw result, or why there isn't one. */
+async function postScan(body: ScanBody): Promise<{ ok: true; result: unknown; left: number | null } | { ok: false; error: ScanError }> {
   const site = getWebsiteUrl();
   if (!site) return { ok: false, error: "scanning_off" };
   const { data } = await supabase.auth.getSession();
@@ -76,13 +78,29 @@ export async function requestScan(body: { kind: "photo"; image_base64: string; n
   if (res.status === 401) return { ok: false, error: "not_signed_in" };
   if (!res.ok) return { ok: false, error: "unavailable" };
   const json = (await res.json().catch(() => null)) as { result?: unknown; left?: unknown } | null;
-  const result = scanResultSchema.safeParse(json?.result);
+  return { ok: true, result: json?.result, left: typeof json?.left === "number" ? json.left : null };
+}
+
+/** Sends a photo (base64 JPEG) or a description to the website for an estimate. */
+export async function requestScan(body: Exclude<ScanBody, { kind: "label" }>): Promise<ScanAnswer> {
+  const answer = await postScan(body);
+  if (!answer.ok) return answer;
+  const result = scanResultSchema.safeParse(answer.result);
   if (!result.success) return { ok: false, error: "unavailable" };
-  return { ok: true, result: result.data, left: typeof json?.left === "number" ? json.left : null };
+  return { ok: true, result: result.data, left: answer.left };
+}
+
+/** Reads a nutrition label from a photo (base64 JPEG): the printed values, for the person to check. */
+export async function requestLabel(image_base64: string): Promise<{ ok: true; result: LabelResult } | { ok: false; error: ScanError }> {
+  const answer = await postScan({ kind: "label", image_base64 });
+  if (!answer.ok) return answer;
+  const result = labelResultSchema.safeParse(answer.result);
+  if (!result.success) return { ok: false, error: "unavailable" };
+  return { ok: true, result: result.data };
 }
 
 export const SCAN_ERROR_TEXT: Record<ScanError, string> = {
-  scanning_off: "Photo estimates aren't switched on yet. Add the foods yourself: search, barcode or type them in.",
+  scanning_off: "Photo reading isn't switched on yet. Add the foods yourself: search, barcode or type them in.",
   scan_limit: "That's today's limit for estimates. Search or type it in for now.",
   offline: "No connection. Try again when you're back online.",
   unavailable: "Couldn't get an estimate right now. Try again, or log it another way.",

@@ -104,6 +104,7 @@ export default function NutritionSetupScreen() {
         height_cm: body.heightCm,
         weight_kg: body.weightKg,
         activity: body.activity,
+        water_ml: g?.water_ml ?? null,
       });
       haptic.success();
       if (then === "adjust") router.replace("/nutrition-goals");

@@ -90,6 +90,8 @@ export const nutritionGoalsSchema = z.object({
   height_cm: z.coerce.number().min(100).max(250).nullable(),
   weight_kg: z.coerce.number().min(30).max(300).nullable(),
   activity: z.enum(ACTIVITY_LEVELS).nullable(),
+  /** Optional daily water target in ml (shown only when water tracking is on). */
+  water_ml: z.int().min(500).max(6000).nullable().default(null),
 });
 export type NutritionGoals = z.infer<typeof nutritionGoalsSchema>;
 
@@ -143,6 +145,27 @@ export const scanResultSchema = z.discriminatedUnion("status", [
 ]);
 export type ScanResult = z.infer<typeof scanResultSchema>;
 export type ScanFood = z.infer<typeof scanFoodSchema>;
+
+/** Values read off a nutrition label photo: for 100 g or for one serving, exactly as printed. */
+export const labelValuesSchema = z.object({
+  kcal: z.number().min(0).max(5000).finite(),
+  protein_g: z.number().min(0).max(500).finite(),
+  carbs_g: z.number().min(0).max(800).finite(),
+  fat_g: z.number().min(0).max(500).finite(),
+});
+export const labelResultSchema = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("ok"),
+    name: z.string().trim().min(1).max(80),
+    basis: z.enum(["100g", "serving"]),
+    values: labelValuesSchema,
+    /** The serving as printed ("1 bar (40 g)") and its weight when the label gives one. */
+    serving_text: z.string().trim().max(40).nullable(),
+    serving_grams: z.number().positive().max(2000).finite().nullable(),
+  }),
+  z.object({ status: z.literal("unclear"), message: z.string().max(200) }),
+]);
+export type LabelResult = z.infer<typeof labelResultSchema>;
 
 // Open Food Facts (barcodes) ----------------------------------------------------------------------
 

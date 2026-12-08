@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowanceError, scanRequestSchema, scanSettings, toScanResult } from "./food-scan";
+import { allowanceError, scanRequestSchema, scanSettings, toLabelResult, toScanResult } from "./food-scan";
 
 const food = { name: "White rice", lookup: "Rice, white, cooked", grams: 180.4, amount: "1 cup", confidence: "medium" };
 
@@ -41,5 +41,20 @@ describe("settings and errors", () => {
     expect(allowanceError("scan_limit").status).toBe(429);
     expect(allowanceError("JWT expired").status).toBe(401);
     expect(allowanceError("boom").status).toBe(502);
+  });
+});
+
+describe("toLabelResult", () => {
+  const label = { status: "ok", message: "", name: "Oat bar", basis: "serving", kcal: 190, protein_g: 4, carbs_g: 29, fat_g: 7, serving_text: "1 bar (40 g)", serving_grams: 40 };
+  it("passes on a readable label as printed", () => {
+    expect(toLabelResult(label)).toEqual({ status: "ok", name: "Oat bar", basis: "serving", values: { kcal: 190, protein_g: 4, carbs_g: 29, fat_g: 7 }, serving_text: "1 bar (40 g)", serving_grams: 40 });
+  });
+  it("refuses values that can't be right instead of passing them on", () => {
+    expect(toLabelResult({ ...label, kcal: 20 }).status).toBe("unclear");
+    expect(toLabelResult({ ...label, basis: "100g", kcal: 1200, carbs_g: 100, fat_g: 80 }).status).toBe("unclear");
+    expect(toLabelResult(null).status).toBe("unclear");
+  });
+  it("accepts a label photo request", () => {
+    expect(scanRequestSchema.safeParse({ kind: "label", image_base64: "/9j/" + "A".repeat(200) }).success).toBe(true);
   });
 });

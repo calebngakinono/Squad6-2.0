@@ -24,11 +24,30 @@ type State = {
   goalsLoaded: boolean;
   /** Chose "Skip for now" on the get-started screen (this phone only). */
   setupSkipped: boolean;
+  /** Optional extras shown on the Nutrition tab, and the weight unit (this phone). */
+  prefs: Prefs;
+  /** Water per day (ml); days not yet sent to the server are in waterQueue. */
+  water: Record<string, number>;
+  waterQueue: string[];
   /** Days fetched from the server this session. */
   fetched: Record<string, true>;
 };
 
-const EMPTY: State = { userId: null, days: {}, queue: [], goals: null, goalsLoaded: false, setupSkipped: false, fetched: {} };
+export type Prefs = { water: boolean; weight: boolean; weightUnit: "kg" | "lb" };
+const DEFAULT_PREFS: Prefs = { water: false, weight: false, weightUnit: "kg" };
+
+const EMPTY: State = {
+  userId: null,
+  days: {},
+  queue: [],
+  goals: null,
+  goalsLoaded: false,
+  setupSkipped: false,
+  prefs: DEFAULT_PREFS,
+  water: {},
+  waterQueue: [],
+  fetched: {},
+};
 let state: State = EMPTY;
 const listeners = new Set<() => void>();
 const key = (userId: string) => `squadsix.nutrition.${userId}`;
@@ -36,8 +55,8 @@ const key = (userId: string) => `squadsix.nutrition.${userId}`;
 function emit(next: Partial<State>, persist = true) {
   state = { ...state, ...next };
   if (persist && state.userId) {
-    const { days, queue, goals, setupSkipped } = state;
-    Storage.setItemSync(key(state.userId), JSON.stringify({ days, queue, goals, setupSkipped }));
+    const { days, queue, goals, setupSkipped, prefs, water, waterQueue } = state;
+    Storage.setItemSync(key(state.userId), JSON.stringify({ days, queue, goals, setupSkipped, prefs, water, waterQueue }));
   }
   listeners.forEach((l) => l());
 }
@@ -51,7 +70,12 @@ function load(userId: string) {
     saved = {};
   }
   // Called while rendering: set without notifying (the caller reads it straight after).
-  state = { ...EMPTY, userId, days: saved.days ?? {}, queue: saved.queue ?? [], goals: saved.goals ?? null, setupSkipped: saved.setupSkipped ?? false };
+  state = { ...EMPTY, userId, days: saved.days ?? {}, queue: saved.queue ?? [], goals: saved.goals ?? null,
+    setupSkipped: saved.setupSkipped ?? false,
+    prefs: { ...DEFAULT_PREFS, ...saved.prefs },
+    water: saved.water ?? {},
+    waterQueue: saved.waterQueue ?? [],
+  };
 }
 
 const fromRow = (r: MealRow): LocalMeal => ({
@@ -135,6 +159,12 @@ export async function refreshDays(from: string, to: string): Promise<void> {
 }
 
 let flushing: Promise<void> | null = null;
+
+/** Sends water and meals waiting on the phone, then re-reads two weeks. Used by pull to refresh. */
+export async function refreshAll(today: string): Promise<void> {
+  await Promise.all([flushDiary(), flushWater()]);
+  await Promise.all([refreshDays(addDays(today, -13), today), refreshGoals(), refreshWater(addDays(today, -13), today)]);
+}
 
 /** Sends whatever is waiting, oldest first. Stops at the first network failure and tries again later. */
 export function flushDiary(): Promise<void> {
@@ -222,7 +252,7 @@ export async function refreshGoals(): Promise<void> {
   if (!userId) return;
   const { data, error } = await supabase
     .from("nutrition_goals")
-    .select("goal, calories, protein_g, carbs_g, fat_g, method, sex, birth_year, height_cm, weight_kg, activity")
+    .select("goal, calories, protein_g, carbs_g, fat_g, method, sex, birth_year, height_cm, weight_kg, activity, water_ml")
     .eq("user_id", userId)
     .maybeSingle();
   if (state.userId !== userId) return;
@@ -238,6 +268,50 @@ export async function saveGoals(goals: NutritionGoals): Promise<void> {
   const { error } = await supabase.from("nutrition_goals").upsert({ user_id: userId, ...parsed, updated_at: new Date().toISOString() });
   if (error) throw error;
   emit({ goals: parsed });
+}
+
+// Water and extras ---------------------------------------------------------------------------------
+
+export function setPrefs(change: Partial<Prefs>) {
+  emit({ prefs: { ...state.prefs, ...change } });
+}
+
+/** Sets a day's water (ml), at once on the phone; sent in the background. */
+export function setWater(day: string, ml: number) {
+  const value = Math.max(0, Math.min(10000, Math.round(ml)));
+  emit({ water: { ...state.water, [day]: value }, waterQueue: [...state.waterQueue.filter((d) => d !== day), day] });
+  void flushWater();
+}
+
+let flushingWater = false;
+async function flushWater() {
+  if (flushingWater) return;
+  flushingWater = true;
+  try {
+    while (state.waterQueue.length > 0 && state.userId) {
+      const userId = state.userId;
+      const day = state.waterQueue[0];
+      const { error } = await supabase
+        .from("water_days")
+        .upsert({ user_id: userId, local_date: day, ml: state.water[day] ?? 0, updated_at: new Date().toISOString() });
+      if (error || state.userId !== userId) return;
+      emit({ waterQueue: state.waterQueue.filter((d) => d !== day) });
+    }
+  } catch {
+    // Offline: tried again on the next refresh.
+  } finally {
+    flushingWater = false;
+  }
+}
+
+async function refreshWater(from: string, to: string) {
+  const userId = state.userId;
+  if (!userId) return;
+  const { data, error } = await supabase.from("water_days").select("local_date, ml").gte("local_date", from).lte("local_date", to);
+  if (error || state.userId !== userId) return;
+  const water = { ...state.water };
+  for (const r of data ?? []) if (!state.waterQueue.includes(r.local_date)) water[r.local_date] = r.ml;
+  emit({ water });
 }
 
 /** "Skip for now" on the get-started screen: show the diary; targets can be set later. */
@@ -266,6 +340,7 @@ export function useDiary(userId: string) {
     void refreshDays(addDays(today, -13), today);
     void refreshGoals();
     void flushDiary();
+    void flushWater().then(() => refreshWater(addDays(today, -13), today));
   }, [userId]);
   return s;
 }

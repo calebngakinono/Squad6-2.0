@@ -13,7 +13,7 @@ import { SectionHeader } from "@/components/section-header";
 import { TextField } from "@/components/text-field";
 import { useSession } from "@/lib/session";
 import { loadMyProgress } from "@/features/progress/api";
-import { saveGoals, useDiary } from "@/features/nutrition/diary";
+import { saveGoals, setPrefs, useDiary, type Prefs } from "@/features/nutrition/diary";
 import { activityFromDays, GOAL_LABEL, macroCalories, suggestTargets, type Body } from "@/features/nutrition/model";
 import { useTheme } from "@/theme/theme";
 import { layout, radius, space } from "@/theme/tokens";
@@ -41,7 +41,7 @@ export default function NutritionGoalsScreen() {
       </Screen>
     );
   }
-  return <GoalsForm initial={diary.goals} />;
+  return <GoalsForm initial={diary.goals} prefs={diary.prefs} />;
 }
 
 const text = (n: number | null | undefined) => (n == null ? "" : String(n));
@@ -50,7 +50,7 @@ const num = (s: string) => {
   return s.trim() === "" || !Number.isFinite(n) ? null : n;
 };
 
-function GoalsForm({ initial }: { initial: NutritionGoals | null }) {
+function GoalsForm({ initial, prefs }: { initial: NutritionGoals | null; prefs: Prefs }) {
   const t = useTheme();
   const [goal, setGoal] = useState<NutritionGoal>(initial?.goal ?? "maintain");
   const [sex, setSex] = useState<"female" | "male" | null>(initial?.sex ?? null);
@@ -62,6 +62,7 @@ function GoalsForm({ initial }: { initial: NutritionGoals | null }) {
   const [protein, setProtein] = useState(text(initial?.protein_g));
   const [carbs, setCarbs] = useState(text(initial?.carbs_g));
   const [fat, setFat] = useState(text(initial?.fat_g));
+  const [water, setWater] = useState(text(initial?.water_ml ?? 2000));
   const [method, setMethod] = useState<"suggested" | "custom">(initial?.method ?? "suggested");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -116,9 +117,11 @@ function GoalsForm({ initial }: { initial: NutritionGoals | null }) {
       height_cm: num(height),
       weight_kg: num(weight),
       activity,
+      water_ml: prefs.water ? (num(water) === null ? null : Math.round(num(water)!)) : (initial?.water_ml ?? null),
     });
     if (!parsed.success) {
       if (kcal === null || kcal < CALORIE_LIMITS.min || kcal > CALORIE_LIMITS.max) return setError(`Calories should be between ${CALORIE_LIMITS.min.toLocaleString()} and ${CALORIE_LIMITS.max.toLocaleString()}.`);
+      if (prefs.water && parsed.error.issues.some((i) => i.path[0] === "water_ml")) return setError("Water target should be between 500 and 6,000 ml.");
       return setError("Check the details: one of them is out of range.");
     }
     setBusy(true);
@@ -205,6 +208,15 @@ function GoalsForm({ initial }: { initial: NutritionGoals | null }) {
           </T>
         ) : null}
         {error ? <Notice message={error} /> : null}
+      </View>
+
+      <View style={styles.section}>
+        <SectionHeader title="Also show" subtitle="Optional. Logging food comes first; turn these on if they help." />
+        <View style={styles.choices}>
+          <Choice label="Water" detail="A glass at a time, toward a daily target" selected={prefs.water} onPress={() => setPrefs({ water: !prefs.water })} />
+          {prefs.water ? <TextField label="Water target" value={water} onChangeText={setWater} keyboardType="number-pad" placeholder="ml" helper="2,000 ml is a common starting point." /> : null}
+          <Choice label="Weight" detail="Log it when you like; see the trend, never a judgement" selected={prefs.weight} onPress={() => setPrefs({ weight: !prefs.weight })} />
+        </View>
       </View>
 
       <T variant="caption" tone="textMuted">

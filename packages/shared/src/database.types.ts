@@ -245,14 +245,14 @@ isOneToOne: true
                   ]
                 },"nutrition_goals": {
                   Row: {
-                    "activity": string | null,"birth_year": number | null,"calories": number,"carbs_g": number,"fat_g": number,"goal": string,"height_cm": number | null,"method": string,"protein_g": number,"sex": string | null,"updated_at": string,"user_id": string,"weight_kg": number | null
+                    "activity": string | null,"birth_year": number | null,"calories": number,"carbs_g": number,"fat_g": number,"goal": string,"height_cm": number | null,"method": string,"protein_g": number,"sex": string | null,"updated_at": string,"user_id": string,"water_ml": number | null,"weight_kg": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity"?: string | null,"birth_year"?: number | null,"calories": number,"carbs_g": number,"fat_g": number,"goal": string,"height_cm"?: number | null,"method": string,"protein_g": number,"sex"?: string | null,"updated_at"?: string,"user_id": string,"weight_kg"?: number | null
+                    "activity"?: string | null,"birth_year"?: number | null,"calories": number,"carbs_g": number,"fat_g": number,"goal": string,"height_cm"?: number | null,"method": string,"protein_g": number,"sex"?: string | null,"updated_at"?: string,"user_id": string,"water_ml"?: number | null,"weight_kg"?: number | null
                   }
                   Update: {
-                    "activity"?: string | null,"birth_year"?: number | null,"calories"?: number,"carbs_g"?: number,"fat_g"?: number,"goal"?: string,"height_cm"?: number | null,"method"?: string,"protein_g"?: number,"sex"?: string | null,"updated_at"?: string,"user_id"?: string,"weight_kg"?: number | null
+                    "activity"?: string | null,"birth_year"?: number | null,"calories"?: number,"carbs_g"?: number,"fat_g"?: number,"goal"?: string,"height_cm"?: number | null,"method"?: string,"protein_g"?: number,"sex"?: string | null,"updated_at"?: string,"user_id"?: string,"water_ml"?: number | null,"weight_kg"?: number | null
                   }
                   Relationships: [
                     {
@@ -974,6 +974,26 @@ isOneToOne: false
     },{
       foreignKeyName: "user_follows_follower_id_fkey"
       columns: ["follower_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"water_days": {
+                  Row: {
+                    "local_date": string,"ml": number,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "local_date": string,"ml": number,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "local_date"?: string,"ml"?: number,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "water_days_user_id_fkey"
+      columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]

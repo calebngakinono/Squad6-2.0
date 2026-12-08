@@ -14,7 +14,7 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
-import { dayTotals, flushDiary, refreshDays, refreshGoals, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
+import { dayTotals, refreshAll, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
 import { loadFuel } from "@/features/nutrition/fuel";
 import { MealThumb } from "@/features/nutrition/meal-photo";
 import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart } from "@/features/nutrition/model";
@@ -57,7 +57,7 @@ export default function NutritionScreen() {
 
   async function refresh() {
     setRefreshing(true);
-    await Promise.all([flushDiary(), refreshDays(addDays(today, -13), today), refreshGoals()]);
+    await refreshAll(today);
     setRefreshing(false);
   }
 
