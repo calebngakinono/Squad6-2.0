@@ -1,6 +1,23 @@
 import type { ChallengeTier, DistanceGoal } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { formatKm, goalLabel, joinAction, joinErrorMessage, joinNote, squadProgress, tierGoal, tierLabel, tierReached, visibleTiers } from "./view";
+import {
+  formatKm,
+  goalLabel,
+  joinAction,
+  joinErrorMessage,
+  joinLabel,
+  joinNote,
+  share,
+  squadProgress,
+  squadSeats,
+  tierGoal,
+  tierLabel,
+  tierReached,
+  tierShortGoal,
+  timeLeft,
+  weekPoints,
+  workoutTarget,
+} from "./view";
 
 const tiers: ChallengeTier[] = [
   { tier: "bronze", points: 40, measure: "accepted_workouts", target: 3 },
@@ -63,14 +80,47 @@ describe("joining", () => {
   });
 });
 
-describe("visibleTiers", () => {
-  it("folded, shows only the next level to reach", () => {
-    expect(visibleTiers(tiers, null, false).map((t) => t.tier)).toEqual(["bronze"]);
-    expect(visibleTiers(tiers, "silver", false).map((t) => t.tier)).toEqual(["gold"]);
+describe("the medal ladder", () => {
+  it("gives each medal a short goal", () => {
+    expect(tiers.map(tierShortGoal)).toEqual(["3 workouts", "5 workouts", "Distance"]);
   });
 
-  it("shows the top level once all are reached, and every level when open", () => {
-    expect(visibleTiers(tiers, "gold", false).map((t) => t.tier)).toEqual(["gold"]);
-    expect(visibleTiers(tiers, "silver", true)).toHaveLength(3);
+  it("aims for the next workout level, then stays on the top one", () => {
+    expect(workoutTarget(tiers, null)).toEqual({ tier: "bronze", target: 3 });
+    expect(workoutTarget(tiers, "bronze")).toEqual({ tier: "silver", target: 5 });
+    expect(workoutTarget(tiers, "gold")).toEqual({ tier: "silver", target: 5 });
+    expect(workoutTarget([tiers[2]], null)).toBeNull();
+  });
+
+  it("keeps bars between empty and full", () => {
+    expect(share(4, 5)).toBe(0.8);
+    expect(share(9, 5)).toBe(1);
+    expect(share(3, 0)).toBe(0);
+  });
+});
+
+describe("the week", () => {
+  const end = "2026-12-07T00:00:00Z";
+
+  it("counts the days left, today included", () => {
+    expect(timeLeft(end, new Date("2026-12-03T09:00:00Z"))).toBe("4 days left");
+    expect(timeLeft(end, new Date("2026-12-06T10:00:00Z"))).toBe("Last day");
+    expect(timeLeft(end, new Date("2026-12-07T00:00:00Z"))).toBe("Week over");
+  });
+
+  it("adds up the points the server paid", () => {
+    expect(weekPoints([{ points: 40 }, { points: 60 }])).toBe(100);
+    expect(weekPoints([])).toBe(0);
+  });
+
+  it("draws one seat per member, qualified first", () => {
+    expect(squadSeats({ squad_roster: 4, squad_qualified: 1 })).toEqual([true, false, false, false]);
+    expect(squadSeats({ squad_roster: 0, squad_qualified: 0 })).toEqual([]);
+    expect(squadSeats({ squad_roster: null, squad_qualified: null })).toEqual([]);
+  });
+
+  it("names the challenge on its Join button", () => {
+    expect(joinLabel("Squad week", "current")).toBe("Join Squad week");
+    expect(joinLabel("Squad week", "next")).toBe("Join Squad week next week");
   });
 });

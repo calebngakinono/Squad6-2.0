@@ -239,8 +239,14 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   and bronze (`medal` tokens: a muted vertical gradient, a faint diagonal sheen, a light top edge, a soft glow
   in the metal's colour, dark ink for the rank; avatars ringed in the same metal)
   once there are three to show; the list carries on below.
-- **Challenges:** each card leads with a medallion (trophy, or people for squad challenges; solid teal once
-  a level is reached); Join is the primary button.
+- **Challenges** (medal ladder, 2026-12-02): the week on top, not in a card ("4 days left" in `title`, this
+  week's challenge points in `metric` teal against the 250 cap, a bar). Weekly tiers: Bronze, Silver and Gold
+  as medals in the podium's metals on one track that fills teal up to the level reached (empty discs before),
+  each with its short goal and points; once joined, a bar toward the next workout level and one per distance
+  goal, with their sources. Squad week: one seat per member when the week started, teal with a tick once
+  they've done their part (counts only; the server doesn't say who), "2 of 3 needed". One primary Join in
+  the footer (this week's before next week's); any other Join is a secondary button in its card. "How it
+  works" shows the description once joined.
 - **Gym** (2026-12-02; renamed from Strength and refined 2026-12-07; the activity value stays `strength`): the
   first time, the Gym tile opens a short setup in the onboarding's style (`OnboardingHeader` back + progress,
   `StepHeading`, one `Choice` per answer, Continue pinned): What can you train with? · How much have you lifted? ·

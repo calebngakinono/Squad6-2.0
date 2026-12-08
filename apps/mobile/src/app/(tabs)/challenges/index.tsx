@@ -1,4 +1,4 @@
-import type { MyChallenge } from "@squad-six/shared";
+import { WEEKLY_CHALLENGE_CAP, type MyChallenge } from "@squad-six/shared";
 import { Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
@@ -6,33 +6,37 @@ import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
-import { Icon } from "@/components/icon";
-import { ListRow } from "@/components/list-row";
+import { Enter } from "@/components/enter";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
-import { Stat } from "@/components/stat";
 import { joinChallenge, loadMyChallenges } from "@/features/challenges/api";
+import { Bar, GoalBar, MedalLadder, SquadSeats } from "@/features/challenges/medal-ladder";
 import {
   formatKm,
   goalLabel,
   joinAction,
   joinErrorMessage,
+  joinLabel,
   joinNote,
+  share,
   squadProgress,
-  tierGoal,
+  squadSeats,
   tierLabel,
-  tierReached,
-  visibleTiers,
+  timeLeft,
+  weekPoints,
+  workoutTarget,
 } from "@/features/challenges/view";
 import { formatPoints } from "@/features/standings/view";
-import { useTheme } from "@/theme/theme";
-import { layout, radius, space } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
 
-// This week's official challenges. Progress, tiers and points all come from the server
-// (my_challenges); this screen only shows them and sends Join.
+type Join = (c: MyChallenge, week: "current" | "next") => void;
+
+// This week's official challenges: the week at the top (days left, challenge points against the weekly
+// cap), then each challenge as a medal ladder or the squad's seats. Progress, tiers and points all come
+// from the server (my_challenges); this screen only shows them and sends Join.
 export default function ChallengesScreen() {
   const [challenges, setChallenges] = useState<MyChallenge[] | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -55,7 +59,7 @@ export default function ChallengesScreen() {
     }, [load]),
   );
 
-  async function join(c: MyChallenge, week: "current" | "next") {
+  const join: Join = async (c, week) => {
     setJoining(c.challenge_id);
     setJoinError(null);
     try {
@@ -65,13 +69,20 @@ export default function ChallengesScreen() {
     }
     await load();
     setJoining(null);
-  }
+  };
 
+  // One primary button, in the footer: joining this week beats signing up for next week.
+  const offers = (challenges ?? []).flatMap((c) => {
+    const action = joinAction(c);
+    return action ? [{ c, week: action.week }] : [];
+  });
+  const lead = offers.find((o) => o.week === "current") ?? offers[0];
   const scoringOff = challenges?.some((c) => !c.scoring_on);
 
   return (
     <Screen
       header
+      aboveTabBar
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
@@ -81,6 +92,17 @@ export default function ChallengesScreen() {
             setRefreshing(false);
           }}
         />
+      }
+      footer={
+        lead && (
+          <Button
+            label={joinLabel(lead.c.title, lead.week)}
+            variant="primary"
+            busy={joining === lead.c.challenge_id}
+            disabled={joining !== null}
+            onPress={() => join(lead.c, lead.week)}
+          />
+        )
       }
     >
       <Stack.Screen options={{ headerShown: true, title: "Challenges" }} />
@@ -92,151 +114,178 @@ export default function ChallengesScreen() {
           message="Challenges appear once your home time zone is set. You can set it in Settings."
         />
       )}
-      {challenges?.map((c) => (
-        <ChallengeCard
-          key={c.challenge_id}
-          challenge={c}
-          busy={joining === c.challenge_id}
-          error={joinError?.id === c.challenge_id ? joinError.message : null}
-          onJoin={(week) => join(c, week)}
-        />
-      ))}
-      {/* Footnotes after the cards: the cards are what people came for. */}
-      {scoringOff && (
-        <T variant="small" tone="textMuted">
-          Challenge points show here once they&apos;re awarded. Your progress already counts.
-        </T>
+      {challenges && challenges.length > 0 && (
+        <Enter index={0}>
+          <WeekHeader challenges={challenges} />
+        </Enter>
       )}
+      {challenges?.map((c, i) => (
+        <Enter key={c.challenge_id} index={i + 1}>
+          <ChallengeCard
+            challenge={c}
+            busy={joining === c.challenge_id}
+            disabled={joining !== null}
+            inFooter={lead?.c.challenge_id === c.challenge_id}
+            error={joinError?.id === c.challenge_id ? joinError.message : null}
+            onJoin={join}
+          />
+        </Enter>
+      ))}
       {challenges && challenges.length > 0 && (
         <T variant="small" tone="textMuted">
-          A counted workout is one Squad Six scored and accepted. Weeks run Monday to Sunday in your home time zone,
-          and challenge points are capped at 250 a week.
+          {scoringOff ? "Challenge points show here once they're awarded. Your progress already counts. " : ""}
+          Only counted workouts count. Weeks run Monday to Sunday in your home time zone.
         </T>
       )}
     </Screen>
   );
 }
 
+/** Days left this week, and challenge points against the weekly cap. */
+function WeekHeader({ challenges }: { challenges: MyChallenge[] }) {
+  const points = weekPoints(challenges);
+  const left = timeLeft(challenges[0].week_ends_at, new Date());
+  return (
+    <View style={styles.week}>
+      <View style={styles.weekTop}>
+        <T variant="title" style={styles.grow}>
+          {left}
+        </T>
+        <T variant="metric" tone="accent" numeric>
+          {formatPoints(points)}
+        </T>
+        <T variant="small" tone="textMuted" numeric>
+          {` / ${WEEKLY_CHALLENGE_CAP} pts`}
+        </T>
+      </View>
+      <Bar share={share(points, WEEKLY_CHALLENGE_CAP)} label={`${points} of ${WEEKLY_CHALLENGE_CAP} challenge points this week`} />
+      <T variant="small" tone="textMuted">
+        Challenge points this week, from Squad Six scoring
+      </T>
+    </View>
+  );
+}
+
 function ChallengeCard({
   challenge: c,
   busy,
+  disabled,
+  inFooter,
   error,
   onJoin,
 }: {
   challenge: MyChallenge;
   busy: boolean;
+  disabled: boolean;
+  inFooter: boolean;
   error: string | null;
-  onJoin: (week: "current" | "next") => void;
+  onJoin: Join;
 }) {
   const [open, setOpen] = useState(false);
   const action = joinAction(c);
   const note = joinNote(c);
-  const squadLine = c.kind === "squad_participation" ? squadProgress(c) : null;
-  const t = useTheme();
-  const done = !!c.tier;
 
   return (
     <Card>
       <View style={styles.heading}>
-        {/* A medallion like a challenge badge: gold-teal once a level is reached. */}
-        <View style={[styles.medal, { backgroundColor: done ? t.color.accent : t.color.accentSoft }]}>
-          <Icon name={c.kind === "squad_participation" ? "person.3.fill" : "trophy.fill"} size={22} color={done ? t.color.onAccent : t.color.accentText} />
-        </View>
-        <T variant="headline" accessibilityRole="header" style={styles.title}>
+        <T variant="headline" accessibilityRole="header" style={styles.grow}>
           {c.title}
         </T>
         {c.tier ? (
           <Badge label={tierLabel(c.tier)} tone="success" />
         ) : c.joined ? (
           <Badge label="Joined" tone="accent" />
+        ) : c.kind === "squad_participation" ? (
+          <T variant="caption" tone="textMuted" numeric>{`${c.config.points} pts each`}</T>
         ) : null}
       </View>
-      {/* Once joined, the card leads with progress; what the challenge is stays one tap away. */}
+
+      {c.kind === "individual_tiered" ? <TieredBody c={c} /> : <SquadBody c={c} />}
+
       {(!c.joined || open) && (
         <T variant="small" tone="textMuted">
           {c.description}
         </T>
       )}
-
-      {c.joined && (
-        <View style={styles.stats}>
-          <View style={styles.stat}>
-            <Stat
-              value={String(c.accepted_workouts)}
-              label="Counted workouts"
-              source="Squad Six scoring"
-            />
-          </View>
-          {c.kind === "individual_tiered"
-            ? c.config.distance_goals.map((g) => (
-                <View key={g.key} style={styles.stat}>
-                  <Stat
-                    value={formatKm(c.distance_m[g.key] ?? 0)}
-                    unit={`of ${formatKm(g.target).replace(/\.0$/, "")} km`}
-                    label={goalLabel(g)}
-                    source="Phone GPS or Apple Health"
-                  />
-                </View>
-              ))
-            : null}
-          <View style={styles.stat}>
-            <Stat value={formatPoints(c.points)} unit="pts" label="Earned" source="Squad Six scoring" />
-          </View>
-        </View>
-      )}
-
-      {c.kind === "individual_tiered" && (
-        <View>
-          {visibleTiers(c.config.tiers, c.tier, open).map((t, i, shown) => {
-            const reached = tierReached(c.config.tiers, c.tier, t);
-            const folded = open ? "" : reached ? "Top level: " : "Next: ";
-            return (
-              <ListRow
-                key={t.tier}
-                title={`${folded}${tierLabel(t.tier)}`}
-                subtitle={tierGoal(t, c.config.distance_goals)}
-                value={`${t.points} pts`}
-                highlighted={reached}
-                trailing={reached ? <Badge label="Reached" tone="success" /> : undefined}
-                divider={i < shown.length - 1}
-              />
-            );
-          })}
-        </View>
-      )}
-
-      {squadLine && <T variant="small">{squadLine}</T>}
-      {note && (
-        <T variant="small" tone="textMuted">
-          {note}
-        </T>
-      )}
+      {note && <T variant="small">{note}</T>}
       {error && <Notice message={error} />}
-      {(c.kind === "individual_tiered" || c.joined) && (
+      {action && !inFooter && (
         <Button
-          label={open ? "Show less" : c.kind === "individual_tiered" ? `All ${c.config.tiers.length} levels` : "What this challenge is"}
-          variant="ghost"
-          onPress={() => setOpen((o) => !o)}
+          label={joinLabel(c.title, action.week)}
+          variant="secondary"
+          busy={busy}
+          disabled={disabled}
+          onPress={() => onJoin(c, action.week)}
         />
       )}
-      {action && (
-        <Button
-          label={action.label}
-          variant="primary"
-          busy={busy}
-          disabled={busy}
-          accessibilityHint={`Joins ${c.title}`}
-          onPress={() => onJoin(action.week)}
-        />
+      {c.joined && (
+        <Button label={open ? "Show less" : "How it works"} variant="ghost" onPress={() => setOpen((o) => !o)} />
       )}
     </Card>
   );
 }
 
+/** Weekly tiers: the medal ladder, then (once joined) a bar for workouts and one per distance goal. */
+function TieredBody({ c }: { c: Extract<MyChallenge, { kind: "individual_tiered" }> }) {
+  const { tiers, distance_goals: goals } = c.config;
+  const aim = workoutTarget(tiers, c.tier);
+  const distanceTier = tiers.find((t) => t.measure === "distance_goal");
+  return (
+    <View style={styles.body}>
+      <MedalLadder tiers={tiers} reported={c.tier} goals={goals} />
+      {c.joined && (
+        <View style={styles.bars}>
+          {aim && (
+            <GoalBar
+              text={`${Math.min(c.accepted_workouts, aim.target)} of ${aim.target} counted workouts`}
+              level={tierLabel(aim.tier)}
+              share={share(c.accepted_workouts, aim.target)}
+            />
+          )}
+          {distanceTier &&
+            goals.map((g, i) => (
+              <GoalBar
+                key={g.key}
+                text={`${goalLabel(g)} ${formatKm(c.distance_m[g.key] ?? 0)} of ${formatKm(g.target).replace(/\.0$/, "")} km`}
+                level={tierLabel(distanceTier.tier)}
+                share={share(c.distance_m[g.key] ?? 0, g.target)}
+                delay={(i + 1) * 120}
+              />
+            ))}
+          <T variant="caption" tone="textMuted">
+            Workouts counted by Squad Six scoring. Distance from phone GPS or Apple Health.
+          </T>
+        </View>
+      )}
+    </View>
+  );
+}
+
+/** Squad week: one seat per member when the week started, teal once they've done their part. */
+function SquadBody({ c }: { c: Extract<MyChallenge, { kind: "squad_participation" }> }) {
+  const seats = squadSeats(c);
+  const line = squadProgress(c);
+  if (seats.length === 0) return null;
+  return (
+    <View style={styles.bars}>
+      <SquadSeats seats={seats} />
+      {line && (
+        <T variant="label" numeric>
+          {line}
+        </T>
+      )}
+      <T variant="small" tone="textMuted">
+        {`Each needs ${c.config.workouts_each} counted workouts this week.`}
+      </T>
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
-  heading: { flexDirection: "row", alignItems: "center", gap: space.sm + space.xs },
-  medal: { width: 48, height: 48, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
-  title: { flex: 1 },
-  stats: { flexDirection: "row", flexWrap: "wrap", gap: layout.stackGap },
-  stat: { minWidth: space.xxl * 2, flexGrow: 1 },
+  week: { gap: space.sm },
+  weekTop: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
+  heading: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  grow: { flex: 1 },
+  body: { gap: layout.stackGap + space.xs },
+  bars: { gap: layout.stackGap },
 });
