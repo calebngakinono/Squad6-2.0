@@ -9,11 +9,12 @@ import { supabase } from "@/lib/supabase";
 // the phone, then has its metadata (GPS location, camera, time) stripped before upload. Files sit in
 // private Storage buckets; the server decides who can read each one (see the photos migration).
 
-export type Bucket = "avatars" | "squad-photos" | "social-media";
+export type Bucket = "avatars" | "squad-photos" | "social-media" | "meal-photos";
 export type PreparedPhoto = { bytes: Uint8Array; width: number; height: number };
 
 /** Longest side, in pixels: big enough to look sharp on a phone, small enough to upload quickly. */
-const MAX_SIDE: Record<Bucket, number> = { avatars: 512, "squad-photos": 1600, "social-media": 1600 };
+// Meal photos: 1,024 px is enough for a food estimate and keeps uploads and model costs small.
+const MAX_SIDE: Record<Bucket, number> = { avatars: 512, "squad-photos": 1600, "social-media": 1600, "meal-photos": 1024 };
 
 type Source = "camera" | "library";
 
