@@ -1,17 +1,21 @@
-import { Alert, Platform, StyleSheet, View } from "react-native";
+import { useMemo, useState } from "react";
+import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
+import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { useSession } from "@/lib/session";
 import { completeSet, currentPlan, editSet, undoSet, updatePlan, type LocalWorkout } from "@/features/workout/store";
-import { formatDuration } from "@/features/workout/machine";
-import { useNow } from "@/features/workout/use-workout";
-import { space } from "@/theme/tokens";
+import { useWorkout } from "@/features/workout/use-workout";
+import { useTheme } from "@/theme/theme";
+import { minTouch, radius, space } from "@/theme/tokens";
 import { itemMenu, openPicker } from "./actions";
 import { ExerciseCard } from "./exercise-card";
-import { addSet, asRoutine, isDone, removeSet, type Plan } from "./plan";
+import { addSet, asRoutine, isDone, removeSet, type Plan, type PlanItem } from "./plan";
+import { bestsFrom, RECORD_LABEL, sessionRecords, type RecordKind } from "./records";
 import { newId, saveRoutine, useStrength } from "./store";
-import { formatSeconds } from "./units";
+import { historyKey } from "./templates";
+import { formatSeconds, formatWeight, type WeightUnit } from "./units";
 
 /** The next set to do: the first planned set, in plan order. */
 export function nextSet(plan: Plan) {
@@ -28,22 +32,22 @@ export const donePart = (plan: Plan): Plan => ({
   items: plan.items.map((i) => ({ ...i, sets: i.sets.filter(isDone) })).filter((i) => i.sets.length > 0),
 });
 
-// The strength part of the live workout: rest since the last set, what's next, and the plan as a log
-// to tick off. Ticking a set is what logs it (with the time of the tap). After the finish, only what was
-// done is shown, with an offer to save it as a routine.
-export function StrengthSession({ workout, open, running }: { workout: LocalWorkout; open: boolean; running: boolean }) {
+// The gym part of the live workout: the plan as a log to tick off. Ticking a set (here or with Log set
+// in the dock at the bottom) is what logs it, with the time of the tap. The exercise the next set
+// belongs to is outlined; exercises with every set done fold into one line (tap to open), so the one
+// you're on stays near the top. Personal bests are marked on the set that beat them. After the finish,
+// only what was done is shown, with an offer to save it as a routine.
+export function StrengthSession({ workout, open }: { workout: LocalWorkout; open: boolean; running: boolean }) {
   const { session } = useSession();
-  const { unit } = useStrength(session!.user.id);
-  const now = useNow(open && running);
+  const strength = useStrength(session!.user.id);
+  const { unit } = strength;
+  const { server } = useWorkout();
   const plan = currentPlan(workout);
   const shown = open ? plan : donePart(plan);
-
-  const logged = workout.sets.filter((s) => !s.deleted);
-  const lastAt = logged.length > 0 ? Math.max(...logged.map((s) => s.at)) : null;
-  const lastItem = plan.items.find((i) => i.sets.some((s) => s.doneId && logged.find((l) => l.id === s.doneId && l.at === lastAt)));
   const next = nextSet(plan);
-  const rest = lastAt !== null ? Math.max(0, Math.floor((now - lastAt) / 1000)) : null;
-  const restTarget = lastItem?.restS ?? null;
+  const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
+  // Compared with workouts before this one (this one may already be in the history read from the server).
+  const bests = useMemo(() => bestsFrom(strength.workouts, server?.id ?? null), [strength.workouts, server?.id]);
 
   function saveAsRoutine() {
     const done = donePart(plan);
@@ -57,55 +61,35 @@ export function StrengthSession({ workout, open, running }: { workout: LocalWork
 
   return (
     <View style={styles.wrap}>
-      {open && (rest !== null || next) && (
-        <Card variant="sunken">
-          {rest !== null && running ? (
-            <View style={styles.restRow} accessible accessibilityLabel={`Rest ${Math.floor(rest / 60)} minutes ${rest % 60} seconds`}>
-              <T variant="label" tone="textMuted">
-                Rest
-              </T>
-              <T variant="metric" numeric tone={restTarget !== null && rest >= restTarget ? "accent" : "text"}>
-                {formatDuration(rest)}
-              </T>
-              {restTarget !== null && (
-                <T variant="small" tone="textMuted">
-                  {rest >= restTarget ? "Ready for the next set" : `of ${formatSeconds(restTarget)}`}
-                </T>
-              )}
-            </View>
-          ) : null}
-          {next ? (
-            <T tone="textMuted">{`Next: ${next.item.name}, set ${next.index + 1} of ${next.item.sets.length}`}</T>
-          ) : plan.items.length > 0 ? (
-            <T tone="textMuted">Every planned set is done. Add more or finish.</T>
-          ) : null}
-        </Card>
-      )}
+      {shown.items.map((item) => {
+        const records = sessionRecords(item, bests.get(historyKey(item.name)));
+        const finished = open && item.sets.length > 0 && item.sets.every(isDone) && next?.item.id !== item.id;
+        if (finished && !opened.has(item.id)) {
+          return <DoneRow key={item.id} item={item} unit={unit} record={[...records.values()][0]} onPress={() => setOpened(new Set(opened).add(item.id))} />;
+        }
+        return (
+          <ExerciseCard
+            key={item.id}
+            item={item}
+            unit={unit}
+            mode={open ? "live" : "review"}
+            records={records}
+            current={open && next?.item.id === item.id}
+            onEditSet={(setId, patch) => editSet(item.id, setId, patch)}
+            onComplete={(setId) => completeSet(item.id, setId)}
+            onUndo={(setId) => undoSet(item.id, setId)}
+            onAddSet={() => updatePlan((p) => addSet(p, item.id, newId))}
+            onRemoveSet={(setId) => updatePlan((p) => removeSet(p, item.id, setId))}
+            onMenu={() => void itemMenu("live", plan, item)}
+          />
+        );
+      })}
 
-      {shown.items.map((item) => (
-        <ExerciseCard
-          key={item.id}
-          item={item}
-          unit={unit}
-          mode={open ? "live" : "review"}
-          onEditSet={(setId, patch) => editSet(item.id, setId, patch)}
-          onComplete={(setId) => completeSet(item.id, setId)}
-          onUndo={(setId) => undoSet(item.id, setId)}
-          onAddSet={() => updatePlan((p) => addSet(p, item.id, newId))}
-          onRemoveSet={(setId) => updatePlan((p) => removeSet(p, item.id, setId))}
-          onMenu={() => void itemMenu("live", plan, item)}
-        />
-      ))}
-
-      {open && plan.items.length === 0 && (
-        <T tone="textMuted">Add your first exercise. Tick each set as you finish it: that logs it.</T>
-      )}
+      {open && plan.items.length === 0 && <T tone="textMuted">Add your first exercise. Tick each set as you finish it: that logs it.</T>}
       {open && <Button label="Add exercise" variant="secondary" onPress={() => openPicker("live")} />}
 
       <T variant="caption" tone="textMuted">
-        {open
-          ? "Tick each set as you finish it. Six or more live sets earn points."
-          : "Entered by you (manual). Weight is never used for points."}
+        {open ? "Each set is logged when you tick it or tap Log set. Six or more live sets earn points." : "Entered by you (manual). Weight is never used for points."}
       </T>
 
       {!open && shown.items.length > 0 && <Button label="Save as routine" variant="ghost" onPress={saveAsRoutine} />}
@@ -113,7 +97,46 @@ export function StrengthSession({ workout, open, running }: { workout: LocalWork
   );
 }
 
+/** A finished exercise folded to one line: name, sets done, the top set, and a personal best if there was one. */
+function DoneRow({ item, unit, record, onPress }: { item: PlanItem; unit: WeightUnit; record?: RecordKind; onPress: () => void }) {
+  const t = useTheme();
+  const top = topSetLine(item, unit);
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${item.name}, done, ${item.sets.length} sets${top ? `, top set ${top}` : ""}${record ? `, ${RECORD_LABEL[record]}` : ""}`}
+      accessibilityHint="Shows the sets"
+      onPress={onPress}
+      style={({ pressed }) => [styles.doneRow, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface }]}
+    >
+      <View style={[styles.doneMark, { backgroundColor: t.color.accent }]}>
+        <Icon name="checkmark" size={14} color={t.color.onAccent} />
+      </View>
+      <View style={styles.doneText}>
+        <T variant="label" numberOfLines={1}>
+          {item.name}
+        </T>
+        <T variant="small" tone="textMuted" numeric>
+          {[`${item.sets.length} ${item.sets.length === 1 ? "set" : "sets"}`, top].filter(Boolean).join(" · ")}
+        </T>
+      </View>
+      {record ? <Badge label={RECORD_LABEL[record]} tone="accent" /> : null}
+    </Pressable>
+  );
+}
+
+/** "70 kg × 5" for the heaviest done set, "45s" for the longest hold, "12 reps" without weight. */
+export function topSetLine(item: PlanItem, unit: WeightUnit): string | null {
+  const done = item.sets.filter(isDone);
+  if (done.length === 0) return null;
+  if (item.measure === "time") return formatSeconds(Math.max(...done.map((s) => s.seconds ?? 0)));
+  const heaviest = [...done].sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0) || (b.reps ?? 0) - (a.reps ?? 0))[0];
+  return heaviest.weightKg ? `${formatWeight(heaviest.weightKg, unit)} × ${heaviest.reps ?? 0}` : `${Math.max(...done.map((s) => s.reps ?? 0))} reps`;
+}
+
 const styles = StyleSheet.create({
   wrap: { gap: space.md },
-  restRow: { flexDirection: "row", alignItems: "baseline", gap: space.sm, flexWrap: "wrap" },
+  doneRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.tile, borderCurve: "continuous" },
+  doneMark: { width: 24, height: 24, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  doneText: { flex: 1, gap: space.xxs },
 });

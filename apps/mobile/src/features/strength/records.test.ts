@@ -1,0 +1,62 @@
+import { describe, expect, it } from "vitest";
+import type { PastWorkout } from "./history";
+import type { PlanItem } from "./plan";
+import { bestsFrom, e1rm, recordKind, sessionRecords } from "./records";
+
+const w = (sessionId: string, at: number, exercises: PastWorkout["exercises"]): PastWorkout => ({ sessionId, at, exercises });
+const set = (reps: number | null, weightKg: number | null, seconds: number | null = null) => ({ reps, weightKg, seconds });
+
+describe("personal bests", () => {
+  const history = [
+    w("b", 2000, [{ name: "Bench press", sets: [set(8, 60), set(6, 65)] }, { name: "Plank", sets: [set(null, null, 45)] }]),
+    w("a", 1000, [{ name: "bench press", sets: [set(5, 70)] }, { name: "Push-up", sets: [set(20, null)] }]),
+  ];
+
+  it("estimates a one-rep max only where it is reasonable", () => {
+    expect(e1rm(100, 1)).toBe(100);
+    expect(e1rm(60, 10)).toBeCloseTo(80);
+    expect(e1rm(60, 15)).toBeNull();
+    expect(e1rm(null, 5)).toBeNull();
+  });
+
+  it("collects the best sets per exercise across workouts, ignoring case", () => {
+    const b = bestsFrom(history).get("bench press")!;
+    expect(b.weightKg).toBe(70);
+    expect(b.e1rmKg).toBeCloseTo(81.67, 1);
+    expect(b.sessions).toBe(2);
+    expect(b.at).toBe(2000);
+    expect(bestsFrom(history).get("plank")!.seconds).toBe(45);
+    expect(bestsFrom(history).get("push-up")!.reps).toBe(20);
+  });
+
+  it("leaves out the workout open now, so today's sets are compared with before", () => {
+    expect(bestsFrom(history, "a").get("bench press")!.weightKg).toBe(65);
+    expect(bestsFrom(history, "a").has("push-up")).toBe(false);
+  });
+
+  it("says what a set beats", () => {
+    const best = bestsFrom(history);
+    expect(recordKind(best.get("bench press"), set(3, 72.5))).toBe("weight");
+    expect(recordKind(best.get("bench press"), set(10, 65))).toBe("e1rm");
+    expect(recordKind(best.get("bench press"), set(5, 70))).toBeNull();
+    expect(recordKind(best.get("push-up"), set(21, null))).toBe("reps");
+    expect(recordKind(best.get("plank"), set(null, null, 60))).toBe("time");
+  });
+
+  it("is never a record the first time an exercise is logged", () => {
+    expect(recordKind(undefined, set(10, 100))).toBeNull();
+  });
+
+  it("marks one record per exercise in a workout, and only sets actually done", () => {
+    const item: PlanItem = {
+      id: "i", exerciseId: null, name: "Bench press", measure: "reps", loaded: true, target: null, restS: 90, last: null, progressed: false,
+      sets: [
+        { id: "s1", reps: 3, weightKg: 72.5, seconds: null, doneId: "l1" },
+        { id: "s2", reps: 3, weightKg: 75, seconds: null, doneId: "l2" },
+        { id: "s3", reps: 3, weightKg: 100, seconds: null, doneId: null },
+      ],
+    };
+    const r = sessionRecords(item, bestsFrom(history).get("bench press"));
+    expect([...r.entries()]).toEqual([["s2", "weight"]]);
+  });
+});

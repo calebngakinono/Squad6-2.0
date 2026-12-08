@@ -1,7 +1,8 @@
 import { router } from "expo-router";
 import { Alert, Linking } from "react-native";
 import { chooseAction } from "@/lib/action-sheet";
-import { startWorkout, updatePlan } from "@/features/workout/store";
+import { enableCues } from "@/features/guide/cues";
+import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
 import { setDraft, updateDraft, type Draft } from "./draft";
 import { moveItem, removeItem, type Plan, type PlanItem } from "./plan";
 import { markPlanStarted } from "./store";
@@ -25,6 +26,8 @@ export function startStrength(plan: Plan | null, planDay?: number): boolean {
     return false;
   }
   if (planDay !== undefined) markPlanStarted(planDay);
+  // Asked once, when a gym workout starts: lets "Rest's up" reach a locked phone.
+  void enableCues().then((ok) => ok && refreshRestCue());
   router.dismissAll();
   router.push("/workout");
   return true;

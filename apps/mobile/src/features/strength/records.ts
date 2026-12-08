@@ -1,0 +1,101 @@
+import type { PastWorkout } from "./history";
+import { isDone, type PlanItem, type PlanSet } from "./plan";
+import { historyKey } from "./templates";
+
+// Personal bests per exercise, from the person's own logged sets (manual entries; see
+// docs/data-integrity.md: they are labelled as entered by the person and never used for points).
+// "Best" means best in the history this phone has read from the server (store.ts HISTORY_ROWS). Pure,
+// so it is unit-tested.
+
+export type Best = {
+  /** Heaviest weight lifted for at least one rep. */
+  weightKg: number | null;
+  /** Best estimated one-rep max (Epley), from sets of 1–12 reps. */
+  e1rmKg: number | null;
+  /** Most reps in one set, for exercises done without weight. */
+  reps: number | null;
+  /** Longest hold, for timed exercises. */
+  seconds: number | null;
+  /** When the person last did it. */
+  at: number;
+  sessions: number;
+};
+
+export type RecordKind = "weight" | "e1rm" | "reps" | "time";
+
+type SetValues = { reps: number | null; seconds: number | null; weightKg: number | null };
+
+/** Estimated one-rep max (Epley): weight × (1 + reps / 30), only for 1–12 reps, where it is reasonable. */
+export function e1rm(weightKg: number | null, reps: number | null): number | null {
+  if (weightKg == null || weightKg <= 0 || reps == null || reps < 1 || reps > 12) return null;
+  return reps === 1 ? weightKg : weightKg * (1 + reps / 30);
+}
+
+const max = (a: number | null, b: number | null) => (a == null ? b : b == null ? a : Math.max(a, b));
+
+function fold(best: Omit<Best, "at" | "sessions">, s: SetValues): Omit<Best, "at" | "sessions"> {
+  const loaded = s.weightKg != null && s.weightKg > 0;
+  return {
+    weightKg: loaded && (s.reps ?? 0) >= 1 ? max(best.weightKg, s.weightKg) : best.weightKg,
+    e1rmKg: max(best.e1rmKg, e1rm(s.weightKg, s.reps)),
+    reps: !loaded && s.reps != null ? max(best.reps, s.reps) : best.reps,
+    seconds: max(best.seconds, s.seconds),
+  };
+}
+
+const EMPTY = { weightKg: null, e1rmKg: null, reps: null, seconds: null };
+
+/** Best sets per exercise (by name, case-insensitive), leaving out one session (the one open now). */
+export function bestsFrom(workouts: readonly PastWorkout[], excludeSessionId: string | null = null): Map<string, Best> {
+  const out = new Map<string, Best>();
+  for (const w of workouts) {
+    if (w.sessionId === excludeSessionId) continue;
+    for (const e of w.exercises) {
+      const k = historyKey(e.name);
+      const prev = out.get(k);
+      const folded = e.sets.reduce(fold, prev ?? EMPTY);
+      out.set(k, { ...folded, at: Math.max(prev?.at ?? 0, w.at), sessions: (prev?.sessions ?? 0) + 1 });
+    }
+  }
+  return out;
+}
+
+/** What this set beats, if anything. Nothing on the first time an exercise is logged (no record to beat). */
+export function recordKind(best: Best | undefined, s: SetValues): RecordKind | null {
+  if (!best) return null;
+  if (s.seconds != null) return best.seconds != null && s.seconds > best.seconds ? "time" : null;
+  const loaded = s.weightKg != null && s.weightKg > 0;
+  if (loaded) {
+    if (best.weightKg != null && s.weightKg! > best.weightKg && (s.reps ?? 0) >= 1) return "weight";
+    const est = e1rm(s.weightKg, s.reps);
+    if (est != null && best.e1rmKg != null && est > best.e1rmKg + 1e-9) return "e1rm";
+    return null;
+  }
+  return best.reps != null && s.reps != null && s.reps > best.reps ? "reps" : null;
+}
+
+/**
+ * The done sets in this workout that set a new best, one per exercise: the last set that beat both the
+ * history and the sets before it today. Only sets actually done count; planned numbers never do.
+ */
+export function sessionRecords(item: PlanItem, best: Best | undefined): Map<string, RecordKind> {
+  const out = new Map<string, RecordKind>();
+  if (!best) return out;
+  let running: Best = best;
+  let last: [string, RecordKind] | null = null;
+  for (const s of item.sets as PlanSet[]) {
+    if (!isDone(s)) continue;
+    const kind = recordKind(running, s);
+    if (kind) last = [s.id, kind];
+    running = { ...running, ...fold(running, s) };
+  }
+  if (last) out.set(last[0], last[1]);
+  return out;
+}
+
+export const RECORD_LABEL: Record<RecordKind, string> = {
+  weight: "Heaviest yet",
+  e1rm: "Best set yet",
+  reps: "Most reps yet",
+  time: "Longest hold yet",
+};

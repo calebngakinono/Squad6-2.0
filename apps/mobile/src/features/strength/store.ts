@@ -67,7 +67,9 @@ function load(userId: string) {
   state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []) };
 }
 
-const HISTORY_ROWS = 600; // roughly the last 15–20 strength workouts
+// Roughly the last 60–70 gym workouts: "last time", repeat last workout and personal bests (records.ts)
+// all read from this. A few small columns per row, so about 100 KB.
+const HISTORY_ROWS = 2000;
 
 let refreshing: Promise<void> | null = null;
 

@@ -1,4 +1,5 @@
 import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Badge } from "@/components/badge";
 import { Card } from "@/components/card";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
@@ -10,6 +11,7 @@ import { exerciseById } from "./library";
 import { videoFor } from "./videos";
 import { NumberField } from "./number-field";
 import { doneCount, isDone, type PlanItem, type PlanSet } from "./plan";
+import { RECORD_LABEL, type RecordKind } from "./records";
 import { formatSeconds, formatWeight, fromKg, toKg, trim, weightStep, type WeightUnit } from "./units";
 
 type Mode = "plan" | "live" | "review";
@@ -26,6 +28,10 @@ type Props = {
   onRemoveSet: (setId: string) => void;
   /** Opens the exercise's menu (swap, move, remove, how to). */
   onMenu: () => void;
+  /** Done sets that set a personal best (live and review). */
+  records?: ReadonlyMap<string, RecordKind>;
+  /** The exercise the next set belongs to (live): outlined, so it is easy to find. */
+  current?: boolean;
 };
 
 /** "3 × 8–12 reps", "3 × 30–45s". */
@@ -45,7 +51,7 @@ export function lastTimeLine(item: PlanItem, unit: WeightUnit): string | null {
 }
 
 // One exercise and its sets, as a small table (set, weight, reps, done) like a paper training log.
-export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, onAddSet, onRemoveSet, onMenu }: Props) {
+export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, onAddSet, onRemoveSet, onMenu, records, current = false }: Props) {
   const t = useTheme();
   const editable = mode !== "review";
   const target = targetLine(item);
@@ -61,8 +67,10 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
     return !problem;
   };
 
+  const record = records ? [...records.values()][0] : undefined;
+
   return (
-    <Card>
+    <Card style={current ? { borderWidth: 2, borderColor: t.color.accent } : undefined}>
       <View style={styles.head}>
         <View style={styles.headText}>
           <T variant="headline" accessibilityRole="header">
@@ -72,6 +80,11 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
             <T variant="small" tone="textMuted">
               {subtitle}
             </T>
+          ) : null}
+          {record ? (
+            <View style={styles.badges}>
+              <Badge label={RECORD_LABEL[record]} tone="accent" />
+            </View>
           ) : null}
         </View>
         {videoFor(item.exerciseId) && (
@@ -136,8 +149,8 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
           const n = k + 1;
           return (
             <View key={s.id} style={[styles.row, styles.setRow, isDoneSet && { backgroundColor: t.color.accentSoft }]}>
-              <T variant="label" tone={isDoneSet ? "accent" : "textMuted"} numeric style={styles.colSet}>
-                {n}
+              <T variant="label" tone={isDoneSet ? "accent" : "textMuted"} numeric style={styles.colSet} accessibilityLabel={records?.has(s.id) ? `Set ${n}, ${RECORD_LABEL[records.get(s.id)!]}` : undefined}>
+                {records?.has(s.id) ? "PB" : n}
               </T>
               <View style={styles.colField}>
                 {item.loaded ? (
@@ -247,6 +260,7 @@ const styles = StyleSheet.create({
   headText: { flex: 1, gap: space.xxs },
   menu: { width: minTouch - 8, height: minTouch - 8, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: -space.xs, marginRight: -space.sm },
   notes: { gap: space.xxs },
+  badges: { flexDirection: "row", marginTop: space.xxs },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.xs },
   setRow: { minHeight: minTouch + 4, borderRadius: radius.field - 4, borderCurve: "continuous" },
   colSet: { width: 28, textAlign: "center" },

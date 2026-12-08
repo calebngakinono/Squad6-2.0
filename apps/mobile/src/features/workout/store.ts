@@ -5,6 +5,8 @@ import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/s
 import { markDone, setProblem, updateSet, type Plan, type PlanSet } from "@/features/strength/plan";
 import { planOf } from "@/features/strength/session";
 import { advance, skip, type GuidePlan, type Mark } from "@/features/guide/model";
+import { adjustRest, restLeft, startRest, type Rest } from "@/features/strength/rest";
+import { cancelRestCue, scheduleRestCue } from "@/features/strength/rest-cue";
 import { cancelCues, cueNow, scheduleCues } from "@/features/guide/cues";
 import { matchAndAttach } from "./evidence/attach";
 import { startImportDetection } from "./import/store";
@@ -52,6 +54,8 @@ export type LocalWorkout = {
   plan?: Plan | null;
   /** A guided plan (runs, rides, HIIT, yoga…) and where each reached step began. Phone only, never evidence. */
   guide?: { plan: GuidePlan; marks: Mark[] } | null;
+  /** The gym rest timer after the last logged set. Phone only, never evidence or points. */
+  rest?: Rest | null;
 };
 
 type Persisted = { workout: LocalWorkout | null; queue: Command[]; context: SyncContext };
@@ -447,12 +451,14 @@ export function transitionWorkout(kind: Exclude<EventKind, "start">) {
   const w = data.workout;
   if (!w || !canApply(w.events, kind)) return;
   const event: LocalEvent = { id: Crypto.randomUUID(), kind, at: nextEventTime(w.events, Date.now()) };
-  data = { ...data, workout: { ...w, events: [...w.events, event] } };
+  // A pause, finish or discard ends the gym rest timer.
+  data = { ...data, workout: { ...w, events: [...w.events, event], rest: kind === "resume" ? (w.rest ?? null) : null } };
   enqueue({ type: "transition", id: event.id, clientSessionId: w.clientSessionId, kind, at: event.at });
   // Sensors follow the timer: off while paused and after the end.
   if (kind === "resume") void beginTracking();
   else void stopTracking().then(flushTracking);
   refreshGuideCues(); // scheduled again on resume; cancelled on pause, finish and discard
+  refreshRestCue();
 }
 
 // Guided plan --------------------------------------------------------------------------------------
@@ -510,6 +516,47 @@ export function refreshGuideCues() {
   void scheduleCues(w.guide.plan.steps, w.guide.marks, liveSeconds(w, Date.now()), guideDistance(w), miles());
 }
 
+// Gym rest timer ------------------------------------------------------------------------------------
+// Starts when a set is logged, from that exercise's rest. Wall-clock times, saved with the workout, so
+// it is right after the app was closed. A lock-screen cue is scheduled for its end while the workout runs.
+
+function withRest(w: LocalWorkout, rest: Rest | null): LocalWorkout {
+  return { ...w, rest };
+}
+
+/** Schedules (or cancels) the "rest's up" cue to match the workout's rest now. */
+export function refreshRestCue() {
+  const w = data.workout;
+  const rest = w?.rest;
+  if (!w || !rest || stateOf(w.events) !== "active") {
+    void cancelRestCue();
+    return;
+  }
+  const left = restLeft(rest, Date.now());
+  const plan = currentPlan(w);
+  const next = plan.items.flatMap((i) => i.sets.filter((s) => !s.doneId).map((s) => ({ i, k: i.sets.indexOf(s) })))[0];
+  const body = next ? `Next: ${next.i.name}, set ${next.k + 1} of ${next.i.sets.length}` : "Every planned set is done.";
+  void scheduleRestCue(left, "Rest's up", body);
+}
+
+/** Longer or shorter rest (the −15 / +15 buttons). */
+export function adjustWorkoutRest(bySeconds: number) {
+  const w = data.workout;
+  if (!isOpen(w) || !w.rest) return;
+  data = { ...data, workout: withRest(w, adjustRest(w.rest, bySeconds, Date.now())) };
+  publish();
+  refreshRestCue();
+}
+
+/** Ends the rest now (Skip). */
+export function skipWorkoutRest() {
+  const w = data.workout;
+  if (!isOpen(w) || !w.rest) return;
+  data = { ...data, workout: withRest(w, null) };
+  publish();
+  refreshRestCue();
+}
+
 // Strength plan ------------------------------------------------------------------------------------
 // The plan is edited freely while the workout is open. Marking a set done is what logs it: the set gets
 // the time of that tap (the live-set-log evidence, docs/scoring-proposal.md §1.2.1). Planned numbers
@@ -553,7 +600,11 @@ export function completeSet(itemId: string, setId: string): string | null {
     at: Date.now(),
     deleted: false,
   };
-  data = { ...data, workout: { ...w, sets: [...w.sets, logged], plan: markDone(plan, itemId, setId, logged.id) } };
+  const more = item.sets.some((s) => s.id !== setId && !s.doneId) || plan.items.some((i) => i.id !== itemId && i.sets.some((s) => !s.doneId));
+  // Rest starts with the set just logged, unless nothing is left to do.
+  const rest = more ? startRest(item.id, item.restS, logged.at) : null;
+  data = { ...data, workout: { ...w, sets: [...w.sets, logged], plan: markDone(plan, itemId, setId, logged.id), rest } };
+  refreshRestCue();
   enqueue({
     type: "log_set",
     id: logged.id,
@@ -576,8 +627,9 @@ export function undoSet(itemId: string, setId: string) {
   if (!doneId) return;
   data = {
     ...data,
-    workout: { ...w, sets: w.sets.map((s) => (s.id === doneId ? { ...s, deleted: true } : s)), plan: markDone(plan, itemId, setId, null) },
+    workout: { ...w, sets: w.sets.map((s) => (s.id === doneId ? { ...s, deleted: true } : s)), plan: markDone(plan, itemId, setId, null), rest: null },
   };
+  refreshRestCue();
   enqueue({ type: "delete_set", id: Crypto.randomUUID(), clientSessionId: w.clientSessionId, setId: doneId });
 }
 
@@ -612,6 +664,7 @@ export function clearFinishedWorkout() {
   trackingStore().clear(w.clientSessionId); // the route now lives only on the server, visible to its owner
   stopFlushTimer();
   void cancelCues();
+  void cancelRestCue();
   resetTracking();
   data = EMPTY;
   notice = null;

@@ -1,5 +1,5 @@
 import { router, Stack } from "expo-router";
-import { Alert, Linking, StyleSheet, View } from "react-native";
+import { Alert, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Badge, type BadgeTone } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
@@ -15,13 +15,17 @@ import { FinishTrail } from "@/features/goals/finish-trail";
 import { activityInfo, formatDuration, stateOf } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
 import { OutcomeCard } from "@/features/workout/outcome-card";
+import { GymDock } from "@/features/strength/gym-dock";
 import { StrengthSession } from "@/features/strength/strength-session";
+import { useStrength } from "@/features/strength/store";
+import { useSession } from "@/lib/session";
 import { GuideLive } from "@/features/guide/guide-live";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
 import { formatDistance, formatPace, formatSpeed, usesMiles } from "@/features/workout/tracking/track";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useNow, useWorkout } from "@/features/workout/use-workout";
-import { space } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { minTouch, radius, space, state as pressState } from "@/theme/tokens";
 
 const STATE_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
   active: { label: "Recording", tone: "success" },
@@ -39,6 +43,9 @@ export default function WorkoutScreen() {
   // What happened to the workout once it is on the server (read again while it is being scored).
   const finishedOnServer = state === "finished" && pending === 0 && server && server.state !== "active" && server.state !== "paused";
   const result = useOutcome(finishedOnServer ? server : null, score);
+  const { session } = useSession();
+  const { unit } = useStrength(session!.user.id);
+  const t = useTheme();
 
   if (!workout || !state) {
     return (
@@ -121,7 +128,18 @@ export default function WorkoutScreen() {
     </Card>
   );
 
-  const footer = open ? (
+  const confirmFinish = () =>
+    Alert.alert("Finish this workout?", `Active time ${formatDuration(seconds)}.`, [
+      { text: "Keep going", style: "cancel" },
+      { text: "Finish", onPress: () => transitionWorkout("finish") },
+    ]);
+  // The gym keeps the thumb on the sets: the next set and Log set sit at the bottom, Pause beside the
+  // timer at the top and Finish in the top corner, where it is out of the way until it is wanted.
+  const gym = info.sets && open;
+
+  const footer = gym ? (
+    <GymDock workout={workout} running={state === "active"} unit={unit} onFinish={confirmFinish} />
+  ) : open ? (
     <ButtonRow>
       {state === "active" ? (
         <Button label="Pause" variant="secondary" onPress={() => transitionWorkout("pause")} />
@@ -131,12 +149,7 @@ export default function WorkoutScreen() {
       <Button
         label="Finish"
         variant={state === "active" ? "primary" : "secondary"}
-        onPress={() =>
-          Alert.alert("Finish this workout?", `Active time ${formatDuration(seconds)}.`, [
-            { text: "Keep going", style: "cancel" },
-            { text: "Finish", onPress: () => transitionWorkout("finish") },
-          ])
-        }
+        onPress={confirmFinish}
       />
     </ButtonRow>
   ) : (
@@ -154,12 +167,49 @@ export default function WorkoutScreen() {
 
   return (
     <Screen header footer={footer}>
-      <Stack.Screen options={{ headerShown: true, title: info.label, headerBackVisible: !open, gestureEnabled: !open }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: info.label,
+          headerBackVisible: !open,
+          gestureEnabled: !open,
+          headerRight: gym
+            ? () => (
+                <Pressable accessibilityRole="button" onPress={confirmFinish} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: pressState.pressedOpacity }]}>
+                  <T variant="label" tone="accent">
+                    Finish
+                  </T>
+                </Pressable>
+              )
+            : undefined,
+        }}
+      />
 
       {/* Finished and safely on the server: the "you did it" moment, before the numbers. */}
       {finished && synced && <CelebrationRing size={96} />}
 
-      {open ? (
+      {gym ? (
+        <View style={styles.gymBar}>
+          <View style={styles.gymTime}>
+            <T variant="display" numeric numberOfLines={1} accessibilityRole="timer" accessibilityLabel={`Active time ${Math.floor(seconds / 60)} minutes ${seconds % 60} seconds`}>
+              {formatDuration(seconds)}
+            </T>
+            <T variant="caption" tone={synced ? "textMuted" : "warning"} accessibilityLiveRegion="polite">
+              {state === "paused" ? "Paused" : syncLabel}
+            </T>
+          </View>
+          {state === "active" && (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Pause workout"
+              onPress={() => transitionWorkout("pause")}
+              style={({ pressed }) => [styles.pause, { backgroundColor: t.color.surfaceRaised }, pressed && { opacity: pressState.pressedOpacity }]}
+            >
+              <T variant="label">Pause</T>
+            </Pressable>
+          )}
+        </View>
+      ) : open ? (
         <View style={styles.timer}>
           <Badge label={badge.label} tone={badge.tone} />
           <T
@@ -310,5 +360,9 @@ export default function WorkoutScreen() {
 
 const styles = StyleSheet.create({
   timer: { alignItems: "center", gap: space.xs, paddingVertical: space.md },
+  gymBar: { flexDirection: "row", alignItems: "center", gap: space.md },
+  gymTime: { flex: 1, gap: space.xxs },
+  pause: { minHeight: minTouch, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  headerButton: { minHeight: minTouch, minWidth: minTouch, alignItems: "center", justifyContent: "center" },
   done: { alignItems: "center", gap: space.xs },
 });
