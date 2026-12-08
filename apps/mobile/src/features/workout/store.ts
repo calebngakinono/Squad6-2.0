@@ -13,6 +13,7 @@ import { startImportDetection } from "./import/store";
 import { appleHealth, appleHealthAvailable, requestAppleHealth } from "./evidence/healthkit";
 import { activeSeconds, activityInfo, canApply, nextEventTime, stateOf, type Activity, type EventKind, type LocalEvent } from "./machine";
 import { drain, type Command, type SyncContext } from "./queue";
+import { PLACES, usesGps } from "./session-setup";
 import {
   collectSteps,
   onTrackPoints,
@@ -56,6 +57,10 @@ export type LocalWorkout = {
   guide?: { plan: GuidePlan; marks: Mark[] } | null;
   /** The gym rest timer after the last logged set. Phone only, never evidence or points. */
   rest?: Rest | null;
+  /** Indoors (treadmill, trainer): the phone records no GPS. Absent means outdoors. */
+  indoor?: boolean;
+  /** A pace goal in seconds per km, shown against the average pace. Phone only, never evidence. */
+  paceGoalS?: number | null;
 };
 
 type Persisted = { workout: LocalWorkout | null; queue: Command[]; context: SyncContext };
@@ -162,7 +167,7 @@ function publish(save = true) {
       ? {
           gps,
           motion,
-          distanceM: activityInfo(w.activity).gps && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null,
+          distanceM: usesGps(w.activity, w.indoor) && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null,
           steps: activityInfo(w.activity).steps && (motion === "on" || stepTotal > 0) ? stepTotal : null,
           pending: trackingPending,
           metrics,
@@ -312,7 +317,7 @@ async function beginTracking() {
   const id = w.clientSessionId;
   // Ask for motion first, then location, so the two permission prompts never overlap.
   if (info.steps) motion = await startSteps(id, refreshStepTotal);
-  if (info.gps) gps = await startLocation(id, w.events[0].at);
+  if (usesGps(w.activity, w.indoor)) gps = await startLocation(id, w.events[0].at);
   // The athlete may have paused or finished while a permission prompt was open.
   if (data.workout?.clientSessionId !== id || stateOf(data.workout.events) !== "active") await stopTracking();
   publish(false);
@@ -432,7 +437,12 @@ function enqueue(cmd: Command) {
  * Starts the timer now. A strength workout can bring the plan the person chose (nothing in it is done
  * yet); other activities can bring a guided plan, which starts at its first step.
  */
-export function startWorkout(activity: Activity, plan: Plan | null = null, guidePlan: GuidePlan | null = null): boolean {
+export function startWorkout(
+  activity: Activity,
+  plan: Plan | null = null,
+  guidePlan: GuidePlan | null = null,
+  options: { indoor?: boolean; paceGoalS?: number | null } = {},
+): boolean {
   if (data.workout && !["finished", "cancelled"].includes(stateOf(data.workout.events))) return false;
   const id = Crypto.randomUUID();
   const at = Date.now();
@@ -440,7 +450,11 @@ export function startWorkout(activity: Activity, plan: Plan | null = null, guide
   resetTracking();
   const fresh = plan ? { ...plan, items: plan.items.map((i) => ({ ...i, sets: i.sets.map((s) => ({ ...s, doneId: null })) })) } : null;
   const guide = guidePlan && guidePlan.steps.length > 0 ? { plan: guidePlan, marks: [{ index: 0, sec: 0, m: 0 }] } : null;
-  data = { ...data, workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide } };
+  const indoor = options.indoor && PLACES[activity] ? true : undefined;
+  data = {
+    ...data,
+    workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide, indoor, paceGoalS: options.paceGoalS ?? null },
+  };
   enqueue({ type: "start", id, clientSessionId: id, activity, at });
   void beginTracking();
   refreshGuideCues();
@@ -500,7 +514,7 @@ const miles = () => usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
 
 /** GPS distance for moving through steps: only when this phone's GPS is measuring this workout. */
 function guideDistance(w: LocalWorkout): number | null {
-  return activityInfo(w.activity).gps && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null;
+  return usesGps(w.activity, w.indoor) && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null;
 }
 
 /**

@@ -80,3 +80,10 @@ export function pointsHint(activity: string, healthConnected: boolean): string {
       return "Keep your phone on you to earn points";
   }
 }
+
+/** The points line for where the workout happens (the quick-start screen's Outdoor / Indoor choice). */
+export function placeHint(activity: string, indoor: boolean, healthConnected: boolean): string {
+  if (!indoor) return pointsHint(activity, healthConnected);
+  if (activity === "cycle") return healthConnected ? "Indoors, points come from a watch or bike app workout in Apple Health" : "Indoors, a ride earns points only with Apple Health";
+  return "Indoors, your phone counts your steps: keep it in a pocket or armband";
+}

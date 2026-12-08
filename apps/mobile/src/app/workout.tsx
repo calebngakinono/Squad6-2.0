@@ -22,6 +22,8 @@ import { useSession } from "@/lib/session";
 import { GuideLive } from "@/features/guide/guide-live";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
 import { formatDistance, formatPace, formatSpeed, usesMiles } from "@/features/workout/tracking/track";
+import { PLACES, paceStatus, usesGps } from "@/features/workout/session-setup";
+import { formatPaceGoal } from "@/features/guide/format";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useNow, useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
@@ -61,6 +63,10 @@ export default function WorkoutScreen() {
   }
 
   const info = activityInfo(workout.activity);
+  // Indoors (treadmill, trainer) the phone records no GPS, so nothing here waits for a signal.
+  const gpsOn = usesGps(workout.activity, workout.indoor);
+  const place = PLACES[workout.activity];
+  const title = workout.indoor && place ? `${place.indoor} ${info.label.toLowerCase()}` : info.label;
   const open = state === "active" || state === "paused";
   const synced = pending === 0 && !tracking.pending;
   // After finishing, show the server's official active time once it has it.
@@ -98,7 +104,7 @@ export default function WorkoutScreen() {
     steps != null && { label: "Steps", text: steps.toLocaleString(), source: "Phone step counter" },
   ].filter((x) => x !== false);
 
-  const gpsNote = !info.gps || !open
+  const gpsNote = !gpsOn || !open
     ? null
     : tracking.gps === "denied"
       ? "Location is turned off for Squad Six, so this workout is recording time only."
@@ -170,7 +176,7 @@ export default function WorkoutScreen() {
       <Stack.Screen
         options={{
           headerShown: true,
-          title: info.label,
+          title,
           headerBackVisible: !open,
           gestureEnabled: !open,
           headerRight: gym
@@ -255,7 +261,7 @@ export default function WorkoutScreen() {
       )}
 
       {/* A guided plan leads while recording: the step you're on is the thing to glance at. */}
-      {open && workout.guide && <GuideLive workout={workout} open seconds={seconds} distM={info.gps ? tracking.distanceM : null} miles={miles} />}
+      {open && workout.guide && <GuideLive workout={workout} open seconds={seconds} distM={gpsOn ? tracking.distanceM : null} miles={miles} />}
 
       {finished && synced && result.outcome && (
         <OutcomeCard
@@ -266,6 +272,7 @@ export default function WorkoutScreen() {
           retry={() => void result.retry()}
           retrying={result.retrying}
           retryFailed={result.retryFailed}
+          knownPlace={PLACES[workout.activity] ? (workout.indoor ? "indoors" : "outdoors") : null}
         />
       )}
       {/* Then where the week stands. Mounted while recording too, to read the day count from before. */}
@@ -286,7 +293,7 @@ export default function WorkoutScreen() {
                   activity: workout.activity,
                   minutes: String(Math.round(seconds / 60)),
                   points: result.outcome?.kind === "counted" ? String(result.outcome.points) : "0",
-                  gps: info.gps ? "1" : "0",
+                  gps: gpsOn ? "1" : "0",
                 },
               })
             }
@@ -302,6 +309,7 @@ export default function WorkoutScreen() {
       )}
 
       {measurements}
+      {open && workout.paceGoalS ? <PaceGoal goal={workout.paceGoalS} distanceM={distance ?? null} seconds={seconds} miles={miles} /> : null}
 
       {!open && workout.guide && <GuideLive workout={workout} open={false} seconds={seconds} distM={null} miles={miles} />}
 
@@ -358,7 +366,35 @@ export default function WorkoutScreen() {
   );
 }
 
+/** The pace goal against the average so far: "Goal 5:30 /km · 12 s ahead". Phone GPS, live. */
+function PaceGoal({ goal, distanceM, seconds, miles }: { goal: number; distanceM: number | null; seconds: number; miles: boolean }) {
+  const status = paceStatus(goal, distanceM, seconds);
+  // Seconds per km shown in the person's unit.
+  const shown = status ? Math.abs(Math.round(status.aheadS * (miles ? 1.609344 : 1))) : 0;
+  const text = !status
+    ? "Shows once you've covered a little ground"
+    : shown < 3
+      ? "On pace"
+      : status.aheadS > 0
+        ? `${shown} s ahead`
+        : `${shown} s behind`;
+  return (
+    <Card variant="sunken">
+      <View style={styles.paceRow} accessible accessibilityLabel={`Pace goal ${formatPaceGoal(goal, miles)}. ${text}`}>
+        <T variant="label">{`Goal ${formatPaceGoal(goal, miles)}`}</T>
+        <T variant="label" tone={status && status.aheadS >= -2 ? "accent" : "textMuted"} numeric>
+          {text}
+        </T>
+      </View>
+      <T variant="caption" tone="textMuted">
+        Average pace from Phone GPS, live
+      </T>
+    </Card>
+  );
+}
+
 const styles = StyleSheet.create({
+  paceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: space.sm, flexWrap: "wrap" },
   timer: { alignItems: "center", gap: space.xs, paddingVertical: space.md },
   gymBar: { flexDirection: "row", alignItems: "center", gap: space.md },
   gymTime: { flex: 1, gap: space.xxs },
