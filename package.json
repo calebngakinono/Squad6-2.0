@@ -18,7 +18,8 @@
     "db:lint": "supabase db lint --level warning",
     "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts",
     "scoring:simulate": "node scripts/scoring-simulation.mjs",
-    "build:testflight": "bash scripts/build-testflight.sh"
+    "build:testflight": "bash scripts/build-testflight.sh staging",
+    "build:testflight:production": "bash scripts/build-testflight.sh production"
   },
   "devDependencies": {
     "supabase": "^3.0.0"

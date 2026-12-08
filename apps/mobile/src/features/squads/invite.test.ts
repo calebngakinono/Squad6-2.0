@@ -15,6 +15,6 @@ describe("inviteReason", () => {
 
 describe("inviteMessage", () => {
   it("carries the name, the code and the link", () => {
-    expect(inviteMessage("Sharks", "FE4FDC5L")).toBe('Join my squad "Sharks" on Squad Six. Code: FE4FDC5L\nsquadsix://join?code=FE4FDC5L');
+    expect(inviteMessage("Sharks", "FE4FDC5L")).toBe('Join my squad "Sharks" on Squad Six. Code: FE4FDC5L\nsquadsix-dev://join?code=FE4FDC5L');
   });
 });

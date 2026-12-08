@@ -25,6 +25,7 @@ describe("normalizeInviteCode", () => {
 
 describe("inviteLink", () => {
   it("builds the app link", () => {
-    expect(inviteLink("ABCD2345")).toBe("squadsix://join?code=ABCD2345");
+    expect(inviteLink("ABCD2345", "squadsix")).toBe("squadsix://join?code=ABCD2345");
+    expect(inviteLink("ABCD2345", "squadsix-staging")).toBe("squadsix-staging://join?code=ABCD2345");
   });
 });

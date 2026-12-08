@@ -1,3 +1,4 @@
+import { appScheme } from "@/lib/variant";
 import { causeMessage } from "@/lib/errors";
 
 // Squad functions raise stable codes (see the squads migration). Map them to plain language here.
@@ -29,4 +30,5 @@ export function normalizeInviteCode(input: string): string | null {
   return /^[A-HJ-NP-Z2-9]{8}$/.test(code) ? code : null;
 }
 
-export const inviteLink = (code: string) => `squadsix://join?code=${code}`;
+/** A link that opens this app (production, staging or development) on the join screen. */
+export const inviteLink = (code: string, scheme: string = appScheme()) => `${scheme}://join?code=${code}`;
