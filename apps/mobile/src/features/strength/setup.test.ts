@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { canDo, EXERCISES } from "./library";
 import {
+  ADVANCE_DELAY_MS,
   answersFrom,
+  AUTO_ADVANCE,
   DAY_OPTIONS,
   GOALS,
   goalOf,
@@ -10,6 +12,7 @@ import {
   parseProgress,
   parseSetup,
   planSessions,
+  progressTotal,
   setupFrom,
   stepPath,
 } from "./setup";
@@ -131,5 +134,20 @@ describe("reading the saved setup", () => {
     expect(parseSetup("plan")).toBeNull();
     expect(parseProgress({ index: -1, at: 1 })).toBeNull();
     expect(parseProgress({ index: 1.5, at: 1 })).toBeNull();
+  });
+});
+
+describe("setup pacing", () => {
+  it("moves on by itself only for short either/or questions, after a visible beat", () => {
+    expect([...AUTO_ADVANCE].sort()).toEqual(["access", "level", "plan"]);
+    expect(ADVANCE_DELAY_MS).toBeGreaterThanOrEqual(300);
+  });
+
+  it("counts the longer route until the plan question is answered, so progress never runs backwards", () => {
+    expect(progressTotal({})).toBe(6);
+    expect(progressTotal({ access: "gym", level: "new" })).toBe(6);
+    expect(progressTotal({ wantsPlan: true })).toBe(6);
+    expect(progressTotal({ wantsPlan: false })).toBe(4);
+    expect(progressTotal({}, true)).toBe(1);
   });
 });
