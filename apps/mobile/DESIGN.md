@@ -280,6 +280,19 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   (numbered steps, `features/strength/form.ts`), **Common mistakes**, **Alternatives** (open their own screen),
   and the clip's credit line with Source and License links. Opened with a target it has Add to workout / Swap in
   pinned. Media source is pending a licensing decision (`docs/exercise-media.md`).
+- **Quick start** (run, walk, hike, ride; 2026-12-07): the tile opens a screen whose primary button is
+  "Start run" (or "Start 5 km run" with a goal), so it starts in one tap. Above it, remembered per activity: a
+  `Segmented` Outdoor / Treadmill (runs, walks) or Outdoor / Indoor (rides) with the points line for that place
+  under it (`placeHint`), and **Goal (Optional)**: pills No goal · Distance · Time · Pace (pace for outdoor runs;
+  indoors offers time only), the chosen one as a single `SettingsCard` stepper. Below: Your plans, then "Or follow a
+  session" with the suggested sessions and Build my own. Indoors the phone records no GPS (the live screen titles it
+  "Treadmill run" / "Indoor ride" and shows no GPS notes). A pace goal shows as a sunken card under the
+  measurements: "Goal 5:30 /km" and "12 s ahead" / "On pace" (teal) / "8 s behind", from Phone GPS, live.
+- **Yoga** (2026-12-07): opens on **Build a flow**: focus pills (Full body, Hips and legs, Back and shoulders, Calm),
+  `Segmented` 10 / 20 / 30 min and Gentle / Flowing, and one row with the flow (poses, minutes, the first three; opens
+  it to change). "Start 20-minute flow" is pinned. Suggested flows, Just start and Build my own follow. While
+  recording yoga or HIIT, the step card adds a one-line cue for the pose or move under its name, and the step
+  countdown is set in `display` (teal for work, plain for rest).
 - **Planned sessions** (every activity except Strength and Other, 2026-12-01): the activity tile opens "What kind
   of run today?" (ride, swim, circuit, flow…): Your plans (Repeat last, saved) and Suggested sessions, each row
   with what it's for and its totals ("28 min · 2.4 km · 13 steps", never a guessed pace); footer Just start /
