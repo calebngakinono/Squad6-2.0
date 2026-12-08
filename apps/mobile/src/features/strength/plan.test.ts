@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addSet, asRoutine, estimateMinutes, markDone, moveItem, reconcile, removeItem, removeSet, replaceItem, setProblem, updateSet, type Plan, type PlanItem } from "./plan";
+import { addSet, asRoutine, estimateMinutes, markDone, moveItem, moveTo, reconcile, removeItem, removeSet, reorderItems, replaceItem, setProblem, updateSet, type Plan, type PlanItem } from "./plan";
 import { formatSeconds, formatWeight, fromKg, parseNumber, toKg } from "./units";
 
 let n = 0;
@@ -118,5 +118,22 @@ describe("units", () => {
     expect(formatSeconds(45)).toBe("45s");
     expect(formatSeconds(90)).toBe("1:30");
     expect(formatSeconds(120)).toBe("2 min");
+  });
+});
+
+describe("reordering", () => {
+  const item = (id: string): PlanItem => ({ id, exerciseId: null, name: id, measure: "reps", loaded: true, target: null, restS: 60, last: null, progressed: false, sets: [] });
+  const plan: Plan = { title: "t", focus: null, items: [item("a"), item("b"), item("c")] };
+
+  it("puts exercises in the order given, keeping any it wasn't told about", () => {
+    expect(reorderItems(plan, ["c", "a", "b"]).items.map((i) => i.id)).toEqual(["c", "a", "b"]);
+    expect(reorderItems(plan, ["b", "zzz"]).items.map((i) => i.id)).toEqual(["b", "a", "c"]);
+  });
+
+  it("moves one entry to a new place", () => {
+    expect(moveTo(["a", "b", "c", "d"], 0, 2)).toEqual(["b", "c", "a", "d"]);
+    expect(moveTo(["a", "b", "c", "d"], 3, 0)).toEqual(["d", "a", "b", "c"]);
+    expect(moveTo(["a", "b"], 1, 9)).toEqual(["a", "b"]);
+    expect(moveTo(["a", "b"], 5, 0)).toEqual(["a", "b"]);
   });
 });

@@ -5,12 +5,16 @@ import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/s
 import { markDone, setProblem, updateSet, type Plan, type PlanSet } from "@/features/strength/plan";
 import { planOf } from "@/features/strength/session";
 import { advance, skip, type GuidePlan, type Mark } from "@/features/guide/model";
+import { adjustRest, restLeft, startRest, type Rest } from "@/features/strength/rest";
+import { cancelRestCue, scheduleRestCue } from "@/features/strength/rest-cue";
+import { liftsChanged } from "@/features/strength/store";
 import { cancelCues, cueNow, scheduleCues } from "@/features/guide/cues";
 import { matchAndAttach } from "./evidence/attach";
 import { startImportDetection } from "./import/store";
 import { appleHealth, appleHealthAvailable, requestAppleHealth } from "./evidence/healthkit";
 import { activeSeconds, activityInfo, canApply, nextEventTime, stateOf, type Activity, type EventKind, type LocalEvent } from "./machine";
 import { drain, type Command, type SyncContext } from "./queue";
+import { PLACES, usesGps } from "./session-setup";
 import {
   collectSteps,
   onTrackPoints,
@@ -52,6 +56,12 @@ export type LocalWorkout = {
   plan?: Plan | null;
   /** A guided plan (runs, rides, HIIT, yoga…) and where each reached step began. Phone only, never evidence. */
   guide?: { plan: GuidePlan; marks: Mark[] } | null;
+  /** The gym rest timer after the last logged set. Phone only, never evidence or points. */
+  rest?: Rest | null;
+  /** Indoors (treadmill, trainer): the phone records no GPS. Absent means outdoors. */
+  indoor?: boolean;
+  /** A pace goal in seconds per km, shown against the average pace. Phone only, never evidence. */
+  paceGoalS?: number | null;
 };
 
 type Persisted = { workout: LocalWorkout | null; queue: Command[]; context: SyncContext };
@@ -158,7 +168,7 @@ function publish(save = true) {
       ? {
           gps,
           motion,
-          distanceM: activityInfo(w.activity).gps && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null,
+          distanceM: usesGps(w.activity, w.indoor) && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null,
           steps: activityInfo(w.activity).steps && (motion === "on" || stepTotal > 0) ? stepTotal : null,
           pending: trackingPending,
           metrics,
@@ -183,7 +193,10 @@ export const workoutStore = {
 /** Load this account's saved workout; if there is none, ask the server for an open one (recovery). */
 export async function hydrateWorkout(forUser: string) {
   if (userId !== forUser) {
-    if (userId !== null) void stopTracking(); // another account was signed in: its sensors go off
+    if (userId !== null) {
+      void stopTracking(); // another account was signed in: its sensors go off
+      void cancelRestCue(); // and its "rest's up" cue
+    }
     userId = forUser;
     const raw = Storage.getItemSync(key());
     data = raw ? { ...EMPTY, ...(JSON.parse(raw) as Persisted) } : EMPTY;
@@ -308,7 +321,7 @@ async function beginTracking() {
   const id = w.clientSessionId;
   // Ask for motion first, then location, so the two permission prompts never overlap.
   if (info.steps) motion = await startSteps(id, refreshStepTotal);
-  if (info.gps) gps = await startLocation(id, w.events[0].at);
+  if (usesGps(w.activity, w.indoor)) gps = await startLocation(id, w.events[0].at);
   // The athlete may have paused or finished while a permission prompt was open.
   if (data.workout?.clientSessionId !== id || stateOf(data.workout.events) !== "active") await stopTracking();
   publish(false);
@@ -428,7 +441,12 @@ function enqueue(cmd: Command) {
  * Starts the timer now. A strength workout can bring the plan the person chose (nothing in it is done
  * yet); other activities can bring a guided plan, which starts at its first step.
  */
-export function startWorkout(activity: Activity, plan: Plan | null = null, guidePlan: GuidePlan | null = null): boolean {
+export function startWorkout(
+  activity: Activity,
+  plan: Plan | null = null,
+  guidePlan: GuidePlan | null = null,
+  options: { indoor?: boolean; paceGoalS?: number | null } = {},
+): boolean {
   if (data.workout && !["finished", "cancelled"].includes(stateOf(data.workout.events))) return false;
   const id = Crypto.randomUUID();
   const at = Date.now();
@@ -436,7 +454,11 @@ export function startWorkout(activity: Activity, plan: Plan | null = null, guide
   resetTracking();
   const fresh = plan ? { ...plan, items: plan.items.map((i) => ({ ...i, sets: i.sets.map((s) => ({ ...s, doneId: null })) })) } : null;
   const guide = guidePlan && guidePlan.steps.length > 0 ? { plan: guidePlan, marks: [{ index: 0, sec: 0, m: 0 }] } : null;
-  data = { ...data, workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide } };
+  const indoor = options.indoor && PLACES[activity] ? true : undefined;
+  data = {
+    ...data,
+    workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide, indoor, paceGoalS: options.paceGoalS ?? null },
+  };
   enqueue({ type: "start", id, clientSessionId: id, activity, at });
   void beginTracking();
   refreshGuideCues();
@@ -447,12 +469,14 @@ export function transitionWorkout(kind: Exclude<EventKind, "start">) {
   const w = data.workout;
   if (!w || !canApply(w.events, kind)) return;
   const event: LocalEvent = { id: Crypto.randomUUID(), kind, at: nextEventTime(w.events, Date.now()) };
-  data = { ...data, workout: { ...w, events: [...w.events, event] } };
+  // A pause, finish or discard ends the gym rest timer.
+  data = { ...data, workout: { ...w, events: [...w.events, event], rest: kind === "resume" ? (w.rest ?? null) : null } };
   enqueue({ type: "transition", id: event.id, clientSessionId: w.clientSessionId, kind, at: event.at });
   // Sensors follow the timer: off while paused and after the end.
   if (kind === "resume") void beginTracking();
   else void stopTracking().then(flushTracking);
   refreshGuideCues(); // scheduled again on resume; cancelled on pause, finish and discard
+  refreshRestCue();
 }
 
 // Guided plan --------------------------------------------------------------------------------------
@@ -494,7 +518,7 @@ const miles = () => usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
 
 /** GPS distance for moving through steps: only when this phone's GPS is measuring this workout. */
 function guideDistance(w: LocalWorkout): number | null {
-  return activityInfo(w.activity).gps && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null;
+  return usesGps(w.activity, w.indoor) && (gps === "on" || totals.goodPoints > 0) ? totals.distanceM : null;
 }
 
 /**
@@ -508,6 +532,56 @@ export function refreshGuideCues() {
     return;
   }
   void scheduleCues(w.guide.plan.steps, w.guide.marks, liveSeconds(w, Date.now()), guideDistance(w), miles());
+}
+
+// Gym rest timer ------------------------------------------------------------------------------------
+// Starts when a set is logged, from that exercise's rest. Wall-clock times, saved with the workout, so
+// it is right after the app was closed. A lock-screen cue is scheduled for its end while the workout runs.
+
+function withRest(w: LocalWorkout, rest: Rest | null): LocalWorkout {
+  return { ...w, rest };
+}
+
+/** Schedules (or cancels) the "rest's up" cue to match the workout's rest now. */
+export function refreshRestCue() {
+  const w = data.workout;
+  const rest = w?.rest;
+  if (!w || !rest || stateOf(w.events) !== "active") {
+    void cancelRestCue();
+    return;
+  }
+  const left = restLeft(rest, Date.now());
+  const plan = currentPlan(w);
+  const next = plan.items.flatMap((i) => i.sets.filter((s) => !s.doneId).map((s) => ({ i, k: i.sets.indexOf(s) })))[0];
+  const body = next ? `Next: ${next.i.name}, set ${next.k + 1} of ${next.i.sets.length}` : "Every planned set is done.";
+  void scheduleRestCue(left, "Rest's up", body);
+}
+
+/** Longer or shorter rest (the −15 / +15 buttons). */
+export function adjustWorkoutRest(bySeconds: number) {
+  const w = data.workout;
+  if (!isOpen(w) || !w.rest) return;
+  data = { ...data, workout: withRest(w, adjustRest(w.rest, bySeconds, Date.now())) };
+  publish();
+  refreshRestCue();
+}
+
+/** Ends the rest now (Skip). */
+export function skipWorkoutRest() {
+  const w = data.workout;
+  if (!isOpen(w) || !w.rest) return;
+  data = { ...data, workout: withRest(w, null) };
+  publish();
+  refreshRestCue();
+}
+
+/** Clears a rest that has run out (so nothing keeps ticking). Only that rest: a newer one stays. */
+export function endRestIfOver(startedAt: number) {
+  const w = data.workout;
+  if (!w?.rest || w.rest.startedAt !== startedAt || restLeft(w.rest, Date.now()) > 0) return;
+  data = { ...data, workout: withRest(w, null) };
+  publish();
+  refreshRestCue();
 }
 
 // Strength plan ------------------------------------------------------------------------------------
@@ -553,7 +627,11 @@ export function completeSet(itemId: string, setId: string): string | null {
     at: Date.now(),
     deleted: false,
   };
-  data = { ...data, workout: { ...w, sets: [...w.sets, logged], plan: markDone(plan, itemId, setId, logged.id) } };
+  const more = item.sets.some((s) => s.id !== setId && !s.doneId) || plan.items.some((i) => i.id !== itemId && i.sets.some((s) => !s.doneId));
+  // Rest starts with the set just logged, unless nothing is left to do.
+  const rest = more ? startRest(item.id, item.restS, logged.at) : null;
+  data = { ...data, workout: { ...w, sets: [...w.sets, logged], plan: markDone(plan, itemId, setId, logged.id), rest } };
+  refreshRestCue();
   enqueue({
     type: "log_set",
     id: logged.id,
@@ -567,7 +645,7 @@ export function completeSet(itemId: string, setId: string): string | null {
   return null;
 }
 
-/** Undoes a done set: the logged set is removed (also on the server) and the set goes back to planned. */
+/** Undoes a done set: the logged set is removed (also on the server) and the set goes back to planned. A rest after this exercise ends too. */
 export function undoSet(itemId: string, setId: string) {
   const w = data.workout;
   if (!isOpen(w)) return;
@@ -576,8 +654,9 @@ export function undoSet(itemId: string, setId: string) {
   if (!doneId) return;
   data = {
     ...data,
-    workout: { ...w, sets: w.sets.map((s) => (s.id === doneId ? { ...s, deleted: true } : s)), plan: markDone(plan, itemId, setId, null) },
+    workout: { ...w, sets: w.sets.map((s) => (s.id === doneId ? { ...s, deleted: true } : s)), plan: markDone(plan, itemId, setId, null), rest: w.rest?.itemId === itemId ? null : w.rest },
   };
+  refreshRestCue();
   enqueue({ type: "delete_set", id: Crypto.randomUUID(), clientSessionId: w.clientSessionId, setId: doneId });
 }
 
@@ -612,6 +691,7 @@ export function clearFinishedWorkout() {
   trackingStore().clear(w.clientSessionId); // the route now lives only on the server, visible to its owner
   stopFlushTimer();
   void cancelCues();
+  void cancelRestCue();
   resetTracking();
   data = EMPTY;
   notice = null;
@@ -640,6 +720,7 @@ export async function syncWorkout() {
     const result = await drain(sent, data.context, createTransport(deviceId()));
     // Keep commands added while we were sending.
     data = { ...data, queue: [...result.remaining, ...data.queue.slice(sent.length)], context: result.context };
+    if (sent.some((c) => c.type === "log_set" || c.type === "delete_set" || c.type === "update_set" || c.type === "transition")) liftsChanged();
     if (result.rejected.length > 0) {
       const code = result.rejected[0].code;
       notice = MESSAGES[code] ?? "Some changes couldn't be saved.";

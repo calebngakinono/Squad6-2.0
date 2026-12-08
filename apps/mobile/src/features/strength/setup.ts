@@ -84,6 +84,25 @@ export function stepPath(a: Answers, todayOnly = false): StepId[] {
   return start;
 }
 
+/**
+ * Questions answered with one tap of a short either/or list move on by themselves, after a beat so the
+ * choice is seen landing. The rest wait for Continue: choices with a real consequence that people
+ * compare (the goal, how many days, today's focus) and the plan review.
+ */
+export const AUTO_ADVANCE: ReadonlySet<StepId> = new Set(["access", "level", "plan"]);
+
+/** How long a one-tap answer stays on screen before the next question slides in (ms). */
+export const ADVANCE_DELAY_MS = 420;
+
+/**
+ * The total the progress bar counts towards. Until "Want a weekly plan?" is answered it counts the
+ * longer (plan) route, so the bar never runs backwards; "No" then shortens it to its real length.
+ */
+export function progressTotal(a: Answers, todayOnly = false): number {
+  if (todayOnly) return 1;
+  return stepPath(a.wantsPlan === undefined ? { ...a, wantsPlan: true } : a).length;
+}
+
 export function isAnswered(step: StepId, a: Answers): boolean {
   switch (step) {
     case "access":

@@ -1,8 +1,9 @@
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
+import { Enter } from "@/components/enter";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Screen } from "@/components/screen";
@@ -15,7 +16,9 @@ import { repeatPlan } from "./history";
 import { asRoutine, estimateMinutes, setCount } from "./plan";
 import { EMPTY_PLAN } from "./session";
 import { goalLabel, goalOf, nextSessionIndex, planSessions, type Setup } from "./setup";
+import { topSet } from "./records";
 import { newId, useStrength } from "./store";
+import { formatSeconds, formatWeight } from "./units";
 import { focusById, suggestWorkout } from "./templates";
 
 const dayLabel = (at: number) => new Date(at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
@@ -23,6 +26,9 @@ const dayLabel = (at: number) => new Date(at).toLocaleDateString("en-US", { week
 type Props = {
   userId: string;
   setup: Setup;
+  /** A focus picked for today only, in place of the plan's next session. */
+  todayFocus?: string | null;
+  onBackToPlan?: () => void;
   /** Choose a different focus for today. */
   onPickFocus: () => void;
   onChangeSetup: () => void;
@@ -31,12 +37,13 @@ type Props = {
 // Strength once the setup questions are answered: today's session (next in the plan, or the usual
 // focus) ready to start, then the other ways in: repeat last, saved routines, another focus, pick
 // exercises, or just start the timer.
-export function ReadyView({ userId, setup, onPickFocus, onChangeSetup }: Props) {
+export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPickFocus, onChangeSetup }: Props) {
   const s = useStrength(userId);
   const sessions = useMemo(() => (setup.mode === "plan" ? planSessions(setup.goal, setup.days) : []), [setup]);
   const nextIndex = nextSessionIndex(sessions.length, s.prefs.progress, s.workouts[0]?.at ?? null);
-  const focus = setup.mode === "plan" ? sessions[nextIndex] : focusById(setup.focus);
-  const planDay = setup.mode === "plan" ? nextIndex : undefined;
+  const picked = focusById(todayFocus);
+  const focus = picked ?? (setup.mode === "plan" ? sessions[nextIndex] : focusById(setup.focus));
+  const planDay = setup.mode === "plan" && !picked ? nextIndex : undefined;
   const last = s.workouts[0];
 
   const { level, unit, history } = s;
@@ -56,13 +63,14 @@ export function ReadyView({ userId, setup, onPickFocus, onChangeSetup }: Props) 
         )
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: "Strength" }} />
+      <Stack.Screen options={{ headerShown: true, title: "Gym" }} />
 
-      {today && focus ? (
+      <Enter key={focus?.id ?? "none"}>
+        {today && focus ? (
         <Card>
           <View style={styles.heading}>
             <T variant="caption" tone="textMuted">
-              {setup.mode === "plan" ? `Day ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}` : "Your usual"}
+              {picked ? "Today's pick" : setup.mode === "plan" ? `Day ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}` : "Your usual"}
             </T>
             <T variant="title" accessibilityRole="header">
               {today.title}
@@ -77,24 +85,38 @@ export function ReadyView({ userId, setup, onPickFocus, onChangeSetup }: Props) 
               </T>
             )}
           </View>
-          {today.items.map((item) => (
-            <View key={item.id} style={styles.exercise}>
-              <T style={styles.name}>{item.name}</T>
-              <T variant="small" tone="textMuted" numeric>
-                {targetLine(item)}
-              </T>
-            </View>
-          ))}
+          {today.items.map((item) => {
+            // What they lifted last time, so the plan for today reads against it.
+            const top = item.last ? topSet(item.last.sets) : null;
+            const last = top ? (top.seconds != null ? formatSeconds(top.seconds) : top.weightKg ? `${formatWeight(top.weightKg, unit)} × ${top.reps ?? 0}` : `${top.reps ?? 0} reps`) : null;
+            return (
+              <View key={item.id} style={styles.exercise}>
+                <View style={styles.name}>
+                  <T>{item.name}</T>
+                  {last ? (
+                    <T variant="small" tone="textMuted" numeric>
+                      {`Last time ${last}`}
+                    </T>
+                  ) : null}
+                </View>
+                <T variant="small" tone="textMuted" numeric>
+                  {targetLine(item)}
+                </T>
+              </View>
+            );
+          })}
           <Button variant="secondary" label="See or change" onPress={() => previewPlan({ plan: today, routineId: null, planDay })} />
+          {picked && setup.mode === "plan" && onBackToPlan ? <Button variant="ghost" label={`Back to day ${nextIndex + 1} of your plan`} onPress={onBackToPlan} /> : null}
         </Card>
       ) : (
         <T variant="title" accessibilityRole="header">
           What are we training today?
         </T>
-      )}
+        )}
+      </Enter>
 
       {setup.mode === "plan" && (
-        <View style={styles.section}>
+        <Enter index={1} style={styles.section}>
           <SectionHeader title="Your plan" />
           <ListGroup>
             {sessions.map((f, k) => (
@@ -111,10 +133,10 @@ export function ReadyView({ userId, setup, onPickFocus, onChangeSetup }: Props) 
               />
             ))}
           </ListGroup>
-        </View>
+        </Enter>
       )}
 
-      <View style={styles.section}>
+      <Enter index={2} style={styles.section}>
         <SectionHeader title="Or" />
         <ListGroup>
           {last ? (
@@ -135,6 +157,7 @@ export function ReadyView({ userId, setup, onPickFocus, onChangeSetup }: Props) 
             />
           ))}
           <ListRow inset title="Train something else" subtitle="Pick a muscle group or split" onPress={onPickFocus} />
+          <ListRow inset title="Exercise library" subtitle="How to do each one, and your numbers" onPress={() => router.push({ pathname: "/exercise-picker", params: { target: "browse" } })} />
           {today && today.items.length > 0 ? <ListRow inset title="Pick exercises" subtitle="Build your own workout" onPress={pickOwnExercises} /> : null}
           <ListRow
             inset
@@ -146,7 +169,7 @@ export function ReadyView({ userId, setup, onPickFocus, onChangeSetup }: Props) 
             onPress={() => startStrength(EMPTY_PLAN)}
           />
         </ListGroup>
-      </View>
+      </Enter>
 
       <Button variant="ghost" label="Change setup" onPress={onChangeSetup} />
     </Screen>

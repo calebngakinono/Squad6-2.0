@@ -7,7 +7,8 @@ import { EASY_MOVES, HIIT_MOVES, YOGA_POSES } from "./moves";
 // recovery between them; beginners alternate running and walking. Settings are edited with steppers;
 // after editing a single step the plan becomes custom.
 
-export type ParamKind = "minutes" | "seconds" | "meters" | "distance" | "count";
+/** pace: seconds per kilometre (shown per mile for people who use miles). */
+export type ParamKind = "minutes" | "seconds" | "meters" | "distance" | "count" | "pace";
 export type Param = { key: string; label: string; kind: ParamKind; min: number; max: number; step: number };
 
 export type GuideTemplate = {

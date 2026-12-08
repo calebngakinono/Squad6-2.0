@@ -14,6 +14,7 @@ import { formatClock, formatMeters, formatTarget } from "./format";
 import { position, updateStep } from "./model";
 import { savePlan } from "./store";
 import { StepList } from "./step-list";
+import { cueFor } from "./yoga";
 
 type Props = {
   workout: LocalWorkout;
@@ -45,6 +46,8 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
 
   const step = plan.steps[pos.index];
   const next = plan.steps[pos.index + 1];
+  const cue = step ? cueFor(step.label) : null;
+  const timedSession = workout.activity === "hiit" || workout.activity === "yoga";
 
   if (!open) {
     const reached = Math.min(plan.steps.length, marks[marks.length - 1].index);
@@ -93,7 +96,9 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
             <T variant="headline" accessibilityLiveRegion="polite">
               {step.label}
             </T>
-            <T variant="metric" numeric tone="accent">
+            {cue ? <T variant="small" tone="textMuted">{cue}</T> : null}
+            {/* Circuits and flows follow the step clock, so its countdown is the number to glance at. */}
+            <T variant={timedSession && pos.left.kind === "time" ? "display" : "metric"} numeric tone={step.kind === "rest" ? "text" : "accent"}>
               {left}
             </T>
             {(pos.left.kind === "time" || pos.left.kind === "distance") && <Progress value={Math.round(pos.fraction * 1000)} total={1000} label={`${step.label} progress`} />}
