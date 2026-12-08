@@ -1,4 +1,4 @@
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
@@ -16,7 +16,9 @@ import { repeatPlan } from "./history";
 import { asRoutine, estimateMinutes, setCount } from "./plan";
 import { EMPTY_PLAN } from "./session";
 import { goalLabel, goalOf, nextSessionIndex, planSessions, type Setup } from "./setup";
+import { topSet } from "./records";
 import { newId, useStrength } from "./store";
+import { formatSeconds, formatWeight } from "./units";
 import { focusById, suggestWorkout } from "./templates";
 
 const dayLabel = (at: number) => new Date(at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
@@ -83,14 +85,26 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
               </T>
             )}
           </View>
-          {today.items.map((item) => (
-            <View key={item.id} style={styles.exercise}>
-              <T style={styles.name}>{item.name}</T>
-              <T variant="small" tone="textMuted" numeric>
-                {targetLine(item)}
-              </T>
-            </View>
-          ))}
+          {today.items.map((item) => {
+            // What they lifted last time, so the plan for today reads against it.
+            const top = item.last ? topSet(item.last.sets) : null;
+            const last = top ? (top.seconds != null ? formatSeconds(top.seconds) : top.weightKg ? `${formatWeight(top.weightKg, unit)} × ${top.reps ?? 0}` : `${top.reps ?? 0} reps`) : null;
+            return (
+              <View key={item.id} style={styles.exercise}>
+                <View style={styles.name}>
+                  <T>{item.name}</T>
+                  {last ? (
+                    <T variant="small" tone="textMuted" numeric>
+                      {`Last time ${last}`}
+                    </T>
+                  ) : null}
+                </View>
+                <T variant="small" tone="textMuted" numeric>
+                  {targetLine(item)}
+                </T>
+              </View>
+            );
+          })}
           <Button variant="secondary" label="See or change" onPress={() => previewPlan({ plan: today, routineId: null, planDay })} />
           {picked && setup.mode === "plan" && onBackToPlan ? <Button variant="ghost" label={`Back to day ${nextIndex + 1} of your plan`} onPress={onBackToPlan} /> : null}
         </Card>
@@ -143,6 +157,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
             />
           ))}
           <ListRow inset title="Train something else" subtitle="Pick a muscle group or split" onPress={onPickFocus} />
+          <ListRow inset title="Exercise library" subtitle="How to do each one, and your numbers" onPress={() => router.push({ pathname: "/exercise-picker", params: { target: "browse" } })} />
           {today && today.items.length > 0 ? <ListRow inset title="Pick exercises" subtitle="Build your own workout" onPress={pickOwnExercises} /> : null}
           <ListRow
             inset

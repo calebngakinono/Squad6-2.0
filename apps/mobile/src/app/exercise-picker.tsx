@@ -29,6 +29,8 @@ const MUSCLES = Object.keys(MUSCLE_LABEL) as Muscle[];
 // equipment) come first; anything not in the library can be created, and is remembered for next time.
 export default function ExercisePickerScreen() {
   const { target: rawTarget, swap } = useLocalSearchParams<{ target?: string; swap?: string }>();
+  // browse: the exercise library on its own (from the Gym screen); a row opens the exercise.
+  const browse = rawTarget === "browse";
   const target: Target = rawTarget === "live" ? "live" : "draft";
   const { session } = useSession();
   const strength = useStrength(session!.user.id);
@@ -50,7 +52,7 @@ export default function ExercisePickerScreen() {
   const own = ownExercises(strength).filter((c) => !query.trim() || c.name.toLowerCase().includes(query.trim().toLowerCase()));
   const exact = query.trim() && [...library.map((e) => e.name), ...own.map((c) => c.name)].some((n) => n.toLowerCase() === query.trim().toLowerCase());
 
-  if (!plan) {
+  if (!plan && !browse) {
     return (
       <Screen header>
         <Stack.Screen options={{ headerShown: true, title: "Add exercise" }} />
@@ -93,16 +95,16 @@ export default function ExercisePickerScreen() {
       title={e.name}
       subtitle={[e.muscles.map((m) => MUSCLE_LABEL[m]).join(", "), inPlan.has(e.id) ? "In your plan" : null].filter(Boolean).join(" · ")}
       divider={k < list.length - 1}
-      chevron={false}
-      onPress={() => choose(buildItem(e, roleFor(e), ctx))}
-      accessibilityHint={swapping ? `Swaps it in for ${swapping.name}` : "Adds it to your workout"}
-      trailing={<PreviewButton name={e.name} onPress={() => router.push({ pathname: "/exercise", params: { id: e.id, target, ...(swap ? { swap } : {}) } })} />}
+      chevron={browse}
+      onPress={() => (browse ? router.push({ pathname: "/exercise", params: { id: e.id } }) : choose(buildItem(e, roleFor(e), ctx)))}
+      accessibilityHint={browse ? "Opens the exercise" : swapping ? `Swaps it in for ${swapping.name}` : "Adds it to your workout"}
+      trailing={browse ? undefined : <PreviewButton name={e.name} onPress={() => router.push({ pathname: "/exercise", params: { id: e.id, target, ...(swap ? { swap } : {}) } })} />}
     />
   );
 
   return (
     <Screen header>
-      <Stack.Screen options={{ headerShown: true, title: swapping ? `Swap ${swapping.name}` : "Add exercise", presentation: "modal" }} />
+      <Stack.Screen options={{ headerShown: true, title: browse ? "Exercise library" : swapping ? `Swap ${swapping.name}` : "Add exercise", presentation: "modal" }} />
       <TextField label="Search exercises" value={query} onChangeText={setQuery} placeholder="Squat, curl, shoulders…" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />
       <View style={styles.pills} accessibilityLabel="Filter by muscle">
         <Pill label="All" selected={muscle === null} onPress={() => setMuscle(null)} />
@@ -111,6 +113,7 @@ export default function ExercisePickerScreen() {
         ))}
       </View>
 
+      {!browse && (
       <ListGroup>
         <ListRow
           inset
@@ -121,6 +124,7 @@ export default function ExercisePickerScreen() {
           onPress={startCreate}
         />
       </ListGroup>
+      )}
 
       {swaps.length > 0 && (
         <View style={styles.section}>
@@ -141,6 +145,7 @@ export default function ExercisePickerScreen() {
                 subtitle={c.measure === "time" ? "Timed hold" : "Reps"}
                 divider={k < own.length - 1}
                 onPress={() => {
+                  if (browse) return router.push({ pathname: "/exercise", params: { name: c.name } });
                   rememberCustom(c.name, c.measure);
                   choose(customItem(c.name, c.measure, ctx));
                 }}
