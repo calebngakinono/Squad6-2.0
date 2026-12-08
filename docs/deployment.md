@@ -226,29 +226,38 @@ run `--encode`, commit `videos.json`, and upload to both projects again.
 ## TestFlight builds
 
 TestFlight builds are store-signed builds of the iPhone app that testers install from Apple's TestFlight app.
-They point at **staging** until the production database is released.
+Since 2026-12-08 there are **two apps**, so the same phone can have both (plus a third, the development build):
 
-- Profile `testflight` in `apps/mobile/eas.json`: extends `production` (App Store distribution, build number
-  increased automatically) but uses the EAS **preview** environment.
-- The EAS **preview** environment holds `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
-  (staging) and `EXPO_PUBLIC_WEBSITE_URL`, all plain text because they ship inside the app anyway. A store
-  build bundles the code on EAS's servers, where `.env.local` never goes, so without these the app has no
-  server to talk to. Check them with `npx eas-cli@latest env:list preview`.
-- The `production` environment is still empty on purpose: fill it with the production values when production
-  is released, and use the `production` profile for the App Store release.
+| App (home screen) | Bundle ID | Data | Built from | Command (repo root, your own terminal) |
+|---|---|---|---|---|
+| **Squad Six** | `com.squadsix.app` | production | GitHub's `main` | `git checkout main && git pull && pnpm build:testflight:production --auto-submit` |
+| **S6 Staging** (STAGING band on the icon) | `com.squadsix.app.staging` | staging | GitHub's `staging` | `git checkout staging && git pull && pnpm build:testflight --auto-submit` |
+| S6 Dev (DEV band) | `com.squadsix.app.dev` | `.env.local` | your folder, via Metro | `cd apps/mobile && npx eas-cli@latest build --profile development --platform ios` |
 
-Build only from what is merged on GitHub's `staging`. EAS uploads whatever is in your folder, not what is on
-GitHub, so an un-pulled copy silently builds an old app (builds 9–11 on 2026-12-01 came from the #92 merge
-while #95–#104 were already merged). Use the checked command, from the repo root in your own terminal:
+How it works: `apps/mobile/app.config.ts` reads `EXPO_PUBLIC_APP_VARIANT`, which each profile in `eas.json` sets,
+and gives each variant its own name, bundle ID, icon and URL scheme (`squadsix`, `squadsix-staging`,
+`squadsix-dev`, so invite links open the app they were shared from). Profiles: `production` (production data,
+EAS **production** environment), `testflight` (staging data, EAS **preview** environment), `development`.
+Each EAS environment holds `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and
+`EXPO_PUBLIC_WEBSITE_URL` for its data, all plain text because they ship inside the app anyway (check with
+`npx eas-cli@latest env:list production`). A store build bundles the code on EAS's servers, where `.env.local`
+never goes.
 
-```bash
-git checkout staging && git pull
-pnpm build:testflight --auto-submit
-```
+**First build of each new bundle ID** (once): EAS asks to sign in to Apple, registers the bundle ID, creates its
+provisioning profile and, with `--auto-submit`, the app in App Store Connect; answer yes to push notifications.
+Then, for sign-in to work in that app:
+- **Sign in with Apple:** in the Supabase dashboard of the project it talks to → Authentication → Providers →
+  Apple → **Client IDs**, add the bundle ID (`com.squadsix.app.staging` on staging; `com.squadsix.app` on
+  production), comma-separated with any already there.
+- **Sign in with Google:** Google ties an iOS OAuth client to one bundle ID. Create an iOS client for
+  `com.squadsix.app.staging` in Google Cloud, add its ID to the staging project's Google provider (Client IDs),
+  and set it in the EAS **preview** environment as `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (app.config.ts and the app
+  both read it). Until then Google sign-in may refuse in S6 Staging; email and Apple work.
 
-It refuses to start if your copy isn't on `staging`, has uncommitted or new files, or isn't exactly at GitHub's
-`staging`, and prints the commit it builds. (The first run asks for your Apple ID and creates the signing
-certificate and, if needed, the app in App Store Connect.) To see which commit an existing build came from:
+`scripts/build-testflight.sh` refuses to start if your copy isn't on the right branch, has uncommitted or new
+files, or isn't exactly at GitHub's copy, and prints the commit it builds. EAS uploads whatever is in your
+folder, not what is on GitHub, so an un-pulled copy silently builds an old app (builds 9–11 on 2026-12-01 came
+from the #92 merge while #95–#104 were already merged). To see which commit an existing build came from:
 `npx eas-cli@latest build:list --limit 5` (the "Commit" line).
 
 After Apple finishes processing (usually 10–30 minutes), add yourself as an **internal tester** in App Store
