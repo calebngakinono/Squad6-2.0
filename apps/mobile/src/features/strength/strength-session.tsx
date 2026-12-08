@@ -49,7 +49,7 @@ export function StrengthSession({ workout, open, running }: { workout: LocalWork
     const done = donePart(plan);
     const store = (name: string) => {
       saveRoutine(name, asRoutine(done, newId));
-      Alert.alert("Routine saved", "Find it next time under Strength, Your workouts.");
+      Alert.alert("Routine saved", "Find it next time under Gym.");
     };
     if (Platform.OS === "ios") Alert.prompt("Save as routine", undefined, (name) => name?.trim() && store(name), "plain-text", done.title);
     else store(done.title);

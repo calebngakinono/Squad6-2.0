@@ -9,7 +9,7 @@ export const ACTIVITIES = [
   { value: "hike", label: "Hike", gps: true, sets: false, steps: true },
   { value: "cycle", label: "Ride", gps: true, sets: false, steps: false },
   { value: "swim", label: "Swim", gps: false, sets: false, steps: false },
-  { value: "strength", label: "Strength", gps: false, sets: true, steps: false },
+  { value: "strength", label: "Gym", gps: false, sets: true, steps: false },
   { value: "hiit", label: "HIIT", gps: false, sets: false, steps: true },
   { value: "yoga", label: "Yoga", gps: false, sets: false, steps: false },
   { value: "indoor_cardio", label: "Indoor cardio", gps: false, sets: false, steps: true },

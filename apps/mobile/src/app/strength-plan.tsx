@@ -41,10 +41,10 @@ export default function StrengthPlanScreen() {
       setDraft({ plan: { ...plan, title: r.name }, routineId: r.id, planDay });
     };
     if (Platform.OS === "ios") {
-      Alert.prompt("Save as routine", "Find it next time under Your workouts.", (name) => name?.trim() && store(name), "plain-text", plan.title);
+      Alert.prompt("Save as routine", "Find it next time under Gym.", (name) => name?.trim() && store(name), "plain-text", plan.title);
     } else {
       store(plan.title);
-      Alert.alert("Routine saved", `"${plan.title}" is under Your workouts.`);
+      Alert.alert("Routine saved", `"${plan.title}" is saved under Gym.`);
     }
   }
 

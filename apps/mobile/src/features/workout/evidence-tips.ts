@@ -16,7 +16,7 @@ export function evidenceTips(activity: string, place: TrainingPlace | null, heal
   const tips: string[] = [];
   switch (activity) {
     case "strength":
-      tips.push("Log at least 6 sets as you go, tapping Done after each one.");
+      tips.push("Log at least 6 sets as you go, ticking each one off.");
       break;
     case "run":
     case "walk":

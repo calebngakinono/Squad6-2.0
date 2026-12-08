@@ -56,7 +56,7 @@ export function ReadyView({ userId, setup, onPickFocus, onChangeSetup }: Props) 
         )
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: "Strength" }} />
+      <Stack.Screen options={{ headerShown: true, title: "Gym" }} />
 
       {today && focus ? (
         <Card>
