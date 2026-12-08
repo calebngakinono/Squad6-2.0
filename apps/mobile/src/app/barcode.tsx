@@ -67,6 +67,7 @@ export default function BarcodeScreen() {
 
   const other = (
     <View style={styles.actions}>
+      <Button label="Photograph the label" onPress={() => router.replace({ pathname: "/read-label", params: { ...params, name: found?.product.product_name ?? "" } })} />
       <Button label="Scan again" variant="secondary" onPress={again} />
       <Button label="Enter the numbers" variant="ghost" onPress={() => router.replace({ pathname: "/quick-add", params: { ...params, name: found?.product.product_name ?? "" } })} />
     </View>
@@ -105,9 +106,9 @@ export default function BarcodeScreen() {
         <Loading label="Looking it up" fill />
       ) : (
         <View style={styles.result}>
-          {phase === "missing" ? <Notice tone="info" message="That product isn't in Open Food Facts yet. Search for something similar, or enter the numbers off the pack." /> : null}
+          {phase === "missing" ? <Notice tone="info" message="That product isn't in Open Food Facts yet. Photograph its nutrition label, or enter the numbers off the pack." /> : null}
           {phase === "incomplete" ? (
-            <Notice tone="info" message={`${found?.product.product_name ?? "This product"} is missing some label values, so we won't guess them. Enter the numbers off the pack.`} />
+            <Notice tone="info" message={`${found?.product.product_name ?? "This product"} is missing some label values, so we won't guess them. Photograph the label, or enter the numbers off the pack.`} />
           ) : null}
           {phase === "error" ? <Notice message="Couldn't look it up. Check your connection and try again." /> : null}
           {other}

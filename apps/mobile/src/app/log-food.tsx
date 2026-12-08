@@ -128,6 +128,7 @@ export default function LogFoodScreen() {
     ...(intoMeal
       ? []
       : [{ key: "describe", title: "Describe it", detail: "“Two eggs, toast and a latte”", symbol: "text.bubble" as const, onPress: () => router.push("/describe-meal") }]),
+    { key: "label", title: "Read a label", detail: "Photograph the nutrition panel on the pack", symbol: "doc.text.viewfinder", onPress: () => router.push({ pathname: "/read-label", params: params.replace ? { replace: params.replace } : intoMeal ? { add: "1" } : {} }) },
     { key: "manual", title: "Enter the numbers", detail: "From a label or menu, or your own estimate", symbol: "number", onPress: () => router.push({ pathname: "/quick-add", params: params.replace ? { replace: params.replace } : intoMeal ? { add: "1" } : {} }) },
   ];
 

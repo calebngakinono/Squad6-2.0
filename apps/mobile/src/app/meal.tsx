@@ -10,10 +10,11 @@ import { T } from "@/components/screen-text";
 import { Segmented } from "@/components/segmented";
 import { TextField } from "@/components/text-field";
 import { useSession } from "@/lib/session";
-import { saveMealForLater, uploadMealPhoto } from "@/features/nutrition/api";
+import { requestScan, saveMealForLater, SCAN_ERROR_TEXT, uploadMealPhoto } from "@/features/nutrition/api";
+import { itemsFromEstimate } from "@/features/nutrition/scans";
 import { deleteMeal, saveMeal } from "@/features/nutrition/diary";
 import { gramStep, kcalText, SLOT_LABEL, sum } from "@/features/nutrition/model";
-import { regram, removeItem, replaceItem, toPayload, updatePlate, usePlate, type PlateItem } from "@/features/nutrition/plate";
+import { autoTitle, regram, removeItem, replaceItem, toPayload, updatePlate, usePlate, type PlateItem } from "@/features/nutrition/plate";
 import { useMealPhoto } from "@/features/nutrition/meal-photo";
 import { MacroRow, SheetCancel, sourceText, Stepper } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
@@ -34,7 +35,8 @@ export default function MealScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
   const plate = usePlate();
-  const [busy, setBusy] = useState<"save" | "later" | null>(null);
+  const [busy, setBusy] = useState<"save" | "later" | "fix" | null>(null);
+  const [fix, setFix] = useState("");
   const [problem, setProblem] = useState<string | null>(null);
   const savedPhoto = useMealPhoto(plate?.photoUri ? null : (plate?.photoPath ?? null));
 
@@ -64,6 +66,31 @@ export default function MealScreen() {
     if (!result.ok) return setProblem(result.message);
     if (photoNote) Alert.alert("Saved without the photo", photoNote);
     done();
+  }
+
+  /** Re-estimates the estimated foods with the person's correction ("half that rice", "it was fried"). */
+  async function applyFix() {
+    if (!plate || fix.trim().length < 2) return;
+    const estimates = plate.items.filter((i) => i.source === "estimate");
+    const kept = plate.items.filter((i) => i.source !== "estimate");
+    const listed = estimates.map((i) => `${i.name} (about ${Math.round(i.grams ?? 0)} g)`).join(", ");
+    const text = `The meal was estimated as: ${listed}. The person corrects it: ${fix.trim()}`.slice(0, 500);
+    setBusy("fix");
+    setProblem(null);
+    const answer = await requestScan({ kind: "text", text });
+    if (!answer.ok) {
+      setBusy(null);
+      return setProblem(SCAN_ERROR_TEXT[answer.error]);
+    }
+    if (answer.result.status !== "ok") {
+      setBusy(null);
+      return setProblem(answer.result.message);
+    }
+    const fresh = await itemsFromEstimate(answer.result.foods);
+    const items = [...fresh, ...kept];
+    updatePlate({ items, questions: answer.result.questions, title: plate.titleEdited ? plate.title : autoTitle(items) });
+    setFix("");
+    setBusy(null);
   }
 
   async function later() {
@@ -146,6 +173,21 @@ export default function MealScreen() {
           <T variant="caption" tone="textMuted">
             Add oil, butter or sauce as its own food if it was used.
           </T>
+        </View>
+      ) : null}
+
+      {plate.items.some((i) => i.source === "estimate") ? (
+        <View style={styles.fix}>
+          <TextField
+            label="Something off? Say what to change"
+            value={fix}
+            onChangeText={setFix}
+            placeholder="Half that rice, and it was fried in oil"
+            maxLength={200}
+            returnKeyType="send"
+            onSubmitEditing={() => void applyFix()}
+          />
+          {fix.trim().length >= 2 ? <Button label="Fix the estimate" variant="secondary" busy={busy === "fix"} disabled={busy !== null} onPress={() => void applyFix()} /> : null}
         </View>
       ) : null}
 
@@ -304,6 +346,7 @@ function ItemCard({ item }: { item: PlateItem }) {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   footerRow: { flexDirection: "row", gap: space.sm },
+  fix: { gap: space.sm },
   photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.card, borderCurve: "continuous" },
   questions: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.xs },
   items: { gap: space.sm },

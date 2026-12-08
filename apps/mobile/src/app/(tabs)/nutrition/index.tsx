@@ -14,13 +14,13 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
-import { dayTotals, refreshAll, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
+import { dayTotals, refreshAll, setWater, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
 import { loadFuel } from "@/features/nutrition/fuel";
 import { MealThumb } from "@/features/nutrition/meal-photo";
 import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart } from "@/features/nutrition/model";
 import { editMeal } from "@/features/nutrition/plate";
 import { dismissScan, openScan, retryScan, useScans, type Scan } from "@/features/nutrition/scans";
-import { Bar, MacroRow } from "@/features/nutrition/ui";
+import { Bar, MacroRow, Stepper } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
 import { layout, motion, radius, space, state } from "@/theme/tokens";
 
@@ -31,6 +31,7 @@ import { layout, motion, radius, space, state } from "@/theme/tokens";
 const WEEKDAY = ["S", "M", "T", "W", "T", "F", "S"];
 
 export default function NutritionScreen() {
+  const t = useTheme();
   const { session } = useSession();
   const diary = useDiary(session!.user.id);
   const scans = useScans();
@@ -101,6 +102,12 @@ export default function NutritionScreen() {
         ) : null}
       </Enter>
 
+      {diary.prefs.water ? (
+        <Enter index={2}>
+          <WaterCard ml={diary.water[day] ?? 0} target={diary.goals?.water_ml ?? 2000} onChange={(ml) => setWater(day, ml)} />
+        </Enter>
+      ) : null}
+
       {day === today && scans.length > 0 ? (
         <View style={styles.stack}>
           {scans.map((s) => (
@@ -140,6 +147,30 @@ export default function NutritionScreen() {
           <FuelCard weeks={fuel} thisWeek={thisWeek} today={fuelToday(meals)} />
         </Enter>
       ) : null}
+
+      <Enter index={4}>
+        <ListGroup>
+          <ListRow
+            title="This week"
+            subtitle={weekSummary(diary.days, today)}
+            leading={<Icon name="chart.bar.fill" size={20} color={t.color.accentText} />}
+            onPress={() => router.push("/nutrition-week")}
+            chevron
+            inset
+          />
+          {diary.prefs.weight ? (
+            <ListRow
+              title="Weight"
+              subtitle="Log it and see your 7-day average"
+              leading={<Icon name="scalemass" size={20} color={t.color.accentText} />}
+              onPress={() => router.push("/weight")}
+              chevron
+              divider
+              inset
+            />
+          ) : null}
+        </ListGroup>
+      </Enter>
     </Screen>
   );
 }
@@ -233,6 +264,31 @@ function FuelMark({ filled, index }: { filled: boolean; index: number }) {
       <T variant="caption" tone={filled ? "accent" : "textMuted"} numeric align="center">
         {filled ? `+${FUEL.xpPerDay}` : " "}
       </T>
+    </View>
+  );
+}
+
+/** "4 of 7 days logged" over the last seven days. */
+function weekSummary(days: Record<string, LocalMeal[]>, today: string): string {
+  const logged = Array.from({ length: 7 }, (_, i) => days[addDays(today, -i)] ?? []).filter((d) => d.length > 0).length;
+  return `${logged} of the last 7 days logged`;
+}
+
+/** Water for the day: a glass (250 ml) at a time toward the target. */
+function WaterCard({ ml, target, onChange }: { ml: number; target: number; onChange: (ml: number) => void }) {
+  const t = useTheme();
+  return (
+    <View style={[styles.fuel, { backgroundColor: t.color.surface }]}>
+      <View style={styles.fuelHead}>
+        <View style={styles.flex}>
+          <T variant="headline">Water</T>
+          <T variant="small" tone="textMuted" numeric>
+            {`${ml.toLocaleString()} of ${target.toLocaleString()} ml`}
+          </T>
+        </View>
+        <Stepper value={String(Math.round(ml / 250))} unit={ml === 250 ? "glass" : "glasses"} label="water, one glass" onMinus={() => onChange(ml - 250)} onPlus={() => onChange(ml + 250)} />
+      </View>
+      <Bar value={ml} total={target} />
     </View>
   );
 }

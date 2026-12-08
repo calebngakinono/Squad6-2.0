@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Choice } from "@/components/choice";
+import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
@@ -21,13 +22,26 @@ const num = (s: string) => {
 };
 
 export default function QuickAddScreen() {
-  const params = useLocalSearchParams<{ add?: string; replace?: string; name?: string }>();
+  const params = useLocalSearchParams<{
+    add?: string;
+    replace?: string;
+    name?: string;
+    // Filled in from a label photo (read-label), for the person to check.
+    kcal?: string;
+    protein?: string;
+    carbs?: string;
+    fat?: string;
+    grams?: string;
+    amount?: string;
+    fromLabel?: string;
+  }>();
+  const fromPhoto = params.fromLabel === "1";
   const [name, setName] = useState(params.name ?? "");
-  const [kcal, setKcal] = useState("");
-  const [protein, setProtein] = useState("");
-  const [carbs, setCarbs] = useState("");
-  const [fat, setFat] = useState("");
-  const [grams, setGrams] = useState("");
+  const [kcal, setKcal] = useState(params.kcal ?? "");
+  const [protein, setProtein] = useState(params.protein ?? "");
+  const [carbs, setCarbs] = useState(params.carbs ?? "");
+  const [fat, setFat] = useState(params.fat ?? "");
+  const [grams, setGrams] = useState(params.grams ?? "");
   const [fromLabel, setFromLabel] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,7 +60,7 @@ export default function QuickAddScreen() {
     const item: PlateItem = {
       key: newKey(),
       name: name.trim().slice(0, 80),
-      amount: null,
+      amount: params.amount?.trim() ? params.amount.trim().slice(0, 40) : null,
       grams: g,
       kcal: Math.round(k * 10) / 10,
       protein_g: Math.round(p * 10) / 10,
@@ -69,6 +83,7 @@ export default function QuickAddScreen() {
   return (
     <Screen header footer={<Button label={params.replace || params.add ? "Add to meal" : "Next"} onPress={add} />}>
       <Stack.Screen options={{ headerShown: true, title: "Enter the numbers", headerLeft: () => <SheetCancel /> }} />
+      {fromPhoto ? <Notice tone="info" message="Read from your photo of the label. Check each number against the pack before adding." /> : null}
       <TextField label="Food" value={name} onChangeText={setName} placeholder="Protein bar, pad thai…" maxLength={80} />
       <TextField label="Calories" value={kcal} onChangeText={setKcal} keyboardType="decimal-pad" placeholder="kcal" />
       <View style={styles.row}>
