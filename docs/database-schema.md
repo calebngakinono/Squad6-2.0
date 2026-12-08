@@ -209,3 +209,7 @@ or Social, and nothing here awards points.
   and worked out from `meals` on every call, nothing stored. A day counts with 2+ meals (each with a food)
   eaten 2+ hours apart and logged by the end of the next day (UTC); 10 XP a day, at most 5 days a Monday
   week. Never touches points, the ledger or squads.
+- `20261208150000_nutrition_extras.sql` (pgTAP `nutrition_extras.test.sql`): `water_days` (one total per day in
+  ml, 0–10,000; owner CRUD, never shared), `nutrition_goals.water_ml` (optional, 500–6,000), and `label` as a
+  third `nutrition_scans` kind (reading a nutrition label photo), counted in the same 40-a-day allowance.
+  Weight uses the existing `weight_entries`. Meal photos are deleted when their meal is deleted.

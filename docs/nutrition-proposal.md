@@ -15,6 +15,8 @@ The release on 2026-12-09 does not depend on either. Nutrition can ship after it
 | Search | USDA FoodData Central: 13,603 foods (Foundation, SR Legacy and FNDDS mixed dishes), imported into our own database. Public domain. | Free |
 | Barcode | Open Food Facts live API, called from the phone. ODbL licence, credited on the barcode screen. About 15 reads a minute per user allowed. | Free |
 | Enter the numbers | Typed by the person; they say whether it's "from a label" or "my own estimate" (≈) | Free |
+| Read a label (2026-12-08) | A photo of the nutrition panel; the model copies the printed values (never estimates), the server refuses readings that can't add up, and the person checks every number in Enter the numbers | ≈ $0.0004 each (Haiku), same allowance |
+| Fix an estimate in words | "Half that rice, it was fried": re-estimates only the estimated foods | ≈ $0.0002 each (text) |
 | Saved meals, recent foods, edit, delete | Our database | Free |
 | Photo / description estimates | Approved (Haiku 5.5); live once the API key is set. Until then the endpoint answers "not switched on" and the app points people to search, barcode or typing. | See §2 |
 

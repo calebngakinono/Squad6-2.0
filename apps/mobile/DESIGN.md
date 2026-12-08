@@ -243,9 +243,23 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
 - **Motion on the Nutrition tab:** blocks rise in with `Enter`, the calories-left number counts, and every
   bar glides to its value on the settle spring (macro bars staggered). All of it is skipped under Reduce
   Motion.
+- **Extras on the Nutrition tab** (optional, off by default; Daily targets → Also show): a Water card under
+  the macros (glasses with − / +, a bar toward the target) and a Weight row. Always: a "This week" row (days
+  logged) leading to the week screen. Meals in the diary show their photo as a 44 pt thumbnail, or a plate
+  icon on a sunken tile.
+- **This week**: seven bars (today in teal, other days accentSoft, unlogged days a short track) under a
+  dashed target line labelled once; three stat tiles (days logged, average calories, average protein); the
+  days as a list, which is also the readable table for screen readers.
+- **Weight**: kg/lb pills → the `Ruler` (±25 kg around the last entry) → a card with the 7-day average and
+  the change since 4 weeks ago in neutral text (never red or green), a 90-day line with the latest point
+  filled, and the "the average says more" caption → recent entries (tap to delete).
+- **Read a label** (sheet): a document-scanner icon and "The nutrition panel, flat and close"; the values
+  open in Enter the numbers with an info notice to check them against the pack.
+- **Fix in words** (meal check, only with estimated foods): "Something off? Say what to change" field; the
+  button appears once something is typed.
 - **Log food** (sheet): search at the top (USDA foods) → one graphite **Scan a meal** row with a teal camera
   disc (camera in two taps from the tab) → the other ways as `ListRow`s with icons (Choose a photo, Scan a
-  barcode, Describe it, Enter the numbers) → Saved meals → Logged lately. Not a grid of equal cards.
+  barcode, Describe it, Read a label, Enter the numbers) → Saved meals → Logged lately. Not a grid of equal cards.
 - **Check your meal** (sheet): photo → a warning `Notice` counting foods that need a look → "Worth checking"
   questions (oil, sauce, sugar) → name and meal (`Segmented`) → one surface card per food: name and kcal,
   where the numbers came from (`caption`; "Unsure" `Badge` on low confidence), macros, − grams + stepper and

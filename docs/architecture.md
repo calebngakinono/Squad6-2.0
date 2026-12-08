@@ -168,7 +168,9 @@ not on the phone. Live purchases stay off until App Store / Play products and sa
 JPEG or a short description with the caller's Supabase token. It counts the request with `begin_food_scan`
 (40 a day), asks a vision model (Claude Haiku 5.5 by default, `FOOD_SCAN_MODEL` to change) for food names,
 USDA search phrases, grams and confidence as structured output, and checks the answer with Zod. The model
-never returns nutrients: the phone matches each food to `foods` and computes them. Without
+never returns nutrients: the phone matches each food to `foods` and computes them. The one exception is
+`kind: "label"`, a photo of a nutrition panel: the model copies the printed values, `toLabelResult` refuses
+readings that can't add up, and the person checks them before saving. Without
 `ANTHROPIC_API_KEY` the endpoint answers 503 `scanning_off` and the app offers search, barcode and typed
 numbers instead. Barcodes go from the phone straight to Open Food Facts. See
 [nutrition-proposal.md](nutrition-proposal.md).
