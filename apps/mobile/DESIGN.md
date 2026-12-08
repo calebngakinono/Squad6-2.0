@@ -270,6 +270,11 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   yet", "Best set yet", "Most reps yet", "Longest hold yet") on the card, one per exercise, never on a first log.
   The exercise picker is a modal: search, muscle pills, Create your own (remembered), Good swaps, Your exercises,
   library; tapping a row adds it, the info button on the right previews it.
+  **Reorder** (modal, from the plan, the live workout or ⋯): equal-height rows (number, name, sets) with a
+  drag handle (three lines) on the right; the dragged row lifts (raised surface, 2pt teal outline, 1.03 scale)
+  and the others spring aside; the order saves on release; VoiceOver gets Move up / Move down. Each exercise
+  on the ready card shows "Last time 60 kg × 8" under its name. **Exercise library** (ready screen → Or) is
+  the picker without adding: rows open the exercise screen.
   **Past gym workouts** list each exercise with its sets and top set, "Entered by you (manual)", and Do this
   workout again.
 - **Exercise screen** (`app/exercise.tsx`, modal, 2026-12-07; replaces the video page): the demo at the top
@@ -277,7 +282,11 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   sunken panel with the figure in a teal disc, the muscles and "Search for a video"), the name in `title`, muscles
   and equipment, the tip, then **Your numbers** (entered by you: Heaviest, Estimated 1-rep max (Epley, explained
   in a caption), Most reps or Longest hold, Workouts; recent sessions as rows with the top set), **How to do it**
-  (numbered steps, `features/strength/form.ts`), **Common mistakes**, **Alternatives** (open their own screen),
+  (numbered steps, `features/strength/form.ts`). With two or more workouts, Your numbers leads with a
+  progress chart (`ProgressChart`): a 24pt-max teal bar per workout (last eight, oldest left) from a zero
+  baseline on a hairline, 4pt rounded tops, 2pt gaps; only the latest and the best carry their value in
+  `caption`; tapping a bar dims the others and puts its day and value in the header; the session rows below
+  are its table view, **Common mistakes**, **Alternatives** (open their own screen),
   and the clip's credit line with Source and License links. Opened with a target it has Add to workout / Swap in
   pinned. Media source is pending a licensing decision (`docs/exercise-media.md`).
 - **Quick start** (run, walk, hike, ride; 2026-12-07): the tile opens a screen whose primary button is
@@ -288,6 +297,8 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   session" with the suggested sessions and Build my own. Indoors the phone records no GPS (the live screen titles it
   "Treadmill run" / "Indoor ride" and shows no GPS notes). A pace goal shows as a sunken card under the
   measurements: "Goal 5:30 /km" and "12 s ahead" / "On pace" (teal) / "8 s behind", from Phone GPS, live.
+- **Home "again"** for a run, walk, hike or ride starts it at once with the place and goal used last time
+  ("Treadmill run again", "Indoor ride again"); other activities still open their planner.
 - **Yoga** (2026-12-07): opens on **Build a flow**: focus pills (Full body, Hips and legs, Back and shoulders, Calm),
   `Segmented` 10 / 20 / 30 min and Gentle / Flowing, and one row with the flow (poses, minutes, the first three; opens
   it to change). "Start 20-minute flow" is pinned. Suggested flows, Just start and Build my own follow. While
