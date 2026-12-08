@@ -16,12 +16,13 @@ import { enableCues } from "@/features/guide/cues";
 import { formatParam, planSummary } from "@/features/guide/format";
 import type { GuidePlan } from "@/features/guide/model";
 import { SettingsCard } from "@/features/guide/settings-card";
-import { newGuideId, rememberQuick, rememberStarted, rememberYoga, setGuideDraft, useGuideMemory } from "@/features/guide/store";
+import { newGuideId, rememberStarted, rememberYoga, setGuideDraft, useGuideMemory } from "@/features/guide/store";
 import { buildFlow, YOGA_FOCUS, YOGA_LENGTHS, YOGA_LEVELS, type YogaFocus, type YogaLevel } from "@/features/guide/yoga";
 import { canPlan, emptyPlan, fromTemplate, templatesFor } from "@/features/guide/templates";
 import { placeHint } from "@/features/workout/evidence-tips";
 import { ACTIVITIES, activityInfo, type Activity } from "@/features/workout/machine";
-import { GOAL_LABEL, goalParam, goalPlan, goalsFor, PLACES, QUICK_START, type GoalKind } from "@/features/workout/session-setup";
+import { GOAL_LABEL, goalParam, goalsFor, PLACES, QUICK_START, type GoalKind } from "@/features/workout/session-setup";
+import { startQuick } from "@/features/workout/quick-start";
 import { refreshGuideCues, startWorkout } from "@/features/workout/store";
 import { usesMiles } from "@/features/workout/tracking/track";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -87,19 +88,6 @@ export default function PlanWorkoutScreen() {
   const noun = NOUN[activity] ?? label.toLowerCase();
   const goalText = stepper ? formatParam(stepper.param, goalValue, miles) : null;
   const startLabel = shownGoal === "distance" || shownGoal === "time" ? `Start ${goalText} ${noun}` : `Start ${noun}`;
-
-  function startQuick() {
-    rememberQuick(activity!, { indoor, goal: shownGoal, values });
-    const plan = goalPlan(activity!, shownGoal, goalValue, newGuideId, `${goalText} ${noun}`);
-    if (!startWorkout(activity!, null, plan, { indoor, paceGoalS: shownGoal === "pace" ? goalValue : null })) {
-      return Alert.alert("You already have a workout open", "Finish or discard it first.");
-    }
-    if (plan) {
-      rememberStarted(plan);
-      void enableCues().then((ok) => ok && refreshGuideCues());
-    }
-    openWorkout();
-  }
 
   const yourPlans = (last || saved.length > 0) && (
     <View style={styles.section}>
@@ -198,7 +186,7 @@ export default function PlanWorkoutScreen() {
 
   if (quick) {
     return (
-      <Screen header footer={<Button label={startLabel} accessibilityHint="Starts the timer now" onPress={startQuick} />}>
+      <Screen header footer={<Button label={startLabel} accessibilityHint="Starts the timer now" onPress={() => startQuick(activity, { indoor, goal: shownGoal, values })} />}>
         <Stack.Screen options={{ headerShown: true, title: label }} />
         {places && (
           <View style={styles.block}>
