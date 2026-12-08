@@ -1,4 +1,5 @@
 import { foodRowSchema, offProductSchema, savedMealRowSchema, scanResultSchema, type FoodRow, type MealItem, type OffProduct, type SavedMealRow, type ScanResult } from "@squad-six/shared";
+import { preparePhoto, upload } from "@/features/photos/api";
 import { getWebsiteUrl } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
 
@@ -116,4 +117,12 @@ export async function markSavedMealUsed(m: SavedMealRow): Promise<void> {
 export async function deleteSavedMeal(id: string): Promise<void> {
   const { error } = await supabase.from("saved_meals").delete().eq("id", id);
   if (error) throw error;
+}
+
+// Meal photos ---------------------------------------------------------------------------------------
+
+/** Uploads a meal's photo (shrunk, location removed) to my private folder; returns its path. */
+export async function uploadMealPhoto(userId: string, uri: string): Promise<string> {
+  const photo = await preparePhoto(uri, "meal-photos");
+  return upload("meal-photos", userId, photo);
 }

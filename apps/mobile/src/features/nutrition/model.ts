@@ -1,4 +1,4 @@
-import { CALORIE_LIMITS, type ActivityLevel, type FoodRow, type MealItem, type MealSlot, type NutritionGoal, type OffProduct } from "@squad-six/shared";
+import { CALORIE_LIMITS, type ActivityLevel, type FoodRow, type MealItem, type MealSlot, type NutritionGoal, type OffProduct, type ScanFood } from "@squad-six/shared";
 
 // The arithmetic of the food diary, kept pure so it is unit-tested: scaling a food to a portion, a meal's
 // and a day's totals, what is left of the targets, and the suggested targets. Nothing here invents a
@@ -30,6 +30,15 @@ export function itemFromFood(food: FoodRow, grams: number, amount: string | null
     confidence: null,
     estimated: false,
   };
+}
+
+/**
+ * A food from a photo or description estimate, matched to a reference food: the reference food's values
+ * at the estimated grams, keeping the estimate's own name and how sure it was. Marked as an estimate,
+ * because the food and the portion are both guesses until the person checks them.
+ */
+export function itemFromEstimate(food: FoodRow, f: ScanFood): MealItem {
+  return { ...itemFromFood(food, f.grams, f.amount), name: f.name.slice(0, 80), source: "estimate", confidence: f.confidence, estimated: true };
 }
 
 /** The same item at a new weight: every number scales with it. Items without grams can't be scaled. */

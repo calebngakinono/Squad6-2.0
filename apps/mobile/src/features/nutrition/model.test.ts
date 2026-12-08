@@ -1,6 +1,6 @@
 import type { FoodRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { addDays, dayKey, displayName, gramStep, itemFromFood, itemFromProduct, maintenanceCalories, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
+import { addDays, dayKey, displayName, gramStep, itemFromEstimate, itemFromFood, itemFromProduct, maintenanceCalories, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
 
 const rice: FoodRow = {
   id: 1, source: "usda_fndds", source_id: "2708408", name: "Rice, white, cooked, no added fat", category: "Rice",
@@ -73,5 +73,12 @@ describe("days, slots and words", () => {
   });
   it("sums totals", () => {
     expect(sum([{ kcal: 1, protein_g: 2, carbs_g: 3, fat_g: 4 }, { kcal: 1, protein_g: 2, carbs_g: 3, fat_g: 4 }])).toEqual({ kcal: 2, protein_g: 4, carbs_g: 6, fat_g: 8 });
+  });
+});
+
+describe("itemFromEstimate", () => {
+  it("uses the reference food's values at the estimated grams and marks it as an estimate", () => {
+    const i = itemFromEstimate(rice, { name: "Jasmine rice", lookup: "Rice, white, cooked", grams: 200, amount: "1 bowl", confidence: "medium" });
+    expect(i).toMatchObject({ name: "Jasmine rice", grams: 200, kcal: 258, source: "estimate", source_ref: "usda_fndds:2708408", confidence: "medium", estimated: true, amount: "1 bowl" });
   });
 });

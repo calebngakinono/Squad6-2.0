@@ -105,6 +105,14 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="notification-settings" />
           <Stack.Screen name="chat" />
           <Stack.Screen name="past-workout/[id]" />
+          {/* Nutrition: logging a meal is a short task in sheets over the tabs (each way in, then the
+              meal check); saving dismisses them all back to the diary. */}
+          <Stack.Screen name="log-food" options={{ presentation: "modal" }} />
+          <Stack.Screen name="meal" options={{ presentation: "modal" }} />
+          <Stack.Screen name="quick-add" options={{ presentation: "modal" }} />
+          <Stack.Screen name="barcode" options={{ presentation: "modal" }} />
+          <Stack.Screen name="describe-meal" options={{ presentation: "modal" }} />
+          <Stack.Screen name="nutrition-goals" />
           <Stack.Protected guard={__DEV__}>
             <Stack.Screen name="device-check" />
           </Stack.Protected>

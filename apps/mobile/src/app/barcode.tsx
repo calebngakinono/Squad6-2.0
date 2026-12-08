@@ -1,0 +1,126 @@
+import type { OffProduct } from "@squad-six/shared";
+import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useRef, useState } from "react";
+import { Linking, StyleSheet, View } from "react-native";
+import { Button } from "@/components/button";
+import { EmptyState } from "@/components/empty-state";
+import { Loading } from "@/components/loading";
+import { Notice } from "@/components/notice";
+import { Screen } from "@/components/screen";
+import { T } from "@/components/screen-text";
+import { lookupBarcode } from "@/features/nutrition/api";
+import { itemFromProduct } from "@/features/nutrition/model";
+import { addToPlate, newKey, replaceItem, startPlate } from "@/features/nutrition/plate";
+import { SheetCancel } from "@/features/nutrition/ui";
+import { useTheme } from "@/theme/theme";
+import { radius, space } from "@/theme/tokens";
+
+// Scan a packaged food's barcode. The label values come from Open Food Facts (a free, crowd-sourced
+// database, credited below). A product with incomplete label values isn't guessed: the person can
+// search for it or enter the numbers off the pack instead.
+
+type Found = { code: string; product: NonNullable<OffProduct["product"]> };
+
+export default function BarcodeScreen() {
+  const t = useTheme();
+  const params = useLocalSearchParams<{ add?: string; replace?: string }>();
+  const [permission, requestPermission] = useCameraPermissions();
+  const [phase, setPhase] = useState<"scanning" | "looking" | "missing" | "incomplete" | "error">("scanning");
+  const [found, setFound] = useState<Found | null>(null);
+  const handled = useRef(false);
+
+  async function onScanned(result: BarcodeScanningResult) {
+    if (handled.current) return;
+    handled.current = true;
+    setPhase("looking");
+    try {
+      const r = await lookupBarcode(result.data);
+      if (!r.found) return setPhase("missing");
+      const serving = r.product.serving_quantity && r.product.serving_quantity > 0 && r.product.serving_quantity <= 2000 ? r.product.serving_quantity : 100;
+      const item = itemFromProduct(r.code, r.product, serving);
+      if (!item) {
+        setFound({ code: r.code, product: r.product });
+        return setPhase("incomplete");
+      }
+      const plateItem = { ...item, key: newKey(), amount: item.amount ?? (serving === 100 ? "100 g" : null) };
+      if (params.replace) {
+        replaceItem(params.replace, plateItem);
+        return router.back();
+      }
+      if (params.add === "1") {
+        addToPlate(plateItem, "barcode");
+        return router.back();
+      }
+      startPlate("barcode", [plateItem]);
+      router.replace("/meal");
+    } catch {
+      setPhase("error");
+    }
+  }
+
+  function again() {
+    handled.current = false;
+    setFound(null);
+    setPhase("scanning");
+  }
+
+  const other = (
+    <View style={styles.actions}>
+      <Button label="Scan again" variant="secondary" onPress={again} />
+      <Button label="Enter the numbers" variant="ghost" onPress={() => router.replace({ pathname: "/quick-add", params: { ...params, name: found?.product.product_name ?? "" } })} />
+    </View>
+  );
+
+  return (
+    <Screen header scroll={false}>
+      <Stack.Screen options={{ headerShown: true, title: "Scan a barcode", headerLeft: () => <SheetCancel /> }} />
+      {!permission ? (
+        <Loading label="Opening the camera" fill />
+      ) : !permission.granted ? (
+        <EmptyState
+          title="Camera needed for barcodes"
+          message="Squad Six uses the camera only while this screen is open, to read the barcode."
+          action={permission.canAskAgain ? { label: "Allow camera", onPress: () => void requestPermission() } : { label: "Open Settings", onPress: () => void Linking.openSettings() }}
+        />
+      ) : phase === "scanning" ? (
+        <View style={styles.fill}>
+          <View style={[styles.camera, { backgroundColor: t.color.board }]}>
+            <CameraView
+              style={StyleSheet.absoluteFill}
+              facing="back"
+              barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e"] }}
+              onBarcodeScanned={(r) => void onScanned(r)}
+            />
+            <View pointerEvents="none" style={[styles.frame, { borderColor: t.color.boardFill }]} />
+          </View>
+          <T variant="body" tone="textMuted" align="center">
+            Line up the barcode inside the frame.
+          </T>
+          <T variant="caption" tone="textMuted" align="center">
+            Product data from Open Food Facts (ODbL).
+          </T>
+        </View>
+      ) : phase === "looking" ? (
+        <Loading label="Looking it up" fill />
+      ) : (
+        <View style={styles.result}>
+          {phase === "missing" ? <Notice tone="info" message="That product isn't in Open Food Facts yet. Search for something similar, or enter the numbers off the pack." /> : null}
+          {phase === "incomplete" ? (
+            <Notice tone="info" message={`${found?.product.product_name ?? "This product"} is missing some label values, so we won't guess them. Enter the numbers off the pack.`} />
+          ) : null}
+          {phase === "error" ? <Notice message="Couldn't look it up. Check your connection and try again." /> : null}
+          {other}
+        </View>
+      )}
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  fill: { flex: 1, gap: space.md },
+  camera: { flex: 1, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden", alignItems: "center", justifyContent: "center" },
+  frame: { width: "78%", aspectRatio: 2, borderWidth: 2, borderRadius: radius.tile },
+  result: { gap: space.lg, paddingTop: space.md },
+  actions: { gap: space.sm },
+});
