@@ -34,6 +34,8 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ["onBoardMuted", "board", TEXT],
   ["onBoard", "boardPressed", TEXT],
   ["boardFill", "boardTrack", NON_TEXT],
+  // Progress fills (rings, bars, filled marks) against their empty track off the board.
+  ["accent", "track", NON_TEXT],
   ["onBoardMuted", "boardTrack", NON_TEXT],
   ["text", "accentSoftPressed", TEXT],
   ["text", "accentSoft", TEXT],

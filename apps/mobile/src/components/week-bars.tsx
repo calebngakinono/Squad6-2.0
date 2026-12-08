@@ -13,7 +13,7 @@ type Props = {
 
 const HEIGHT = 72;
 
-// The last weeks as a bar chart: one rounded bar per week, its height the days trained (out of 7), teal
+// The last weeks as a bar chart: one rounded bar per week, its height the days trained (out of 7), accent
 // when the goal was reached, and this week's bar outlined. A dashed line marks the goal. The bars grow
 // from the baseline when the chart appears. Decorative: the tile around it speaks the summary.
 export function WeekBars({ weeks, goal }: Props) {

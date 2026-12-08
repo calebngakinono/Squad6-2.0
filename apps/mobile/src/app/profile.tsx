@@ -153,7 +153,7 @@ export default function ProfileScreen() {
 }
 
 /**
- * My profile picture (or initials on teal) with a small camera badge: tap it to take, choose or remove a
+ * My profile picture (or initials on accent) with a small camera badge: tap it to take, choose or remove a
  * photo. Then my name and my city (never more precise than the city).
  */
 function ProfileHeader({ userId, name, city }: { userId: string; name: string; city: string | null }) {

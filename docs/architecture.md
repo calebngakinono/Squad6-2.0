@@ -162,6 +162,19 @@ RevenueCat handles store purchases and restoration. Its webhook hits a Next.js R
 request and writes `entitlements` with the server key. Pro features check entitlements **in the database**,
 not on the phone. Live purchases stay off until App Store / Play products and sandbox testing are set up.
 
+## Food estimates (Nutrition)
+
+`POST /api/food-scan` in `apps/web` (server-only, on Railway with the rest of the website) takes a shrunk
+JPEG or a short description with the caller's Supabase token. It counts the request with `begin_food_scan`
+(40 a day), asks a vision model (Claude Haiku 5.5 by default, `FOOD_SCAN_MODEL` to change) for food names,
+USDA search phrases, grams and confidence as structured output, and checks the answer with Zod. The model
+never returns nutrients: the phone matches each food to `foods` and computes them. The one exception is
+`kind: "label"`, a photo of a nutrition panel: the model copies the printed values, `toLabelResult` refuses
+readings that can't add up, and the person checks them before saving. Without
+`ANTHROPIC_API_KEY` the endpoint answers 503 `scanning_off` and the app offers search, barcode and typed
+numbers instead. Barcodes go from the phone straight to Open Food Facts. See
+[nutrition-proposal.md](nutrition-proposal.md).
+
 ## Privacy model
 
 - Exact location (GPS tracks, coordinates) is owner-only, always. Teammates and leaderboards see city at most.

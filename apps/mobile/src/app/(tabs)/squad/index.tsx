@@ -1,8 +1,8 @@
 import { SEP } from "@squad-six/shared";
 import type { SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
-import { router, Stack, useFocusEffect } from "expo-router";
+import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { HERO_PHOTOS } from "@/theme/photos";
@@ -11,13 +11,14 @@ import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ShowMoreRow } from "@/components/show-more-row";
 import { needsToggle, previewRows } from "@/lib/preview";
-import { PressScale } from "@/components/press-scale";
 import { Ring } from "@/components/ring";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
+import { Segmented } from "@/components/segmented";
+import { useChallenges } from "@/features/challenges/challenges-panel";
 import { loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
 import { FeedRow } from "@/features/history/feed-row";
@@ -31,11 +32,16 @@ import { useUnread } from "@/features/chat/unread";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { useSession } from "@/lib/session";
 import { elevationStyle, useTheme } from "@/theme/theme";
-import { layout, motion, radius, space } from "@/theme/tokens";
+import { layout, minTouch, motion, radius, space, state } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
 
-// The Squad tab: who trained this week, what everyone did recently, then the squad itself (members,
-// invite code, leave). Summaries only: no routes, distances or health data are ever shown to teammates.
+// The Squad tab, in segments under the title (2026-12-08, when Challenges left the tab bar for
+// Nutrition): Activity (who trained this week, recent workouts), Challenges (this week's challenges)
+// and Members (the squad itself: members, invite code, leave). The chat is the header button, with its
+// unread count, so it's one tap from any segment. Without a squad: Challenges (the weekly Bronze,
+// Silver and Gold tiers need no squad) and Find a squad. Summaries only: no routes, distances or health
+// data are ever shown to teammates. `?view=challenges` opens a segment directly.
+type View_ = "activity" | "challenges" | "members" | "find";
 /** How many of the squad's recent workouts show before "Show all". */
 const FEED_PREVIEW = 4;
 
@@ -52,6 +58,9 @@ export default function SquadScreen() {
   const [allWorkouts, setAllWorkouts] = useState(false);
   const unread = useUnread();
   const avatars = useAvatarPaths([...(goals ?? []).map((g) => g.user_id), ...(rows ?? []).map((r) => r.user_id)]);
+  const challenges = useChallenges();
+  const { view: asked } = useLocalSearchParams<{ view?: string }>();
+  const [picked, setPicked] = useState<View_ | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -95,45 +104,62 @@ export default function SquadScreen() {
   const squad = home?.kind === "in-squad" ? home.squad : null;
   const week = squad ? goals : null;
   const trained = week?.filter((m) => m.days_this_week > 0).length ?? 0;
+  const views: { value: View_; label: string }[] = squad
+    ? [
+        { value: "activity", label: "Activity" },
+        { value: "challenges", label: "Challenges" },
+        { value: "members", label: "Members" },
+      ]
+    : [
+        { value: "challenges", label: "Challenges" },
+        { value: "find", label: "Find a squad" },
+      ];
+  const wanted = picked ?? (asked as View_ | undefined) ?? (squad ? "activity" : "challenges");
+  const view = views.some((v) => v.value === wanted) ? wanted : views[0].value;
+  const squadLoading = (home === null || rows === null || goals === null) && !error;
 
   return (
     <Screen
       header
+      aboveTabBar
+      footer={view === "challenges" ? challenges.footer : undefined}
       refreshControl={
         <RefreshControl
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
-            await load();
+            await Promise.all([load(), challenges.load()]);
             setRefreshing(false);
           }}
         />
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: squad?.name ?? "Squad" }} />
-      {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
-      {(home === null || rows === null || goals === null) && !error && <Loading label="Loading activity" />}
-      {home?.kind === "no-squad" && (
+      <Stack.Screen options={{ headerShown: true, title: squad?.name ?? "Squad", headerRight: squad ? () => <ChatButton unread={unread} /> : undefined }} />
+      {home !== null && <Segmented label="Squad sections" options={views} value={view} onChange={setPicked} />}
+
+      {view === "challenges" && challenges.content}
+
+      {view !== "challenges" && error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
+      {view !== "challenges" && squadLoading && <Loading label="Loading your squad" />}
+
+      {view === "find" && home?.kind === "no-squad" && (
         <View style={styles.section}>
           <EmptyState
             title="Not in a squad yet"
             image={HERO_PHOTOS.squad}
-            message="Train with up to five people counting on you."
+            message="Train with up to five people counting on you. Your weekly challenges carry on either way."
             action={{ label: "Join with an invite code", onPress: () => router.push("/join") }}
           />
           <Button label="Start a squad" variant="ghost" onPress={() => router.push("/create-squad")} />
         </View>
       )}
 
-      {/* The squad's private chat, first: it's where the squad is most alive. */}
-      {squad && <ChatCard unread={unread} />}
-
       {/* Too few members to be ranked: getting people in comes before everything else here. */}
-      {squad && inviteFirst(squad) && (
+      {view === "activity" && squad && inviteFirst(squad) && (
         <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="invite" actions={panelActions} />
       )}
 
-      {week && (
+      {view === "activity" && week && (
         <View style={styles.section}>
           <SectionHeader title="This week" subtitle={`${trained} of ${week.length} have trained${SEP}weeks start Monday`} />
           {/* One card per member, side by side like a row of profiles: swipe for the rest. */}
@@ -145,7 +171,7 @@ export default function SquadScreen() {
         </View>
       )}
 
-      {squad && rows && (
+      {view === "activity" && squad && rows && (
         <View style={styles.section}>
           <SectionHeader title="Recent workouts" subtitle="The last two weeks" />
           {rows.length === 0 ? (
@@ -174,48 +200,33 @@ export default function SquadScreen() {
         </View>
       )}
 
-      {squad && (
-        <SquadPanel
-          squad={squad}
-          myUserId={userId}
-          busy={busy}
-          act={act}
-          part="manage"
-          actions={panelActions}
-        />
+      {view === "members" && squad && (
+        <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="manage" actions={panelActions} />
       )}
     </Screen>
   );
 }
 
-/** The squad chat as a card at the top: where the squad is most alive. */
-function ChatCard({ unread }: { unread: number }) {
+/** The squad chat, as the header button: the unread count rides on the bubble. */
+function ChatButton({ unread }: { unread: number }) {
   const t = useTheme();
   return (
-    <PressScale
+    <Pressable
       accessibilityRole="button"
       accessibilityLabel={unread > 0 ? `Squad chat, ${unread} new ${unread === 1 ? "message" : "messages"}` : "Squad chat"}
       onPress={() => router.push("/chat")}
-      scaleTo={0.98}
-      style={({ pressed }) => [styles.chat, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface }, elevationStyle(t.elevation.raised, t.color)]}
+      hitSlop={space.sm}
+      style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <View style={[styles.chatIcon, { backgroundColor: t.color.accentSoft }]}>
-        <Icon name="bubble.left.and.bubble.right.fill" size={22} color={t.color.accentText} />
-      </View>
-      <View style={styles.grow}>
-        <T variant="headline">Squad chat</T>
-        <T variant="small" tone="textMuted">
-          {unread > 0 ? `${unread} new ${unread === 1 ? "message" : "messages"}` : "Talk with your squad, share workouts"}
-        </T>
-      </View>
+      <Icon name={unread > 0 ? "bubble.left.and.bubble.right.fill" : "bubble.left.and.bubble.right"} size={22} color={t.color.accentText} />
       {unread > 0 ? (
-        <View style={[styles.unread, { backgroundColor: t.color.accent }]}>
-          <T variant="caption" tone="onAccent">
+        <View style={[styles.unread, { backgroundColor: t.color.accent, borderColor: t.color.background }]}>
+          <T variant="caption" tone="onAccent" numeric>
             {unread > 99 ? "99+" : String(unread)}
           </T>
         </View>
       ) : null}
-    </PressScale>
+    </Pressable>
   );
 }
 
@@ -258,8 +269,7 @@ const styles = StyleSheet.create({
   bleed: { marginHorizontal: -layout.gutter },
   carousel: { gap: space.sm + space.xs, paddingHorizontal: layout.gutter, paddingVertical: space.xs },
   member: { width: 116, alignItems: "center", gap: space.xs + 2, padding: space.md, borderRadius: radius.tile, borderCurve: "continuous" },
-  chat: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.card, borderCurve: "continuous" },
-  chatIcon: { width: 48, height: 48, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
-  unread: { minWidth: 26, height: 26, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", paddingHorizontal: space.sm },
+  headerButton: { minHeight: minTouch, minWidth: minTouch, alignItems: "center", justifyContent: "center" },
+  unread: { position: "absolute", top: 2, right: -6, minWidth: 20, height: 20, borderRadius: radius.pill, borderWidth: 2, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
   avatar: { width: 36, height: 36, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
 });

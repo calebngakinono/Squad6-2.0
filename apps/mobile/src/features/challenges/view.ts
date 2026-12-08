@@ -37,14 +37,44 @@ export function tierReached(tiers: ChallengeTier[], reported: string | null, tie
   return !!top && tier.points <= top.points;
 }
 
+/** "3 workouts" / "Distance": the short goal under a medal. The full wording is tierGoal. */
+export function tierShortGoal(tier: ChallengeTier): string {
+  return tier.measure === "accepted_workouts" ? plural(tier.target, "workout") : "Distance";
+}
+
+/** How full a progress bar is, 0 to 1. */
+export const share = (value: number, target: number) => (target > 0 ? Math.min(1, Math.max(0, value / target)) : 0);
+
 /**
- * The levels a challenge card shows. Folded: just the next level to reach (or the top one once
- * everything is reached), since the card's badge already names the level reached. Open: all of them.
+ * The workout count to aim for: the next workout level not reached yet, or the top workout level once
+ * they all are. Null when the challenge has no workout levels.
  */
-export function visibleTiers(tiers: ChallengeTier[], reported: string | null, open: boolean): ChallengeTier[] {
-  if (open) return tiers;
-  const next = tiers.find((t) => !tierReached(tiers, reported, t));
-  return next ? [next] : tiers.slice(-1);
+export function workoutTarget(tiers: ChallengeTier[], reported: string | null): { tier: string; target: number } | null {
+  const counted = tiers.flatMap((t) => (t.measure === "accepted_workouts" ? [t] : []));
+  const next = counted.find((t) => !tierReached(tiers, reported, t)) ?? counted[counted.length - 1];
+  return next ? { tier: next.tier, target: next.target } : null;
+}
+
+/** "4 days left" / "Last day", from the server's end of the week (exclusive). */
+export function timeLeft(weekEndsAt: string, now: Date): string {
+  const ms = new Date(weekEndsAt).getTime() - now.getTime();
+  if (!(ms > 0)) return "Week over";
+  const days = Math.ceil(ms / 86_400_000);
+  return days <= 1 ? "Last day" : `${days} days left`;
+}
+
+/** Challenge points paid this week, across challenges (the server already applied the weekly cap). */
+export const weekPoints = (challenges: Pick<MyChallenge, "points">[]) => challenges.reduce((sum, c) => sum + c.points, 0);
+
+/** One seat per squad member when the week started; the first `squad_qualified` have done their part. */
+export function squadSeats(c: Pick<MyChallenge, "squad_roster" | "squad_qualified">): boolean[] {
+  if (!c.squad_roster || c.squad_qualified == null) return [];
+  return Array.from({ length: c.squad_roster }, (_, i) => i < (c.squad_qualified ?? 0));
+}
+
+/** "Join Squad week" / "Join Squad week next week". */
+export function joinLabel(title: string, week: ChallengeWeek): string {
+  return week === "current" ? `Join ${title}` : `Join ${title} next week`;
 }
 
 /** The squad line: how many members are needed and how many have done it, as the server counted. */

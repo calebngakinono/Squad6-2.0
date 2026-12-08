@@ -16,3 +16,4 @@ export * from "./progress";
 export * from "./chat";
 export * from "./social";
 export * from "./strength";
+export * from "./nutrition";
