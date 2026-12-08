@@ -4,7 +4,7 @@ import { supabase } from "@/lib/supabase";
 // tests need nothing native.
 
 /**
- * Deletes every photo and video I uploaded (profile pictures, chat photos, Social media), before my account is deleted.
+ * Deletes every photo and video I uploaded (profile pictures, chat photos, Social media, meal photos), before my account is deleted.
  * Best effort: files that are left behind are unreadable once the account is gone, because nothing
  * points at them any more.
  */
@@ -24,4 +24,9 @@ export async function deleteAllMyPhotos(userId: string): Promise<void> {
   const social = await supabase.storage.from("social-media").list(userId, { limit: 1000 });
   const socialPaths = (social.data ?? []).map((f) => `${userId}/${f.name}`);
   if (socialPaths.length) await supabase.storage.from("social-media").remove(socialPaths);
+
+  // Meal photos (private to me).
+  const meals = await supabase.storage.from("meal-photos").list(userId, { limit: 1000 });
+  const mealPaths = (meals.data ?? []).map((f) => `${userId}/${f.name}`);
+  if (mealPaths.length) await supabase.storage.from("meal-photos").remove(mealPaths);
 }

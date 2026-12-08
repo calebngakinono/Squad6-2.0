@@ -288,7 +288,7 @@ function AchievementTile({ card }: { card: SocialAchievementCard }) {
           {card.challenge}
         </T>
       </View>
-      <T variant="metric" numeric style={{ color: t.color.accent }}>
+      <T variant="metric" numeric style={{ color: t.color.boardFill }}>
         {`+${card.points}`}
       </T>
     </View>

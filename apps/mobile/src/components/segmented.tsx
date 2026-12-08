@@ -14,7 +14,7 @@ type Props<V extends string | number> = {
 };
 
 // A row of 2–4 mutually exclusive choices (tabs, filters), drawn as text tabs: the chosen one in full
-// text colour with a short teal underline that slides along a hairline, the others muted. No pill track
+// text colour with a short accent underline that slides along a hairline, the others muted. No pill track
 // (2026-12-02: the filled track read as basic). Each option is a full-height tap target.
 export function Segmented<V extends string | number>({ label, options, value, onChange }: Props<V>) {
   const t = useTheme();
