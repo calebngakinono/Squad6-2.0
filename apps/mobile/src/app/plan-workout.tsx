@@ -16,7 +16,8 @@ import { enableCues } from "@/features/guide/cues";
 import { formatParam, planSummary } from "@/features/guide/format";
 import type { GuidePlan } from "@/features/guide/model";
 import { SettingsCard } from "@/features/guide/settings-card";
-import { newGuideId, rememberQuick, rememberStarted, setGuideDraft, useGuideMemory } from "@/features/guide/store";
+import { newGuideId, rememberQuick, rememberStarted, rememberYoga, setGuideDraft, useGuideMemory } from "@/features/guide/store";
+import { buildFlow, YOGA_FOCUS, YOGA_LENGTHS, YOGA_LEVELS, type YogaFocus, type YogaLevel } from "@/features/guide/yoga";
 import { canPlan, emptyPlan, fromTemplate, templatesFor } from "@/features/guide/templates";
 import { placeHint } from "@/features/workout/evidence-tips";
 import { ACTIVITIES, activityInfo, type Activity } from "@/features/workout/machine";
@@ -30,7 +31,6 @@ const QUESTION: Partial<Record<Activity, string>> = {
   swim: "What kind of swim today?",
   hiit: "Which circuit today?",
   indoor_cardio: "What kind of session today?",
-  yoga: "Which flow today?",
 };
 
 const NOUN: Partial<Record<Activity, string>> = { run: "run", walk: "walk", hike: "hike", cycle: "ride" };
@@ -58,6 +58,7 @@ export default function PlanWorkoutScreen() {
   const [indoor, setIndoor] = useState(remembered?.indoor ?? false);
   const [goal, setGoal] = useState<GoalKind>(remembered?.goal ?? "open");
   const [values, setValues] = useState<Partial<Record<GoalKind, number>>>(remembered?.values ?? {});
+  const [yoga, setYoga] = useState<{ focus: YogaFocus; minutes: number; level: YogaLevel }>(memory.yoga ?? { focus: "full", minutes: 20, level: "gentle" });
 
   if (!activity || !canPlan(activity)) {
     return (
@@ -135,6 +136,65 @@ export default function PlanWorkoutScreen() {
       </ListGroup>
     </View>
   );
+
+  /** Starts a guided plan now (the yoga builder's Start). */
+  function startPlan(plan: GuidePlan) {
+    if (!startWorkout(plan.activity, null, plan)) return Alert.alert("You already have a workout open", "Finish or discard it first.");
+    rememberStarted(plan);
+    void enableCues().then((ok) => ok && refreshGuideCues());
+    openWorkout();
+  }
+
+  if (activity === "yoga") {
+    const flow = buildFlow(yoga.focus, yoga.minutes, yoga.level, newGuideId);
+    const pick = (next: Partial<typeof yoga>) => {
+      const v = { ...yoga, ...next };
+      setYoga(v);
+      rememberYoga(v);
+    };
+    return (
+      <Screen header footer={<Button label={`Start ${yoga.minutes}-minute flow`} accessibilityHint="Starts the timer and the first pose" onPress={() => startPlan(flow)} />}>
+        <Stack.Screen options={{ headerShown: true, title: label }} />
+        <View style={styles.section}>
+          <SectionHeader title="Build a flow" subtitle="Each pose is timed, with a cue for how to do it" />
+          <View style={styles.pills} accessibilityRole="radiogroup" accessibilityLabel="Focus">
+            {YOGA_FOCUS.map((f) => (
+              <Pill key={f.value} label={f.label} selected={yoga.focus === f.value} onPress={() => pick({ focus: f.value })} />
+            ))}
+          </View>
+          <Segmented label="Length" options={YOGA_LENGTHS.map((m) => ({ value: m, label: `${m} min` }))} value={yoga.minutes} onChange={(m) => pick({ minutes: m })} />
+          <Segmented label="Level" options={YOGA_LEVELS} value={yoga.level} onChange={(l) => pick({ level: l })} />
+          <ListGroup>
+            <ListRow
+              inset
+              divider={false}
+              title={flow.title}
+              subtitle={`${flow.steps.length} poses · ${planSummary(flow, miles).split(" · ")[0]} · ${flow.steps
+                .slice(0, 3)
+                .map((st) => st.label.replace(/ \(each side\)$/, ""))
+                .join(", ")}…`}
+              accessibilityHint="Shows every pose, which you can change before starting"
+              onPress={() => open(flow)}
+            />
+          </ListGroup>
+        </View>
+        {yourPlans}
+        {suggested}
+        <ButtonRow>
+          <Button
+            label="Just start"
+            variant="secondary"
+            accessibilityHint="Starts the timer now, without a plan"
+            onPress={() => {
+              if (!startWorkout(activity)) return Alert.alert("You already have a workout open", "Finish or discard it first.");
+              openWorkout();
+            }}
+          />
+          <Button label="Build my own" variant="secondary" onPress={() => open(emptyPlan(activity, "My flow"))} />
+        </ButtonRow>
+      </Screen>
+    );
+  }
 
   if (quick) {
     return (
