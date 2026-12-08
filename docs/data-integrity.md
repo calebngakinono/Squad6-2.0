@@ -30,7 +30,11 @@ about their fitness. Squad Six only works if people trust the standings and trus
   done, with the time of that tap, and only those logged sets feed the live-set-log check. Correcting a logged
   set's numbers (`update_strength_set`) keeps its original time, so a fix never looks like a new set.
   Suggested weights come only from the athlete's own past sets (one step up after topping the rep range on
-  every set); with no history the weight field starts empty.
+  every set); with no history the weight field starts empty. Log set in the gym dock is the same tick.
+- **Gym rest timer and personal bests are phone-side views** (2026-12-07). The rest countdown is wall-clock on
+  the phone and never sent. Personal bests and the estimated 1-rep max (Epley, sets of 1–12 reps) are worked
+  out on the phone from the athlete's own logged sets, labelled "Entered by you", and never feed points.
+  Nothing is a "best" the first time an exercise is logged.
 - **Guided plans are not evidence either** (runs, rides, swims, HIIT, indoor cardio, yoga). The steps live only
   on the phone and move on from the workout timer and the phone's own GPS distance; they never add a
   measurement, never change points, and "followed 12 of 13 steps" is shown only to the athlete. Plan

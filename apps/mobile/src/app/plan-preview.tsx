@@ -41,11 +41,11 @@ export default function PlanPreviewScreen() {
     );
   }
 
-  const { plan, savedId } = draft;
+  const { plan, savedId, indoor } = draft;
   const template = templateById(plan.templateId);
 
   function start() {
-    if (!startWorkout(plan.activity, null, plan)) {
+    if (!startWorkout(plan.activity, null, plan, { indoor })) {
       Alert.alert("You already have a workout open", "Finish or discard it first.");
       return;
     }
@@ -62,7 +62,7 @@ export default function PlanPreviewScreen() {
   function save() {
     const store = (name: string) => {
       const s = savePlan(name, plan);
-      setGuideDraft({ plan: { ...plan, title: s.name }, savedId: s.id });
+      setGuideDraft({ plan: { ...plan, title: s.name }, savedId: s.id, indoor });
     };
     if (Platform.OS === "ios") Alert.prompt("Save this plan", "Find it next time under Your plans.", (name) => name?.trim() && store(name), "plain-text", plan.title);
     else {
@@ -152,7 +152,7 @@ export default function PlanPreviewScreen() {
                 style: "destructive",
                 onPress: () => {
                   deletePlan(savedId);
-                  setGuideDraft({ plan, savedId: null });
+                  setGuideDraft({ plan, savedId: null, indoor });
                 },
               },
             ])

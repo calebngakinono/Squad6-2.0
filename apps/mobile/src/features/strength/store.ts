@@ -67,14 +67,26 @@ function load(userId: string) {
   state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []) };
 }
 
-const HISTORY_ROWS = 600; // roughly the last 15–20 strength workouts
+// Roughly the last 60–70 gym workouts: "last time", repeat last workout and personal bests (records.ts)
+// all read from this. A few small columns per row, so about 100 KB.
+const HISTORY_ROWS = 2000;
 
 let refreshing: Promise<void> | null = null;
+// Every gym screen asks for a refresh when it opens. One read every 30 seconds is plenty, unless a
+// workout's sets just reached the server (liftsChanged), which makes the next ask read again.
+const FRESH_MS = 30_000;
+let refreshedAt = 0;
+
+/** The server has new or removed sets: the next refresh reads them. */
+export function liftsChanged() {
+  refreshedAt = 0;
+}
 
 /** Reads the latest logged sets from the server. Offline, the copy saved on the phone is used. */
 export function refreshLifts(): Promise<void> {
   const userId = state.userId;
   if (!userId) return Promise.resolve();
+  if (!refreshing && state.loaded && Date.now() - refreshedAt < FRESH_MS) return Promise.resolve();
   refreshing ??= (async () => {
     try {
       const { data, error } = await supabase
@@ -87,6 +99,7 @@ export function refreshLifts(): Promise<void> {
       if (error || state.userId !== userId) return;
       const rows: LoggedRow[] = data.map(({ session_id, exercise, reps, duration_s, weight_kg, effective_at }) => ({ session_id, exercise, reps, duration_s, weight_kg, effective_at }));
       Storage.setItemSync(keys(userId).rows, JSON.stringify(rows));
+      refreshedAt = Date.now();
       emit({ rows, ...summarize(rows) });
     } catch {
       // Offline: keep what is saved on the phone.

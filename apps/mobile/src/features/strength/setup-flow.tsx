@@ -1,7 +1,7 @@
 import { Stack } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { FadeInLeft, FadeInRight } from "react-native-reanimated";
+import Animated, { Easing, FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
 import { Button } from "@/components/button";
 import { Choice } from "@/components/choice";
 import { Screen } from "@/components/screen";
@@ -11,12 +11,15 @@ import { NumberKeys } from "@/features/onboarding/step-input";
 import { motion, space } from "@/theme/tokens";
 import {
   ACCESS_CHOICES,
+  ADVANCE_DELAY_MS,
+  AUTO_ADVANCE,
   DAY_OPTIONS,
   GOALS,
   goalLabel,
   isAnswered,
   LEVEL_CHOICES,
   planSessions,
+  progressTotal,
   stepPath,
   type Answers,
   type StepId,
@@ -32,8 +35,10 @@ type Props = {
   onDone: (answers: Answers) => void;
 };
 
-// The strength setup questions, one per screen in the onboarding's style: a back button and progress bar
-// at the top, big answer rows, Continue pinned at the bottom. A one-tap answer moves on by itself.
+// The Gym setup questions, one per screen in the onboarding's style: a back button and progress bar at
+// the top, big answer rows, Continue pinned at the bottom. Short either/or answers move on by themselves
+// once the check has landed (AUTO_ADVANCE); choices worth comparing wait for Continue. Going back keeps
+// every answer. The question leaving slides out towards where it came from while the next slides in.
 export function SetupFlow({ initial, todayOnly = false, onCancel, onDone }: Props) {
   const [answers, setAnswers] = useState<Answers>(initial);
   const [stepId, setStepId] = useState<StepId>(stepPath(initial, todayOnly)[0]);
@@ -60,12 +65,12 @@ export function SetupFlow({ initial, todayOnly = false, onCancel, onDone }: Prop
     else onDone(a);
   }
 
-  /** Records an answer; a one-tap answer moves on after a beat, so the choice is seen first. */
+  /** Records an answer. On a one-tap question, moves on after a beat so the choice is seen first. */
   function answer(patch: Partial<Answers>) {
     const a = { ...answers, ...patch };
     setAnswers(a);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => next(a), motion.duration.slow);
+    if (AUTO_ADVANCE.has(stepId)) timer.current = setTimeout(() => next(a), ADVANCE_DELAY_MS);
   }
 
   function back() {
@@ -73,10 +78,14 @@ export function SetupFlow({ initial, todayOnly = false, onCancel, onDone }: Prop
     else onCancel();
   }
 
+  // The leaving question fades out quickly (eased, no spring) and the next one lands on a soft spring a
+  // moment later, so the two never fight for the eye.
   const entering = (direction === "back" ? FadeInLeft : FadeInRight)
+    .delay(motion.duration.instant)
     .springify()
-    .damping(motion.spring.settle.damping + 6)
-    .stiffness(motion.spring.settle.stiffness + 60);
+    .damping(motion.spring.settle.damping + 8)
+    .stiffness(motion.spring.settle.stiffness + 40);
+  const exiting = (direction === "back" ? FadeOutRight : FadeOutLeft).duration(motion.duration.fast).easing(Easing.out(Easing.quad));
 
   const footer = (
     <>
@@ -88,8 +97,8 @@ export function SetupFlow({ initial, todayOnly = false, onCancel, onDone }: Prop
   return (
     <Screen footer={footer}>
       <Stack.Screen options={{ headerShown: false }} />
-      <OnboardingHeader value={index + 1} total={path.length} onBack={back} />
-      <Animated.View key={stepId} entering={entering} style={styles.body}>
+      <OnboardingHeader value={index + 1} total={progressTotal(answers, todayOnly)} onBack={back} />
+      <Animated.View key={stepId} entering={entering} exiting={exiting} style={styles.body}>
         <Step id={stepId} answers={answers} answer={answer} />
       </Animated.View>
     </Screen>

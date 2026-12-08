@@ -18,6 +18,8 @@ type Props = {
   retry: () => void;
   retrying: boolean;
   retryFailed: boolean;
+  /** Where it happened, when the workout already knows (chosen before starting); otherwise asked here. */
+  knownPlace?: TrainingPlace | null;
 };
 
 /** "until 7:30 PM" today, or "until tomorrow at 7:30 PM". */
@@ -28,8 +30,9 @@ function until(date: Date, now = new Date()): string {
 
 // What happened to one workout, and what to do next. Every outcome says why in plain words; nothing
 // waits on "Scoring…" for long, and a workout that earned no points still counts for the person's week.
-export function OutcomeCard({ outcome, score, activity, healthConnected, retry, retrying, retryFailed }: Props) {
-  const [place, setPlace] = useState<TrainingPlace | null>(null);
+export function OutcomeCard({ outcome, score, activity, healthConnected, retry, retrying, retryFailed, knownPlace = null }: Props) {
+  const [asked, setPlace] = useState<TrainingPlace | null>(null);
+  const place = knownPlace ?? asked;
 
   switch (outcome.kind) {
     case "counted":
@@ -61,7 +64,7 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
       );
 
     case "unverified": {
-      const askPlace = ASKS_PLACE.has(activity);
+      const askPlace = ASKS_PLACE.has(activity) && !knownPlace;
       return (
         <Card>
           <T variant="headline" accessibilityRole="header">

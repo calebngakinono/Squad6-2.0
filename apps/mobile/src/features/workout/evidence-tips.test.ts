@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASKS_PLACE, evidenceTips, pointsHint, tooShortTip } from "./evidence-tips";
+import { ASKS_PLACE, evidenceTips, placeHint, pointsHint, tooShortTip } from "./evidence-tips";
 
 describe("pointsHint", () => {
   it("says before the start what lets each activity earn points", () => {
@@ -48,5 +48,14 @@ describe("tooShortTip", () => {
   it("has nothing to add for other reasons", () => {
     expect(tooShortTip("Third or later workout of the day: saved, but only the first two earn points.")).toBeNull();
     expect(tooShortTip(null)).toBeNull();
+  });
+});
+
+describe("placeHint", () => {
+  it("says what earns points indoors before the timer starts", () => {
+    expect(placeHint("run", false, false)).toBe(pointsHint("run", false));
+    expect(placeHint("run", true, false)).toMatch(/steps/);
+    expect(placeHint("cycle", true, false)).toMatch(/only with Apple Health/);
+    expect(placeHint("cycle", true, true)).toMatch(/Apple Health/);
   });
 });

@@ -31,6 +31,9 @@ import { SectionHeader } from "@/components/section-header";
 import { ButtonRow } from "@/components/button-row";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { canPlan } from "@/features/guide/templates";
+import { useGuideMemory } from "@/features/guide/store";
+import { NO_CHOICE, quickTitle, startQuick } from "@/features/workout/quick-start";
+import { QUICK_START } from "@/features/workout/session-setup";
 import { DetectedWorkouts } from "@/features/workout/import/detected-card";
 import { syncImports, usePendingImports } from "@/features/workout/import/store";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -50,6 +53,7 @@ import { loadErrorMessage } from "@/lib/errors";
 export default function HomeScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
+  const guide = useGuideMemory(userId);
   const [home, setHome] = useState<SquadHome | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -151,6 +155,8 @@ export default function HomeScreen() {
 
   const squad = home?.kind === "in-squad" ? home.squad : null;
   const workoutOpen = workout && (workoutState === "active" || workoutState === "paused");
+  // A run, walk, hike or ride: "again" starts it in one tap with the choices used last time.
+  const quickAgain = lastActivity && QUICK_START.has(lastActivity) ? (guide.memory.quick[lastActivity] ?? NO_CHOICE) : null;
 
   const footer = workoutOpen ? (
     <>
@@ -166,11 +172,13 @@ export default function HomeScreen() {
     <ButtonRow>
       <Button label="Other workout" variant="secondary" onPress={() => router.push("/start-workout")} />
       <Button
-        label={`${activityInfo(lastActivity).label} again`}
-        accessibilityHint={lastActivity === "strength" || canPlan(lastActivity) ? "Choose your session, then start" : "Starts the timer now"}
+        label={`${quickAgain ? quickTitle(lastActivity, quickAgain.indoor) : activityInfo(lastActivity).label} again`}
+        accessibilityHint={quickAgain || !(lastActivity === "strength" || canPlan(lastActivity)) ? "Starts the timer now" : "Choose your session, then start"}
         onPress={() => {
+          // Runs, walks, hikes and rides start straight away, the way they were last set up (where, goal).
           // Planners open with "Repeat" at the top, so the usual session is still two taps away.
-          if (lastActivity === "strength") router.push("/strength");
+          if (quickAgain) startQuick(lastActivity, quickAgain);
+          else if (lastActivity === "strength") router.push("/strength");
           else if (canPlan(lastActivity)) router.push({ pathname: "/plan-workout", params: { activity: lastActivity } });
           else if (startWorkout(lastActivity)) router.push("/workout");
         }}

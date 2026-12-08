@@ -25,6 +25,8 @@ type Props = {
   header?: boolean;
   /** Default true. Set false for screens that manage their own list (FlatList) or must not scroll. */
   scroll?: boolean;
+  /** Pauses scrolling without changing the layout (e.g. while dragging a row). Default true. */
+  scrollEnabled?: boolean;
   /** Pull-to-refresh, for scrolling screens. */
   refreshControl?: ReactElement<RefreshControlProps>;
   /** Extra styles for the content area (it already has the gutter and section gap). */
@@ -36,7 +38,7 @@ type Props = {
 
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
-export function Screen({ children, footer, header = false, scroll = true, refreshControl, contentStyle, aboveTabBar = false, testID }: Props) {
+export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   // Undefined outside a navigator. Under a native header the keyboard offset must include it.
@@ -67,6 +69,7 @@ export function Screen({ children, footer, header = false, scroll = true, refres
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="interactive"
           refreshControl={refreshControl}
+          scrollEnabled={scrollEnabled}
         >
           {children}
         </ScrollView>
