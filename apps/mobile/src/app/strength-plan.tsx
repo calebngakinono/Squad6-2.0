@@ -5,7 +5,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { useSession } from "@/lib/session";
-import { itemMenu, openPicker, startStrength } from "@/features/strength/actions";
+import { itemMenu, openPicker, openReorder, startStrength } from "@/features/strength/actions";
+import { ButtonRow } from "@/components/button-row";
 import { setDraft, updateDraft, useDraft } from "@/features/strength/draft";
 import { ExerciseCard } from "@/features/strength/exercise-card";
 import { addSet, asRoutine, estimateMinutes, removeSet, setCount, updateSet } from "@/features/strength/plan";
@@ -78,7 +79,10 @@ export default function StrengthPlanScreen() {
         />
       ))}
 
-      <Button label="Add exercise" variant="secondary" onPress={() => openPicker("draft")} />
+      <ButtonRow>
+        <Button label="Add exercise" variant="secondary" onPress={() => openPicker("draft")} />
+        {count > 1 ? <Button label="Reorder" variant="secondary" onPress={() => openReorder("draft")} /> : null}
+      </ButtonRow>
       {count > 0 && <Button label={routineId ? "Update saved routine" : "Save as routine"} variant="ghost" onPress={save} />}
       {routineId && (
         <Button

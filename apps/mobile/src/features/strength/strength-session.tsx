@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
+import { ButtonRow } from "@/components/button-row";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { useSession } from "@/lib/session";
@@ -9,7 +10,7 @@ import { completeSet, currentPlan, editSet, undoSet, updatePlan, type LocalWorko
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, space } from "@/theme/tokens";
-import { itemMenu, openPicker } from "./actions";
+import { itemMenu, openPicker, openReorder } from "./actions";
 import { ExerciseCard } from "./exercise-card";
 import { addSet, asRoutine, isDone, removeSet, type Plan, type PlanItem } from "./plan";
 import { bestsFrom, RECORD_LABEL, sessionRecords, type RecordKind } from "./records";
@@ -86,7 +87,12 @@ export function StrengthSession({ workout, open }: { workout: LocalWorkout; open
       })}
 
       {open && plan.items.length === 0 && <T tone="textMuted">Add your first exercise. Tick each set as you finish it: that logs it.</T>}
-      {open && <Button label="Add exercise" variant="secondary" onPress={() => openPicker("live")} />}
+      {open && (
+        <ButtonRow>
+          <Button label="Add exercise" variant="secondary" onPress={() => openPicker("live")} />
+          {plan.items.length > 1 ? <Button label="Reorder" variant="secondary" onPress={() => openReorder("live")} /> : null}
+        </ButtonRow>
+      )}
 
       <T variant="caption" tone="textMuted">
         {open ? "Each set is logged when you tick it or tap Log set. Six or more live sets earn points." : "Entered by you (manual). Weight is never used for points."}

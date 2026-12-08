@@ -4,7 +4,7 @@ import { chooseAction } from "@/lib/action-sheet";
 import { enableCues } from "@/features/guide/cues";
 import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
 import { setDraft, updateDraft, type Draft } from "./draft";
-import { moveItem, removeItem, type Plan, type PlanItem } from "./plan";
+import { removeItem, type Plan, type PlanItem } from "./plan";
 import { markPlanStarted } from "./store";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
@@ -54,23 +54,26 @@ export function showHowTo(item: Pick<PlanItem, "exerciseId" | "name">) {
   router.push({ pathname: "/exercise", params: item.exerciseId ? { id: item.exerciseId } : { name: item.name } });
 }
 
+/** The drag-to-reorder sheet for the plan or the open workout. */
+export function openReorder(target: Target) {
+  router.push({ pathname: "/reorder", params: { target } });
+}
+
 export function openPicker(target: Target, swapItemId?: string) {
   router.push({ pathname: "/exercise-picker", params: { target, ...(swapItemId ? { swap: swapItemId } : {}) } });
 }
 
 /** The exercise's menu: how to, swap, move, remove. */
 export async function itemMenu(target: Target, plan: Plan, item: PlanItem) {
-  const index = plan.items.findIndex((i) => i.id === item.id);
   const done = item.sets.some((s) => s.doneId);
   const choice = await chooseAction(item.name, [
     { label: "How to do it", value: "howto" as const },
     { label: done ? "Swap for the remaining sets" : "Swap exercise", value: "swap" as const },
-    ...(index > 0 ? [{ label: "Move up", value: "up" as const }] : []),
-    ...(index < plan.items.length - 1 ? [{ label: "Move down", value: "down" as const }] : []),
+    ...(plan.items.length > 1 ? [{ label: "Reorder exercises", value: "reorder" as const }] : []),
     { label: done ? "Remove the sets not done" : "Remove exercise", value: "remove" as const, destructive: true },
   ]);
   if (choice === "howto") showHowTo(item);
   else if (choice === "swap") openPicker(target, item.id);
-  else if (choice === "up" || choice === "down") applyTo(target, (p) => moveItem(p, item.id, choice === "up" ? -1 : 1));
+  else if (choice === "reorder") openReorder(target);
   else if (choice === "remove") applyTo(target, (p) => removeItem(p, item.id));
 }
