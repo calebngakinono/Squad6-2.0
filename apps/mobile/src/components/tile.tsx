@@ -13,7 +13,7 @@ type Props = {
   caption?: string;
   /** A photograph filling the tile; the words sit on a dark scrim at the bottom. */
   image?: ImageSourcePropType;
-  /** A small figure doing the activity, in a accent disc above the title (instead of a photo). */
+  /** A small figure doing the activity, in an accent disc above the title (instead of a photo). */
   symbol?: SFSymbol;
   onPress: () => void;
   accessibilityLabel?: string;

@@ -30,7 +30,7 @@ type Props = {
   accessibilityHint?: string;
 };
 
-// A rounded metric tile, two to a row: a accent title, its period, a big ExtraBold number and where it
+// A rounded metric tile, two to a row: an accent title, its period, a big ExtraBold number and where it
 // came from. Lay tiles out in a row with `TileGrid`.
 export function MetricTile({ title, icon, caption, value, spokenValue, unit, source, children, wide = false, onPress, accessibilityHint }: Props) {
   const t = useTheme();

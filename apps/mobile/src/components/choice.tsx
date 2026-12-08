@@ -18,7 +18,7 @@ type Props = {
 };
 
 // A full-width answer row: onboarding questions and other short lists of written-out options. Picked,
-// it lights up: a accent outline, a accent-tinted fill and a filled accent mark that pops in. Use Pill for
+// it lights up: an accent outline, an accent-tinted fill and a filled accent mark that pops in. Use Pill for
 // one-word options and Segmented to switch a view.
 export function Choice({ label, selected, onPress, radio = false, disabled = false, detail }: Props) {
   const t = useTheme();
