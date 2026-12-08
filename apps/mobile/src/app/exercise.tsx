@@ -14,7 +14,8 @@ import { ExerciseDemo } from "@/features/strength/exercise-demo";
 import { formGuide } from "@/features/strength/form";
 import { alternativesFor, exerciseById, exerciseByName, MUSCLE_LABEL } from "@/features/strength/library";
 import { addItem, replaceItem } from "@/features/strength/plan";
-import { bestsFrom, sessionsOf, topSet } from "@/features/strength/records";
+import { bestsFrom, progressSeries, sessionsOf, topSet } from "@/features/strength/records";
+import { ProgressChart } from "@/features/strength/progress-chart";
 import { goalOf } from "@/features/strength/setup";
 import { newId, useStrength } from "@/features/strength/store";
 import { buildItem, customItem, historyKey, roleFor } from "@/features/strength/templates";
@@ -60,7 +61,9 @@ export default function ExerciseScreen() {
   const plan = target === "draft" ? draft?.plan : target === "live" && workout ? currentPlan(workout) : null;
   const swapping = params.swap ? plan?.items.find((i) => i.id === params.swap) : undefined;
   const inPlan = !!exercise && !!plan?.items.some((i) => i.exerciseId === exercise.id);
-  const sessions = sessionsOf(strength.workouts, name);
+  // The chart and the list show the same last eight workouts (the list is the chart's table view).
+  const sessions = sessionsOf(strength.workouts, name, 8);
+  const series = progressSeries(sessions);
   const best = bestsFrom(strength.workouts).get(historyKey(name));
   const guide = exercise ? formGuide(exercise) : null;
   const alternatives = exercise ? alternativesFor(exercise, strength.prefs.access).slice(0, 4) : [];
@@ -112,6 +115,7 @@ export default function ExerciseScreen() {
               <Figure label={best?.sessions === 1 ? "Workout" : "Workouts"} value={String(best?.sessions ?? sessions.length)} />
             </View>
           </Card>
+          {series ? <ProgressChart series={series} unit={unit} /> : null}
           <ListGroup>
             {sessions.map((s, k) => {
               const top = topSet(s.sets);

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PastWorkout } from "./history";
 import type { PlanItem } from "./plan";
-import { bestsFrom, e1rm, recordKind, sessionRecords, sessionsOf, topSet } from "./records";
+import { bestsFrom, e1rm, progressSeries, recordKind, sessionRecords, sessionsOf, topSet } from "./records";
 
 const w = (sessionId: string, at: number, exercises: PastWorkout["exercises"]): PastWorkout => ({ sessionId, at, exercises });
 const set = (reps: number | null, weightKg: number | null, seconds: number | null = null) => ({ reps, weightKg, seconds });
@@ -77,5 +77,25 @@ describe("one exercise's history", () => {
     expect(topSet(sessionsOf(history, "Bench press")[0].sets)).toEqual(set(6, 65));
     expect(topSet(sessionsOf(history, "Plank")[0].sets)?.seconds).toBe(40);
     expect(topSet([])).toBeNull();
+  });
+});
+
+describe("progress chart series", () => {
+  it("needs two sessions to compare", () => {
+    expect(progressSeries([{ at: 1, sets: [set(5, 60)] }])).toBeNull();
+  });
+
+  it("plots the best estimated 1-rep max per session, oldest first, last eight only", () => {
+    const sessions = Array.from({ length: 10 }, (_, i) => ({ at: 10 - i, sets: [set(5, 60 + (10 - i))] }));
+    const s = progressSeries(sessions)!;
+    expect(s.kind).toBe("e1rm");
+    expect(s.points).toHaveLength(8);
+    expect(s.points[0].at).toBe(3);
+    expect(s.points[7].value).toBeCloseTo(70 * (1 + 5 / 30));
+  });
+
+  it("uses reps without weight and seconds for holds", () => {
+    expect(progressSeries([{ at: 1, sets: [set(10, null)] }, { at: 2, sets: [set(12, null), set(9, null)] }])).toEqual({ kind: "reps", points: [{ at: 1, value: 10 }, { at: 2, value: 12 }] });
+    expect(progressSeries([{ at: 1, sets: [set(null, null, 30)] }, { at: 2, sets: [set(null, null, 45)] }])?.kind).toBe("time");
   });
 });

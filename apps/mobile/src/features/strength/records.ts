@@ -117,3 +117,32 @@ export function topSet(sets: readonly SetValues[]): SetValues | null {
   if (sets.length === 0) return null;
   return [...sets].sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0) || (b.reps ?? 0) - (a.reps ?? 0) || (b.seconds ?? 0) - (a.seconds ?? 0))[0];
 }
+
+export type ProgressPoint = { at: number; value: number };
+export type ProgressSeries = { kind: "e1rm" | "weight" | "reps" | "time"; points: ProgressPoint[] };
+
+/**
+ * One number per session, oldest first, for the progress chart: the best estimated 1-rep max for
+ * weighted sets (the heaviest weight when every set was over 12 reps), the most reps without weight,
+ * or the longest hold. Null with fewer than two sessions (nothing to compare yet).
+ */
+export function progressSeries(sessions: readonly { at: number; sets: SetValues[] }[], limit = 8): ProgressSeries | null {
+  const recent = [...sessions].sort((a, b) => a.at - b.at).slice(-limit);
+  if (recent.length < 2) return null;
+  const all = recent.flatMap((s) => s.sets);
+  const kind: ProgressSeries["kind"] = all.some((s) => s.seconds != null)
+    ? "time"
+    : all.some((s) => (s.weightKg ?? 0) > 0)
+      ? all.some((s) => e1rm(s.weightKg, s.reps) != null)
+        ? "e1rm"
+        : "weight"
+      : "reps";
+  const value = (sets: SetValues[]) => {
+    const pick = (f: (s: SetValues) => number | null) => Math.max(0, ...sets.map((s) => f(s) ?? 0));
+    if (kind === "time") return pick((s) => s.seconds);
+    if (kind === "reps") return pick((s) => s.reps);
+    if (kind === "weight") return pick((s) => s.weightKg);
+    return pick((s) => e1rm(s.weightKg, s.reps) ?? s.weightKg);
+  };
+  return { kind, points: recent.map((s) => ({ at: s.at, value: value(s.sets) })) };
+}
