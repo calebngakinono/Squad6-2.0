@@ -15,7 +15,9 @@ import { formatDuration } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
 import { OutcomeCard } from "@/features/workout/outcome-card";
 import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
-import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore } from "@/features/workout/transport";
+import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
+import type { LoggedRow } from "@/features/strength/history";
+import { PastSets } from "@/features/strength/past-sets";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useWorkout } from "@/features/workout/use-workout";
 
@@ -25,6 +27,8 @@ type Loaded = {
   metrics: WorkoutMetric[];
   /** The app that recorded it, for an imported workout ("Ladder"). */
   source: string | null;
+  /** Gym sets logged in it. */
+  sets: LoggedRow[];
 };
 
 // One past workout: how the server scored it, then what was measured (each with its source).
@@ -41,9 +45,14 @@ export default function PastWorkoutScreen() {
       try {
         const workout = await loadMyWorkout(id);
         if (!workout) throw new Error("not found");
-        const [score, metrics, evidence] = await Promise.all([fetchWorkoutScore(id), fetchWorkoutMetrics(id), fetchEvidence(id).catch(() => [])]);
+        const [score, metrics, evidence, sets] = await Promise.all([
+          fetchWorkoutScore(id),
+          fetchWorkoutMetrics(id),
+          fetchEvidence(id).catch(() => []),
+          workout.activity === "strength" ? fetchWorkoutSets(id).catch(() => []) : Promise.resolve([]),
+        ]);
         const source = evidence.find((e) => e.provider === "healthkit")?.source_name ?? null;
-        if (!cancelled) setLoaded({ workout, score, metrics, source });
+        if (!cancelled) setLoaded({ workout, score, metrics, source, sets });
       } catch (e) {
         if (!cancelled) setError(loadErrorMessage("this workout", e));
       }
@@ -135,6 +144,8 @@ export default function PastWorkoutScreen() {
               )}
             </Grid>
           </Card>
+
+          {loaded.sets.length > 0 && <PastSets rows={loaded.sets} />}
         </>
       )}
     </Screen>
