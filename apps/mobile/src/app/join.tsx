@@ -120,7 +120,7 @@ export default function JoinScreen() {
               <T tone="textMuted">
                 {preview.city}{SEP}{preview.member_count} of 6 members
               </T>
-              {preview.is_full && <T tone="textMuted">This squad is full, so it can&apos;t take new members right now.</T>}
+              {preview.is_full && <T tone="textMuted">This squad is full, so it can&apos;t take new athletes right now.</T>}
             </Card>
           )}
 

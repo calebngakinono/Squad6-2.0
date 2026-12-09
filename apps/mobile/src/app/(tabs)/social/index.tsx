@@ -66,7 +66,7 @@ export default function SocialScreen() {
         header={header}
         trendingIntro={
           <Card variant="sunken">
-            <T variant="label">Follow people and squads you like</T>
+            <T variant="label">Follow athletes and squads you like</T>
             <T variant="small" tone="textMuted">
               Tap a name to follow. Their posts come first.
             </T>

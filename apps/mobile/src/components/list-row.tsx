@@ -28,6 +28,10 @@ type Props = {
    * width, and the divider starts at the text like an iOS grouped list.
    */
   inset?: boolean;
+  /** Small mark right after the title, such as the certified badge. */
+  titleAccessory?: ReactNode;
+  /** What the accessory says to a screen reader, read after the title ("certified"). */
+  titleAccessoryLabel?: string;
   /** Caps the title at this many lines (long squad names in a ranking). Default: no limit. */
   titleLines?: number;
   disabled?: boolean;
@@ -50,6 +54,8 @@ export function ListRow({
   divider = true,
   inset = false,
   titleLines,
+  titleAccessory,
+  titleAccessoryLabel,
   disabled = false,
   accessibilityLabel,
   accessibilityHint,
@@ -59,9 +65,18 @@ export function ListRow({
     <>
       {leading ? <View style={styles.leading}>{leading}</View> : null}
       <View style={styles.text}>
-        <T variant={highlighted ? "button" : "body"} tone={highlighted ? "accent" : "text"} numberOfLines={titleLines}>
-          {title}
-        </T>
+        {titleAccessory ? (
+          <View style={styles.titleRow}>
+            <T variant={highlighted ? "button" : "body"} tone={highlighted ? "accent" : "text"} numberOfLines={titleLines} style={styles.titleShrink}>
+              {title}
+            </T>
+            {titleAccessory}
+          </View>
+        ) : (
+          <T variant={highlighted ? "button" : "body"} tone={highlighted ? "accent" : "text"} numberOfLines={titleLines}>
+            {title}
+          </T>
+        )}
         {subtitle ? (
           <T variant="small" tone="textMuted">
             {subtitle}
@@ -98,7 +113,7 @@ export function ListRow({
     inset && highlighted && { backgroundColor: t.color.accentSoft },
     divider && !inset && { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth },
   ];
-  const label = accessibilityLabel ?? [title, subtitle, value].filter(Boolean).join(", ");
+  const label = accessibilityLabel ?? [title, titleAccessory ? titleAccessoryLabel : null, subtitle, value].filter(Boolean).join(", ");
 
   if (!onPress) {
     return (
@@ -127,6 +142,8 @@ export function ListRow({
 }
 
 const styles = StyleSheet.create({
+  titleRow: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  titleShrink: { flexShrink: 1 },
   row: {
     flexDirection: "row",
     alignItems: "center",

@@ -13,11 +13,12 @@ import { compactNumber, formatPoints } from "@/features/standings/view";
 import { loadSquadPage } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
+import { SquadAvatar } from "@/features/squads/squad-photo";
 import { StatRow } from "@/features/social/stat-row";
 import { useFeed } from "@/features/social/use-feed";
 import { space } from "@/theme/tokens";
 
-// A squad's public page: name, city, what it's about, members, followers and season points, Follow, and
+// A squad's public page: picture, name, city, what it's about, athletes, followers and season points, Follow, and
 // what its members share with everyone. Never its chat or its squad-only posts (unless it's my squad).
 export default function SquadPageScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -52,6 +53,7 @@ export default function SquadPageScreen() {
 
   const header = squad ? (
     <View style={styles.head}>
+      <SquadAvatar squadId={squad.id} name={squad.name} size={76} reportable={!squad.is_mine} />
       <View style={styles.text}>
         <T variant="title" accessibilityRole="header">
           {squad.name}
@@ -63,7 +65,7 @@ export default function SquadPageScreen() {
       </View>
       <StatRow
         items={[
-          { label: squad.members === 1 ? "Member" : "Members", value: `${squad.members}/6` },
+          { label: squad.members === 1 ? "Athlete" : "Athletes", value: `${squad.members}/6` },
           { label: squad.followers === 1 ? "Follower" : "Followers", value: compactNumber(squad.followers) },
           { label: "Season pts", value: compactNumber(squad.season_points), spoken: formatPoints(squad.season_points) },
         ]}
