@@ -230,9 +230,16 @@ Since 2026-12-08 there are **two apps**, so the same phone can have both (plus a
 
 | App (home screen) | Bundle ID | Data | Built from | Command (repo root, your own terminal) |
 |---|---|---|---|---|
-| **Squad Six** | `com.squadsix.app` | production | GitHub's `main` | `git checkout main && git pull && pnpm build:testflight:production --auto-submit` |
-| **S6 Staging** (STAGING band on the icon) | `com.squadsix.app.staging` | staging | GitHub's `staging` | `git checkout staging && git pull && pnpm build:testflight --auto-submit` |
+| **Squad Six** | `com.squadsix.app.prod` | production | GitHub's `main` | `git checkout main && git pull && pnpm build:testflight:production --auto-submit` |
+| **S6 Staging** (STAGING band on the icon) | `com.squadsix.app` | staging | GitHub's `staging` | `git checkout staging && git pull && pnpm build:testflight --auto-submit` |
 | S6 Dev (DEV band) | `com.squadsix.app.dev` | `.env.local` | your folder, via Metro | `cd apps/mobile && npx eas-cli@latest build --profile development --platform ios` |
+
+Caleb chose (2026-12-08) to keep the TestFlight app testers already had (`com.squadsix.app`) as the staging
+app and give production a new App Store Connect app. Apple app names are unique across the store and the
+existing record holds "Squad Six": rename that record (App Store Connect → the app → App Information → Name,
+e.g. "Squad Six Staging") before creating the production app, or give the production app another store name.
+The name on the home screen comes from `app.config.ts` either way. The production bundle ID is permanent once
+the app is on the App Store.
 
 How it works: `apps/mobile/app.config.ts` reads `EXPO_PUBLIC_APP_VARIANT`, which each profile in `eas.json` sets,
 and gives each variant its own name, bundle ID, icon and URL scheme (`squadsix`, `squadsix-staging`,
@@ -247,12 +254,13 @@ never goes.
 provisioning profile and, with `--auto-submit`, the app in App Store Connect; answer yes to push notifications.
 Then, for sign-in to work in that app:
 - **Sign in with Apple:** in the Supabase dashboard of the project it talks to → Authentication → Providers →
-  Apple → **Client IDs**, add the bundle ID (`com.squadsix.app.staging` on staging; `com.squadsix.app` on
-  production), comma-separated with any already there.
-- **Sign in with Google:** Google ties an iOS OAuth client to one bundle ID. Create an iOS client for
-  `com.squadsix.app.staging` in Google Cloud, add its ID to the staging project's Google provider (Client IDs),
-  and set it in the EAS **preview** environment as `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (app.config.ts and the app
-  both read it). Until then Google sign-in may refuse in S6 Staging; email and Apple work.
+  Apple → **Client IDs**, add the bundle ID (`com.squadsix.app` on staging, already there; `com.squadsix.app.prod`
+  on production), comma-separated with any already there.
+- **Sign in with Google:** Google ties an iOS OAuth client to one bundle ID. The existing client is for
+  `com.squadsix.app`, so staging works as before. For production, create an iOS client for
+  `com.squadsix.app.prod` in Google Cloud, add its ID to the production project's Google provider (Client IDs),
+  and set it in the EAS **production** environment as `EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID` (app.config.ts and the
+  app both read it). Until then Google sign-in refuses in Squad Six; email and Apple work.
 
 `scripts/build-testflight.sh` refuses to start if your copy isn't on the right branch, has uncommitted or new
 files, or isn't exactly at GitHub's copy, and prints the commit it builds. EAS uploads whatever is in your
