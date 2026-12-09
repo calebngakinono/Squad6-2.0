@@ -1,7 +1,9 @@
 import type { Answers, OnboardingStep } from "@squad-six/shared";
 import { cityLabel } from "@squad-six/shared";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import Animated, { Easing, FadeInRight, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Svg, { Rect } from "react-native-svg";
 import { Card } from "@/components/card";
 import { CelebrationRing } from "@/components/celebration-ring";
 import { useCountUp } from "@/components/count-up";
@@ -9,9 +11,8 @@ import { PressScale } from "@/components/press-scale";
 import { Progress } from "@/components/progress";
 import { T } from "@/components/screen-text";
 import { loadCity } from "@/features/cities/api";
-import { Ring } from "@/components/ring";
-import { elevationStyle, useTheme } from "@/theme/theme";
-import { borderWidth, minTouch, motion, radius, size, space } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { borderWidth, layout, minTouch, motion, radius, size, space } from "@/theme/tokens";
 import { gapView, planView } from "./view";
 
 type InfoStep = Extract<OnboardingStep, { type: "info" }>;
@@ -58,43 +59,71 @@ export function StepHeading({ title, body, large = false }: { title: string; bod
 }
 
 /**
- * The welcome picture: your ring in the middle and five teammates' rings around it, each sweeping in one
- * after another, on a glowing board. The app's one picture of what Squad Six is, drawn from the tokens.
- * It shows no numbers or names, so it cannot be mistaken for real activity.
+ * The welcome picture: a running track seen from above, its six lanes drawing themselves one after another
+ * from the outside in, the inside lane last and in volt (you). Six lanes for a squad of six. It shows no
+ * numbers or names, so it cannot be mistaken for real activity. Under Reduce Motion it is drawn at once.
  */
-export function SquadSeats() {
+export function TrackWelcome() {
+  const { width } = useWindowDimensions();
   const t = useTheme();
-  const fills = [0.8, 0.5, 1, 0.35, 0.65];
-  const box = 248;
-  const orbit = 92;
+  const w = Math.min(width - layout.gutter * 2, 420);
+  const h = Math.round(w * 0.62);
+  const lane = 11;
   return (
-    <View
-      style={[styles.seats, { backgroundColor: t.color.board }, elevationStyle(t.elevation.raised, t.color)]}
-      accessibilityElementsHidden
-      importantForAccessibility="no-hide-descendants"
-    >
-      <View style={{ width: box, height: box }}>
-        {fills.map((f, i) => {
-          const angle = -Math.PI / 2 + (i * 2 * Math.PI) / fills.length;
-          const size = 58;
-          return (
-            <View key={i} style={{ position: "absolute", left: box / 2 + orbit * Math.cos(angle) - size / 2, top: box / 2 + orbit * Math.sin(angle) - size / 2 }}>
-              <Ring size={size} stroke={7} progress={f} color={f >= 1 ? t.color.boardFill : t.color.onBoardMuted} track={t.color.boardTrack} delay={motion.duration.slow + i * 120} />
-            </View>
-          );
-        })}
-        <View style={{ position: "absolute", left: box / 2 - 54, top: box / 2 - 54 }}>
-          <Ring size={108} stroke={13} progress={0.75} color={t.color.boardFill} track={t.color.boardTrack} delay={motion.duration.base} />
-        </View>
-      </View>
+    <View style={{ width: w, height: h, alignSelf: "center" }} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width={w} height={h}>
+        {LANES.map((i) => (
+          <LaneLine key={i} index={i} w={w} h={h} lane={lane} color={i === LANES.length - 1 ? t.color.accentText : t.color.text} />
+        ))}
+        <Rect
+          x={lane * LANES.length + 4}
+          y={lane * LANES.length + 4}
+          width={w - 2 * (lane * LANES.length + 4)}
+          height={h - 2 * (lane * LANES.length + 4)}
+          rx={(h - 2 * (lane * LANES.length + 4)) / 2}
+          fill={t.color.board}
+        />
+      </Svg>
     </View>
+  );
+}
+
+const LANES = [0, 1, 2, 3, 4, 5];
+const AnimatedRect = Animated.createAnimatedComponent(Rect);
+
+/** One lane line of the welcome track, drawn on with a stroke that runs all the way round. */
+function LaneLine({ index, w, h, lane, color }: { index: number; w: number; h: number; lane: number; color: string }) {
+  const reduced = useReducedMotion();
+  const inset = 1 + index * lane;
+  const rw = w - inset * 2;
+  const rh = h - inset * 2;
+  const perimeter = 2 * (rw - rh) + Math.PI * rh;
+  const drawn = useSharedValue(reduced ? 1 : 0);
+  useEffect(() => {
+    if (reduced) return;
+    drawn.value = withDelay(motion.duration.base + index * 140, withTiming(1, { duration: 900, easing: Easing.out(Easing.cubic) }));
+  }, [drawn, index, reduced]);
+  const props = useAnimatedProps(() => ({ strokeDashoffset: perimeter * (1 - drawn.value) }));
+  return (
+    <AnimatedRect
+      x={inset}
+      y={inset}
+      width={rw}
+      height={rh}
+      rx={rh / 2}
+      fill="none"
+      stroke={color}
+      strokeWidth={index === LANES.length - 1 ? 3 : 2}
+      strokeDasharray={`${perimeter} ${perimeter}`}
+      animatedProps={props}
+    />
   );
 }
 
 export function WelcomeLayout({ step }: { step: InfoStep }) {
   return (
     <View style={styles.welcome}>
-      <SquadSeats />
+      <TrackWelcome />
       <StepHeading title={step.title} body={step.body} large />
     </View>
   );
@@ -130,25 +159,30 @@ function GapNumber({ value }: { value: string }) {
   );
 }
 
-/** A short numbered sequence (how it works). The numbers carry the order, so they stay. */
+/**
+ * A short numbered sequence (how it works), drawn as lanes: a lane line above each, the number large like a
+ * lane number. The numbers carry the order, so they stay. Each lane slides in after the one before.
+ */
 export function NumberedItems({ items }: { items: Item[] }) {
   const t = useTheme();
   return (
-    <View style={styles.items}>
+    <View>
       {items.map((item, i) => (
-        <View key={item.title} style={styles.item}>
-          <View style={[styles.index, { backgroundColor: t.color.accentSoft }]}>
-            <T variant="label" tone="accent" numeric>
-              {i + 1}
-            </T>
-          </View>
+        <Animated.View
+          key={item.title}
+          entering={FadeInRight.delay(motion.duration.base + i * 110).springify().damping(motion.spring.settle.damping + 6)}
+          style={[styles.lane, { borderTopColor: t.color.border }]}
+        >
+          <T variant="display" tone="accent" numeric style={styles.laneNumber}>
+            {i + 1}
+          </T>
           <View style={styles.itemText}>
-            <T variant="label">{item.title}</T>
+            <T variant="heading">{item.title}</T>
             <T variant="small" tone="textMuted">
               {item.body}
             </T>
           </View>
-        </View>
+        </Animated.View>
       ))}
     </View>
   );
@@ -230,13 +264,13 @@ const styles = StyleSheet.create({
   progress: { flex: 1 },
   heading: { gap: space.sm + space.xs },
   block: { gap: space.lg },
-  welcome: { flexGrow: 1, justifyContent: "flex-end", gap: space.xl, paddingBottom: space.lg },
-  seats: { alignItems: "center", justifyContent: "center", borderRadius: radius.card, borderCurve: "continuous", paddingVertical: space.lg },
+  welcome: { flexGrow: 1, justifyContent: "center", gap: space.xxl, paddingBottom: space.lg },
   gapNumber: { fontSize: 72, lineHeight: 76, letterSpacing: -0.5 },
   figure: { gap: space.xxs },
   items: { gap: space.lg },
   item: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
-  index: { width: 32, height: 32, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  lane: { flexDirection: "row", gap: space.md, alignItems: "flex-start", borderTopWidth: 2, paddingVertical: space.md },
+  laneNumber: { width: 36, fontSize: 40, lineHeight: 42 },
   dot: { width: space.sm, height: space.sm, borderRadius: radius.pill, marginTop: space.sm, marginHorizontal: space.sm + space.xs },
   itemText: { flex: 1, gap: space.xxs },
   planRow: { gap: space.xxs, paddingVertical: space.sm + space.xs },

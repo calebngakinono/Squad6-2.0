@@ -1,6 +1,6 @@
 import type { SocialSquad } from "@squad-six/shared";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -13,11 +13,13 @@ import { compactNumber, formatPoints } from "@/features/standings/view";
 import { loadSquadPage } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
-import { StatRow } from "@/features/social/stat-row";
+import { LaneStats } from "@/features/squads/lane-stats";
+import { SquadAvatar } from "@/features/squads/squad-photo";
 import { useFeed } from "@/features/social/use-feed";
-import { space } from "@/theme/tokens";
+import { Field, useTheme } from "@/theme/theme";
+import { layout, space } from "@/theme/tokens";
 
-// A squad's public page: name, city, what it's about, members, followers and season points, Follow, and
+// A squad's public page: picture, name, city, what it's about, athletes, followers and season points, Follow, and
 // what its members share with everyone. Never its chat or its squad-only posts (unless it's my squad).
 export default function SquadPageScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -51,19 +53,21 @@ export default function SquadPageScreen() {
   }
 
   const header = squad ? (
-    <View style={styles.head}>
+    <Field>
+    <HeadField>
+      <SquadAvatar squadId={squad.id} name={squad.name} size={76} reportable={!squad.is_mine} />
       <View style={styles.text}>
-        <T variant="title" accessibilityRole="header">
+        <T variant="sign" accessibilityRole="header">
           {squad.name}
         </T>
-        <T variant="small" tone="textMuted">
+        <T variant="label" tone="textMuted">
           {squad.city}
         </T>
         {squad.description ? <T>{squad.description}</T> : null}
       </View>
-      <StatRow
+      <LaneStats
         items={[
-          { label: squad.members === 1 ? "Member" : "Members", value: `${squad.members}/6` },
+          { label: squad.members === 1 ? "Athlete" : "Athletes", value: `${squad.members}/6` },
           { label: squad.followers === 1 ? "Follower" : "Followers", value: compactNumber(squad.followers) },
           { label: "Season pts", value: compactNumber(squad.season_points), spoken: formatPoints(squad.season_points) },
         ]}
@@ -78,7 +82,8 @@ export default function SquadPageScreen() {
           onChange={(now) => setSquad({ ...squad, i_follow: now, followers: Math.max(0, squad.followers + (now ? 1 : -1)) })}
         />
       )}
-    </View>
+    </HeadField>
+    </Field>
   ) : error ? (
     <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />
   ) : (
@@ -97,7 +102,13 @@ export default function SquadPageScreen() {
   );
 }
 
+// The squad's header on the tartan, edge to edge (the list's gutter is undone, then put back inside).
+function HeadField({ children }: { children: ReactNode }) {
+  const t = useTheme();
+  return <View style={[styles.head, { backgroundColor: t.color.background }]}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
-  head: { gap: space.md },
+  head: { gap: space.md, marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter, paddingVertical: space.lg },
   text: { gap: space.xxs },
 });

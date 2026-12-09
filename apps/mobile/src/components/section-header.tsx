@@ -23,7 +23,7 @@ export function SectionHeader({ title, subtitle, action, level = "section" }: Pr
     <View style={[styles.row, level === "screen" && styles.screenRow]}>
       <View style={styles.text}>
         {/* The home screen's title is the squad's sign, in ExtraBold. */}
-        <T variant={level === "screen" ? "sign" : "headline"} tone="text" accessibilityRole="header">
+        <T variant={level === "screen" ? "sign" : "heading"} tone="text" accessibilityRole="header">
           {title}
         </T>
         {subtitle ? (
@@ -53,7 +53,7 @@ export function SectionHeader({ title, subtitle, action, level = "section" }: Pr
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", alignItems: "flex-end", gap: space.md },
+  row: { flexDirection: "row", alignItems: "flex-end", gap: space.md, paddingTop: space.sm },
   // A screen title's action sits level with the title's first line, not its last.
   screenRow: { alignItems: "flex-start" },
   text: { flex: 1, gap: space.xxs },

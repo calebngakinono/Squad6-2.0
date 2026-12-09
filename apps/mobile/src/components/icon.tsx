@@ -5,6 +5,7 @@ import type { AndroidSymbol } from "expo-symbols";
 // by expo-symbols). Only names in this table can be used, so a new icon can't ship without its Android
 // match: add a row here first.
 const ICONS = {
+  "arrow.right": "arrow_forward",
   "arrow.up": "arrow_upward",
   "barcode.viewfinder": "barcode_scanner",
   "bubble.left.and.bubble.right": "forum",
@@ -15,6 +16,7 @@ const ICONS = {
   "chart.bar.fill": "bar_chart",
   checkmark: "check",
   "checkmark.circle.fill": "check_circle",
+  "checkmark.seal.fill": "verified",
   "chevron.down": "expand_more",
   "chevron.right": "chevron_right",
   "chevron.up": "expand_less",

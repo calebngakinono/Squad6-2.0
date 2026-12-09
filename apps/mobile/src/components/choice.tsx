@@ -17,8 +17,8 @@ type Props = {
   detail?: string;
 };
 
-// A full-width answer row: onboarding questions and other short lists of written-out options. Picked,
-// it lights up: an accent outline, an accent-tinted fill and a filled accent mark that pops in. Use Pill for
+// A full-width answer row: onboarding questions and other short lists of written-out options. A plain
+// well until picked; picked, it is yours: a volt outline and label on the "you" tint, and a mark that pops in. Use Pill for
 // one-word options and Segmented to switch a view.
 export function Choice({ label, selected, onPress, radio = false, disabled = false, detail }: Props) {
   const t = useTheme();
@@ -38,33 +38,33 @@ export function Choice({ label, selected, onPress, radio = false, disabled = fal
         {
           backgroundColor: selected ? t.color.accentSoft : pressed ? t.color.surfacePressed : t.color.surface,
           // Same border width either way, so the label never shifts when selected.
-          borderColor: selected ? t.color.accent : t.color.border,
+          borderColor: selected ? t.color.accentText : "transparent",
         },
       ]}
     >
       {detail ? (
         <View style={[styles.label, styles.text]}>
-          <T variant="label">{label}</T>
+          <T variant="label" tone={selected ? "accent" : "text"}>{label}</T>
           <T variant="small" tone="textMuted">
             {detail}
           </T>
         </View>
       ) : (
-        <T style={styles.label} variant="label">
+        <T style={styles.label} variant="label" tone={selected ? "accent" : "text"}>
           {label}
         </T>
       )}
       <View
-        style={[styles.mark, radio ? styles.round : styles.square, { borderColor: selected ? t.color.accent : t.color.borderStrong }]}
+        style={[styles.mark, radio ? styles.round : styles.square, { borderColor: selected ? t.color.accentText : t.color.borderStrong }]}
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
       >
         {selected ? (
           <Animated.View
             entering={ZoomIn.springify().damping(motion.spring.settle.damping).stiffness(motion.spring.settle.stiffness)}
-            style={[StyleSheet.absoluteFill, styles.filled, radio ? styles.round : styles.square, { backgroundColor: t.color.accent }]}
+            style={[StyleSheet.absoluteFill, styles.filled, radio ? styles.round : styles.square, { backgroundColor: t.color.accentText }]}
           >
-            <View style={[styles.tick, { borderColor: t.color.onAccent }]} />
+            <View style={[styles.tick, { borderColor: t.color.accentSoft }]} />
           </Animated.View>
         ) : null}
       </View>

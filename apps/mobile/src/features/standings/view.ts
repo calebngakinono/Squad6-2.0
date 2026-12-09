@@ -26,8 +26,8 @@ export function compactNumber(n: number): string {
 
 /** The line under a squad's name. */
 export function squadSubtitle(squad: Pick<SquadStanding, "city" | "members" | "is_ranked">): string {
-  const size = `${squad.members} member${squad.members === 1 ? "" : "s"}`;
+  const size = `${squad.members} athlete${squad.members === 1 ? "" : "s"}`;
   if (squad.is_ranked) return `${squad.city}${SEP}${size}`;
   const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - squad.members);
-  return `${squad.city}${SEP}${size}${SEP}${missing} more ${missing === 1 ? "member" : "members"} to be ranked`;
+  return `${squad.city}${SEP}${size}${SEP}${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
 }

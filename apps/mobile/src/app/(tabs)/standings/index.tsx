@@ -1,3 +1,4 @@
+import { SEP } from "@squad-six/shared";
 import type { AthleteStanding, SquadStanding, StandingsPlace, StandingsScope } from "@squad-six/shared";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -23,6 +24,8 @@ import {
   loadMyStandingsPlace,
   loadSquadStandings,
 } from "@/features/standings/api";
+import { useSquadPhotoPaths } from "@/features/photos/avatars";
+import { SquadAvatar } from "@/features/squads/squad-photo";
 import { Podium } from "@/features/standings/podium";
 import { formatPoints, seasonYears, squadSubtitle } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
@@ -103,6 +106,7 @@ export default function StandingsScreen() {
   const ranked = squads?.filter((r) => r.is_ranked) ?? [];
   const unranked = squads?.filter((r) => !r.is_ranked) ?? [];
   // The top three stand on a podium once there are three to show; the list carries on below it.
+  const squadPhotos = useSquadPhotoPaths(squads?.map((r) => r.squad_id) ?? []);
   const squadPodium = ranked.length >= 3 ? ranked.filter((r): r is SquadStanding & { rank: number } => r.rank !== null && r.rank <= 3) : [];
   const peoplePodium = (people ?? []).filter((x) => x.rank !== null && x.rank <= 3);
   const showPeoplePodium = peoplePodium.length >= 3;
@@ -140,7 +144,7 @@ export default function StandingsScreen() {
             }}
             options={[
               { value: "squads", label: "Squads" },
-              { value: "people", label: "People" },
+              { value: "people", label: "Athletes" },
             ]}
           />
           {/* Place and season as small filters on one line, so the board starts higher up. */}
@@ -148,7 +152,7 @@ export default function StandingsScreen() {
             <View style={styles.filters}>
               {place && (
                 <FilterChip
-                  label={board === "squads" ? "Squads in" : "People in"}
+                  label={board === "squads" ? "Squads in" : "Athletes in"}
                   value={shownScope}
                   onChange={setScope}
                   options={[
@@ -184,18 +188,21 @@ export default function StandingsScreen() {
           title={board === "squads" ? "No squad has points here yet" : "No one has points here yet"}
           message={
             board === "squads"
-              ? `Squads in ${area} appear once their members' workouts have been scored.`
-              : `People in ${area} appear once a workout of theirs counts. Yours could be the first.`
+              ? `Squads in ${area} appear once their athletes' workouts have been scored.`
+              : `Athletes in ${area} appear once a workout of theirs counts. Yours could be the first.`
           }
         />
       )}
 
       {squadPodium.length > 0 && (
         <Podium
-          entries={squadPodium.map((r) => ({ key: r.squad_id, rank: r.rank, name: r.name, points: formatPoints(r.points), mine: r.is_mine, subtitle: squadSubtitle(r), onPress: () => openSquad(r.squad_id) }))}
+          title={`Top squads${SEP}${area}`}
+          entries={squadPodium.map((r) => ({ key: r.squad_id, rank: r.rank, name: r.name, points: formatPoints(r.points), mine: r.is_mine, subtitle: squadSubtitle(r), avatarPath: squadPhotos[r.squad_id] ?? null, avatarKind: "squad" as const, onPress: () => openSquad(r.squad_id) }))}
         />
       )}
       {rest.length > 0 && (
+        <View style={styles.section}>
+        <SectionHeader title="Heat sheet" subtitle={`Squads in ${area}`} />
         <ListGroup>
           {previewRows(rest, LIST_PREVIEW, open("ranked"), (r) => r.is_mine).map((r) => (
             <StandingRow key={r.squad_id} rank={`${r.rank}`} squad={r} />
@@ -204,11 +211,12 @@ export default function StandingsScreen() {
             <ShowMoreRow expanded={open("ranked")} total={rest.length} noun="squads" onToggle={() => toggle("ranked")} />
           ) : null}
         </ListGroup>
+        </View>
       )}
 
       {unranked.length > 0 && (
         <View style={styles.section}>
-          <SectionHeader title="Not ranked yet" subtitle="Fewer than four members so far." />
+          <SectionHeader title="Not ranked yet" subtitle="Fewer than four athletes so far." />
           <ListGroup>
             {previewRows(unranked, UNRANKED_PREVIEW, open("unranked"), (r) => r.is_mine).map((r) => (
               <StandingRow key={r.squad_id} rank="–" squad={r} />
@@ -222,6 +230,7 @@ export default function StandingsScreen() {
 
       {showPeoplePodium && !empty && (
         <Podium
+          title={`Top athletes${SEP}${area}`}
           entries={peoplePodium.map((x, i) => ({
             key: `${x.rank}-${i}`,
             rank: x.rank!,
@@ -235,14 +244,17 @@ export default function StandingsScreen() {
         />
       )}
       {restPeople.length > 0 && !empty && (
+        <View style={styles.section}>
+        <SectionHeader title="Heat sheet" subtitle={`People in ${area}`} />
         <ListGroup>
           {previewRows(restPeople, LIST_PREVIEW, open("people"), (x) => x.is_me).map((p, i) => (
             <PersonRow key={`${p.rank ?? "me"}-${i}`} person={p} />
           ))}
           {needsToggle(restPeople, LIST_PREVIEW) ? (
-            <ShowMoreRow expanded={open("people")} total={restPeople.length} noun="people" onToggle={() => toggle("people")} />
+            <ShowMoreRow expanded={open("people")} total={restPeople.length} noun="athletes" onToggle={() => toggle("people")} />
           ) : null}
         </ListGroup>
+        </View>
       )}
 
       {current && !empty && (
@@ -282,9 +294,12 @@ function StandingRow({ rank, squad, ...group }: { rank: string; squad: SquadStan
       trailing={squad.is_mine ? <Badge label="You" tone="accent" /> : undefined}
       accessibilityLabel={`${rank === "–" ? "Not ranked" : `Rank ${rank}`}, ${title}${squad.is_mine ? ", your squad" : ""}, ${subtitle}, ${value} points`}
       leading={
-        <T variant="label" tone={squad.is_mine ? "accent" : "textMuted"} numeric align="right">
-          {rank}
-        </T>
+        <View style={styles.personLead}>
+          <T variant="metric" tone={squad.is_mine ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+            {rank}
+          </T>
+          <SquadAvatar squadId={squad.squad_id} name={squad.name} size={32} />
+        </View>
       }
     />
   );
@@ -308,7 +323,7 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
       accessibilityLabel={`${person.rank === null ? "Not ranked yet" : `Rank ${rank}`}, ${name}${person.city ? `, ${person.city}` : ""}, ${value} points`}
       leading={
         <View style={styles.personLead}>
-          <T variant="label" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+          <T variant="metric" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
             {rank}
           </T>
           <Avatar name={name} path={person.avatar_path} size={32} tone={person.is_me ? "accent" : "raised"} />
@@ -323,5 +338,5 @@ const styles = StyleSheet.create({
   filters: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   section: { gap: layout.headingGap },
   personLead: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  rank: { minWidth: 22 },
+  rank: { minWidth: 34 },
 });

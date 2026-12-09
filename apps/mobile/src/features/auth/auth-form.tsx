@@ -78,7 +78,7 @@ export function AuthForm({ initialMode }: Props) {
                 isSignUp ? AppleAuthentication.AppleAuthenticationButtonType.CONTINUE : AppleAuthentication.AppleAuthenticationButtonType.SIGN_IN
               }
               buttonStyle={
-                t.mode === "dark" ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
+                t.mode !== "light" ? AppleAuthentication.AppleAuthenticationButtonStyle.WHITE : AppleAuthentication.AppleAuthenticationButtonStyle.BLACK
               }
               cornerRadius={size.control / 2}
               style={[styles.apple, busy !== null && styles.dimmed]}

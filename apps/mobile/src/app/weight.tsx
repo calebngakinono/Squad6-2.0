@@ -17,7 +17,7 @@ import { Ruler } from "@/features/nutrition/ruler";
 import { deleteWeight, loadWeights, saveWeight } from "@/features/nutrition/weight";
 import { average7, averageChange, type WeightEntry } from "@/features/nutrition/weight-trend";
 import { useTheme } from "@/theme/theme";
-import { layout, radius, space } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 
 // Weight: log today's on the ruler, see the last 90 days as a line, and the 7-day average that matters
 // more than any single day. Private and optional (turned on in Daily targets). No goal weight, no
@@ -97,21 +97,21 @@ export default function WeightScreen() {
       )}
 
       {entries && entries.length > 0 ? (
-        <View style={[styles.card, { backgroundColor: t.color.surface }]}>
+        <View style={[styles.card, { borderTopColor: t.color.borderStrong }]}>
           <View style={styles.stats}>
             <View style={styles.stat}>
-              <T variant="small" tone="textMuted">
+              <T variant="heading" tone="textMuted">
                 7-day average
               </T>
-              <T variant="metric" numeric>
+              <T variant="display" numeric maxFontSizeMultiplier={1.2} adjustsFontSizeToFit numberOfLines={1} style={styles.big}>
                 {avg === null ? "–" : show(avg)}
               </T>
             </View>
             <View style={styles.stat}>
-              <T variant="small" tone="textMuted">
+              <T variant="heading" tone="textMuted">
                 Since 4 weeks ago
               </T>
-              <T variant="metric" numeric>
+              <T variant="display" numeric maxFontSizeMultiplier={1.2} adjustsFontSizeToFit numberOfLines={1} style={styles.big}>
                 {change === null ? "–" : `${change > 0 ? "+" : change < 0 ? "−" : ""}${unit === "kg" ? `${Math.abs(change).toFixed(1)} kg` : `${Math.abs(kgToLb(change))} lb`}`}
               </T>
             </View>
@@ -199,7 +199,8 @@ function Trend({ entries, format }: { entries: WeightEntry[]; format: (kg: numbe
 
 const styles = StyleSheet.create({
   units: { flexDirection: "row", gap: space.sm, alignSelf: "center" },
-  card: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.md },
+  card: { borderTopWidth: 2, paddingTop: space.md, gap: space.md },
+  big: { fontSize: 44, lineHeight: 46 },
   stats: { flexDirection: "row", gap: layout.stackGap },
   stat: { flex: 1, gap: space.xxs },
   axis: { paddingBottom: space.xxs },

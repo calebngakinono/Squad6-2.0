@@ -62,7 +62,7 @@ export default function CreateSquadScreen() {
       }
     >
       <Stack.Screen options={{ headerShown: true, title: "Start a squad" }} />
-      <T tone="textMuted">You&apos;ll be the captain of up to six people.</T>
+      <T tone="textMuted">You&apos;ll be the captain of up to six athletes.</T>
       <View style={styles.form}>
         <TextField
           label="Squad name"

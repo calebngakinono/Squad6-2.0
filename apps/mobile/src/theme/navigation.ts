@@ -13,12 +13,14 @@ export function useStackOptions(): StackOptions {
   return {
     headerShown: false,
     headerStyle: { backgroundColor: t.color.background },
-    headerTintColor: t.color.accentText,
+    // Back arrows and header buttons in chalk/ink: volt is kept for "you".
+    headerTintColor: t.color.text,
+    // Titles in condensed caps, the same voice as section headings.
     headerTitleStyle: {
       color: t.color.text,
-      fontFamily: t.text("button").fontFamily,
-      fontSize: t.text("button").fontSize,
-      fontWeight: t.text("button").fontWeight,
+      fontFamily: t.text("heading").fontFamily,
+      fontSize: t.text("heading").fontSize,
+      fontWeight: t.text("heading").fontWeight,
     },
     headerShadowVisible: false,
     // Back arrow only: the previous screen's title next to it crowds the centered title.

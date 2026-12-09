@@ -2,12 +2,12 @@ import type { Outcome, WorkoutScore } from "@squad-six/shared";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Pill } from "@/components/badge";
-import { Card } from "@/components/card";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
 import { space } from "@/theme/tokens";
 import { ASKS_PLACE, evidenceTips, tooShortTip, type TrainingPlace } from "./evidence-tips";
+import { Block } from "./lanes";
 import { ScoreCard } from "./score-card";
 
 type Props = {
@@ -66,8 +66,8 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
     case "unverified": {
       const askPlace = ASKS_PLACE.has(activity) && !knownPlace;
       return (
-        <Card>
-          <T variant="headline" accessibilityRole="header">
+        <Block>
+          <T variant="title" accessibilityRole="header">
             Saved. It counts for your week.
           </T>
           <T tone="textMuted">
@@ -97,15 +97,15 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
               ))}
             </View>
           )}
-        </Card>
+        </Block>
       );
     }
 
     case "not_counted": {
       const tip = tooShortTip(outcome.reason);
       return (
-        <Card>
-          <T variant="headline" accessibilityRole="header">
+        <Block>
+          <T variant="title" accessibilityRole="header">
             Saved. It counts for your week.
           </T>
           <T tone="textMuted">{outcome.reason ?? "This workout didn't earn points."}</T>
@@ -115,14 +115,14 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
               <T variant="small">{tip}</T>
             </View>
           )}
-        </Card>
+        </Block>
       );
     }
 
     case "in_review":
       return (
-        <Card>
-          <T variant="headline" accessibilityRole="header">
+        <Block>
+          <T variant="title" accessibilityRole="header">
             In review
           </T>
           <T tone="textMuted">
@@ -134,44 +134,44 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
               {outcome.reason}
             </T>
           ) : null}
-        </Card>
+        </Block>
       );
 
     case "merged":
       return (
-        <Card>
-          <T variant="headline" accessibilityRole="header">
+        <Block>
+          <T variant="title" accessibilityRole="header">
             Counted with your previous workout
           </T>
           <T tone="textMuted">{outcome.reason ?? "It was scored together with the workout just before it."}</T>
-        </Card>
+        </Block>
       );
 
     case "not_scored":
       return (
-        <Card>
-          <T variant="headline" accessibilityRole="header">
+        <Block>
+          <T variant="title" accessibilityRole="header">
             Saved. It counts for your week.
           </T>
           <T tone="textMuted">It started before points were being awarded, so it isn&apos;t scored.</T>
-        </Card>
+        </Block>
       );
 
     case "expired":
       return (
-        <Card variant="sunken">
+        <Block>
           <T tone="textMuted">This workout was left running for more than 12 hours, so it was closed and not scored.</T>
-        </Card>
+        </Block>
       );
 
     case "rejected":
       return (
-        <Card>
-          <T variant="headline" accessibilityRole="header">
+        <Block>
+          <T variant="title" accessibilityRole="header">
             Not counted
           </T>
           <T tone="textMuted">{outcome.reason ?? "This workout was reviewed and didn't count."}</T>
-        </Card>
+        </Block>
       );
 
     default:
