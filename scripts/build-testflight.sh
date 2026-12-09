@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Starts a TestFlight build of one of the two store apps, but only from exactly what is on GitHub:
-#   pnpm build:testflight              → "S6 Staging" (com.squadsix.app.staging), from `staging`, staging data
-#   pnpm build:testflight:production   → "Squad Six"  (com.squadsix.app), from `main`, production data
+#   pnpm build:testflight              → "S6 Staging" (com.squadsix.app),      from `staging`, staging data
+#   pnpm build:testflight:production   → "Squad Six"  (com.squadsix.app.prod), from `main`, production data
 #
 # EAS builds whatever is in this folder, not what is on GitHub. A copy that wasn't pulled (or has local
 # edits) silently produces an old or unreviewed app: builds 9–11 (2026-12-01) were made from the #92
