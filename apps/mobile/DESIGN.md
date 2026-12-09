@@ -130,11 +130,11 @@ never hard-code one outside `tokens.ts`.
 | `background` | warm paper #F3F2EE | carbon #0C0C0B | Screen ground. |
 | `surface` / `surfaceRaised` | white / white | graphite #171715 / #21201D | Cards, list groups, inputs / secondary buttons, sheets. |
 | `accent` / `onAccent` | ink #141412 / volt #D2F55C | volt #CDF24E / volt ink #161A05 | **Fills only**: the primary button, selected pills, segments and answer marks, ring arcs and bars, the progress bar. Never put `accent` on the board (in light it's ink on carbon): use `boardFill`. |
-| `accentText` | olive #4A6300 | volt #CDF24E | Accent **text**: links, ghost buttons, "You" badges, my rank, tab and header tint. (`T tone="accent"` maps here.) |
+| `accentText` | olive #4A6300 | calm lime #C2DA72 | Accent **text** (a step softer than the volt fill, because neon text vibrates on black): links, ghost buttons, "You" badges, my rank, tab and header tint. (`T tone="accent"` maps here.) |
 | `accentSoft` | #EEF5D3 | #1F2511 | Highlighted things: a chosen answer row, my row, my chat bubble. |
 | `glow` | ink 22% (a soft shadow) | volt 24% | Soft light under the primary button, the week board and the celebration ring. |
-| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #171715 / #F5F4F0 / #A6A39C / #302F2B / volt | The week board, totals and the scan card: carbon in both appearances; volt only on rings, bars and marks. My marks are `boardFill`, teammates' `onBoardMuted`. Icons on a `boardFill` disc use `board`. |
-| `text` / `textMuted` | #141412 / #5C5952 | #F5F4F0 / stone #A6A39C | Reading text / secondary text. Warm greys, never blue-grey. |
+| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #171715 / #E6E4DE / #A6A39C / #302F2B / volt | The week board, totals and the scan card: carbon in both appearances; volt only on rings, bars and marks. My marks are `boardFill`, teammates' `onBoardMuted`. Icons on a `boardFill` disc use `board`. |
+| `text` / `textMuted` | soft ink #23221F / #5C5952 | off-white #E6E4DE / stone #A6A39C | Reading text / secondary text. Warm greys, never blue-grey. Never pure white or black: reading text stays at or under 16:1, since stronger contrast glares (halation), checked in tokens.test.ts. |
 | `border` / `borderStrong` | #E0DDD6 / #7A766E | #2B2A27 / #77746C | Dividers / control outlines (3:1). |
 | `track` | #E0DDD6 | #2B2A27 | Progress track, ring tracks and empty bars off the board. |
 | `success`, `warning`, `danger` (+ `…Soft`) | #00785A, #8A5A00, #C8102E | #34D3A0, #F5B94A, #FF6B6B | Status only, never decoration. Success is a cool emerald so "done" never reads as the accent. |

@@ -18,7 +18,9 @@ import type { TextStyle } from "react-native";
 // `accent` is a fill (buttons, selected pills, filled marks) with `onAccent` text on it; text and links
 // that must read in the accent use `accentText` (lime in dark, deep olive in light). Success is a cool
 // emerald so "done" never reads as the accent.
-// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1).
+// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1), and
+// capped too (2026-12-08, after a tester said the writing hurt her eyes): reading text stays at or under 16:1,
+// because pure white on near-black, or neon lime text, glares. The volt stays full strength on fills.
 // ---------------------------------------------------------------------------------------------------
 export const palette = {
   light: {
@@ -32,7 +34,8 @@ export const palette = {
     surfaceSunken: "#E9E7E1",
     /** Pressed state for rows and quiet buttons. */
     surfacePressed: "#ECEAE4",
-    text: "#141412",
+    /** Body text: soft ink, not black, so long reading on white doesn't glare (about 16:1, not 18:1). */
+    text: "#23221F",
     /** Secondary text, captions, placeholders. Still meets 4.5:1 on every surface. */
     textMuted: "#5C5952",
     /** Hairlines and dividers (decorative, not a control boundary). */
@@ -57,7 +60,7 @@ export const palette = {
     /** Pressed state of the week board. */
     boardPressed: "#21201D",
     /** Text on the board. */
-    onBoard: "#F5F4F0",
+    onBoard: "#E6E4DE",
     /** Secondary text and teammates' filled marks on the board. */
     onBoardMuted: "#A6A39C",
     /** Unfilled week marks and the hairline on the board. */
@@ -85,20 +88,23 @@ export const palette = {
     surfaceRaised: "#21201D",
     surfaceSunken: "#080807",
     surfacePressed: "#292825",
-    text: "#F5F4F0",
+    /** Off-white, not white: bright text on near-black seems to glow at the edges (halation), which tires
+     * eyes, worst with astigmatism. About 15:1 on the ground instead of 18:1. */
+    text: "#E6E4DE",
     textMuted: "#A6A39C",
     border: "#2B2A27",
     borderStrong: "#77746C",
     accent: "#CDF24E",
     accentPressed: "#B8DC3C",
     onAccent: "#161A05",
-    accentText: "#CDF24E",
+    /** Lime for reading, a step calmer than the volt fill: saturated neon text vibrates on black. */
+    accentText: "#C2DA72",
     accentSoft: "#1F2511",
     accentSoftPressed: "#283016",
     glow: "rgba(205, 242, 78, 0.24)",
     board: "#171715",
     boardPressed: "#21201D",
-    onBoard: "#F5F4F0",
+    onBoard: "#E6E4DE",
     onBoardMuted: "#A6A39C",
     boardTrack: "#302F2B",
     boardFill: "#CDF24E",
