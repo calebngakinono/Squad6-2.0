@@ -74,12 +74,20 @@ test("controls meet the minimum touch size", () => {
   expect(size.tile).toBeGreaterThanOrEqual(minTouch);
 });
 
-test("every type weight has a loaded face, and the smallest size is 12pt", () => {
+test("every type weight has a loaded face, and the smallest size is 13pt", () => {
   for (const token of Object.values(type)) {
     expect((fontFaces[token.family] as Record<string, string>)[token.fontWeight]).toBeDefined();
-    expect(token.fontSize).toBeGreaterThanOrEqual(12);
+    expect(token.fontSize).toBeGreaterThanOrEqual(13);
     expect(token.lineHeight).toBeGreaterThan(token.fontSize);
   }
+});
+
+test("Bold Text makes each text style one cut heavier, never a missing face", () => {
+  expect(resolveTextStyle(type.body, true, true).fontFamily).toBe("Figtree_600SemiBold");
+  expect(resolveTextStyle(type.label, true, true).fontFamily).toBe("Figtree_700Bold");
+  expect(resolveTextStyle(type.headline, true, true).fontFamily).toBe("Figtree_700Bold");
+  expect(resolveTextStyle(type.metric, true, true).fontFamily).toBe("BarlowCondensed_800ExtraBold");
+  expect(resolveTextStyle(type.body, false, true).fontWeight).toBe("400");
 });
 
 test("resolveTextStyle swaps weight for a font face only when fonts loaded", () => {

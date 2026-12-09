@@ -170,11 +170,15 @@ is never capped.
 | `title` | Barlow Condensed | 28 / 32 | 700 | Screen title; onboarding questions; words on photos. |
 | `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats; the week board's goal line. |
 | `headline` | Figtree | 17 / 22 | 700 | Section heading; figures on list rows. |
-| `body` | Figtree | 16 / 22 | 400 | Reading text, row titles. |
+| `body` | Figtree | 17 / 24 | 400 | Reading text, row titles. |
 | `label` | Figtree | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
 | `button` | Figtree | 16 / 20 | 700 | Button text. |
-| `small` | Figtree | 14 / 19 | 400 | Secondary lines, helper text. |
-| `caption` | Figtree | 12 / 16 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+| `small` | Figtree | 15 / 21 | 400 | Secondary lines, helper text. |
+| `caption` | Figtree | 13 / 18 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+
+Reading sizes went up a step on 2026-12-08 (body 16→17, small 14→15, caption 12→13, with roomier lines) after a
+tester found the writing hard on her eyes. Every size follows the phone's text size, and the phone's **Bold
+Text** setting makes each style one cut heavier (`resolveTextStyle`; custom fonts don't follow it on their own).
 
 **Words.** Say it once, short. No intro sentence that repeats what the screen shows; one line of help at most
 where a choice has a real consequence (points, privacy). Facts about where numbers come from always stay.
