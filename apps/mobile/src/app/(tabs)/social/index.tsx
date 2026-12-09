@@ -65,7 +65,7 @@ export default function SocialScreen() {
         header={header}
         trendingIntro={
           <T variant="small" tone="textMuted">
-            Follow people and squads you like: tap a name to follow, and their posts come first.
+            Follow athletes and squads you like: tap a name to follow, and their posts come first.
           </T>
         }
         empty={

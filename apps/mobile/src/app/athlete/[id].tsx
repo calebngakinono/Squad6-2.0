@@ -23,6 +23,7 @@ import { confirm } from "@/features/social/post-card";
 import { patchFeeds, refreshFeeds, useFeed } from "@/features/social/use-feed";
 import { Field, useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
+import { AthleteTitle } from "@/components/athlete-title";
 
 // Someone's public profile: picture, name, city, their squad (only if they appear in the rankings),
 // posts, followers and following, Follow, and their posts. From here: block, unblock, report the picture.
@@ -119,6 +120,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           <T variant="sign" accessibilityRole="header" numberOfLines={2}>
             {name}
           </T>
+          <AthleteTitle userId={profile.id} />
           <T variant="label" tone="textMuted">
             {[profile.city, `Joined ${joined}`].filter(Boolean).join(" · ")}
           </T>

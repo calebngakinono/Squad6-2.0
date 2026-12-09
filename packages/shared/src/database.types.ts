@@ -383,14 +383,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
+                    "avatar_path": string | null,"certified_at": string | null,"city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
+                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -861,16 +861,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"squads": {
+                },"squad_photo_reports": {
                   Row: {
-                    "archived_at": string | null,"city": string,"city_id": number | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string
+                    "created_at": string,"id": string,"photo_path": string,"reason": string | null,"reporter_id": string,"resolved_at": string | null,"squad_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"city": string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string
+                    "created_at"?: string,"id"?: string,"photo_path": string,"reason"?: string | null,"reporter_id": string,"resolved_at"?: string | null,"squad_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"city"?: string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string
+                    "created_at"?: string,"id"?: string,"photo_path"?: string,"reason"?: string | null,"reporter_id"?: string,"resolved_at"?: string | null,"squad_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_photo_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_photo_reports_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squads": {
+                  Row: {
+                    "archived_at": string | null,"city": string,"city_id": number | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string,"photo_path": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"city": string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string,"photo_path"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"city"?: string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string,"photo_path"?: string | null
                   }
                   Relationships: [
                     {
@@ -1347,6 +1373,14 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"captains_squad_folder":
+{ Args: { "folder": string }; Returns: boolean
+                           },
+"certified_athletes":
+{ Args: { "ids": (string)[] }; Returns: {
+              "user_id": string
+            }[]
+                           },
 "challenge_active_rule":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1516,6 +1550,9 @@ isOneToOne: true
                            },
 "is_current_member":
 { Args: { "target_squad": string,"target_user": string }; Returns: boolean
+                           },
+"is_current_squad_photo":
+{ Args: { "path": string }; Returns: boolean
                            },
 "is_squad_captain":
 { Args: { "target_squad": string }; Returns: boolean
@@ -1688,6 +1725,9 @@ isOneToOne: true
 "report_squad_message":
 { Args: { "reason"?: string,"target": string }; Returns: undefined
                            },
+"report_squad_photo":
+{ Args: { "path": string,"reason"?: string }; Returns: undefined
+                           },
 "request_to_join":
 { Args: { "invite_code": string,"note"?: string }; Returns: string
                            },
@@ -1856,6 +1896,9 @@ isOneToOne: true
               "city": string,"from_season": number
             }[]
                            },
+"set_squad_photo":
+{ Args: { "path": string }; Returns: string
+                           },
 "share_award_to_social":
 { Args: { "body"?: string,"target": string,"visibility"?: string }; Returns: string
                            },
@@ -1938,6 +1981,11 @@ isOneToOne: true
 "squad_join_request_details":
 { Args: { "target_squad": string }; Returns: {
               "city": string,"country": string,"display_name": string,"member_since": string,"note": string,"request_id": string,"requested_at": string,"season": number,"season_points": number,"season_workouts": number,"user_id": string
+            }[]
+                           },
+"squad_photos":
+{ Args: { "ids": (string)[] }; Returns: {
+              "photo_path": string,"squad_id": string
             }[]
                            },
 "squad_standings":

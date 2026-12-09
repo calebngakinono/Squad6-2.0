@@ -203,22 +203,22 @@ export default function SettingsScreen() {
             <View style={[styles.switchRow, styles.lanes, { borderColor: t.color.borderStrong }]}>
               <View style={styles.switchText}>
                 <T variant="label" nativeID="rankings-label">
-                  Show me on the People rankings
+                  Show me in the athlete rankings
                 </T>
                 <T variant="small" tone="textMuted">
                   {settings.hideFromRankings
-                    ? "Hidden from the People board. Your points still count."
+                    ? "Hidden from the athlete rankings. Your points still count."
                     : "Others see your name, city and points."}
                 </T>
               </View>
               <Switch
                 accessibilityLabelledBy="rankings-label"
-                accessibilityLabel="Show me on the People rankings"
+                accessibilityLabel="Show me in the athlete rankings"
                 value={!settings.hideFromRankings}
                 disabled={saving === "rankings"}
                 trackColor={{ true: t.color.accent, false: t.color.track }}
                 onValueChange={(show) =>
-                  save("rankings", () => settingsApi.setHideFromRankings(userId, !show), show ? "You're back on the People rankings." : "You're hidden from the People rankings.")
+                  save("rankings", () => settingsApi.setHideFromRankings(userId, !show), show ? "You're back in the athlete rankings." : "You're hidden from the athlete rankings.")
                 }
               />
             </View>

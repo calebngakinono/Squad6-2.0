@@ -11,11 +11,12 @@ import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
-import { usePhotoUrl } from "@/features/photos/avatars";
+import { useCertified, usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
+import { CertifiedMark } from "@/components/certified-mark";
 
 type Props = {
   post: SocialPost;
@@ -36,6 +37,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const [expanded, setExpanded] = useState(full);
   const open = () => router.push({ pathname: "/social-post/[id]", params: { id: post.id } });
   const name = post.author_name || "Squad Six athlete";
+  const certified = useCertified([post.author_id])[post.author_id] ?? false;
 
   const workout = post.workout;
   return (
@@ -43,16 +45,19 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       <View style={[styles.head, styles.inset]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${name}'s profile`}
+          accessibilityLabel={`${name}${certified ? ", certified" : ""}, profile`}
           onPress={() => router.push({ pathname: "/athlete/[id]", params: { id: post.author_id } })}
           style={styles.author}
           hitSlop={4}
         >
           <Avatar name={name} path={post.author_avatar} size={36} tone={post.mine ? "accent" : "raised"} />
           <View style={styles.authorText}>
-            <T variant="heading" tone={post.mine ? "accent" : "text"} numberOfLines={1}>
-              {name}
-            </T>
+            <View style={styles.nameRow}>
+              <T variant="heading" tone={post.mine ? "accent" : "text"} numberOfLines={1} style={styles.nameShrink}>
+                {name}
+              </T>
+              {certified ? <CertifiedMark /> : null}
+            </View>
             <T variant="caption" tone="textMuted" numberOfLines={1}>
               {[workout ? workoutDay(workout.local_date) : timeAgo(post.created_at, new Date()), post.author_city].filter(Boolean).join(" · ")}
             </T>
@@ -99,7 +104,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
 });
 
 async function postMenu(post: SocialPost, onDeleted?: () => void) {
-  const name = post.author_name || "this person";
+  const name = post.author_name || "this athlete";
   const choice = await chooseAction(
     post.mine ? "Your post" : name,
     post.mine
@@ -124,7 +129,7 @@ async function postMenu(post: SocialPost, onDeleted?: () => void) {
       const ok = await confirm("Report this post?", "Squad Six reviews reported posts. After a few reports it's hidden until then.", "Report");
       if (!ok) return;
       await reportPost(post.id);
-      Alert.alert("Thanks for reporting", "We'll take a look. You can also block this person so you don't see them.");
+      Alert.alert("Thanks for reporting", "We'll take a look. You can also block this athlete so you don't see them.");
     } else if (choice === "block") {
       const ok = await confirm(`Block ${name}?`, "You won't see each other's posts, comments or profiles. You can unblock them in Settings.", "Block");
       if (!ok) return;
@@ -338,6 +343,8 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
 }
 
 const styles = StyleSheet.create({
+  nameRow: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  nameShrink: { flexShrink: 1 },
   post: { paddingTop: space.md, gap: space.md, borderTopWidth: 2 },
   inset: { marginHorizontal: layout.gutter },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },

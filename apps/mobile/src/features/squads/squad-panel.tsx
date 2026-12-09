@@ -14,6 +14,7 @@ import { layout, space } from "@/theme/tokens";
 import type { Member, MySquad } from "./api";
 import { inviteMessage, inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
 import { requestMemberSince, requestPlace, requestSeason } from "./request-view";
+import { SquadPhotoHeader } from "./squad-photo";
 
 type Props = {
   squad: MySquad;
@@ -40,7 +41,8 @@ const displayName = (name: string | null) => name ?? "Athlete (no name yet)";
 
 // The squad parts of two tabs: join requests (captain) near the top of Home; members, invite code and
 // leave at the bottom of the Squad tab.
-// The squad's name and city are already the title on both, so they are not repeated here.
+// The squad's name is already the screen title; Members repeats it under the squad photo, which the
+// captain sets there.
 /** The Squad tab shows the invite card first while the squad still needs members to be ranked. */
 export const inviteFirst = (squad: MySquad) => !!squad.inviteCode && squad.members.length < RANKED_AT;
 
@@ -55,7 +57,7 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
       ? "You can join another squad afterwards."
       : successor
         ? `${displayName(successor.name)} will become captain.`
-        : "You're the last member, so the squad will be closed.";
+        : "You're the last athlete, so the squad will be closed.";
     Alert.alert(`Leave ${squad.name}?`, detail, [
       { text: "Stay", style: "cancel" },
       { text: "Leave", style: "destructive", onPress: () => act(actions.leave) },
@@ -102,7 +104,7 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
       <T variant="small" tone="textMuted">
         {full
           ? "The squad is full, so new requests can't be approved."
-          : "People who use this code ask to join. The captain approves each request."}
+          : "Athletes who use this code ask to join. The captain approves each request."}
       </T>
       <Button
         label="Share invite"
@@ -174,8 +176,9 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
 
   return (
     <View style={styles.stack}>
+      <SquadPhotoHeader squadId={squad.id} name={squad.name} city={squad.city} isCaptain={isCaptain} />
       <View style={styles.section}>
-        <SectionHeader title="Members" subtitle={`${squad.members.length} of ${SQUAD_MAX}`} />
+        <SectionHeader title="Athletes" subtitle={`${squad.members.length} of ${SQUAD_MAX}`} />
         <ListGroup>
           {squad.members.map((m, i) => {
             const isMe = m.userId === myUserId;
@@ -265,7 +268,7 @@ function HomeCityCard({
         <T variant="display">{home?.city ?? squad.city}</T>
       </View>
       <T variant="small" tone="textMuted">
-        Your squad ranks here this season. Members can live anywhere.
+        Your squad ranks here this season. Its athletes can live anywhere.
       </T>
       {home?.next ? <T variant="label">{`From ${home.next.fromSeason}: ${home.next.city}`}</T> : null}
 

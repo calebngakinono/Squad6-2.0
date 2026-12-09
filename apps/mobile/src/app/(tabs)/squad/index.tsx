@@ -105,7 +105,7 @@ export default function SquadScreen() {
     ? [
         { value: "activity", label: "Activity" },
         { value: "challenges", label: "Challenges" },
-        { value: "members", label: "Members" },
+        { value: "members", label: "Athletes" },
       ]
     : [
         { value: "challenges", label: "Challenges" },
@@ -144,7 +144,7 @@ export default function SquadScreen() {
           <EmptyState
             title="Not in a squad yet"
             image={HERO_PHOTOS.squad}
-            message="Train with up to five people counting on you. Your weekly challenges carry on either way."
+            message="Train with up to five athletes counting on you. Your weekly challenges carry on either way."
             action={{ label: "Join with an invite code", onPress: () => router.push("/join") }}
           />
           <Button label="Start a squad" variant="ghost" onPress={() => router.push("/create-squad")} />
