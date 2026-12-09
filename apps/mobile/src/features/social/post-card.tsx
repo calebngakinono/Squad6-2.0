@@ -11,13 +11,12 @@ import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
-import { usePhotoUrl } from "@/features/photos/avatars";
+import { useCertified, usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
 import { CertifiedMark } from "@/components/certified-mark";
-import { useCertified } from "@/features/photos/avatars";
 
 type Props = {
   post: SocialPost;
