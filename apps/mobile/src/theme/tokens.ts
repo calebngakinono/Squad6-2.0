@@ -1,4 +1,4 @@
-// Single source of visual tokens for the app ("The Track": a night-track ground, tartan for identity
+// Single source of visual tokens for the app ("The Track": a night ground, a floodlit black field for identity
 // moments, chalk lane lines and actions, condensed caps, volt only for "you"; dark by default, with a
 // matching light look in Settings).
 // Screens and components read these instead of one-off colors and sizes, so a designer can replace the
@@ -9,13 +9,14 @@
 import type { TextStyle } from "react-native";
 
 // ---------------------------------------------------------------------------------------------------
-// Color: "The Track" (2026-12-09, replacing Carbon & Volt). Three palettes with the same roles:
-// - dark (default) and light, for everyday screens: a warm night-track ground (near-black with a trace of
-//   the tartan's red) or warm paper, chalk-white actions, flat surfaces separated by lane lines.
-// - field: the tartan itself, for identity moments (onboarding, Home, a finished workout, the podium). A
+// Color: "The Track", floodlit (2026-12-09; the tartan red was dropped the same day, Caleb found it cheap).
+// Three palettes with the same roles:
+// - dark (default) and light, for everyday screens: a neutral night ground (graphite near-black) or warm
+//   paper, chalk-white actions, flat surfaces separated by lane lines.
+// - field: a floodlit stadium at night, deeper black with chalk lines, for identity moments (onboarding, Home, a finished workout, the podium). A
 //   screen opts in with <Field> (theme.tsx); everything inside reads these roles and adapts.
 // Volt is reserved for "you" (your lane, your marks, your rows): `accentText` and `accentSoft`. The action
-// fill (`accent`) is chalk on dark and on the tartan, tartan on paper. Success is emerald, never volt.
+// fill (`accent`) is chalk on dark and on the field, ink on paper. Success is emerald, never volt.
 // Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1) and capped
 // (reading text at or under 16:1, after a tester said the writing hurt her eyes on 2026-12-08).
 // ---------------------------------------------------------------------------------------------------
@@ -39,11 +40,11 @@ export const palette = {
     border: "#DDD6CD",
     /** Control boundaries and the strong lane lines that open and close a list (3:1). */
     borderStrong: "#7C7269",
-    /** The one action fill: tartan on paper. */
-    accent: "#7E2A1E",
-    accentPressed: "#66211A",
+    /** The one action fill: ink on paper (a black bar, white lettering). */
+    accent: "#1A1917",
+    accentPressed: "#34312D",
     /** Text on the action fill. */
-    onAccent: "#FFFFFF",
+    onAccent: "#F7F5F1",
     /** "You": your name, your rows, your links. Deep olive, the volt's dark side. */
     accentText: "#4A6300",
     /** Background for "you" rows; put `accentText` or `text` on it. */
@@ -51,13 +52,13 @@ export const palette = {
     accentSoftPressed: "#E3EEC0",
     /** Soft shadow-light under raised things. */
     glow: "rgba(36, 32, 29, 0.18)",
-    /** The board (week board, workout summary): a tartan block in both appearances. */
-    board: "#7E2A1E",
-    boardPressed: "#66211A",
-    onBoard: "#FFFFFF",
-    onBoardMuted: "#F4CBC0",
+    /** The board (week board, workout summary): a floodlit black block in both appearances. */
+    board: "#121214",
+    boardPressed: "#1E1E21",
+    onBoard: "#ECEAE6",
+    onBoardMuted: "#B3B0AB",
     /** Unfilled marks on the board. */
-    boardTrack: "#A65B4E",
+    boardTrack: "#3A3A3F",
     /** My own filled marks on the board: volt. */
     boardFill: "#D7F25C",
     /** Unfilled part of a progress track. */
@@ -74,34 +75,34 @@ export const palette = {
     scrim: "rgba(20, 14, 12, 0.45)",
   },
   dark: {
-    /** Night track: near-black with a trace of the tartan's red, so it reads as material, not void. */
-    background: "#110D0C",
-    surface: "#1B1513",
-    surfaceRaised: "#251D1A",
-    surfaceSunken: "#0A0807",
-    surfacePressed: "#2D2420",
+    /** Night ground: graphite near-black, a step lighter than the floodlit field so the big moments sit deeper. */
+    background: "#111112",
+    surface: "#1A1A1C",
+    surfaceRaised: "#222225",
+    surfaceSunken: "#0A0A0B",
+    surfacePressed: "#28282B",
     /** Chalk, not white: about 15:1 on the ground. */
-    text: "#ECE6E1",
-    textMuted: "#ADA39D",
-    border: "#322825",
-    borderStrong: "#7F736C",
+    text: "#ECEAE6",
+    textMuted: "#A9A7A2",
+    border: "#2A2A2E",
+    borderStrong: "#7A7880",
     /** The action fill is chalk: a white bar, like the line paint on a track. */
-    accent: "#F1ECE6",
-    accentPressed: "#D9D0C8",
-    /** Tartan lettering on the chalk. */
-    onAccent: "#7E2A1E",
+    accent: "#F0EEEA",
+    accentPressed: "#D6D3CE",
+    /** Ink lettering on the chalk. */
+    onAccent: "#111112",
     /** "You", calmed a step from the volt fill so it doesn't vibrate as text on black. */
     accentText: "#C2DA72",
     accentSoft: "#1F2511",
     accentSoftPressed: "#283016",
     glow: "rgba(0, 0, 0, 0.5)",
-    board: "#7E2A1E",
-    boardPressed: "#66211A",
-    onBoard: "#FFFFFF",
-    onBoardMuted: "#F4CBC0",
-    boardTrack: "#A65B4E",
+    board: "#1E1E21",
+    boardPressed: "#26262A",
+    onBoard: "#ECEAE6",
+    onBoardMuted: "#B3B0AB",
+    boardTrack: "#3A3A3F",
     boardFill: "#D7F25C",
-    track: "#322825",
+    track: "#2A2A2E",
     success: "#34D3A0",
     successSoft: "#0E2620",
     warning: "#F5B94A",
@@ -114,52 +115,52 @@ export const palette = {
     scrim: "rgba(0, 0, 0, 0.6)",
   },
   field: {
-    /** The tartan. */
-    background: "#7E2A1E",
-    /** A recessed well in the tartan (inputs, choices). */
-    surface: "#66211A",
-    surfaceRaised: "#8E3427",
-    surfaceSunken: "#5A1D16",
-    surfacePressed: "#56190F",
+    /** The floodlit field: deeper than the everyday dark ground. */
+    background: "#08080A",
+    /** A recessed well on the field (inputs, choices). */
+    surface: "#141417",
+    surfaceRaised: "#1C1C20",
+    surfaceSunken: "#040405",
+    surfacePressed: "#202024",
     /** Chalk. */
-    text: "#FFFAF7",
-    /** Chalk tinted with the tartan's own red, never grey. */
-    textMuted: "#F4CBC0",
+    text: "#E6E4E0",
+    /** Secondary chalk, warm grey. */
+    textMuted: "#A7A5A0",
     /** Lane lines. */
-    border: "#A65B4E",
-    borderStrong: "#E9B5A8",
+    border: "#2B2B30",
+    borderStrong: "#8C8A92",
     /** The white action bar. */
-    accent: "#FFFAF7",
-    accentPressed: "#F1E2DB",
-    onAccent: "#7E2A1E",
-    /** You: volt on the tartan. */
+    accent: "#E6E4E0",
+    accentPressed: "#CFCCC7",
+    onAccent: "#08080A",
+    /** You: volt under the floodlights. */
     accentText: "#D7F25C",
-    accentSoft: "#5A1D16",
-    accentSoftPressed: "#4E1912",
-    glow: "rgba(40, 8, 4, 0.35)",
-    /** The infield: green inside the oval. */
-    board: "#2E6B3F",
-    boardPressed: "#265A35",
-    onBoard: "#FFFFFF",
-    onBoardMuted: "#D6EBDD",
-    boardTrack: "#4E8560",
+    accentSoft: "#171C08",
+    accentSoftPressed: "#20270B",
+    glow: "rgba(0, 0, 0, 0.5)",
+    /** The infield: a raised black inside the oval. */
+    board: "#141417",
+    boardPressed: "#1C1C20",
+    onBoard: "#E6E4E0",
+    onBoardMuted: "#A7A5A0",
+    boardTrack: "#2B2B30",
     boardFill: "#D7F25C",
-    track: "#A65B4E",
-    success: "#B8F5D8",
-    successSoft: "#5A1D16",
-    warning: "#FFE3A3",
-    warningSoft: "#5A1D16",
-    /** On red, an error can't be red: pale chalk-rose, always with words. */
-    danger: "#FFD9D1",
-    dangerPressed: "#F5C3B8",
-    onDanger: "#5A1D16",
-    dangerSoft: "#5A1D16",
+    track: "#2B2B30",
+    success: "#7FE3B8",
+    successSoft: "#0E1A15",
+    warning: "#F5C96A",
+    warningSoft: "#1C170A",
+    /** Errors: a light coral that reads on black, always with words. */
+    danger: "#FF8A7A",
+    dangerPressed: "#FFA092",
+    onDanger: "#08080A",
+    dangerSoft: "#24110E",
     focus: "#D7F25C",
-    scrim: "rgba(30, 6, 3, 0.55)",
+    scrim: "rgba(0, 0, 0, 0.6)",
   },
 } as const;
 
-/** The tartan, for code that draws the track directly (Home's oval and lanes). Same values as `palette.field`. */
+/** The floodlit field, for code that draws the track directly (Home's oval and lanes). Same values as `palette.field`. */
 export const track = {
   ground: palette.field.background,
   groundDeep: palette.field.surface,
@@ -167,7 +168,7 @@ export const track = {
   line: "rgba(255, 255, 255, 0.82)",
   /** The untravelled part of the oval and empty goal segments. */
   lineFaint: "rgba(255, 255, 255, 0.2)",
-  chalk: "#FFFFFF",
+  chalk: palette.field.text,
   chalkMuted: palette.field.textMuted,
   infield: palette.field.board,
   you: palette.field.accentText,
@@ -322,7 +323,7 @@ export const elevation = {
   field: {
     flat: { shadow: undefined, outline: false },
     raised: { shadow: undefined, outline: false },
-    overlay: { shadow: "0px 16px 40px rgba(30, 6, 3, 0.45)", outline: false },
+    overlay: { shadow: "0px 16px 40px rgba(0, 0, 0, 0.6)", outline: false },
     glow: { shadow: undefined, outline: false },
     thumb: { shadow: undefined, outline: false },
   },

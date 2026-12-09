@@ -27,11 +27,11 @@ type Props = {
 type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; glow?: boolean; line?: ColorRole };
 
 const looks: Record<ButtonVariant, Look> = {
-  // The action bar: chalk on the dark ground and the tartan, tartan on paper. The one thing to press.
+  // The action bar: chalk on the dark ground and the field, ink on paper. The one thing to press.
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
   // An outlined bar, like a painted lane: the quiet alternative beside a primary.
   secondary: { bg: null, pressedBg: "surfacePressed", fg: "text", line: "borderStrong" },
-  ghost: { bg: null, pressedBg: "surfacePressed", fg: "accentText" },
+  ghost: { bg: null, pressedBg: "surfacePressed", fg: "text" },
   destructive: { bg: "danger", pressedBg: "dangerPressed", fg: "onDanger" },
   destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger" },
 };
@@ -50,7 +50,8 @@ export function Button({
   const look = looks[variant];
   const inactive = disabled || busy;
   const fg = t.color[look.fg];
-  // Bars (primary, secondary, destructive) speak in condensed caps; ghost links stay in the reading face.
+  // Bars (primary, secondary, destructive) speak in condensed caps; ghost links stay in the reading face,
+  // in body colour and underlined (volt is for "you", not for things to tap).
   const bar = variant !== "ghost" && variant !== "destructiveGhost";
   return (
     <PressScale
@@ -76,7 +77,7 @@ export function Button({
       ]}
     >
       {/* The label stays in the layout while busy so the button does not change size. */}
-      <Text maxFontSizeMultiplier={bar ? 1.6 : undefined} style={[t.text(bar ? "action" : "button"), styles.label, { color: fg }, busy && styles.hidden]}>{label}</Text>
+      <Text maxFontSizeMultiplier={bar ? 1.6 : undefined} style={[t.text(bar ? "action" : "button"), styles.label, { color: fg }, variant === "ghost" && { textDecorationLine: "underline", textDecorationColor: t.color.textMuted }, busy && styles.hidden]}>{label}</Text>
       {busy && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <View style={styles.spinner}>

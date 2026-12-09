@@ -221,7 +221,7 @@ function SettingsButton() {
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <T variant="label" tone="accent">
+      <T variant="label" tone="text">
         Settings
       </T>
     </Pressable>
@@ -229,7 +229,7 @@ function SettingsButton() {
 }
 
 const styles = StyleSheet.create({
-  // The header sits on the tartan, edge to edge: the screen's gutter is undone, then put back inside.
+  // The header sits on the floodlit field, edge to edge: the screen's gutter is undone, then put back inside.
   profile: { flexDirection: "row", alignItems: "center", gap: space.md, marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter, paddingVertical: space.lg },
   badge: {
     position: "absolute",

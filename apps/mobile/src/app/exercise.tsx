@@ -1,7 +1,6 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { Linking, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Screen } from "@/components/screen";
@@ -21,6 +20,7 @@ import { newId, useStrength } from "@/features/strength/store";
 import { buildItem, customItem, historyKey, roleFor } from "@/features/strength/templates";
 import { formatSeconds, formatWeight, type WeightUnit } from "@/features/strength/units";
 import { VIDEO_LICENSE, videoFor, wgerPage } from "@/features/strength/videos";
+import { Lane, LaneGroup } from "@/features/workout/lanes";
 import { currentPlan } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { space } from "@/theme/tokens";
@@ -68,6 +68,14 @@ export default function ExerciseScreen() {
   const guide = exercise ? formGuide(exercise) : null;
   const alternatives = exercise ? alternativesFor(exercise, strength.prefs.access).slice(0, 4) : [];
   const video = videoFor(exercise?.id);
+  // The person's own bests, one lane each (the section says they were entered by them).
+  const bests = [
+    ...(best?.weightKg ? [{ label: "Heaviest", value: formatWeight(best.weightKg, unit) }] : []),
+    ...(best?.e1rmKg ? [{ label: "Estimated 1-rep max", value: formatWeight(Math.round(best.e1rmKg * 2) / 2, unit) }] : []),
+    ...(!best?.weightKg && best?.reps ? [{ label: "Most reps", value: String(best.reps) }] : []),
+    ...(best?.seconds ? [{ label: "Longest hold", value: formatSeconds(best.seconds) }] : []),
+    { label: best?.sessions === 1 ? "Workout" : "Workouts", value: String(best?.sessions ?? sessions.length) },
+  ];
 
   function choose() {
     const ctx = { level: strength.level, unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) };
@@ -106,15 +114,11 @@ export default function ExerciseScreen() {
       {sessions.length > 0 && (
         <View style={styles.section}>
           <SectionHeader title="Your numbers" subtitle="Entered by you" />
-          <Card>
-            <View style={styles.bests}>
-              {best?.weightKg ? <Figure label="Heaviest" value={formatWeight(best.weightKg, unit)} /> : null}
-              {best?.e1rmKg ? <Figure label="Estimated 1-rep max" value={formatWeight(Math.round(best.e1rmKg * 2) / 2, unit)} /> : null}
-              {!best?.weightKg && best?.reps ? <Figure label="Most reps" value={String(best.reps)} /> : null}
-              {best?.seconds ? <Figure label="Longest hold" value={formatSeconds(best.seconds)} /> : null}
-              <Figure label={best?.sessions === 1 ? "Workout" : "Workouts"} value={String(best?.sessions ?? sessions.length)} />
-            </View>
-          </Card>
+          <LaneGroup>
+            {bests.map((b, k) => (
+              <Lane key={b.label} label={b.label} value={b.value} last={k === bests.length - 1} />
+            ))}
+          </LaneGroup>
           {series ? <ProgressChart series={series} unit={unit} /> : null}
           <ListGroup>
             {sessions.map((s, k) => {
@@ -145,7 +149,7 @@ export default function ExerciseScreen() {
           <View style={styles.steps}>
             {guide.steps.map((step, k) => (
               <View key={step} style={styles.step}>
-                <T variant="label" tone="accent" numeric style={styles.stepNumber}>
+                <T variant="metric" tone="textMuted" numeric style={styles.stepNumber}>
                   {k + 1}
                 </T>
                 <T style={styles.stepText}>{step}</T>
@@ -187,11 +191,11 @@ export default function ExerciseScreen() {
       {video ? (
         <T variant="caption" tone="textMuted">
           {`Video: “${video.wgerName}” by ${video.author}, from wger.de, ${VIDEO_LICENSE.name}${video.hostedMb != null ? ", re-encoded smaller for phones" : ""}. `}
-          <T variant="caption" tone="accent" onPress={() => void Linking.openURL(wgerPage(video))} accessibilityRole="link">
+          <T variant="caption" tone="link" onPress={() => void Linking.openURL(wgerPage(video))} accessibilityRole="link">
             Source
           </T>
           {" · "}
-          <T variant="caption" tone="accent" onPress={() => void Linking.openURL(VIDEO_LICENSE.url)} accessibilityRole="link">
+          <T variant="caption" tone="link" onPress={() => void Linking.openURL(VIDEO_LICENSE.url)} accessibilityRole="link">
             License
           </T>
         </T>
@@ -200,26 +204,12 @@ export default function ExerciseScreen() {
   );
 }
 
-function Figure({ label, value }: { label: string; value: string }) {
-  return (
-    <View style={styles.figure} accessible accessibilityLabel={`${label}, ${value}`}>
-      <T variant="metric" numeric>
-        {value}
-      </T>
-      <T variant="caption" tone="textMuted">
-        {label}
-      </T>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   heading: { gap: space.xs },
   section: { gap: space.sm },
-  bests: { flexDirection: "row", flexWrap: "wrap", rowGap: space.md, columnGap: space.lg },
-  figure: { minWidth: 96, gap: space.xxs },
-  steps: { gap: space.sm },
+  steps: { gap: space.md },
+  // The step number is a lane number: condensed, quiet, with room for two digits.
   step: { flexDirection: "row", gap: space.sm },
-  stepNumber: { width: 20 },
+  stepNumber: { minWidth: 32 },
   stepText: { flex: 1 },
 });

@@ -98,7 +98,7 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
             </T>
             {cue ? <T variant="small" tone="textMuted">{cue}</T> : null}
             {/* Circuits and flows follow the step clock, so its countdown is the number to glance at. */}
-            <T variant={timedSession && pos.left.kind === "time" ? "display" : "metric"} numeric tone={step.kind === "rest" ? "text" : "accent"}>
+            <T variant={timedSession && pos.left.kind === "time" ? "display" : "metric"} numeric>
               {left}
             </T>
             {(pos.left.kind === "time" || pos.left.kind === "distance") && <Progress value={Math.round(pos.fraction * 1000)} total={1000} label={`${step.label} progress`} />}
@@ -129,5 +129,5 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.md },
+  wrap: { gap: space.lg },
 });

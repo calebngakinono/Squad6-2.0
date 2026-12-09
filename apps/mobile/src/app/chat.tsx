@@ -236,7 +236,7 @@ function Composer({ draft, setDraft, photo, onAttach, onRemovePhoto, sending, on
         disabled={sending}
         style={({ pressed }) => [styles.attach, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface, borderColor: t.color.borderStrong }]}
       >
-        <Icon name="photo.on.rectangle" size={20} color={t.color.accentText} />
+        <Icon name="photo.on.rectangle" size={20} color={t.color.text} />
       </Pressable>
       <TextInput
         accessibilityLabel={photo ? "Caption" : "Message"}
@@ -369,7 +369,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
                 <T variant="label">{`${activityLabel(share.activity)} ∙ ${share.active_minutes} min`}</T>
                 {share.outcome === "counted" ? (
                   <View style={styles.points}>
-                    <T variant="headline" tone="accent" numeric>{`${formatPoints(share.points)} pts`}</T>
+                    <T variant="headline" tone="text" numeric>{`${formatPoints(share.points)} pts`}</T>
                     <T variant="caption" tone="textMuted">
                       Squad Six scoring
                     </T>

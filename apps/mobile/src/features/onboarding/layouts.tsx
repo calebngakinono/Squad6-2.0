@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, FadeInRight, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Rect } from "react-native-svg";
-import { Card } from "@/components/card";
 import { CelebrationRing } from "@/components/celebration-ring";
 import { useCountUp } from "@/components/count-up";
 import { PressScale } from "@/components/press-scale";
@@ -173,7 +172,7 @@ export function NumberedItems({ items }: { items: Item[] }) {
           entering={FadeInRight.delay(motion.duration.base + i * 110).springify().damping(motion.spring.settle.damping + 6)}
           style={[styles.lane, { borderTopColor: t.color.border }]}
         >
-          <T variant="display" tone="accent" numeric style={styles.laneNumber}>
+          <T variant="display" tone="textMuted" numeric style={styles.laneNumber}>
             {i + 1}
           </T>
           <View style={styles.itemText}>
@@ -209,7 +208,8 @@ export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers
       {/* The plan is the payoff of the questions: celebrate it. */}
       <CelebrationRing size={112} />
       <StepHeading title={v.title} body={step.body} />
-      <Card>
+      {/* The plan as lanes: a strong line opens and closes it, hairlines between, like every list. */}
+      <View style={[styles.planLanes, { borderColor: t.color.borderStrong }]}>
         {v.rows.map((row, i) => (
           <View
             key={row.label}
@@ -220,10 +220,10 @@ export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers
             <T variant="caption" tone="textMuted">
               {row.label}
             </T>
-            <T variant="headline">{row.value}</T>
+            <T variant="heading">{row.value}</T>
           </View>
         ))}
-      </Card>
+      </View>
     </View>
   );
 }
@@ -273,5 +273,6 @@ const styles = StyleSheet.create({
   laneNumber: { width: 36, fontSize: 40, lineHeight: 42 },
   dot: { width: space.sm, height: space.sm, borderRadius: radius.pill, marginTop: space.sm, marginHorizontal: space.sm + space.xs },
   itemText: { flex: 1, gap: space.xxs },
+  planLanes: { borderTopWidth: 2, borderBottomWidth: 2 },
   planRow: { gap: space.xxs, paddingVertical: space.sm + space.xs },
 });

@@ -2,7 +2,6 @@ import { router, Stack } from "expo-router";
 import { useMemo } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { Enter } from "@/components/enter";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -35,7 +34,8 @@ type Props = {
 };
 
 // Strength once the setup questions are answered: today's session (next in the plan, or the usual
-// focus) ready to start, then the other ways in: repeat last, saved routines, another focus, pick
+// focus) ready to start, set as a title over a ruled list of its exercises (numbered like lanes, with the
+// target on the right and what they lifted last time underneath), then the other ways in: repeat last, saved routines, another focus, pick
 // exercises, or just start the timer.
 export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPickFocus, onChangeSetup }: Props) {
   const s = useStrength(userId);
@@ -67,13 +67,13 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
 
       <Enter key={focus?.id ?? "none"}>
         {today && focus ? (
-        <Card>
+        <View style={styles.today}>
           <View style={styles.heading}>
-            <T variant="caption" tone="textMuted">
-              {picked ? "Today's pick" : setup.mode === "plan" ? `Day ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}` : "Your usual"}
-            </T>
             <T variant="title" accessibilityRole="header">
               {today.title}
+            </T>
+            <T variant="small" tone="textMuted">
+              {picked ? "Today's pick" : setup.mode === "plan" ? `Day ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}` : "Your usual"}
             </T>
             {today.items.length > 0 ? (
               <T variant="small" tone="textMuted">
@@ -85,29 +85,32 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
               </T>
             )}
           </View>
-          {today.items.map((item) => {
-            // What they lifted last time, so the plan for today reads against it.
-            const top = item.last ? topSet(item.last.sets) : null;
-            const last = top ? (top.seconds != null ? formatSeconds(top.seconds) : top.weightKg ? `${formatWeight(top.weightKg, unit)} × ${top.reps ?? 0}` : `${top.reps ?? 0} reps`) : null;
-            return (
-              <View key={item.id} style={styles.exercise}>
-                <View style={styles.name}>
-                  <T>{item.name}</T>
-                  {last ? (
-                    <T variant="small" tone="textMuted" numeric>
-                      {`Last time ${last}`}
-                    </T>
-                  ) : null}
-                </View>
-                <T variant="small" tone="textMuted" numeric>
-                  {targetLine(item)}
-                </T>
-              </View>
-            );
-          })}
+          {today.items.length > 0 ? (
+            <ListGroup>
+              {today.items.map((item, k) => {
+                // What they lifted last time, so the plan for today reads against it.
+                const top = item.last ? topSet(item.last.sets) : null;
+                const last = top ? (top.seconds != null ? formatSeconds(top.seconds) : top.weightKg ? `${formatWeight(top.weightKg, unit)} × ${top.reps ?? 0}` : `${top.reps ?? 0} reps`) : null;
+                return (
+                  <ListRow
+                    key={item.id}
+                    title={item.name}
+                    subtitle={last ? `Last time ${last}` : undefined}
+                    value={targetLine(item) ?? undefined}
+                    divider={k < today.items.length - 1}
+                    leading={
+                      <T variant="metric" tone="textMuted" numeric>
+                        {k + 1}
+                      </T>
+                    }
+                  />
+                );
+              })}
+            </ListGroup>
+          ) : null}
           <Button variant="secondary" label="See or change" onPress={() => previewPlan({ plan: today, routineId: null, planDay })} />
           {picked && setup.mode === "plan" && onBackToPlan ? <Button variant="ghost" label={`Back to day ${nextIndex + 1} of your plan`} onPress={onBackToPlan} /> : null}
-        </Card>
+        </View>
       ) : (
         <T variant="title" accessibilityRole="header">
           What are we training today?
@@ -178,7 +181,6 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
 
 const styles = StyleSheet.create({
   heading: { gap: space.xxs },
-  exercise: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
-  name: { flex: 1 },
+  today: { gap: space.md },
   section: { gap: space.sm },
 });

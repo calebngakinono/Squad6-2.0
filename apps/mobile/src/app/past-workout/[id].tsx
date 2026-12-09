@@ -84,7 +84,7 @@ export default function PastWorkoutScreen() {
           ? { value: "Not recorded", unit: undefined, source: "Phone GPS" }
           : null;
 
-  // Once loaded, a past workout's result sits on the tartan, like the moment it was finished.
+  // Once loaded, a past workout's result sits on the floodlit field, like the moment it was finished.
   return (
     <Field on={!!loaded}>
     <Screen header>
