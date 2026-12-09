@@ -1,3 +1,4 @@
+import { StatusBar } from "expo-status-bar";
 import { useContext, type ReactElement, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
@@ -76,6 +77,9 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
       ) : (
         <View style={[styles.fill, content]}>{children}</View>
       )}
+      {/* On the tartan the clock and battery are white; elsewhere they follow the appearance. */}
+      {/* Tab screens set it on focus instead: a tab stays mounted while another tab shows. */}
+      {t.mode === "field" && !aboveTabBar ? <StatusBar style="light" /> : null}
       {footer ? (
         <View
           style={[

@@ -9,12 +9,12 @@ import { supabase } from "@/lib/supabase";
 // the phone, then has its metadata (GPS location, camera, time) stripped before upload. Files sit in
 // private Storage buckets; the server decides who can read each one (see the photos migration).
 
-export type Bucket = "avatars" | "squad-photos" | "social-media" | "meal-photos";
+export type Bucket = "avatars" | "squad-avatars" | "squad-photos" | "social-media" | "meal-photos";
 export type PreparedPhoto = { bytes: Uint8Array; width: number; height: number };
 
 /** Longest side, in pixels: big enough to look sharp on a phone, small enough to upload quickly. */
 // Meal photos: 1,024 px is enough for a food estimate and keeps uploads and model costs small.
-const MAX_SIDE: Record<Bucket, number> = { avatars: 512, "squad-photos": 1600, "social-media": 1600, "meal-photos": 1024 };
+const MAX_SIDE: Record<Bucket, number> = { avatars: 512, "squad-avatars": 512, "squad-photos": 1600, "social-media": 1600, "meal-photos": 1024 };
 
 type Source = "camera" | "library";
 
@@ -154,9 +154,38 @@ export async function reportProfilePhoto(path: string): Promise<void> {
   if (error) throw error;
 }
 
+/** Reports another squad's current picture. */
+export async function reportSquadPhoto(path: string): Promise<void> {
+  const { error } = await supabase.rpc("report_squad_photo", { path });
+  if (error) throw error;
+}
+
+/** Sets my squad's picture from a picked photo (captain only); returns its path. The previous file is deleted. */
+export async function setSquadPhoto(squadId: string, uri: string): Promise<string> {
+  const photo = await preparePhoto(uri, "squad-avatars");
+  const path = await upload("squad-avatars", squadId, photo);
+  const { data: old, error } = await supabase.rpc("set_squad_photo", { path });
+  if (error) {
+    await supabase.storage.from("squad-avatars").remove([path]);
+    throw error;
+  }
+  if (old) void supabase.storage.from("squad-avatars").remove([old]);
+  return path;
+}
+
+/** Removes my squad's picture and deletes its file (captain only). */
+export async function removeSquadPhoto(): Promise<void> {
+  // The function takes null to remove the picture; the generated types don't say SQL arguments can be null.
+  const { data: old, error } = await supabase.rpc("set_squad_photo", { path: null as unknown as string });
+  if (error) throw error;
+  if (old) void supabase.storage.from("squad-avatars").remove([old]);
+}
+
 const ERRORS: Record<string, string> = {
   invalid_photo: "That photo couldn't be used. Try another one.",
   photo_not_found: "That photo has already been changed.",
+  not_captain: "Only the captain can change the squad photo.",
+  not_in_squad: "You're not in a squad.",
   photo_unreadable: "That photo couldn't be read. Try another one.",
   not_jpeg: "That photo couldn't be read. Try another one.",
   bad_jpeg: "That photo couldn't be read. Try another one.",

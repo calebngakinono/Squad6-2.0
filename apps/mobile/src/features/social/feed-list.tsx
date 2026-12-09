@@ -77,6 +77,6 @@ const styles = StyleSheet.create({
   content: { paddingTop: layout.gutter, flexGrow: 1 },
   gap: { gap: layout.sectionGap },
   header: { paddingBottom: space.md },
-  separator: { height: space.sm },
+  separator: { height: 0 },
   spinner: { paddingVertical: space.lg },
 });

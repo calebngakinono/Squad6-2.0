@@ -12,7 +12,7 @@ import {
   workoutGap,
 } from "./onboarding";
 
-// Flow v3 (the active one): onboarding before sign-up, 15 screens, sign-up on 14, Pro offer on 15.
+// Flow v3 (replaced by v4 on 2026-12-08): onboarding before sign-up, 15 screens, sign-up on 14, Pro offer on 15.
 const dir = path.join(import.meta.dirname, "../../../supabase/migrations");
 const file = readdirSync(dir).find((f) => f.endsWith("_onboarding_before_sign_up.sql"))!;
 const sql = readFileSync(path.join(dir, file), "utf8");

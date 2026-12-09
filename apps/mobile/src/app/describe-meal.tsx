@@ -45,6 +45,9 @@ export default function DescribeMealScreen() {
   return (
     <Screen header footer={<Button label="Estimate" busy={busy} disabled={text.trim().length < 2} onPress={() => void estimate()} />}>
       <Stack.Screen options={{ headerShown: true, title: "Describe it", headerLeft: () => <SheetCancel /> }} />
+      <T variant="display" accessibilityRole="header" maxFontSizeMultiplier={1.2} style={styles.headline}>
+        Say it in a few words
+      </T>
       <TextField
         label="What did you have?"
         helper="Amounts help: “a large bowl”, “2 slices”, “about 200 g”. Mention oil, butter and sauces."
@@ -69,4 +72,5 @@ export default function DescribeMealScreen() {
 
 const styles = StyleSheet.create({
   problem: { gap: space.sm },
+  headline: { fontSize: 44, lineHeight: 44, textTransform: "uppercase", letterSpacing: -0.3 },
 });

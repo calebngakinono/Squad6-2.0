@@ -12,7 +12,7 @@ import { preparePhoto } from "@/features/photos/api";
 import { requestLabel, SCAN_ERROR_TEXT } from "@/features/nutrition/api";
 import { SheetCancel } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
-import { radius, space } from "@/theme/tokens";
+import { space } from "@/theme/tokens";
 
 // Read a nutrition label from a photo, for packaged food whose barcode isn't known. The printed values
 // are copied (never estimated) and open in "Enter the numbers" for the person to check against the pack
@@ -78,12 +78,12 @@ export default function ReadLabelScreen() {
       }
     >
       <Stack.Screen options={{ headerShown: true, title: "Read a label", headerLeft: () => <SheetCancel /> }} />
-      <View style={[styles.art, { backgroundColor: t.color.surface }]}>
-        <Icon name="doc.text.viewfinder" size={44} color={t.color.accentText} />
-        <T variant="title" align="center">
+      <View style={[styles.art, { borderTopColor: t.color.borderStrong }]}>
+        <Icon name="doc.text.viewfinder" size={44} color={t.color.text} />
+        <T variant="display" accessibilityRole="header" maxFontSizeMultiplier={1.2} style={styles.headline}>
           The nutrition panel, flat and close
         </T>
-        <T variant="body" tone="textMuted" align="center">
+        <T variant="body" tone="textMuted">
           We copy what’s printed: calories, protein, carbs and fat. You check every number before it’s added.
         </T>
       </View>
@@ -93,5 +93,6 @@ export default function ReadLabelScreen() {
 }
 
 const styles = StyleSheet.create({
-  art: { alignItems: "center", gap: space.md, padding: space.xl, borderRadius: radius.card, borderCurve: "continuous" },
+  art: { gap: space.md, paddingTop: space.lg, borderTopWidth: 2 },
+  headline: { fontSize: 44, lineHeight: 44, textTransform: "uppercase", letterSpacing: -0.3 },
 });

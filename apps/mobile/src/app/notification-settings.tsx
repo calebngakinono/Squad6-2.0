@@ -1,5 +1,5 @@
 import { Stack, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { Children, useCallback, useState, type ReactNode } from "react";
 import { Alert, Linking, StyleSheet, Switch, View } from "react-native";
 import { Button } from "@/components/button";
 import { Choice } from "@/components/choice";
@@ -15,7 +15,7 @@ import { appleHealthOn, syncImports } from "@/features/workout/import/store";
 import { connectAppleHealth } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { space } from "@/theme/tokens";
+import { minTouch, space } from "@/theme/tokens";
 
 const QUIET: readonly { label: string; start: string; end: string }[] = [
   { label: "9:30 PM to 7:30 AM", start: "21:30", end: "07:30" },
@@ -84,7 +84,7 @@ export default function NotificationSettingsScreen() {
             />
           </View>
         ) : (
-          <>
+          <Lanes>
             <Toggle
               label="Ask me about new workouts"
               detail="We ask before adding them."
@@ -97,22 +97,24 @@ export default function NotificationSettingsScreen() {
               value={prefs.auto_import}
               onChange={(v) => change({ auto_import: v })}
             />
-          </>
+          </Lanes>
         )}
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="From Squad Six"  />
+        <SectionHeader title="From Squad Six" />
+        <Lanes>
         <Toggle label="Workout verified" detail="With the points it earned." value={prefs.scoring} onChange={(v) => change({ scoring: v })} />
         <Toggle label="Squad messages" detail="Grouped, at most every 10 minutes." value={prefs.squad_messages} onChange={(v) => change({ squad_messages: v })} />
         <Toggle label="Squad activity" detail="When a teammate's workout counts." value={prefs.squad_activity} onChange={(v) => change({ squad_activity: v })} />
         <Toggle label="Challenges" detail="When you reach a tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
         <Toggle label="Weekly goal" detail="When one more workout hits your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />
         <Toggle label="Reminders" detail="After three quiet days." value={prefs.reminders} onChange={(v) => change({ reminders: v })} />
+        </Lanes>
       </View>
 
       <View style={styles.section}>
-        <SectionHeader title="Quiet hours"  />
+        <SectionHeader title="Quiet hours" />
         {QUIET.map((q) => (
           <Choice
             key={q.label}
@@ -124,6 +126,20 @@ export default function NotificationSettingsScreen() {
         ))}
       </View>
     </Screen>
+  );
+}
+
+/** A run of switches between two lane lines, hairlines between them: the same ruling as a ListGroup. */
+function Lanes({ children }: { children: ReactNode }) {
+  const t = useTheme();
+  return (
+    <View style={[styles.lanes, { borderColor: t.color.borderStrong }]}>
+      {Children.toArray(children).map((c, i) => (
+        <View key={i} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.color.border }}>
+          {c}
+        </View>
+      ))}
+    </View>
   );
 }
 
@@ -145,6 +161,7 @@ function Toggle({ label, detail, value, onChange }: { label: string; detail: str
 const styles = StyleSheet.create({
   section: { gap: space.sm },
   block: { gap: space.sm },
-  toggle: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.xs },
+  toggle: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 8, paddingVertical: space.xs },
+  lanes: { borderTopWidth: 2, borderBottomWidth: 2 },
   toggleText: { flex: 1, gap: 2 },
 });

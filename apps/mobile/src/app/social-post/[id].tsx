@@ -1,4 +1,4 @@
-import { SOCIAL_COMMENT_MAX, timeAgo, type SocialComment, type SocialPost } from "@squad-six/shared";
+import { countLabel, SOCIAL_COMMENT_MAX, timeAgo, type SocialComment, type SocialPost } from "@squad-six/shared";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Pressable, StyleSheet, TextInput, View } from "react-native";
@@ -15,7 +15,9 @@ import { addComment, deleteComment, loadComments, loadPost, reportComment, socia
 import { confirm, PostCard } from "@/features/social/post-card";
 import { patchFeeds } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
-import { layout, minTouch, radius, space } from "@/theme/tokens";
+import { layout, minTouch, space } from "@/theme/tokens";
+import { CertifiedMark } from "@/components/certified-mark";
+import { useCertified } from "@/features/photos/avatars";
 
 // One post with its comments, and a comment box in thumb reach at the bottom.
 export default function PostScreen() {
@@ -70,7 +72,7 @@ export default function PostScreen() {
   }
 
   const footer = post ? (
-    <View style={[styles.composer, { backgroundColor: t.color.surface }]}>
+    <View style={[styles.composer, { borderColor: t.color.borderStrong }]}>
       <TextInput
         value={text}
         onChangeText={setText}
@@ -106,6 +108,11 @@ export default function PostScreen() {
           <PostCard post={post} full onDeleted={() => router.back()} />
         </View>
       )}
+      {comments && comments.length > 0 && (
+        <T variant="heading" accessibilityRole="header">
+          {countLabel(comments.length, "comment", "comments")}
+        </T>
+      )}
       {comments && comments.length === 0 && (
         <T tone="textMuted" align="center">
           No comments yet. Say something encouraging.
@@ -138,16 +145,22 @@ function CommentRow({ comment, onChanged }: { comment: SocialComment; onChanged:
       Alert.alert("Couldn't do that", socialErrorMessage(e) ?? "Check your connection and try again.");
     }
   }
+  const certified = useCertified([comment.author_id])[comment.author_id] ?? false;
   return (
-    <View style={styles.comment}>
+    <View style={[styles.comment, { borderBottomColor: t.color.border }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${name}'s profile`} onPress={() => router.push({ pathname: "/athlete/[id]", params: { id: comment.author_id } })}>
         <Avatar name={name} path={comment.author_avatar} size={32} />
       </Pressable>
-      <View style={[styles.bubble, { backgroundColor: t.color.surface }]}>
-        <T variant="label">
-          {name}
-          <T variant="small" tone="textMuted">{`  ${timeAgo(comment.created_at, new Date())}`}</T>
-        </T>
+      <View style={styles.bubble}>
+        <View style={styles.commentHead}>
+          <T variant="heading" tone={comment.mine ? "accent" : "text"} style={[styles.commenter, styles.nameShrink]} numberOfLines={1}>
+            {name}
+          </T>
+          {certified ? <CertifiedMark size={13} /> : null}
+          <T variant="small" tone="textMuted">
+            {timeAgo(comment.created_at, new Date())}
+          </T>
+        </View>
         <T>{comment.body}</T>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Comment options" hitSlop={8} onPress={() => void menu()} style={styles.more}>
@@ -158,10 +171,13 @@ function CommentRow({ comment, onChanged }: { comment: SocialComment; onChanged:
 }
 
 const styles = StyleSheet.create({
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: space.sm, borderRadius: radius.tile, borderCurve: "continuous", padding: space.xs, paddingLeft: space.md },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: space.sm, borderTopWidth: 2, paddingTop: space.xs },
   input: { flex: 1, maxHeight: 120, paddingVertical: space.sm },
   send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
-  comment: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
-  bubble: { flex: 1, gap: 2, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.tile, borderCurve: "continuous" },
+  comment: { flexDirection: "row", alignItems: "flex-start", gap: space.sm, paddingBottom: space.md, borderBottomWidth: StyleSheet.hairlineWidth },
+  commentHead: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  nameShrink: { flexShrink: 1 },
+  bubble: { flex: 1, gap: 2 },
+  commenter: { fontSize: 16, lineHeight: 20 },
   more: { width: 32, minHeight: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });

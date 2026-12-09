@@ -2,17 +2,16 @@ import { loadErrorMessage } from "@/lib/errors";
 import type { WorkoutMetric, WorkoutScore } from "@squad-six/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Card } from "@/components/card";
-import { Grid, GridCell } from "@/components/grid";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
-import { splitUnit, Stat } from "@/components/stat";
+import { splitUnit } from "@/components/stat";
 import { loadMyWorkout } from "@/features/history/api";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import { formatDuration } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
+import { fieldHeader, Lane, LaneGroup } from "@/features/workout/lanes";
 import { OutcomeCard } from "@/features/workout/outcome-card";
 import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
 import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
@@ -20,6 +19,7 @@ import type { LoggedRow } from "@/features/strength/history";
 import { PastSets } from "@/features/strength/past-sets";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useWorkout } from "@/features/workout/use-workout";
+import { Field, useTheme } from "@/theme/theme";
 
 type Loaded = {
   workout: NonNullable<Awaited<ReturnType<typeof loadMyWorkout>>>;
@@ -38,6 +38,7 @@ export default function PastWorkoutScreen() {
   const [error, setError] = useState<string | null>(null);
   const { health } = useWorkout();
   const result = useOutcome(loaded?.workout ?? null, loaded?.score ?? null);
+  const t = useTheme();
 
   useEffect(() => {
     let cancelled = false;
@@ -83,9 +84,11 @@ export default function PastWorkoutScreen() {
           ? { value: "Not recorded", unit: undefined, source: "Phone GPS" }
           : null;
 
+  // Once loaded, a past workout's result sits on the tartan, like the moment it was finished.
   return (
+    <Field on={!!loaded}>
     <Screen header>
-      <Stack.Screen options={{ headerShown: true, title: loaded ? activityLabel(loaded.workout.activity) : "Workout" }} />
+      <Stack.Screen options={{ headerShown: true, title: loaded ? activityLabel(loaded.workout.activity) : "Workout", ...(loaded ? fieldHeader(t.text) : null) }} />
       {error && <Notice message={error} action={{ label: "Back", onPress: () => router.back() }} />}
       {!loaded && !error && <Loading label="Loading workout" />}
       {loaded && (
@@ -112,42 +115,28 @@ export default function PastWorkoutScreen() {
             <ShareWorkoutButton sessionId={loaded.workout.id} />
           )}
 
-          <Card>
-            <Grid gap="lg">
-              <GridCell>
-                <Stat
-                  value={formatDuration(loaded.workout.active_seconds ?? 0)}
-                  label={imported ? "Duration" : "Active time"}
-                  source={imported ? `Recorded by ${recordedBy}` : "Squad Six timer"}
-                />
-              </GridCell>
-              {shownDistance && (
-                <GridCell>
-                  <Stat value={shownDistance.value} unit={shownDistance.unit} label="Distance" source={shownDistance.source} />
-                </GridCell>
-              )}
-              {steps && (
-                <GridCell>
-                  <Stat value={steps.value.toLocaleString("en-US")} label="Steps" source="Phone step counter" />
-                </GridCell>
-              )}
-              {heartRate && (
-                <GridCell>
-                  <Stat value={`${Math.round(heartRate.value)}`} unit="bpm" label="Average heart rate" source="Synced from Apple Health" />
-                </GridCell>
-              )}
-              {energy && (
-                <GridCell>
-                  {/* Calories are always someone's estimate: say whose. */}
-                  <Stat value={`${Math.round(energy.value)}`} unit="kcal" label="Active energy" source={`Estimated by ${recordedBy}, synced from Apple Health`} />
-                </GridCell>
-              )}
-            </Grid>
-          </Card>
+          <LaneGroup>
+            <Lane
+              value={formatDuration(loaded.workout.active_seconds ?? 0)}
+              label={imported ? "Duration" : "Active time"}
+              source={imported ? `Recorded by ${recordedBy}` : "Squad Six timer"}
+              last={!shownDistance && !steps && !heartRate && !energy}
+            />
+            {shownDistance && (
+              <Lane value={shownDistance.value} unit={shownDistance.unit} label="Distance" source={shownDistance.source} last={!steps && !heartRate && !energy} />
+            )}
+            {steps && <Lane value={steps.value.toLocaleString("en-US")} label="Steps" source="Phone step counter" last={!heartRate && !energy} />}
+            {heartRate && (
+              <Lane value={`${Math.round(heartRate.value)}`} unit="bpm" label="Average heart rate" source="Synced from Apple Health" last={!energy} />
+            )}
+            {/* Calories are always someone's estimate: say whose. */}
+            {energy && <Lane value={`${Math.round(energy.value)}`} unit="kcal" label="Active energy" source={`Estimated by ${recordedBy}, synced from Apple Health`} last />}
+          </LaneGroup>
 
           {loaded.sets.length > 0 && <PastSets rows={loaded.sets} />}
         </>
       )}
     </Screen>
+    </Field>
   );
 }

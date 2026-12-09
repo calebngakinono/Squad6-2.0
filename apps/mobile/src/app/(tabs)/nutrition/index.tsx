@@ -5,7 +5,6 @@ import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, StyleSheet,
 import { useCountUp } from "@/components/count-up";
 import { Enter } from "@/components/enter";
 import { Loading } from "@/components/loading";
-import { Ring } from "@/components/ring";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
@@ -20,12 +19,13 @@ import { MealThumb } from "@/features/nutrition/meal-photo";
 import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart } from "@/features/nutrition/model";
 import { editMeal } from "@/features/nutrition/plate";
 import { dismissScan, openScan, retryScan, useScans, type Scan } from "@/features/nutrition/scans";
-import { Bar, MacroRow, Stepper } from "@/features/nutrition/ui";
+import { Bar, Figure, LaneBlock, MacroRow, Stepper } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
 import { layout, motion, radius, space, state } from "@/theme/tokens";
 
-// The Nutrition tab: the day at a glance (calories left, protein, carbs, fat), the meals logged, and one
-// obvious way to log more. Private: nothing here is shown to the squad or on Social. When any of the
+// The Nutrition tab: the day as one lane. Calories left is the one big figure, with the day's line under it
+// (a fixed-length track that ends at the target), then protein, carbs and fat in ruled columns, the meals
+// logged as lanes, and one obvious way to log more. Private: nothing here is shown to the squad or on Social. When any of the
 // day's numbers are estimates they carry "≈", and a line says how rough they can be.
 
 const WEEKDAY = ["S", "M", "T", "W", "T", "F", "S"];
@@ -191,30 +191,20 @@ function GetStarted() {
     >
       <Stack.Screen options={{ headerShown: true, title: "Nutrition" }} />
       <View style={styles.welcome}>
-        <Enter index={0} style={styles.welcomeArt}>
-          <Ring size={168} stroke={14} progress={0.72} color={t.color.accent} track={t.color.track}>
-            <Ring size={118} stroke={10} progress={0.5} delay={180} color={t.color.boardFill} track={t.color.track}>
-              <Ring size={74} stroke={8} progress={0.86} delay={360} color={t.color.accentText} track={t.color.track} />
-            </Ring>
-          </Ring>
-        </Enter>
-        <Enter index={1} style={styles.welcomeText}>
-          <T variant="display" align="center">
+        <Enter index={0} style={styles.welcomeText}>
+          <T variant="display" accessibilityRole="header" style={styles.welcomeTitle} maxFontSizeMultiplier={1.2}>
             Your daily target, in a minute
           </T>
-          <T variant="body" tone="textMuted" align="center">
+          <T variant="body" tone="textMuted">
             Six quick questions about your goal and your body, then calories, protein, carbs and fat for each day. Change any of it later.
           </T>
         </Enter>
-        <Enter index={2} style={styles.promises}>
-          {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line) => (
-            <View key={line} style={styles.promise}>
-              <Icon name="checkmark.circle.fill" size={18} color={t.color.accentText} />
-              <T variant="small" tone="textMuted" style={styles.flex}>
-                {line}
-              </T>
-            </View>
-          ))}
+        <Enter index={1}>
+          <ListGroup>
+            {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line, i) => (
+              <ListRow key={line} title={line} leading={<Icon name="checkmark.circle.fill" size={20} color={t.color.accentText} />} divider={i > 0} inset />
+            ))}
+          </ListGroup>
         </Enter>
       </View>
     </Screen>
@@ -233,10 +223,12 @@ function FuelCard({ weeks, thisWeek, today }: { weeks: FuelWeek[] | null; thisWe
       `A day counts when you log at least ${FUEL.minMeals} meals, ${FUEL.minHoursApart} or more hours apart, by the next day. Each counted day is ${FUEL.xpPerDay} XP, up to ${FUEL.daysPerWeek} days a week.\n\nWhat or how much you eat never matters, and Fuel never counts toward points, your squad or any ranking. It's just for you.`,
     );
   return (
-    <View style={[styles.fuel, { backgroundColor: t.color.surface }]}>
+    <LaneBlock>
       <View style={styles.fuelHead}>
         <View style={styles.flex}>
-          <T variant="headline">Fuel</T>
+          <T variant="heading" accessibilityRole="header">
+            Fuel
+          </T>
           <T variant="small" tone="textMuted" numeric>
             {weeks === null ? "Days you log consistently" : `${days} of ${FUEL.daysPerWeek} days this week · ${season.toLocaleString()} XP this season`}
           </T>
@@ -253,14 +245,14 @@ function FuelCard({ weeks, thisWeek, today }: { weeks: FuelWeek[] | null; thisWe
       <T variant="small" tone={today.counts ? "accent" : "textMuted"}>
         {days >= FUEL.daysPerWeek ? "All five this week. Nice work." : today.hint}
       </T>
-    </View>
+    </LaneBlock>
   );
 }
 
 function FuelMark({ filled, index }: { filled: boolean; index: number }) {
   return (
     <View style={styles.fuelMark}>
-      <Bar value={filled ? 1 : 0} total={1} height={8} delay={index * motion.stagger} />
+      <Bar value={filled ? 1 : 0} total={1} height={10} delay={index * motion.stagger} />
       <T variant="caption" tone={filled ? "accent" : "textMuted"} numeric align="center">
         {filled ? `+${FUEL.xpPerDay}` : " "}
       </T>
@@ -276,20 +268,21 @@ function weekSummary(days: Record<string, LocalMeal[]>, today: string): string {
 
 /** Water for the day: a glass (250 ml) at a time toward the target. */
 function WaterCard({ ml, target, onChange }: { ml: number; target: number; onChange: (ml: number) => void }) {
-  const t = useTheme();
   return (
-    <View style={[styles.fuel, { backgroundColor: t.color.surface }]}>
+    <LaneBlock>
       <View style={styles.fuelHead}>
         <View style={styles.flex}>
-          <T variant="headline">Water</T>
+          <T variant="heading" accessibilityRole="header">
+            Water
+          </T>
           <T variant="small" tone="textMuted" numeric>
             {`${ml.toLocaleString()} of ${target.toLocaleString()} ml`}
           </T>
         </View>
         <Stepper value={String(Math.round(ml / 250))} unit={ml === 250 ? "glass" : "glasses"} label="water, one glass" onMinus={() => onChange(ml - 250)} onPlus={() => onChange(ml + 250)} />
       </View>
-      <Bar value={ml} total={target} />
-    </View>
+      <Bar value={ml} total={target} height={10} />
+    </LaneBlock>
   );
 }
 
@@ -319,7 +312,7 @@ function DayStrip({ today, selected, onSelect, logged }: { today: string; select
   const t = useTheme();
   const days = Array.from({ length: 7 }, (_, i) => addDays(today, i - 6));
   return (
-    <View style={styles.days} accessibilityRole="tablist">
+    <View style={[styles.days, { borderTopColor: t.color.borderStrong, borderBottomColor: t.color.borderStrong }]} accessibilityRole="tablist">
       {days.map((d) => {
         const [y, m, n] = d.split("-").map(Number);
         const date = new Date(y, m - 1, n);
@@ -333,10 +326,10 @@ function DayStrip({ today, selected, onSelect, logged }: { today: string; select
             onPress={() => onSelect(d)}
             style={({ pressed }) => [styles.day, on && { backgroundColor: t.color.accent }, pressed && !on && { backgroundColor: t.color.surfacePressed }]}
           >
-            <T variant="caption" tone={on ? "onAccent" : "textMuted"}>
+            <T variant="heading" tone={on ? "onAccent" : "textMuted"} style={styles.dayName}>
               {WEEKDAY[date.getDay()]}
             </T>
-            <T variant="label" tone={on ? "onAccent" : "text"} numeric>
+            <T variant="metric" tone={on ? "onAccent" : "text"} numeric maxFontSizeMultiplier={1.2}>
               {n}
             </T>
             <View style={[styles.dot, { backgroundColor: logged(d) ? (on ? t.color.onAccent : t.color.accentText) : "transparent" }]} />
@@ -347,21 +340,21 @@ function DayStrip({ today, selected, onSelect, logged }: { today: string; select
   );
 }
 
-/** Calories left (or eaten, with no target yet), on the graphite board. */
+/**
+ * Calories left (or eaten, with no target yet) as the screen's one big figure, with the day's line under
+ * it: a fixed-length track that ends at the target. Over the target it fills completely, never red.
+ */
 function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; target: number | null; estimated: boolean; isToday: boolean }) {
-  const t = useTheme();
   const approx = estimated ? "≈ " : "";
   if (target === null) {
     return (
-      <View style={[styles.board, { backgroundColor: t.color.board }]}>
-        <T variant="display" tone="onBoard" numeric>
-          {kcalText(eaten, estimated)}
-        </T>
-        <T variant="small" tone="onBoardMuted">
+      <View style={styles.board}>
+        <Figure>{kcalText(eaten, estimated)}</Figure>
+        <T variant="heading" tone="textMuted">
           calories eaten{isToday ? " today" : ""}
         </T>
-        <Pressable accessibilityRole="button" onPress={() => router.push("/nutrition-setup")} hitSlop={space.sm} style={({ pressed }) => [styles.boardLink, pressed && { opacity: state.pressedOpacity }]}>
-          <T variant="label" style={{ color: t.color.boardFill }}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Set a daily target" onPress={() => router.push("/nutrition-setup")} hitSlop={space.sm} style={({ pressed }) => [styles.boardLink, pressed && { opacity: state.pressedOpacity }]}>
+          <T variant="label" tone="accent">
             Set a daily target
           </T>
         </Pressable>
@@ -370,31 +363,34 @@ function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; ta
   }
   const { left, over } = remaining(target, eaten);
   return (
-    <View
-      style={[styles.board, { backgroundColor: t.color.board }]}
-      accessible
-      accessibilityLabel={`${approx}${over > 0 ? `${over} calories over` : `${left} calories left`} of ${target}`}
-    >
+    <View style={styles.board} accessible accessibilityLabel={`${approx}${over > 0 ? `${over} calories over` : `${left} calories left`} of ${target}`}>
       <BigCount text={(over > 0 ? over : left).toLocaleString()} prefix={approx} />
-      <T variant="small" tone="onBoardMuted">
+      <T variant="heading" tone="textMuted">
         {over > 0 ? "calories over the target" : "calories left"}
       </T>
-      <Bar value={eaten} total={target} onBoard height={8} />
-      <T variant="small" tone="onBoardMuted" numeric>
-        {`${kcalText(eaten, estimated)} eaten · ${target.toLocaleString()} target`}
-      </T>
+      <View style={styles.dayLine}>
+        <Bar value={eaten} total={target} height={14} />
+        <View style={styles.lineNumbers}>
+          <T variant="small" tone="textMuted" numeric>
+            {`${kcalText(eaten, estimated)} eaten`}
+          </T>
+          <T variant="small" tone="textMuted" numeric>
+            {`${target.toLocaleString()} target`}
+          </T>
+        </View>
+      </View>
     </View>
   );
 }
 
-/** The board's big number, counting to its value. */
+/** The big number, counting to its value. */
 function BigCount({ text, prefix }: { text: string; prefix: string }) {
   const shown = useCountUp(text);
   return (
-    <T variant="display" tone="onBoard" numeric>
+    <Figure>
       {prefix}
       {shown}
-    </T>
+    </Figure>
   );
 }
 
@@ -413,7 +409,7 @@ function ScanCard({ scan }: { scan: Scan }) {
     if (openScan(scan.id)) router.push("/meal");
   };
   return (
-    <View style={[styles.scan, { backgroundColor: t.color.surface }]}>
+    <LaneBlock style={styles.scan}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${title}. ${detail}`} disabled={!ready && !failed} onPress={go} style={styles.scanMain}>
         <Image source={{ uri: scan.uri }} style={styles.thumb} resizeMode="cover" accessibilityIgnoresInvertColors />
         <View style={styles.scanText}>
@@ -433,32 +429,32 @@ function ScanCard({ scan }: { scan: Scan }) {
           <Button label="Discard" variant="ghost" onPress={() => dismissScan(scan.id)} />
         </View>
       ) : null}
-    </View>
+    </LaneBlock>
   );
 }
 
 const styles = StyleSheet.create({
   headerButton: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  days: { flexDirection: "row", justifyContent: "space-between" },
-  day: { flex: 1, maxWidth: 46, alignItems: "center", gap: space.xxs, paddingVertical: space.sm, borderRadius: radius.field, borderCurve: "continuous" },
+  days: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 2, borderBottomWidth: 2, paddingVertical: space.xs },
+  day: { flex: 1, maxWidth: 52, alignItems: "center", gap: space.xxs, paddingVertical: space.sm, borderRadius: radius.field, borderCurve: "continuous" },
+  dayName: { fontSize: 14, lineHeight: 16 },
   dot: { width: 5, height: 5, borderRadius: 3 },
   summary: { gap: layout.stackGap },
-  board: { borderRadius: radius.card, borderCurve: "continuous", padding: layout.cardPadding, gap: space.sm },
+  board: { gap: space.xs },
+  dayLine: { gap: space.sm, paddingTop: space.md },
+  lineNumbers: { flexDirection: "row", justifyContent: "space-between" },
   boardLink: { alignSelf: "flex-start", paddingTop: space.xs, minHeight: 32, justifyContent: "center" },
   stack: { gap: space.sm },
   section: { gap: layout.headingGap },
-  scan: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.md },
+  scan: { gap: space.md },
   scanMain: { flexDirection: "row", alignItems: "center", gap: space.md },
   thumb: { width: 56, height: 56, borderRadius: radius.field },
   scanText: { flex: 1, gap: space.xxs },
   scanActions: { gap: space.sm },
   flex: { flex: 1 },
   welcome: { flexGrow: 1, justifyContent: "center", gap: space.xl, paddingVertical: space.lg },
-  welcomeArt: { alignItems: "center" },
-  welcomeText: { gap: space.sm },
-  promises: { gap: space.sm, alignSelf: "center" },
-  promise: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  fuel: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.md },
+  welcomeText: { gap: space.md },
+  welcomeTitle: { fontSize: 52, lineHeight: 52, textTransform: "uppercase", letterSpacing: -0.4 },
   fuelHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   fuelMarks: { flexDirection: "row", gap: space.xs },
   fuelMark: { flex: 1, gap: space.xxs },
