@@ -146,7 +146,7 @@ export function Stepper({ value, unit, onMinus, onPlus, label }: { value: string
 export function SheetCancel({ label = "Cancel" }: { label?: string }) {
   return (
     <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={styles.cancel}>
-      <T variant="label" tone="accent">
+      <T variant="label" tone="text">
         {label}
       </T>
     </Pressable>

@@ -153,7 +153,7 @@ export default function NutritionScreen() {
           <ListRow
             title="This week"
             subtitle={weekSummary(diary.days, today)}
-            leading={<Icon name="chart.bar.fill" size={20} color={t.color.accentText} />}
+            leading={<Icon name="chart.bar.fill" size={20} color={t.color.text} />}
             onPress={() => router.push("/nutrition-week")}
             chevron
             inset
@@ -162,7 +162,7 @@ export default function NutritionScreen() {
             <ListRow
               title="Weight"
               subtitle="Log it and see your 7-day average"
-              leading={<Icon name="scalemass" size={20} color={t.color.accentText} />}
+              leading={<Icon name="scalemass" size={20} color={t.color.text} />}
               onPress={() => router.push("/weight")}
               chevron
               divider
@@ -202,7 +202,7 @@ function GetStarted() {
         <Enter index={1}>
           <ListGroup>
             {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line, i) => (
-              <ListRow key={line} title={line} leading={<Icon name="checkmark.circle.fill" size={20} color={t.color.accentText} />} divider={i > 0} inset />
+              <ListRow key={line} title={line} leading={<Icon name="checkmark.circle.fill" size={20} color={t.color.text} />} divider={i > 0} inset />
             ))}
           </ListGroup>
         </Enter>
@@ -234,7 +234,7 @@ function FuelCard({ weeks, thisWeek, today }: { weeks: FuelWeek[] | null; thisWe
           </T>
         </View>
         <Pressable accessibilityRole="button" accessibilityLabel="How Fuel works" onPress={explain} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}>
-          <Icon name="info.circle" size={20} color={t.color.accentText} />
+          <Icon name="info.circle" size={20} color={t.color.textMuted} />
         </Pressable>
       </View>
       <View style={styles.fuelMarks} accessible accessibilityLabel={`${days} of ${FUEL.daysPerWeek} Fuel days this week`}>
@@ -302,7 +302,7 @@ function GoalsButton() {
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <Icon name="target" size={22} color={t.color.accentText} />
+      <Icon name="target" size={22} color={t.color.text} />
     </Pressable>
   );
 }
@@ -354,7 +354,7 @@ function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; ta
           calories eaten{isToday ? " today" : ""}
         </T>
         <Pressable accessibilityRole="button" accessibilityLabel="Set a daily target" onPress={() => router.push("/nutrition-setup")} hitSlop={space.sm} style={({ pressed }) => [styles.boardLink, pressed && { opacity: state.pressedOpacity }]}>
-          <T variant="label" tone="accent">
+          <T variant="label" tone="link">
             Set a daily target
           </T>
         </Pressable>
@@ -420,7 +420,7 @@ function ScanCard({ scan }: { scan: Scan }) {
             {detail}
           </T>
         </View>
-        {scan.status === "analyzing" ? <ActivityIndicator color={t.color.accentText} /> : <Icon name="chevron.right" size={14} color={t.color.textMuted} />}
+        {scan.status === "analyzing" ? <ActivityIndicator color={t.color.textMuted} /> : <Icon name="chevron.right" size={14} color={t.color.textMuted} />}
       </Pressable>
       {failed ? (
         <View style={styles.scanActions}>

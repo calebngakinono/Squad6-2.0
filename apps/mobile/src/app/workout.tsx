@@ -189,7 +189,7 @@ export default function WorkoutScreen() {
   );
 
   return (
-    // A finished workout is an identity moment: it moves onto the tartan. Recording stays on the everyday
+    // A finished workout is an identity moment: it moves onto the floodlit field. Recording stays on the everyday
     // ground, which is easier on the eyes over a long session.
     <Field on={finished}>
     <Screen header footer={footer}>
@@ -203,7 +203,7 @@ export default function WorkoutScreen() {
           headerRight: gym
             ? () => (
                 <Pressable accessibilityRole="button" onPress={confirmFinish} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: pressState.pressedOpacity }]}>
-                  <T variant="label" tone="accent">
+                  <T variant="label" tone="text">
                     Finish
                   </T>
                 </Pressable>

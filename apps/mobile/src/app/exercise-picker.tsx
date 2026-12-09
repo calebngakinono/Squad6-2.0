@@ -28,6 +28,7 @@ const MUSCLES = Object.keys(MUSCLE_LABEL) as Muscle[];
 // Choose an exercise to add, or to swap in for one in the plan. Good swaps (same movement, your
 // equipment) come first; anything not in the library can be created, and is remembered for next time.
 export default function ExercisePickerScreen() {
+  const t = useTheme();
   const { target: rawTarget, swap } = useLocalSearchParams<{ target?: string; swap?: string }>();
   // browse: the exercise library on its own (from the Gym screen); a row opens the exercise.
   const browse = rawTarget === "browse";
@@ -118,7 +119,7 @@ export default function ExercisePickerScreen() {
         <ListRow
           inset
           divider={false}
-          highlighted
+          leading={<Icon name="plus" size={20} color={t.color.text} />}
           title={query.trim() && !exact ? `Create “${query.trim()}”` : "Create your own exercise"}
           subtitle="Not on the list? Add it. Squad Six remembers it next time."
           onPress={startCreate}
@@ -181,7 +182,7 @@ function PreviewButton({ name, onPress }: { name: string; onPress: () => void })
       onPress={onPress}
       style={({ pressed }) => [styles.preview, pressed && { backgroundColor: t.color.surfacePressed }]}
     >
-      <Icon name="info.circle" size={22} color={t.color.accentText} />
+      <Icon name="info.circle" size={22} color={t.color.textMuted} />
     </Pressable>
   );
 }

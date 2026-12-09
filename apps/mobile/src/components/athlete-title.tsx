@@ -12,7 +12,7 @@ export function AthleteTitle({ userId }: { userId: string }) {
   const certified = useCertified([userId])[userId] ?? false;
   return (
     <View style={styles.row} accessible accessibilityLabel={certified ? "Certified athlete" : "Athlete"}>
-      <T variant="caption" tone="accent">
+      <T variant="caption" tone="textMuted">
         {certified ? "Certified athlete" : "Athlete"}
       </T>
       {certified ? <CertifiedMark size={13} /> : null}

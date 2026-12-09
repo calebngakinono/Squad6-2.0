@@ -133,7 +133,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           onPress={() => router.push({ pathname: "/squad-page/[id]", params: { id: profile.squad_id! } })}
           style={styles.squad}
         >
-          <Badge label={profile.squad_name} tone="accent" />
+          <Badge label={profile.squad_name} />
         </Pressable>
       ) : null}
       <LaneStats
@@ -159,7 +159,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
   );
 }
 
-// The profile's header on the tartan, edge to edge (the list's gutter is undone, then put back inside).
+// The profile's header on the floodlit field, edge to edge (the list's gutter is undone, then put back inside).
 // Must be inside <Field>.
 function HeadField({ children }: { children: ReactNode }) {
   const t = useTheme();
@@ -193,7 +193,7 @@ function MoreButton({ profile, name, onChange }: { profile: SocialProfile; name:
         }
       }}
     >
-      <Icon name="ellipsis.circle" size={22} color={t.color.accentText} />
+      <Icon name="ellipsis.circle" size={22} color={t.color.text} />
     </Pressable>
   );
 }

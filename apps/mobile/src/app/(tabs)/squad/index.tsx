@@ -210,7 +210,7 @@ function ChatButton({ unread }: { unread: number }) {
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <Icon name={unread > 0 ? "bubble.left.and.bubble.right.fill" : "bubble.left.and.bubble.right"} size={22} color={t.color.accentText} />
+      <Icon name={unread > 0 ? "bubble.left.and.bubble.right.fill" : "bubble.left.and.bubble.right"} size={22} color={t.color.text} />
       {unread > 0 ? (
         <View style={[styles.unread, { backgroundColor: t.color.accent, borderColor: t.color.background }]}>
           <T variant="caption" tone="onAccent" numeric>

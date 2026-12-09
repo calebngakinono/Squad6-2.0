@@ -43,7 +43,7 @@ export function SectionHeader({ title, subtitle, action, level = "section" }: Pr
             pressed && { backgroundColor: t.color.surfacePressed },
           ]}
         >
-          <T variant="label" tone="accent">
+          <T variant="label" tone="link">
             {action.label}
           </T>
         </Pressable>

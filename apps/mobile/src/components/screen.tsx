@@ -6,6 +6,8 @@ import {
   ScrollView,
   StyleSheet,
   View,
+  type NativeScrollEvent,
+  type NativeSyntheticEvent,
   type RefreshControlProps,
   type StyleProp,
   type ViewStyle,
@@ -34,12 +36,14 @@ type Props = {
   contentStyle?: StyleProp<ViewStyle>;
   /** On a tab screen: keeps the footer's buttons clear of the floating tab bar instead of touching it. */
   aboveTabBar?: boolean;
+  /** For scrolling screens that react to how far down they are (Home turns the status bar dark past its header). */
+  onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
   testID?: string;
 };
 
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
-export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, testID }: Props) {
+export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   // Undefined outside a navigator. Under a native header the keyboard offset must include it.
@@ -71,13 +75,15 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
           keyboardDismissMode="interactive"
           refreshControl={refreshControl}
           scrollEnabled={scrollEnabled}
+          onScroll={onScroll}
+          scrollEventThrottle={onScroll ? 32 : undefined}
         >
           {children}
         </ScrollView>
       ) : (
         <View style={[styles.fill, content]}>{children}</View>
       )}
-      {/* On the tartan the clock and battery are white; elsewhere they follow the appearance. */}
+      {/* On the floodlit field the clock and battery are white; elsewhere they follow the appearance. */}
       {/* Tab screens set it on focus instead: a tab stays mounted while another tab shows. */}
       {t.mode === "field" && !aboveTabBar ? <StatusBar style="light" /> : null}
       {footer ? (
