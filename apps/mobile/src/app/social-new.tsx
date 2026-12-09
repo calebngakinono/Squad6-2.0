@@ -79,7 +79,7 @@ export default function NewPostScreen() {
           presentation: "modal",
           headerLeft: () => (
             <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={styles.headerButton}>
-              <T variant="label" tone="accent">
+              <T variant="label" tone="text">
                 Cancel
               </T>
             </Pressable>
@@ -164,7 +164,7 @@ function AttachButton({ icon, label, onPress }: { icon: "photo.on.rectangle" | "
       onPress={onPress}
       style={({ pressed }) => [styles.attach, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface, borderColor: t.color.border }]}
     >
-      <Icon name={icon} size={20} color={t.color.accentText} />
+      <Icon name={icon} size={20} color={t.color.text} />
       <T variant="label">{label}</T>
     </Pressable>
   );

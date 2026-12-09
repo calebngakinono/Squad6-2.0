@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import { Card } from "@/components/card";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
@@ -23,7 +22,8 @@ const day = (at: number) => new Date(at).toLocaleDateString(undefined, { month: 
 // One exercise's progress over its last workouts: a bar per workout from a zero baseline, so heights
 // compare honestly. Only the latest and the best carry a number; tap any bar to read its value and day.
 // The sessions listed under the chart are the table view of the same numbers. One series, so no legend:
-// the title says what is plotted. Entered by the person (manual), never used for points.
+// the title says what is plotted. It sits bare under its heading, drawn on a lane line, with no card.
+// The bars are volt: it is the person's own progress. Entered by the person (manual), never used for points.
 export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: WeightUnit }) {
   const t = useTheme();
   const { points, kind } = series;
@@ -37,14 +37,14 @@ export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: 
   const shown = picked ?? last;
 
   return (
-    <Card>
+    <View style={styles.wrap}>
       <View style={styles.head}>
         <T variant="label">{TITLE[kind]}</T>
         <T variant="small" tone="textMuted" numeric accessibilityLiveRegion="polite">
           {`${day(points[shown].at)} · ${text(points[shown].value)}`}
         </T>
       </View>
-      <View style={[styles.plot, { borderBottomColor: t.color.border }]} accessible accessibilityRole="image" accessibilityLabel={summary}>
+      <View style={[styles.plot, { borderBottomColor: t.color.borderStrong }]} accessible accessibilityRole="image" accessibilityLabel={summary}>
         {points.map((p, i) => {
           const h = Math.max(4, (p.value / max) * (HEIGHT - 22));
           const labelled = i === last || i === bestIndex;
@@ -65,7 +65,7 @@ export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: 
                   {text(p.value)}
                 </T>
               ) : null}
-              <View style={[styles.bar, { height: h, backgroundColor: t.color.accent, opacity: picked === null || picked === i ? 1 : 0.45 }]} />
+              <View style={[styles.bar, { height: h, backgroundColor: t.color.accentText, opacity: picked === null || picked === i ? 1 : 0.45 }]} />
             </Pressable>
           );
         })}
@@ -78,15 +78,16 @@ export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: 
           {day(points[last].at)}
         </T>
       </View>
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  wrap: { gap: space.sm },
   head: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: space.sm, flexWrap: "wrap" },
-  plot: { height: HEIGHT, flexDirection: "row", alignItems: "flex-end", gap: 2, borderBottomWidth: StyleSheet.hairlineWidth },
+  plot: { height: HEIGHT, flexDirection: "row", alignItems: "flex-end", gap: 2, borderBottomWidth: 2 },
   slot: { flex: 1, alignItems: "center", justifyContent: "flex-end", gap: space.xxs },
   value: { textAlign: "center" },
-  bar: { width: "100%", maxWidth: BAR, borderTopLeftRadius: 4, borderTopRightRadius: 4 },
+  bar: { width: "100%", maxWidth: BAR, borderTopLeftRadius: 2, borderTopRightRadius: 2 },
   axis: { flexDirection: "row", justifyContent: "space-between" },
 });

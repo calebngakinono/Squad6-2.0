@@ -330,7 +330,7 @@ function ItemCard({ item, last }: { item: PlateItem; last: boolean }) {
             hitSlop={space.sm}
             style={({ pressed }) => [styles.link, pressed && { opacity: state.pressedOpacity }]}
           >
-            <T variant="small" tone="accent">
+            <T variant="small" tone="link">
               Wrong food?
             </T>
           </Pressable>

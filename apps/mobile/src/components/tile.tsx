@@ -60,7 +60,7 @@ export function Tile({ title, caption, image, symbol, onPress, accessibilityLabe
         <>
           {symbol ? (
             <View style={[styles.symbol, { backgroundColor: t.color.accentSoft }]}>
-              <Icon name={symbol} size={28} color={t.color.accentText} />
+              <Icon name={symbol} size={28} color={t.color.text} />
             </View>
           ) : null}
           <T variant="headline">{title}</T>

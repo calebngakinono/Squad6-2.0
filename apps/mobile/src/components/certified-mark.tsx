@@ -11,7 +11,7 @@ export function CertifiedMark({ size = 15 }: { size?: number }) {
   const t = useTheme();
   return (
     <View accessible accessibilityLabel="Certified" accessibilityRole="image">
-      <Icon name="checkmark.seal.fill" size={size} color={t.color.accentText} />
+      <Icon name="checkmark.seal.fill" size={size} color={t.color.text} />
     </View>
   );
 }

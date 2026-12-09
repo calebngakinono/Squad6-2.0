@@ -1,7 +1,7 @@
 import { SEP } from "@squad-six/shared";
 import { router, useFocusEffect } from "expo-router";
 import { setStatusBarStyle } from "expo-status-bar";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Alert, Pressable, RefreshControl, Share, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Button } from "@/components/button";
 import { Card } from "@/components/card";
@@ -38,19 +38,21 @@ import { PressScale } from "@/components/press-scale";
 import { Avatar } from "@/components/avatar";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { initials } from "@/features/goals/view";
-import { layout, space, track } from "@/theme/tokens";
-import { Field } from "@/theme/theme";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { layout, palette, space } from "@/theme/tokens";
+import { Field, useTheme } from "@/theme/theme";
 import { Photo } from "@/components/photo";
 import { HERO_PHOTOS } from "@/theme/photos";
 import { loadErrorMessage } from "@/lib/errors";
-import { Chalk, Lanes, SeasonOval, StatRule, TrackAction, TrackHeading } from "@/features/home/track";
+import { Chalk, Lanes, SeasonOval, StatRule, TrackAction, TrackHeading, useInk } from "@/features/home/track";
 import { headline, lanes, SEASON_WEEKS, seasonWeek } from "@/features/home/track-view";
 
-// Home tab: the track (see .impeccable/surfaces/src-app-tabs-index-tsx.md). On a tartan field, top to
-// bottom: my week in one sentence, anything waiting on me, the season as a lap of the oval with my and my
-// squad's ranks, the squad's week as lanes, then what teammates did lately. The one main action (start or
-// return to a workout) is the white bar at the bottom, in thumb reach. Nothing here is drawn from data the
-// app does not have: lanes show days trained against each athlete's own goal.
+// Home tab: the track (see .impeccable/surfaces/src-app-tabs-index-tsx.md). At the top, on a floodlit black
+// header in either appearance: my week in one sentence, the season as a lap of the oval with my and my squad's
+// ranks, and the squad's week as lanes. Below it, on the everyday ground (light or dark): anything waiting on
+// me, then what teammates did lately. Reading stays off the black (eye strain, 2026-12-08). The one main action
+// (start or return to a workout) is the bar at the bottom, in thumb reach. Nothing here is drawn from data
+// the app does not have: lanes show days trained against each athlete's own goal.
 export default function HomeScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
@@ -60,6 +62,10 @@ export default function HomeScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const insets = useSafeAreaInsets();
+  // How tall the floodlit header is, and whether the status bar is currently white over it.
+  const [headerHeight, setHeaderHeight] = useState(0);
+  const statusLight = useRef(true);
   const season = seasonYears(new Date())[0];
   const week = seasonWeek(new Date());
   // My own season (points, workouts, goal streak, last 12 weeks); null until loaded or if it failed.
@@ -139,8 +145,8 @@ export default function HomeScreen() {
   useFocusEffect(
     useCallback(() => {
       load();
-      // The tartan is dark in either appearance, so the clock and battery are white while Home shows.
-      setStatusBarStyle("light", true);
+      // White clock and battery over the floodlit header; below it they follow the appearance.
+      setStatusBarStyle(statusLight.current ? "light" : "auto", true);
       // Brings back a workout that was running when the app was closed (saved on the phone or open on the server).
       hydrateWorkout(userId);
       void syncImports(userId);
@@ -205,15 +211,20 @@ export default function HomeScreen() {
   );
 
   return (
-    // The whole of Home is the tartan field, so the panels that come and go (imports to add, join requests)
-    // are drawn on it too.
-    <Field>
     <Screen
       footer={footer}
       aboveTabBar
+      onScroll={(e) => {
+        // The clock and battery stay white over the floodlit header, then follow the appearance below it.
+        const over = e.nativeEvent.contentOffset.y < headerHeight - insets.top;
+        if (over !== statusLight.current) {
+          statusLight.current = over;
+          setStatusBarStyle(over ? "light" : "auto", true);
+        }
+      }}
       refreshControl={
         <RefreshControl
-          tintColor={track.chalk}
+          tintColor={palette.field.textMuted}
           refreshing={refreshing}
           onRefresh={async () => {
             setRefreshing(true);
@@ -223,71 +234,74 @@ export default function HomeScreen() {
         />
       }
     >
-      {/* The week in one sentence, who and where under it, my avatar to the right (opens Me). */}
-      <Enter index={0}>
-        <View style={styles.header}>
-          <View style={styles.headerText}>
-            <Chalk voice="headline" accessibilityRole="header" accessibilityLabel={`${line1} ${line2}`}>
-              {`${line1}\n${line2}`}
-            </Chalk>
-            <Chalk voice="small" muted numberOfLines={2}>
-              {[squad?.name, squad?.city, date].filter(Boolean).join(SEP)}
-            </Chalk>
-          </View>
-          <PressScale accessibilityRole="button" accessibilityLabel="Your profile and workouts" onPress={() => router.push("/profile")}>
-            <Avatar name={null} letters={initials(me?.display_name ?? null)} path={myAvatar} size={44} tone="accent" />
-          </PressScale>
-        </View>
-      </Enter>
+      {/* The floodlit header, edge to edge and up under the clock: my week, the season lap, the squad's lanes.
+          Everything to read (requests, results) sits below it on the everyday ground, in light or dark. */}
+      <Field>
+        <FloodlitHeader onHeight={setHeaderHeight}>
+          {/* The week in one sentence, who and where under it, my avatar to the right (opens Me). */}
+          <Enter index={0}>
+            <View style={styles.header}>
+              <View style={styles.headerText}>
+                <Chalk voice="headline" accessibilityRole="header" accessibilityLabel={`${line1} ${line2}`}>
+                  {`${line1}\n${line2}`}
+                </Chalk>
+                <Chalk voice="small" muted numberOfLines={2}>
+                  {[squad?.name, squad?.city, date].filter(Boolean).join(SEP)}
+                </Chalk>
+              </View>
+              <PressScale accessibilityRole="button" accessibilityLabel="Your profile and workouts" onPress={() => router.push("/profile")}>
+                <Avatar name={null} letters={initials(me?.display_name ?? null)} path={myAvatar} size={44} tone="accent" />
+              </PressScale>
+            </View>
+          </Enter>
+          {/* The season as a lap of the track, then where I and my squad stand. */}
+          {progress ? (
+            <Enter index={1} style={styles.season}>
+              <SeasonOval
+                width={width - layout.gutter * 2}
+                week={week}
+                points={formatPoints(progress.season_points)}
+                caption={`${season} points${SEP}week ${week} of ${SEASON_WEEKS}`}
+                onPress={() => router.push("/profile")}
+              />
+              <StatRule items={ranks} />
+            </Enter>
+          ) : home === null && !loadError ? (
+            <Loading label="Loading your squad" />
+          ) : null}
+          {/* The squad's week: one lane each, me first, open lanes while there are seats. */}
+          <Enter index={2} style={styles.section}>
+            <TrackHeading
+              title={squad ? "The squad this week" : "Your week"}
+              action={squad ? { label: "See squad", onPress: () => router.navigate("/squad") } : undefined}
+            />
+            {goalsError ? (
+              <Pressable accessibilityRole="button" onPress={() => void loadGoals()}>
+                <Chalk voice="body" muted>{`${goalsError} Tap to try again.`}</Chalk>
+              </Pressable>
+            ) : goals ? (
+              <Lanes
+                lanes={lanes(goals, seats)}
+                onLane={(lane) => (lane.isMe ? router.push("/profile") : router.push({ pathname: "/athlete/[id]", params: { id: lane.key } }))}
+                onOpenLane={invite}
+              />
+            ) : null}
+            {me && me.weekly_goal === null && (
+              <Pressable accessibilityRole="button" onPress={() => router.push("/settings")} hitSlop={8}>
+                <Chalk voice="small" you>
+                  Set a weekly goal to draw your finish line
+                </Chalk>
+              </Pressable>
+            )}
+          </Enter>
+        </FloodlitHeader>
+      </Field>
 
       {loadError && <Notice message={loadError} action={{ label: "Try again", onPress: () => void load() }} />}
-
       {/* Waiting on you, like a join request: a workout from another app to add or dismiss. */}
       <DetectedWorkouts list={detected} />
       {/* Needs the captain's decision, so it comes before anything to browse. */}
       {squad && <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="requests" actions={squadActions} />}
-
-      {/* The season as a lap of the track, then where I and my squad stand. */}
-      {progress ? (
-        <Enter index={1} style={styles.season}>
-          <SeasonOval
-            width={width - layout.gutter * 2}
-            week={week}
-            points={formatPoints(progress.season_points)}
-            caption={`${season} points${SEP}week ${week} of ${SEASON_WEEKS}`}
-            onPress={() => router.push("/profile")}
-          />
-          <StatRule items={ranks} />
-        </Enter>
-      ) : home === null && !loadError ? (
-        <Loading label="Loading your squad" />
-      ) : null}
-
-      {/* The squad's week: one lane each, me first, open lanes while there are seats. */}
-      <Enter index={2} style={styles.section}>
-        <TrackHeading
-          title={squad ? "The squad this week" : "Your week"}
-          action={squad ? { label: "See squad", onPress: () => router.navigate("/squad") } : undefined}
-        />
-        {goalsError ? (
-          <Pressable accessibilityRole="button" onPress={() => void loadGoals()}>
-            <Chalk voice="body" muted>{`${goalsError} Tap to try again.`}</Chalk>
-          </Pressable>
-        ) : goals ? (
-          <Lanes
-            lanes={lanes(goals, seats)}
-            onLane={(lane) => (lane.isMe ? router.push("/profile") : router.push({ pathname: "/athlete/[id]", params: { id: lane.key } }))}
-            onOpenLane={invite}
-          />
-        ) : null}
-        {me && me.weekly_goal === null && (
-          <Pressable accessibilityRole="button" onPress={() => router.push("/settings")} hitSlop={8}>
-            <Chalk voice="small" you>
-              Set a weekly goal to draw your finish line
-            </Chalk>
-          </Pressable>
-        )}
-      </Enter>
 
       {/* Without a squad: points count either way; a squad is the invitation that comes next. */}
       {home?.kind === "no-squad" && (
@@ -369,7 +383,6 @@ export default function HomeScreen() {
         </Enter>
       )}
     </Screen>
-    </Field>
   );
 }
 
@@ -385,14 +398,45 @@ const squadActions = {
   leave: squadApi.leave,
 };
 
+/**
+ * The floodlit block at the top of Home: the field's black runs edge to edge and up behind the status bar
+ * (and further up, so pulling to refresh never shows a seam). Reports its height for the status bar switch.
+ */
+function FloodlitHeader({ children, onHeight }: { children: ReactNode; onHeight: (h: number) => void }) {
+  const t = useTheme();
+  const insets = useSafeAreaInsets();
+  const top = insets.top + space.md;
+  return (
+    <View
+      onLayout={(e) => onHeight(e.nativeEvent.layout.height)}
+      style={[
+        styles.floodlit,
+        {
+          backgroundColor: t.color.background,
+          marginTop: -top,
+          paddingTop: top,
+          marginLeft: -(insets.left + layout.gutter),
+          marginRight: -(insets.right + layout.gutter),
+          paddingLeft: insets.left + layout.gutter,
+          paddingRight: insets.right + layout.gutter,
+        },
+      ]}
+    >
+      <View style={[styles.overscroll, { backgroundColor: t.color.background }]} />
+      {children}
+    </View>
+  );
+}
+
 /** One line of the results: who, what, and the points it earned (or why it earned none). */
 function ResultRow({ name, what, outcome, earned, you = false, onPress }: { name: string; what: string; outcome: string; earned: boolean; you?: boolean; onPress?: () => void }) {
+  const ink = useInk();
   return (
     <Pressable
       accessibilityRole={onPress ? "button" : undefined}
       accessibilityLabel={`${name}, ${what}, ${outcome}`}
       onPress={onPress}
-      style={({ pressed }) => [styles.result, { borderTopColor: track.lineFaint }, pressed && onPress ? { backgroundColor: track.groundDeep } : null]}
+      style={({ pressed }) => [styles.result, { borderTopColor: ink.lineFaint }, pressed && onPress ? { backgroundColor: ink.pressed } : null]}
     >
       <View style={styles.resultText}>
         <Chalk voice="label" you={you} numberOfLines={1}>
@@ -415,6 +459,8 @@ const styles = StyleSheet.create({
   centered: { textAlign: "center" },
   season: { gap: space.lg, alignItems: "stretch" },
   section: { gap: space.sm },
+  floodlit: { gap: layout.sectionGap, paddingBottom: space.xl },
+  overscroll: { position: "absolute", left: 0, right: 0, top: -1000, height: 1000 },
   result: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, borderTopWidth: 1, paddingVertical: space.xs },
   resultText: { flex: 1, gap: 2 },
   actions: { gap: space.xs },

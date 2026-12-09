@@ -58,8 +58,8 @@ export function MetricTile({ title, icon, caption, value, spokenValue, unit, sou
     >
       <View style={styles.head}>
         <View style={styles.titleRow}>
-          {icon ? <Icon name={icon} size={16} color={t.color.accentText} /> : null}
-          <T variant="label" tone="accent" numberOfLines={1} style={styles.title}>
+          {icon ? <Icon name={icon} size={16} color={t.color.textMuted} /> : null}
+          <T variant="label" tone="textMuted" numberOfLines={1} style={styles.title}>
             {title}
           </T>
         </View>

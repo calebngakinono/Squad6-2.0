@@ -150,7 +150,7 @@ export default function LogFoodScreen() {
           presentation: "modal",
           headerLeft: () => (
             <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={styles.headerButton}>
-              <T variant="label" tone="accent">
+              <T variant="label" tone="text">
                 Cancel
               </T>
             </Pressable>
@@ -207,7 +207,7 @@ export default function LogFoodScreen() {
                   key={m.key}
                   title={m.title}
                   subtitle={m.detail}
-                  leading={<Icon name={m.symbol} size={20} color={t.color.accentText} />}
+                  leading={<Icon name={m.symbol} size={20} color={t.color.text} />}
                   onPress={m.onPress}
                   chevron
                   divider={i > 0}

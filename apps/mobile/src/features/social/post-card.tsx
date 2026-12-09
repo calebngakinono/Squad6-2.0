@@ -87,7 +87,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
         <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
           <T numberOfLines={expanded ? undefined : 6}>{post.body}</T>
           {!expanded && post.body.length > 280 ? (
-            <T variant="label" tone="accent">
+            <T variant="label" tone="link">
               More
             </T>
           ) : null}

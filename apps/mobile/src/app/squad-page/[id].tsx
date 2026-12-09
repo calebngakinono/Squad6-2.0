@@ -102,7 +102,7 @@ export default function SquadPageScreen() {
   );
 }
 
-// The squad's header on the tartan, edge to edge (the list's gutter is undone, then put back inside).
+// The squad's header on the floodlit field, edge to edge (the list's gutter is undone, then put back inside).
 function HeadField({ children }: { children: ReactNode }) {
   const t = useTheme();
   return <View style={[styles.head, { backgroundColor: t.color.background }]}>{children}</View>;

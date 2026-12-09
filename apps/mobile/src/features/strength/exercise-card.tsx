@@ -1,11 +1,9 @@
 import { Alert, Pressable, StyleSheet, View } from "react-native";
-import { Badge } from "@/components/badge";
-import { Card } from "@/components/card";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { borderWidth, minTouch, radius, space } from "@/theme/tokens";
 import { showHowTo } from "./actions";
 import { exerciseById } from "./library";
 import { videoFor } from "./videos";
@@ -50,7 +48,9 @@ export function lastTimeLine(item: PlanItem, unit: WeightUnit): string | null {
   return top > 0 ? `Last time ${formatWeight(top, unit)} × ${amounts}` : `Last time ${amounts}`;
 }
 
-// One exercise and its sets, as a small table (set, weight, reps, done) like a paper training log.
+// One exercise and its sets, as a ruled table (set, weight, reps, done) like a paper training log: a lane
+// line opens it, the name is a condensed heading, and hairlines run between the sets. No card around it.
+// The exercise the next set belongs to (live) gets a heavier opening line, so it is easy to find.
 export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, onAddSet, onRemoveSet, onMenu, records, current = false }: Props) {
   const t = useTheme();
   const editable = mode !== "review";
@@ -70,10 +70,10 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
   const record = records ? [...records.values()][0] : undefined;
 
   return (
-    <Card style={current ? { borderWidth: 2, borderColor: t.color.accent } : undefined}>
+    <View style={[styles.block, { borderTopColor: current ? t.color.text : t.color.borderStrong, borderTopWidth: current ? borderWidth.thick * 2 : borderWidth.thick }]}>
       <View style={styles.head}>
         <View style={styles.headText}>
-          <T variant="headline" accessibilityRole="header">
+          <T variant="heading" accessibilityRole="header">
             {item.name}
           </T>
           {subtitle ? (
@@ -82,9 +82,9 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
             </T>
           ) : null}
           {record ? (
-            <View style={styles.badges}>
-              <Badge label={RECORD_LABEL[record]} tone="accent" />
-            </View>
+            <T variant="label" tone="accent">
+              {RECORD_LABEL[record]}
+            </T>
           ) : null}
         </View>
         <Pressable
@@ -94,7 +94,7 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
           onPress={() => showHowTo(item)}
           style={({ pressed }) => [styles.menu, pressed && { backgroundColor: t.color.surfacePressed }]}
         >
-          <Icon name={videoFor(item.exerciseId) ? "play.circle" : "info.circle"} size={22} color={t.color.accentText} />
+          <Icon name={videoFor(item.exerciseId) ? "play.circle" : "info.circle"} size={22} color={t.color.text} />
         </Pressable>
         {editable && (
           <Pressable
@@ -146,8 +146,12 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
           const isDoneSet = isDone(s);
           const n = k + 1;
           return (
-            <View key={s.id} style={[styles.row, styles.setRow, isDoneSet && { backgroundColor: t.color.accentSoft }]}>
-              <T variant="label" tone={isDoneSet ? "accent" : "textMuted"} numeric style={styles.colSet} accessibilityLabel={records?.has(s.id) ? `Set ${n}, ${RECORD_LABEL[records.get(s.id)!]}` : undefined}>
+            <View
+              key={s.id}
+              style={[styles.row, styles.setRow, { borderTopColor: t.color.border, borderTopWidth: StyleSheet.hairlineWidth }]}
+            >
+              {/* The set number is a lane number, quiet; only a personal best (PB) is volt. A done set shows in its checkmark. */}
+              <T variant="metric" tone={records?.has(s.id) ? "accent" : "textMuted"} numeric style={styles.colSet} accessibilityLabel={records?.has(s.id) ? `Set ${n}, ${RECORD_LABEL[records.get(s.id)!]}` : undefined}>
                 {records?.has(s.id) ? "PB" : n}
               </T>
               <View style={styles.colField}>
@@ -197,7 +201,7 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
                     }}
                     style={[styles.check, isDoneSet ? { backgroundColor: t.color.accent } : { borderColor: t.color.borderStrong, borderWidth: 2 }]}
                   >
-                    {isDoneSet ? <Icon name="checkmark" size={18} color={t.color.onAccent} /> : null}
+                    {isDoneSet ? <Icon name="checkmark" size={20} color={t.color.onAccent} /> : null}
                   </Pressable>
                 ) : mode === "plan" && item.sets.length > 1 ? (
                   <Pressable
@@ -207,10 +211,10 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
                     onPress={() => onRemoveSet(s.id)}
                     style={({ pressed }) => [styles.check, pressed && { backgroundColor: t.color.surfacePressed }]}
                   >
-                    <Icon name="minus.circle" size={20} color={t.color.textMuted} />
+                    <Icon name="minus.circle" size={22} color={t.color.textMuted} />
                   </Pressable>
                 ) : isDoneSet ? (
-                  <Icon name="checkmark" size={18} color={t.color.accentText} />
+                  <Icon name="checkmark" size={20} color={t.color.accentText} />
                 ) : null}
               </View>
             </View>
@@ -226,8 +230,8 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
             onPress={onAddSet}
             style={({ pressed }) => [styles.addSet, pressed && { backgroundColor: t.color.surfacePressed }]}
           >
-            <Icon name="plus" size={16} color={t.color.accentText} />
-            <T variant="label" tone="accent">
+            <Icon name="plus" size={16} color={t.color.text} />
+            <T variant="label" tone="link">
               Add set
             </T>
           </Pressable>
@@ -249,22 +253,22 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
           )}
         </View>
       )}
-    </Card>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  block: { paddingTop: space.md, gap: space.sm },
   head: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   headText: { flex: 1, gap: space.xxs },
   menu: { width: minTouch - 8, height: minTouch - 8, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: -space.xs, marginRight: -space.sm },
   notes: { gap: space.xxs },
-  badges: { flexDirection: "row", marginTop: space.xxs },
-  row: { flexDirection: "row", alignItems: "center", gap: space.sm, paddingHorizontal: space.xs },
-  setRow: { minHeight: minTouch + 4, borderRadius: radius.field - 4, borderCurve: "continuous" },
-  colSet: { width: 28, textAlign: "center" },
+  row: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  setRow: { minHeight: minTouch + 8 },
+  colSet: { width: 40, textAlign: "left" },
   colField: { flex: 1 },
   colAction: { width: minTouch, alignItems: "center", justifyContent: "center" },
-  check: { width: 36, height: 36, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  check: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   footer: { flexDirection: "row", gap: space.sm },
   addSet: { flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: minTouch, paddingHorizontal: space.sm, borderRadius: radius.pill },
 });

@@ -2,11 +2,11 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from "
 import { AccessibilityInfo, useColorScheme, type TextStyle } from "react-native";
 import { borderWidth, elevation, palette, resolveTextStyle, type, type Elevation, type ElevationLevel, type Palette, type TypeVariant } from "./tokens";
 
-// Set by <Field>: everything inside draws on the tartan instead of the everyday ground.
+// Set by <Field>: everything inside draws on the floodlit field instead of the everyday ground.
 const FieldContext = createContext(false);
 
 /**
- * The tartan field, for identity moments (onboarding, Home, a finished workout, the podium). Every themed
+ * The floodlit field, for identity moments (onboarding, Home, a finished workout, the podium). Every themed
  * component inside reads the field palette, so screens opt in by wrapping, not by restyling.
  */
 export function Field({ children, on = true }: { children: ReactNode; on?: boolean }) {
@@ -42,7 +42,7 @@ export function ThemeProvider({ fontsLoaded, children }: { fontsLoaded: boolean;
 }
 
 export type Theme = {
-  /** "field" inside <Field>: the tartan, the same in light and dark. */
+  /** "field" inside <Field>: the floodlit black, the same in light and dark. */
   mode: "light" | "dark" | "field";
   color: Palette;
   elevation: Record<ElevationLevel, Elevation>;

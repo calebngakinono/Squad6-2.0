@@ -73,7 +73,7 @@ export function GymDock({ workout, running, unit, onFinish }: Props) {
       {resting && rest ? (
         <View style={styles.rest} accessibilityLiveRegion="polite">
           <View style={styles.restTop}>
-            <T variant="label" tone="textMuted">
+            <T variant="heading" tone="textMuted">
               Rest
             </T>
             <T variant="metric" numeric accessibilityLabel={`Rest, ${Math.floor(left / 60)} minutes ${left % 60} seconds left`} style={styles.restTime}>
@@ -99,7 +99,7 @@ export function GymDock({ workout, running, unit, onFinish }: Props) {
           </T>
         </View>
         {values ? (
-          <T variant="headline" numeric>
+          <T variant="metric" numeric>
             {values}
           </T>
         ) : (
@@ -124,9 +124,9 @@ function RestButton({ label, spoken, onPress }: { label: string; spoken: string;
         haptic.select();
         onPress();
       }}
-      style={({ pressed }) => [styles.restButton, { backgroundColor: t.color.surfaceRaised }, pressed && { opacity: state.pressedOpacity }]}
+      style={({ pressed }) => [styles.restButton, { borderColor: t.color.borderStrong }, pressed && { opacity: state.pressedOpacity }]}
     >
-      <T variant="label" tone="accent">
+      <T variant="action" tone="text">
         {label}
       </T>
     </Pressable>
@@ -138,7 +138,8 @@ const styles = StyleSheet.create({
   rest: { gap: space.xs },
   restTop: { flexDirection: "row", alignItems: "center", gap: space.sm },
   restTime: { flex: 1 },
-  restButton: { minHeight: minTouch, minWidth: minTouch + 4, paddingHorizontal: space.sm, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  // Outlined like the secondary action bar, in the same condensed caps, just smaller.
+  restButton: { minHeight: minTouch, minWidth: minTouch + 4, paddingHorizontal: space.sm, borderRadius: radius.field, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   next: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
   nextText: { flex: 1, gap: space.xxs },
 });
