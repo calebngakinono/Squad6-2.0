@@ -8,7 +8,7 @@ import { Field } from "@/theme/theme";
 import { palette, space } from "@/theme/tokens";
 
 // For members coming back. New people start with onboarding, which creates the account near its end.
-// It is the door into the app, so it is on the tartan like onboarding is; the native header is painted
+// It is the door into the app, so it is on the floodlit field like onboarding is; the native header is painted
 // to match.
 export default function SignInScreen() {
   return (

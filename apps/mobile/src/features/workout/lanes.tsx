@@ -8,7 +8,7 @@ import { useTheme, type Theme } from "@/theme/theme";
 
 // Small pieces of the workout screens' track language: ruled lanes for figures, a ruled block for text, a
 // line that draws across when a result lands, and a line that fills once a minute while recording. They
-// read the theme, so inside <Field> (a finished workout) they turn chalk on tartan by themselves.
+// read the theme, so inside <Field> (a finished workout) they turn chalk on black by themselves.
 
 /** A block of text opened by a strong lane line, instead of a card. */
 export function Block({ children, gap = space.sm }: { children: ReactNode; gap?: number }) {
@@ -116,7 +116,7 @@ export function MinuteLine({ seconds, paused }: { seconds: number; paused: boole
   );
 }
 
-/** Native header look for a screen on the tartan (the header sits outside <Field>, so it is set by hand). */
+/** Native header look for a screen on the floodlit field (the header sits outside <Field>, so it is set by hand). */
 export function fieldHeader(text: Theme["text"]) {
   const heading = text("heading");
   return {

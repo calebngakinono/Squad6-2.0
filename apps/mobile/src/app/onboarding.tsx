@@ -194,7 +194,7 @@ export default function OnboardingScreen() {
   const isWelcome = step.type === "info" && step.layout === "welcome";
   const showHeader = index > 0 && step.type !== "paywall";
 
-  // All of onboarding is on the tartan: the first thing anyone sees of Squad Six is the track.
+  // All of onboarding is on the floodlit field: the first thing anyone sees of Squad Six is the track.
   return (
     <Field>
     <Screen footer={<Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} />}>

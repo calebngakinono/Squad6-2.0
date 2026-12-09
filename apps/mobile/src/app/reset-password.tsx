@@ -14,7 +14,7 @@ import { palette, space } from "@/theme/tokens";
 // Forgot password, without leaving the app: an emailed 6-digit code, then a new password. Supabase's
 // recovery code signs the person in; the new password is saved straight after. Reachable signed out
 // (from Sign in) and kept outside the signed-in/out route groups, so the screen survives the moment the
-// code signs the person in. On the tartan like Sign in: it is part of the same door.
+// code signs the person in. On the floodlit field like Sign in: it is part of the same door.
 export default function ResetPasswordScreen() {
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? "");

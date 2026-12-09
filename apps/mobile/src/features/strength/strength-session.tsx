@@ -1,6 +1,5 @@
 import { useMemo, useState } from "react";
 import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
-import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
 import { Icon } from "@/components/icon";
@@ -9,7 +8,7 @@ import { useSession } from "@/lib/session";
 import { completeSet, currentPlan, editSet, undoSet, updatePlan, type LocalWorkout } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { borderWidth, minTouch, radius, space } from "@/theme/tokens";
 import { itemMenu, openPicker, openReorder } from "./actions";
 import { ExerciseCard } from "./exercise-card";
 import { addSet, asRoutine, isDone, removeSet, type Plan, type PlanItem } from "./plan";
@@ -35,7 +34,7 @@ export const donePart = (plan: Plan): Plan => ({
 
 // The gym part of the live workout: the plan as a log to tick off. Ticking a set (here or with Log set
 // in the dock at the bottom) is what logs it, with the time of the tap. The exercise the next set
-// belongs to is outlined; exercises with every set done fold into one line (tap to open), so the one
+// belongs to has a heavier opening line; exercises with every set done fold into one line (tap to open), so the one
 // you're on stays near the top. Personal bests are marked on the set that beat them. After the finish,
 // only what was done is shown, with an offer to save it as a routine.
 export function StrengthSession({ workout, open }: { workout: LocalWorkout; open: boolean; running: boolean }) {
@@ -113,7 +112,7 @@ function DoneRow({ item, unit, record, onPress }: { item: PlanItem; unit: Weight
       accessibilityLabel={`${item.name}, done, ${item.sets.length} sets${top ? `, top set ${top}` : ""}${record ? `, ${RECORD_LABEL[record]}` : ""}`}
       accessibilityHint="Shows the sets"
       onPress={onPress}
-      style={({ pressed }) => [styles.doneRow, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface }]}
+      style={({ pressed }) => [styles.doneRow, { borderTopColor: t.color.borderStrong }, pressed && { backgroundColor: t.color.surfacePressed }]}
     >
       <View style={[styles.doneMark, { backgroundColor: t.color.accent }]}>
         <Icon name="checkmark" size={14} color={t.color.onAccent} />
@@ -126,7 +125,11 @@ function DoneRow({ item, unit, record, onPress }: { item: PlanItem; unit: Weight
           {[`${item.sets.length} ${item.sets.length === 1 ? "set" : "sets"}`, top].filter(Boolean).join(" · ")}
         </T>
       </View>
-      {record ? <Badge label={RECORD_LABEL[record]} tone="accent" /> : null}
+      {record ? (
+        <T variant="label" tone="accent">
+          {RECORD_LABEL[record]}
+        </T>
+      ) : null}
     </Pressable>
   );
 }
@@ -141,8 +144,9 @@ export function topSetLine(item: PlanItem, unit: WeightUnit): string | null {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.md },
-  doneRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.tile, borderCurve: "continuous" },
+  wrap: { gap: space.lg },
+  // A folded exercise keeps the lane line that opens an open one, so the list reads as one set of lanes.
+  doneRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingVertical: space.sm, borderTopWidth: borderWidth.thick },
   doneMark: { width: 24, height: 24, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   doneText: { flex: 1, gap: space.xxs },
 });

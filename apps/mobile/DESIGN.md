@@ -1,19 +1,19 @@
 ---
 name: Squad Six
-description: The Track. Night-track ground, tartan for identity moments, chalk lane lines and actions, condensed caps, volt only for "you".
+description: The Track, floodlit. Graphite night ground, a floodlit black field for identity moments, chalk lane lines and actions, condensed caps, volt only for "you".
 colors:
-  night-track: "#110D0C"
-  surface: "#1B1513"
-  surface-raised: "#251D1A"
-  chalk: "#ECE6E1"
-  stone: "#ADA39D"
+  night: "#111112"
+  surface: "#1A1A1C"
+  surface-raised: "#222225"
+  chalk: "#ECEAE6"
+  stone: "#A9A7A2"
   paper: "#F3F0EB"
   ink: "#28241F"
-  tartan: "#7E2A1E"
-  tartan-deep: "#66211A"
-  chalk-on-tartan: "#FFFAF7"
-  tartan-muted: "#F4CBC0"
-  infield: "#2E6B3F"
+  ink-bar: "#1A1917"
+  floodlit: "#08080A"
+  floodlit-well: "#141417"
+  chalk-on-floodlit: "#E6E4E0"
+  floodlit-muted: "#A7A5A0"
   volt: "#D7F25C"
   volt-text: "#C2DA72"
   olive: "#4A6300"
@@ -73,7 +73,7 @@ spacing:
 components:
   button-primary:
     backgroundColor: "{colors.chalk}"
-    textColor: "{colors.tartan}"
+    textColor: "{colors.night}"
     rounded: "{rounded.bar}"
     height: "56px"
   button-secondary:
@@ -100,35 +100,44 @@ where the product's own structure (six people, a weekly goal, a season) *is* the
 members, the goal line is the weekly goal, the oval is the season. It replaced "Carbon & Volt" (2026-12-08).
 Every value lives in `src/theme/tokens.ts`, so a Figma designer can keep role names and change values.
 
-**Where the tartan goes.** The tartan is for identity moments only: onboarding, sign-in, Home, a finished
-workout's result, the standings podium, and profile headers. A screen opts in by wrapping in `<Field>` (from
+**Floodlit, not tartan (2026-12-09).** The first version put identity moments on the red of a running track's
+surface (tartan). Caleb found the red cheap rather than premium, so the same day it became a floodlit stadium
+at night: deeper black than the everyday dark ground, chalk lines, volt only for you. Big moments now stand out
+by scale, light and motion, not by colour. There is no red anywhere in the system except errors.
+
+**Where the floodlit field goes.** It is for identity moments only: onboarding, sign-in, Home's header (the
+headline, the season oval and the squad's lanes; everything to read below it is on the everyday ground), a
+finished workout's result, the standings podium, and profile headers. A screen opts in by wrapping in `<Field>` (from
 `src/theme/theme.tsx`); every themed component inside switches to the `field` palette on its own. Dense reading
 (chat, food logging, settings, long lists) stays on the everyday ground, because a tester found strong colour and
 glare tiring (2026-12-08).
 
 ## Colors
 
-Three palettes with the same roles: `dark` (default), `light`, and `field` (the tartan, the same in both
+Three palettes with the same roles: `dark` (default), `light`, and `field` (floodlit black, the same in both
 appearances). The app follows the phone unless the person picks Light or Dark in Settings > Appearance. Read
-colours with `useTheme().color`; never hard-code one outside `tokens.ts` (Home's track drawing uses the `track`
-constants, which are the field palette's values).
+colours with `useTheme().color`; never hard-code one outside `tokens.ts` (Home's track pieces read them through
+`useInk()` in `features/home/track.tsx`, so they draw right on the floodlit header and on the ground below).
 
-| Role | Light | Dark | Field (tartan) | Use |
+| Role | Light | Dark | Field (floodlit) | Use |
 |---|---|---|---|---|
-| `background` | paper #F3F0EB | night track #110D0C | tartan #7E2A1E | Screen ground. The dark ground carries a trace of the tartan's red, so it reads as material. |
-| `surface` / `surfaceRaised` | white / white | #1B1513 / #251D1A | #66211A / #8E3427 | Inputs, wells, the occasional block / sheets. |
-| `text` / `textMuted` | ink #28241F / #5E5750 | chalk #ECE6E1 / stone #ADA39D | #FFFAF7 / #F4CBC0 | Reading / secondary text. Muted text on the tartan is tinted from the tartan, never grey. |
-| `accent` / `onAccent` | tartan / white | chalk #F1ECE6 / tartan | chalk / tartan | **The action fill**: primary bars, the selected segment underline, progress fills. |
-| `accentText` / `accentSoft` | olive #4A6300 / #EEF5D3 | volt #C2DA72 / #1F2511 | volt #D7F25C / #5A1D16 | **You**, and only you: your lane, your rows, your answers, your name on your posts. |
-| `board` / `onBoard` / `boardTrack` / `boardFill` | tartan, white, #A65B4E, volt | the same | infield green #2E6B3F, white, #4E8560, volt | The board (week board, totals): tartan off the field; on the field it becomes the green infield. |
-| `border` / `borderStrong` | #DDD6CD / #7C7269 | #322825 / #7F736C | #A65B4E / #E9B5A8 | Hairline lanes between rows / the 2pt lane lines that open and close a list, and control outlines. |
-| `success`, `warning`, `danger` | #00785A, #8A5A00, #B3261E | #34D3A0, #F5B94A, #FF7A6E | pale mint, pale amber, pale rose | Status only. On the tartan an error can't be red, so it is pale rose and always comes with words. |
+| `background` | paper #F3F0EB | graphite #111112 | floodlit #08080A | Screen ground. The field is a step deeper than the dark ground, so a big moment sits further back under the lights. |
+| `surface` / `surfaceRaised` | white / white | #1A1A1C / #222225 | #141417 / #1C1C20 | Inputs, wells, the occasional block / sheets. |
+| `text` / `textMuted` | ink #28241F / #5E5750 | chalk #ECEAE6 / stone #A9A7A2 | #E6E4E0 / #A7A5A0 | Reading / secondary text. Chalk, never pure white: reading text stays at or under 16:1. |
+| `accent` / `onAccent` | ink #1A1917 / #F7F5F1 | chalk #F0EEEA / #111112 | chalk / #08080A | **The action fill**: primary bars, the selected segment underline, progress fills. A black bar on paper, a chalk bar on black. |
+| `accentText` / `accentSoft` | olive #4A6300 / #EEF5D3 | volt #C2DA72 / #1F2511 | volt #D7F25C / #171C08 | **You**, and only you: your lane, your rows, your answers, your name on your posts. Never links, icons or buttons. |
+| `board` / `onBoard` / `boardTrack` / `boardFill` | #121214, #ECEAE6, #3A3A3F, volt | #1E1E21, the same | #141417, chalk, #2B2B30, volt | The board (week board, totals, the oval's infield): a floodlit black block in every appearance. |
+| `border` / `borderStrong` | #DDD6CD / #7C7269 | #2A2A2E / #7A7880 | #2B2B30 / #8C8A92 | Hairline lanes between rows / the 2pt lane lines that open and close a list, and control outlines. On the field Home's lane lines are chalk paint. |
+| `success`, `warning`, `danger` | #00785A, #8A5A00, #B3261E | #34D3A0, #F5B94A, #FF7A6E | #7FE3B8, #F5C96A, #FF8A7A | Status only, always with words. |
+
+**Links** are text you tap that goes somewhere: `T tone="link"` and the `ghost` button, in body colour,
+underlined. Header buttons ("Finish", "Cancel", "Settings") are plain `text`. Volt is never a link colour.
 
 `src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control and fill at 3:1 in all three
 palettes, and caps reading text at 16:1 (no glare), so a palette change that breaks either fails `pnpm test`.
 
-**App icon and splash** are unchanged from 2026-12-08 (S6 in a five-sixths volt ring on carbon); redrawing them
-on the tartan is a follow-up.
+**App icon and splash** are unchanged from 2026-12-08 (S6 in a five-sixths volt ring on carbon), which already
+matches the floodlit black.
 
 ## Typography
 
@@ -192,13 +201,14 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   in, mine first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning
   colours.
 - **Home** (2026-12-09, the flagship; contract in `.impeccable/surfaces/src-app-tabs-index-tsx.md`) is the
-  track, all on `<Field>`: my week as a two-line condensed headline ("Week 49. / Three down.", never a warning)
+  track. A floodlit header (`<Field>`, edge to edge, up under the status bar, which is white over it and follows
+  the appearance once scrolled past): my week as a two-line condensed headline ("Week 49. / Three down.", never a warning)
   with squad · city · date under it and my avatar (opens Me) → anything waiting on me (workouts to import,
-  join requests) → the season as a lap of the oval (`SeasonOval`: the white run is the season's week out of 52,
-  season points count up in the green infield; opens Me) → a ruled row of my city rank, my squad's city rank and
+  join requests; below the header, on the ground) → the season as a lap of the oval (`SeasonOval`: the white run is the season's week out of 52,
+  season points count up in the black infield; opens Me) → a ruled row of my city rank, my squad's city rank and
   season workouts (open Standings / Me) → the squad's week as lanes (`Lanes`: me in lane 1 in volt, teammates by
   days trained, one segment per goal day filling in one after another, the goal line at the end, open lanes up
-  to six that invite) → Squad lately as a results list. Without a squad: my own lane, the "Train with a squad"
+  to six that invite) → (end of the header) → Squad lately as a results list on the ground. Without a squad: my own lane, the "Train with a squad"
   photo card and my recent workouts. Footer: the white action bar ("Run 5 km again →") with a square "+" for
   any other workout. View logic (`headline`, `lanes`, `seasonWeek`) is in `features/home/track-view.ts`, tested.
 - **Squad tab** (2026-12-08): a `Segmented` row under the title switches **Activity · Challenges · Members**;
@@ -409,7 +419,7 @@ Quick and physical. Tokens in `motion` (`tokens.ts`): `spring.press` (snappy, no
 | `Ring` / `WeekStrip` | Rings sweep to their value, mine first then teammates one after another; after a workout my ring fills last. |
 | Home's track | The oval's run draws to the season's week while the points count up; lane segments fill in lane by lane, day by day. |
 | Onboarding welcome | Six lane lines draw themselves round the track from the outside in, the inside lane (you) last, in volt. "How it works" lanes slide in one after another. |
-| Finished workout | On the tartan, the points count up while a lap line draws beneath them (`LapLine`). |
+| Finished workout | On the floodlit field, the points count up while a lap line draws beneath them (`LapLine`). |
 | `CelebrationRing` | The ring springs in, the check pops, two soft pulses go out, success haptic. |
 
 Everything honours Reduce Motion (Reanimated's `useReducedMotion` and layout animations): no movement, final
@@ -420,7 +430,7 @@ saving fails. Haptics never carry meaning on their own and stay quiet on builds 
 ## Elevation & Depth
 
 Flat by default. Layers separate by lane lines and surface colour, not shadows; light mode keeps a soft
-`raised` shadow for the rare raised block, and `overlay` for sheets. The tartan has no shadows at all.
+`raised` shadow for the rare raised block, and `overlay` for sheets. The floodlit field has no shadows at all.
 Apply elevation with `elevationStyle(level, color)` from `src/theme/theme.tsx`.
 
 ## Shapes
@@ -436,8 +446,8 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 
 | Component | When to use | Key props |
 |---|---|---|
-| `Field` (`theme/theme.tsx`) | Puts everything inside on the tartan (`field` palette). Identity moments only. | `on` |
-| `Screen` (`screen.tsx`) | The frame of every screen: background, safe areas, scroll, keyboard, bottom action area. On the tartan it turns the status bar white (tab screens do this on focus). | `footer`, `header`, `scroll`, `refreshControl`, `contentStyle` |
+| `Field` (`theme/theme.tsx`) | Puts everything inside on the floodlit field (`field` palette). Identity moments only. | `on` |
+| `Screen` (`screen.tsx`) | The frame of every screen: background, safe areas, scroll, keyboard, bottom action area. On the floodlit field it turns the status bar white (tab screens do this on focus). | `footer`, `header`, `scroll`, `refreshControl`, `contentStyle` |
 | `T` (`screen-text.tsx`) | All text. | `variant`, `tone` (`text`, `textMuted`, `accent`, `success`, `warning`, `danger`, `onAccent`, `onBoard`, `onBoardMuted`), `numeric`, `align` |
 | `Button` | Any action. One `primary` per screen, ideally in the footer. | `label`, `onPress`, `variant`, `busy`, `disabled` |
 | `ButtonRow` | Two (at most three) related buttons sharing one row. | children |
@@ -468,14 +478,14 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `Notice` | An inline message next to what it is about. | `message`, `tone`, `action` |
 | `Loading`, `Progress`, `EmptyState`, `CityPicker` | As named. | see the files |
 
-Button looks: `primary` is the action bar (chalk with tartan caps on dark and the tartan, tartan with white caps on
-paper); `secondary` is an outlined bar with a 2pt line, like a painted lane; `ghost` and `destructiveGhost` are plain
-text links.
+Button looks: `primary` is the action bar (chalk with black caps on dark and on the floodlit field, black with
+white caps on paper); `secondary` is an outlined bar with a 2pt line, like a painted lane; `ghost` is an
+underlined text link in body colour and `destructiveGhost` the same in the danger colour.
 
 ## Do's and Don'ts
 
 - **Do** keep `accent` for the one action and `accentText`/`accentSoft` (volt) for "you"; status colours only for status.
-- **Do** contain with lane lines and type before reaching for a box; keep the tartan for identity moments.
+- **Do** contain with lane lines and type before reaching for a box; keep the floodlit field for identity moments and never put long reading on it.
 - **Do** build anything pressable on `PressScale`, and give real moments a haptic.
 - **Do** show where every fitness number came from (`Stat` `source`); missing data shows as not recorded.
 - **Do** keep counting-up and celebration to real, server-confirmed values and events.

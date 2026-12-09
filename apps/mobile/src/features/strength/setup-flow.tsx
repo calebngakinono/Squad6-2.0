@@ -173,7 +173,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
           <StepHeading title="What do you want to hit today?" />
           {FOCUS_GROUPS.map((g) => (
             <View key={g.id} style={styles.group}>
-              <T variant="caption" tone="textMuted" accessibilityRole="header">
+              <T variant="heading" accessibilityRole="header">
                 {g.title}
               </T>
               <Options>
