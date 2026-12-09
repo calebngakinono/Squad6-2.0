@@ -130,11 +130,11 @@ never hard-code one outside `tokens.ts`.
 | `background` | warm paper #F3F2EE | carbon #0C0C0B | Screen ground. |
 | `surface` / `surfaceRaised` | white / white | graphite #171715 / #21201D | Cards, list groups, inputs / secondary buttons, sheets. |
 | `accent` / `onAccent` | ink #141412 / volt #D2F55C | volt #CDF24E / volt ink #161A05 | **Fills only**: the primary button, selected pills, segments and answer marks, ring arcs and bars, the progress bar. Never put `accent` on the board (in light it's ink on carbon): use `boardFill`. |
-| `accentText` | olive #4A6300 | volt #CDF24E | Accent **text**: links, ghost buttons, "You" badges, my rank, tab and header tint. (`T tone="accent"` maps here.) |
+| `accentText` | olive #4A6300 | calm lime #C2DA72 | Accent **text** (a step softer than the volt fill, because neon text vibrates on black): links, ghost buttons, "You" badges, my rank, tab and header tint. (`T tone="accent"` maps here.) |
 | `accentSoft` | #EEF5D3 | #1F2511 | Highlighted things: a chosen answer row, my row, my chat bubble. |
 | `glow` | ink 22% (a soft shadow) | volt 24% | Soft light under the primary button, the week board and the celebration ring. |
-| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #171715 / #F5F4F0 / #A6A39C / #302F2B / volt | The week board, totals and the scan card: carbon in both appearances; volt only on rings, bars and marks. My marks are `boardFill`, teammates' `onBoardMuted`. Icons on a `boardFill` disc use `board`. |
-| `text` / `textMuted` | #141412 / #5C5952 | #F5F4F0 / stone #A6A39C | Reading text / secondary text. Warm greys, never blue-grey. |
+| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #171715 / #E6E4DE / #A6A39C / #302F2B / volt | The week board, totals and the scan card: carbon in both appearances; volt only on rings, bars and marks. My marks are `boardFill`, teammates' `onBoardMuted`. Icons on a `boardFill` disc use `board`. |
+| `text` / `textMuted` | soft ink #23221F / #5C5952 | off-white #E6E4DE / stone #A6A39C | Reading text / secondary text. Warm greys, never blue-grey. Never pure white or black: reading text stays at or under 16:1, since stronger contrast glares (halation), checked in tokens.test.ts. |
 | `border` / `borderStrong` | #E0DDD6 / #7A766E | #2B2A27 / #77746C | Dividers / control outlines (3:1). |
 | `track` | #E0DDD6 | #2B2A27 | Progress track, ring tracks and empty bars off the board. |
 | `success`, `warning`, `danger` (+ `…Soft`) | #00785A, #8A5A00, #C8102E | #34D3A0, #F5B94A, #FF6B6B | Status only, never decoration. Success is a cool emerald so "done" never reads as the accent. |
@@ -170,11 +170,15 @@ is never capped.
 | `title` | Barlow Condensed | 28 / 32 | 700 | Screen title; onboarding questions; words on photos. |
 | `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats; the week board's goal line. |
 | `headline` | Figtree | 17 / 22 | 700 | Section heading; figures on list rows. |
-| `body` | Figtree | 16 / 22 | 400 | Reading text, row titles. |
+| `body` | Figtree | 17 / 24 | 400 | Reading text, row titles. |
 | `label` | Figtree | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
 | `button` | Figtree | 16 / 20 | 700 | Button text. |
-| `small` | Figtree | 14 / 19 | 400 | Secondary lines, helper text. |
-| `caption` | Figtree | 12 / 16 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+| `small` | Figtree | 15 / 21 | 400 | Secondary lines, helper text. |
+| `caption` | Figtree | 13 / 18 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+
+Reading sizes went up a step on 2026-12-08 (body 16→17, small 14→15, caption 12→13, with roomier lines) after a
+tester found the writing hard on her eyes. Every size follows the phone's text size, and the phone's **Bold
+Text** setting makes each style one cut heavier (`resolveTextStyle`; custom fonts don't follow it on their own).
 
 **Words.** Say it once, short. No intro sentence that repeats what the screen shows; one line of help at most
 where a choice has a real consequence (points, privacy). Facts about where numbers come from always stay.
