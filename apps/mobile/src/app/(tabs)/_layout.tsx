@@ -16,7 +16,7 @@ export default function TabsLayout() {
   const shared = { disableAutomaticContentInsets: true, contentStyle: { backgroundColor: t.color.background } } as const;
 
   return (
-    <NativeTabs tintColor={t.color.accentText} labelStyle={{ fontFamily: label.fontFamily, fontWeight: label.fontWeight }}>
+    <NativeTabs tintColor={t.color.text} labelStyle={{ fontFamily: label.fontFamily, fontWeight: label.fontWeight }}>
       <NativeTabs.Trigger name="index" {...shared}>
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "house", selected: "house.fill" }} md="home" />

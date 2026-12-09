@@ -336,11 +336,12 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
 
   return (
     <View style={[styles.row, mine && styles.rowMine]}>
-      {showName && !mine ? (
+      {/* Who is speaking, in condensed caps at the start of a run of messages: mine is "You" in the you colour. */}
+      {showName ? (
         <View style={styles.sender}>
-          <Avatar name={name} path={avatarPath} size={22} />
-          <T variant="caption" tone="textMuted">
-            {name}
+          {mine ? null : <Avatar name={name} path={avatarPath} size={24} />}
+          <T variant="heading" tone={mine ? "accent" : "textMuted"} style={styles.senderName} numberOfLines={1}>
+            {mine ? "You" : name}
           </T>
         </View>
       ) : null}
@@ -355,7 +356,8 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
         style={[
           styles.bubble,
           photo && styles.bubblePhoto,
-          { backgroundColor: mine ? t.color.accentSoft : t.color.surface, borderColor: t.color.border },
+          // Text first: teammates' words sit straight on the ground; only mine get a tinted block.
+          mine ? { backgroundColor: t.color.accentSoft } : styles.bubbleTheirs,
         ]}
       >
         {m.deleted_at ? (
@@ -414,18 +416,19 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
 
 const styles = StyleSheet.create({
   content: { paddingLeft: 0, paddingRight: 0, paddingTop: 0, gap: 0 },
-  list: { paddingHorizontal: layout.gutter, paddingVertical: space.md, gap: space.md },
+  list: { paddingHorizontal: layout.gutter, paddingVertical: space.md, gap: space.lg },
   row: { alignItems: "flex-start", gap: space.xs, maxWidth: "100%" },
   rowMine: { alignItems: "flex-end" },
   bubble: {
     maxWidth: "86%",
     borderRadius: radius.field,
     borderCurve: "continuous",
-    borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: space.md,
     paddingVertical: space.sm + space.xs,
     gap: space.sm,
   },
+  bubbleTheirs: { paddingHorizontal: 0, paddingVertical: 0 },
+  senderName: { fontSize: 16, lineHeight: 20, flexShrink: 1 },
   share: { gap: space.xs, paddingBottom: space.sm },
   points: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
   meta: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: space.sm },
@@ -460,7 +463,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  sender: { flexDirection: "row", alignItems: "center", gap: space.xs + 2 },
+  sender: { flexDirection: "row", alignItems: "center", gap: space.sm },
   bubblePhoto: { padding: space.xs, paddingHorizontal: space.xs, paddingVertical: space.xs },
   photo: { borderRadius: radius.field - space.xs, borderCurve: "continuous", overflow: "hidden" },
   caption: { paddingHorizontal: space.sm, paddingBottom: space.xs },

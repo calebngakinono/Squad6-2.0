@@ -1,6 +1,6 @@
 import type { SocialProfile } from "@squad-six/shared";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useState, type ReactNode } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
@@ -15,14 +15,14 @@ import { chooseAction } from "@/lib/action-sheet";
 import { loadErrorMessage } from "@/lib/errors";
 import { reportProfilePhoto } from "@/features/photos/api";
 import { compactNumber, formatPoints } from "@/features/standings/view";
+import { LaneStats } from "@/features/squads/lane-stats";
 import { blockUser, loadProfile, socialErrorMessage, unblockUser } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
 import { confirm } from "@/features/social/post-card";
-import { StatRow } from "@/features/social/stat-row";
 import { patchFeeds, refreshFeeds, useFeed } from "@/features/social/use-feed";
-import { useTheme } from "@/theme/theme";
-import { minTouch, space } from "@/theme/tokens";
+import { Field, useTheme } from "@/theme/theme";
+import { layout, minTouch, space } from "@/theme/tokens";
 
 // Someone's public profile: picture, name, city, their squad (only if they appear in the rankings),
 // posts, followers and following, Follow, and their posts. From here: block, unblock, report the picture.
@@ -111,14 +111,15 @@ export default function AthleteScreen() {
 function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name: string; onChange: (p: Partial<SocialProfile>) => void }) {
   const joined = new Date(profile.joined_at).toLocaleDateString("en-US", { month: "long", year: "numeric" });
   return (
-    <View style={styles.head}>
+    <Field>
+    <HeadField>
       <View style={styles.identity}>
-        <Avatar name={name} path={profile.avatar_path} size={76} tone="accent" />
+        <Avatar name={name} path={profile.avatar_path} size={84} tone="accent" />
         <View style={styles.identityText}>
-          <T variant="title" accessibilityRole="header" numberOfLines={2}>
+          <T variant="sign" accessibilityRole="header" numberOfLines={2}>
             {name}
           </T>
-          <T variant="small" tone="textMuted">
+          <T variant="label" tone="textMuted">
             {[profile.city, `Joined ${joined}`].filter(Boolean).join(" · ")}
           </T>
         </View>
@@ -133,7 +134,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           <Badge label={profile.squad_name} tone="accent" />
         </Pressable>
       ) : null}
-      <StatRow
+      <LaneStats
         items={[
           { label: profile.posts === 1 ? "Post" : "Posts", value: compactNumber(profile.posts) },
           { label: profile.followers === 1 ? "Follower" : "Followers", value: compactNumber(profile.followers), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "followers", name } }) },
@@ -151,8 +152,16 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           onChange={(now) => onChange({ i_follow: now, followers: Math.max(0, profile.followers + (now ? 1 : -1)) })}
         />
       )}
-    </View>
+    </HeadField>
+    </Field>
   );
+}
+
+// The profile's header on the tartan, edge to edge (the list's gutter is undone, then put back inside).
+// Must be inside <Field>.
+function HeadField({ children }: { children: ReactNode }) {
+  const t = useTheme();
+  return <View style={[styles.head, { backgroundColor: t.color.background }]}>{children}</View>;
 }
 
 function MoreButton({ profile, name, onChange }: { profile: SocialProfile; name: string; onChange: () => void }) {
@@ -188,7 +197,7 @@ function MoreButton({ profile, name, onChange }: { profile: SocialProfile; name:
 }
 
 const styles = StyleSheet.create({
-  head: { gap: space.md },
+  head: { gap: space.md, marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter, paddingVertical: space.lg },
   identity: { flexDirection: "row", alignItems: "center", gap: space.md },
   identityText: { flex: 1, gap: space.xxs },
   squad: { alignSelf: "flex-start", minHeight: minTouch - 16, justifyContent: "center" },

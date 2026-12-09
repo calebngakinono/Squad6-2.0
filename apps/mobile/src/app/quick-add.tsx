@@ -10,6 +10,7 @@ import { TextField } from "@/components/text-field";
 import { macroCalories } from "@/features/nutrition/model";
 import { addToPlate, newKey, replaceItem, startPlate, type PlateItem } from "@/features/nutrition/plate";
 import { SheetCancel } from "@/features/nutrition/ui";
+import { useTheme } from "@/theme/theme";
 import { space } from "@/theme/tokens";
 
 // Enter the numbers yourself: off a label or a menu, or your own estimate. Calories are needed; protein,
@@ -22,6 +23,7 @@ const num = (s: string) => {
 };
 
 export default function QuickAddScreen() {
+  const t = useTheme();
   const params = useLocalSearchParams<{
     add?: string;
     replace?: string;
@@ -98,8 +100,8 @@ export default function QuickAddScreen() {
         </View>
       </View>
       <TextField label="Weight (optional)" helper="With a weight you can change the portion later." value={grams} onChangeText={setGrams} keyboardType="decimal-pad" placeholder="g" error={error} />
-      <View style={styles.choices}>
-        <T variant="label">Where are these numbers from?</T>
+      <View style={[styles.choices, { borderTopColor: t.color.borderStrong }]}>
+        <T variant="heading" accessibilityRole="header">Where are these numbers from?</T>
         <Choice label="A label or menu" selected={fromLabel} onPress={() => setFromLabel(true)} radio />
         <Choice label="My own estimate" detail="Shown with ≈ in your diary" selected={!fromLabel} onPress={() => setFromLabel(false)} radio />
       </View>
@@ -110,5 +112,5 @@ export default function QuickAddScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: "row", gap: space.sm },
-  choices: { gap: space.sm },
+  choices: { gap: space.sm, borderTopWidth: 2, paddingTop: space.md },
 });

@@ -15,8 +15,9 @@ import { useSession } from "@/lib/session";
 import { loadMyProgress } from "@/features/progress/api";
 import { saveGoals, setPrefs, useDiary, type Prefs } from "@/features/nutrition/diary";
 import { activityFromDays, GOAL_LABEL, macroCalories, suggestTargets, type Body } from "@/features/nutrition/model";
+import { Figure } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
-import { layout, radius, space } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 
 // Daily targets. Pick a goal; with a few optional details (sex, birth year, height, weight, activity) the
 // app suggests targets from a standard formula, and every number stays editable. Activity starts from
@@ -173,15 +174,13 @@ function GoalsForm({ initial, prefs }: { initial: NutritionGoals | null; prefs: 
         <PillGroup label="How active you are" options={ACTIVITY_OPTIONS} value={activity} onChange={setActivity} />
         {tooYoung ? <Notice tone="info" message="Suggested targets are for adults. Set your own numbers with a parent, coach or doctor." /> : null}
         {suggestion ? (
-          <View style={[styles.suggestion, { backgroundColor: t.color.board }]}>
-            <T variant="small" tone="onBoardMuted">
+          <View style={[styles.suggestion, { borderColor: t.color.borderStrong }]}>
+            <T variant="heading" tone="textMuted">
               Suggested for {GOAL_LABEL[goal].label.toLowerCase()}
             </T>
-            <T variant="metric" tone="onBoard" numeric>
-              {`${suggestion.calories.toLocaleString()} kcal`}
-            </T>
-            <T variant="small" tone="onBoardMuted" numeric>
-              {`Protein ${suggestion.protein_g} g · Carbs ${suggestion.carbs_g} g · Fat ${suggestion.fat_g} g`}
+            <Figure size={64}>{suggestion.calories.toLocaleString()}</Figure>
+            <T variant="small" tone="textMuted" numeric>
+              {`kcal · Protein ${suggestion.protein_g} g · Carbs ${suggestion.carbs_g} g · Fat ${suggestion.fat_g} g`}
             </T>
             <Button label="Use these" variant="secondary" onPress={useSuggestion} />
           </View>
@@ -247,5 +246,5 @@ const styles = StyleSheet.create({
   choices: { gap: space.xs },
   row: { flexDirection: "row", gap: space.sm },
   flex: { flex: 1 },
-  suggestion: { borderRadius: radius.card, borderCurve: "continuous", padding: layout.cardPadding, gap: space.sm },
+  suggestion: { borderTopWidth: 2, borderBottomWidth: 2, paddingVertical: space.md, gap: space.sm },
 });

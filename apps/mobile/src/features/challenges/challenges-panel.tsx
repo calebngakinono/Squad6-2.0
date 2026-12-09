@@ -4,7 +4,6 @@ import { useCallback, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { Enter } from "@/components/enter";
 import { Loading } from "@/components/loading";
@@ -12,6 +11,7 @@ import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
 import { loadErrorMessage } from "@/lib/errors";
 import { formatPoints } from "@/features/standings/view";
+import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import { joinChallenge, loadMyChallenges } from "./api";
 import { Bar, GoalBar, MedalLadder, SquadSeats } from "./medal-ladder";
@@ -168,14 +168,16 @@ function ChallengeCard({
   error: string | null;
   onJoin: Join;
 }) {
+  const t = useTheme();
   const [open, setOpen] = useState(false);
   const action = joinAction(c);
   const note = joinNote(c);
 
   return (
-    <Card>
+    // A lane, not a card: a strong lane line above, the challenge laid out under it.
+    <View style={[styles.lane, { borderTopColor: t.color.borderStrong }]}>
       <View style={styles.heading}>
-        <T variant="headline" accessibilityRole="header" style={styles.grow}>
+        <T variant="heading" accessibilityRole="header" style={styles.grow}>
           {c.title}
         </T>
         {c.tier ? (
@@ -208,7 +210,7 @@ function ChallengeCard({
       {c.joined && (
         <Button label={open ? "Show less" : "How it works"} variant="ghost" onPress={() => setOpen((o) => !o)} />
       )}
-    </Card>
+    </View>
   );
 }
 
@@ -271,6 +273,7 @@ function SquadBody({ c }: { c: Extract<MyChallenge, { kind: "squad_participation
 const styles = StyleSheet.create({
   week: { gap: space.sm },
   weekTop: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
+  lane: { borderTopWidth: 2, gap: layout.stackGap, paddingTop: space.md },
   heading: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },
   body: { gap: layout.stackGap + space.xs },

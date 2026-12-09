@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, Linking, Platform, StyleSheet, Switch, View } from "react-native";
 import { Badge, Pill } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { CityPicker } from "@/components/city-picker";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -187,7 +186,7 @@ export default function SettingsScreen() {
           {Platform.OS === "ios" && health.available && (
             <View style={styles.section}>
               <SectionHeader title="Apple Health" />
-              <Card>
+              <View style={styles.block}>
                 <Badge label={health.connected ? "Connected" : "Not connected"} tone={health.connected ? "success" : "neutral"} />
                 <T variant="small" tone="textMuted">
                   {health.connected
@@ -195,13 +194,13 @@ export default function SettingsScreen() {
                     : "Use your watch or other apps as evidence. Reads workouts and heart rate only; never writes anything."}
                 </T>
                 {!health.connected && <Button label="Connect Apple Health" variant="secondary" onPress={() => void connectAppleHealth()} />}
-              </Card>
+              </View>
             </View>
           )}
 
           <View style={styles.section}>
             <SectionHeader title="Rankings" />
-            <View style={styles.switchRow}>
+            <View style={[styles.switchRow, styles.lanes, { borderColor: t.color.borderStrong }]}>
               <View style={styles.switchText}>
                 <T variant="label" nativeID="rankings-label">
                   Show me on the People rankings
@@ -300,5 +299,7 @@ const styles = StyleSheet.create({
   switchText: { flex: 1, gap: space.xxs },
   section: { gap: layout.stackGap },
   field: { gap: space.xs },
+  block: { gap: space.sm },
+  lanes: { borderTopWidth: 2, borderBottomWidth: 2 },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 });
