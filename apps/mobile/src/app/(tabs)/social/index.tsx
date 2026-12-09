@@ -2,7 +2,6 @@ import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Pressable, StyleSheet } from "react-native";
 import { Avatar } from "@/components/avatar";
-import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { HERO_PHOTOS } from "@/theme/photos";
 import { Icon } from "@/components/icon";
@@ -15,7 +14,7 @@ import { loadSettings } from "@/features/settings/api";
 import { FeedList } from "@/features/social/feed-list";
 import { useFeed } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space, state } from "@/theme/tokens";
+import { minTouch, space, state } from "@/theme/tokens";
 
 type Tab = "foryou" | "city";
 
@@ -65,12 +64,9 @@ export default function SocialScreen() {
         feed={feed}
         header={header}
         trendingIntro={
-          <Card variant="sunken">
-            <T variant="label">Follow athletes and squads you like</T>
-            <T variant="small" tone="textMuted">
-              Tap a name to follow. Their posts come first.
-            </T>
-          </Card>
+          <T variant="small" tone="textMuted">
+            Follow athletes and squads you like: tap a name to follow, and their posts come first.
+          </T>
         }
         empty={
           tab === "city" && city === null ? (
@@ -93,7 +89,7 @@ export default function SocialScreen() {
   );
 }
 
-/** "Share something…" with my avatar, at the top of the feed: the quickest way in. */
+/** "Share something…" with my avatar, at the top of the feed, between two lane lines: the quickest way in. */
 function ComposePrompt({ userId }: { userId: string }) {
   const t = useTheme();
   const path = useAvatarPaths([userId])[userId] ?? null;
@@ -103,13 +99,13 @@ function ComposePrompt({ userId }: { userId: string }) {
       accessibilityLabel="New post"
       accessibilityHint="Share a workout, a photo or a short video"
       onPress={() => router.push("/social-new")}
-      style={[styles.prompt, { backgroundColor: t.color.surface }]}
+      style={[styles.prompt, { borderColor: t.color.borderStrong }]}
     >
       <Avatar name={null} path={path} size={36} tone="accent" />
-      <T tone="textMuted" style={styles.promptText}>
+      <T variant="heading" style={styles.promptText}>
         Share a win, a photo or a video
       </T>
-      <Icon name="photo.on.rectangle" size={20} color={t.color.accentText} />
+      <Icon name="photo.on.rectangle" size={20} color={t.color.textMuted} />
     </PressScale>
   );
 }
@@ -124,13 +120,13 @@ function NewPostButton() {
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <Icon name="square.and.pencil" size={20} color={t.color.accentText} />
+      <Icon name="square.and.pencil" size={20} color={t.color.text} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  prompt: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: minTouch + 8, paddingHorizontal: space.md, borderRadius: radius.pill, borderCurve: "continuous" },
+  prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, borderTopWidth: 2, borderBottomWidth: 2 },
   promptText: { flex: 1 },
   headerButton: { minHeight: minTouch, minWidth: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });

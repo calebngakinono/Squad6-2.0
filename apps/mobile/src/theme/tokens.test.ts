@@ -46,7 +46,7 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ["danger", "dangerSoft", TEXT],
 ];
 
-describe.each(["light", "dark"] as const)("%s palette contrast", (mode) => {
+describe.each(["light", "dark", "field"] as const)("%s palette contrast", (mode) => {
   test.each(pairs)("%s on %s", (fg, bg, min) => {
     const ratio = contrastRatio(palette[mode][fg], palette[mode][bg]);
     expect(ratio, `${palette[mode][fg]} on ${palette[mode][bg]}`).toBeGreaterThanOrEqual(min);
@@ -56,7 +56,7 @@ describe.each(["light", "dark"] as const)("%s palette contrast", (mode) => {
 // Too much contrast glares: white on near-black seems to glow at the edges and tires eyes (a tester said the
 // writing hurt her eyes, 2026-12-08). Reading text stays at or under 16:1 on the ground and cards.
 const GLARE = 16;
-describe.each(["light", "dark"] as const)("%s reading text doesn't glare", (mode) => {
+describe.each(["light", "dark", "field"] as const)("%s reading text doesn't glare", (mode) => {
   test.each(["text", "accentText", "onBoard"] as const)("%s", (fg) => {
     for (const bg of fg === "onBoard" ? (["board"] as const) : (["background", "surface"] as const)) {
       expect(contrastRatio(palette[mode][fg], palette[mode][bg]), `${fg} on ${bg}`).toBeLessThanOrEqual(GLARE);
@@ -64,8 +64,9 @@ describe.each(["light", "dark"] as const)("%s reading text doesn't glare", (mode
   });
 });
 
-test("both appearances define the same color roles", () => {
+test("every palette defines the same color roles", () => {
   expect(Object.keys(palette.dark).sort()).toEqual(Object.keys(palette.light).sort());
+  expect(Object.keys(palette.field).sort()).toEqual(Object.keys(palette.light).sort());
 });
 
 test("controls meet the minimum touch size", () => {

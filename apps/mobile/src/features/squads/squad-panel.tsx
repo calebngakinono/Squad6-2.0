@@ -1,15 +1,15 @@
 import { SEP } from "@squad-six/shared";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
-import { Card } from "@/components/card";
 import { CityPicker } from "@/components/city-picker";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
+import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import type { Member, MySquad } from "./api";
 import { inviteMessage, inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
@@ -91,12 +91,12 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
 
   const reason = inviteReason(squad.name, squad.members.length);
   const inviteCard = squad.inviteCode ? (
-    <Card>
+    <LaneBlock>
       <View style={styles.code}>
-        <T variant="label" tone="textMuted">
+        <T variant="heading" tone="textMuted">
           Invite code
         </T>
-        <T variant="title" numeric selectable accessibilityLabel={`Invite code ${squad.inviteCode.split("").join(" ")}`}>
+        <T variant="display" numeric selectable accessibilityLabel={`Invite code ${squad.inviteCode.split("").join(" ")}`}>
           {squad.inviteCode}
         </T>
       </View>
@@ -126,7 +126,7 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
           }
         />
       )}
-    </Card>
+    </LaneBlock>
   ) : null;
 
   if (part === "invite") return inviteCard;
@@ -139,7 +139,7 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
           title="Waiting to join"
           subtitle={full ? "The squad is full. Remove someone to approve a request." : "You decide who joins."}
         />
-        <Card>
+        <LaneBlock>
           {squad.requests.map((r) => (
             <View key={r.id} style={styles.request}>
               <View style={styles.requestInfo}>
@@ -169,7 +169,7 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
               </ButtonRow>
             </View>
           ))}
-        </Card>
+        </LaneBlock>
       </View>
     );
   }
@@ -180,7 +180,7 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
       <View style={styles.section}>
         <SectionHeader title="Athletes" subtitle={`${squad.members.length} of ${SQUAD_MAX}`} />
         <ListGroup>
-          {squad.members.map((m) => {
+          {squad.members.map((m, i) => {
             const isMe = m.userId === myUserId;
             const manageable = isCaptain && !isMe;
             return (
@@ -188,6 +188,12 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
                 key={m.userId}
                 title={displayName(m.name)}
                 subtitle={m.city ?? undefined}
+                highlighted={isMe}
+                leading={
+                  <T variant="metric" tone={isMe ? "accent" : "textMuted"} numeric>
+                    {String(i + 1)}
+                  </T>
+                }
                 accessibilityLabel={[displayName(m.name), m.city, isMe && "you", m.role === "captain" && "captain"].filter(Boolean).join(", ")}
                 trailing={
                   isMe || m.role === "captain" ? (
@@ -215,7 +221,14 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
   );
 }
 
+/** A block under a lane line instead of a card: the squad's invite, requests and home city. */
+function LaneBlock({ children }: { children: ReactNode }) {
+  const t = useTheme();
+  return <View style={[styles.block, { borderTopColor: t.color.borderStrong }]}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
+  block: { borderTopWidth: 2, paddingTop: space.md, gap: layout.stackGap },
   stack: { gap: space.xl },
   section: { gap: layout.headingGap },
   request: { gap: space.sm },
@@ -247,12 +260,12 @@ function HomeCityCard({
   const nextSeason = home?.next?.fromSeason ?? new Date().getFullYear() + 1;
 
   return (
-    <Card>
+    <LaneBlock>
       <View style={styles.code}>
-        <T variant="label" tone="textMuted">
+        <T variant="heading" tone="textMuted">
           Home city
         </T>
-        <T variant="headline">{home?.city ?? squad.city}</T>
+        <T variant="display">{home?.city ?? squad.city}</T>
       </View>
       <T variant="small" tone="textMuted">
         Your squad ranks here this season. Its athletes can live anywhere.
@@ -292,6 +305,6 @@ function HomeCityCard({
           <Button label="Cancel" variant="ghost" onPress={() => setChoosing(false)} />
         </View>
       )}
-    </Card>
+    </LaneBlock>
   );
 }

@@ -28,10 +28,10 @@ type Props = {
 const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
 const MAX_RATIO = 16 / 9; // widest
 
-// One post, laid out like an activity feed: edge to edge on the screen (no floating card), who and when,
-// a workout's name in display type with its numbers in a labelled stat row, the words, a photo or video
-// full width, then likes and comments in an action bar under a hairline. Challenge tiers use the podium's
-// metals.
+// One post, laid out like a results sheet: a lane line opens it, the athlete's name in condensed caps
+// (volt when it's me), a workout's name as a big condensed headline with its numbers in ruled columns,
+// the words, a photo or video full-bleed, then likes and comments under a hairline. Posts run edge to
+// edge and are separated by the lane line, not boxed. Challenge tiers use the podium's metals.
 export const PostCard = memo(function PostCard({ post, full = false, onDeleted }: Props) {
   const t = useTheme();
   const [expanded, setExpanded] = useState(full);
@@ -41,7 +41,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
 
   const workout = post.workout;
   return (
-    <View style={[styles.post, { backgroundColor: t.color.surface }]}>
+    <View style={[styles.post, { borderTopColor: t.color.borderStrong }]}>
       <View style={[styles.head, styles.inset]}>
         <Pressable
           accessibilityRole="button"
@@ -50,10 +50,10 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
           style={styles.author}
           hitSlop={4}
         >
-          <Avatar name={name} path={post.author_avatar} size={40} />
+          <Avatar name={name} path={post.author_avatar} size={36} tone={post.mine ? "accent" : "raised"} />
           <View style={styles.authorText}>
             <View style={styles.nameRow}>
-              <T variant="label" numberOfLines={1} style={styles.nameShrink}>
+              <T variant="heading" tone={post.mine ? "accent" : "text"} numberOfLines={1} style={styles.nameShrink}>
                 {name}
               </T>
               {certified ? <CertifiedMark /> : null}
@@ -95,7 +95,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       ) : null}
 
       {(post.kind === "photo" || post.kind === "video") && post.media_path ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
-      {workout ? <WorkoutStats card={workout} /> : null}
+      {workout ? <WorkoutStats card={workout} mine={post.mine} /> : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
       <Actions post={post} onComments={full ? undefined : open} />
@@ -223,10 +223,10 @@ function workoutDay(localDate: string): string {
   return dayLabel(localDate, new Date());
 }
 
-/** The workout's name, big: the activity in display type, like the title of an activity. */
+/** The workout's name, big: the activity in condensed caps, like the event on a results sheet. */
 function WorkoutHeadline({ card }: { card: SocialWorkoutCard }) {
   return (
-    <T variant="title" style={styles.inset} numberOfLines={1}>
+    <T variant="sign" style={styles.inset} numberOfLines={2}>
       {activityLabel(card.activity)}
     </T>
   );
@@ -236,14 +236,14 @@ function WorkoutHeadline({ card }: { card: SocialWorkoutCard }) {
  * The numbers under the title in a labelled row: Time, Distance (only when the athlete chose to include
  * it), Points. A small line under it says when a workout did not count. All from the server's card.
  */
-function WorkoutStats({ card }: { card: SocialWorkoutCard }) {
+function WorkoutStats({ card, mine }: { card: SocialWorkoutCard; mine: boolean }) {
   const t = useTheme();
   const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
   const counted = card.outcome === "counted";
   const cells = [
     { label: "Time", value: duration(card.active_minutes) },
     ...(card.distance_m ? [{ label: "Distance", value: formatDistance(card.distance_m, miles) }] : []),
-    ...(counted ? [{ label: "Points", value: `+${card.points}`, accent: true }] : []),
+    ...(counted ? [{ label: "Points", value: `+${card.points}`, accent: mine }] : []),
   ];
   const note = counted ? null : card.outcome === "unverified" ? "Timer only, no points" : "Points pending";
   return (
@@ -252,9 +252,9 @@ function WorkoutStats({ card }: { card: SocialWorkoutCard }) {
         {cells.map((c, i) => (
           <View key={c.label} style={[styles.stat, i > 0 && { borderLeftWidth: borderWidth.thin, borderLeftColor: t.color.border, paddingLeft: space.md }]}>
             <T variant="caption" tone="textMuted">
-              {c.label}
+              {c.label.toUpperCase()}
             </T>
-            <T variant="metric" numeric style={c.accent ? { color: t.color.accentText } : undefined}>
+            <T variant="metric" numeric numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.4} style={c.accent ? { color: t.color.accentText } : undefined}>
               {c.value}
             </T>
           </View>
@@ -283,7 +283,7 @@ function AchievementTile({ card }: { card: SocialAchievementCard }) {
   const metal = TIER_METAL[card.tier] ?? medal[1];
   const tier = card.tier.charAt(0).toUpperCase() + card.tier.slice(1);
   return (
-    <View style={[styles.board, styles.inset, { backgroundColor: t.color.board }]} accessible accessibilityLabel={`${tier} in ${card.challenge}, ${card.points} points`}>
+    <View style={[styles.board, { backgroundColor: t.color.board }]} accessible accessibilityLabel={`${tier} in ${card.challenge}, ${card.points} points`}>
       <View style={[styles.medal, { backgroundColor: metal.mid, borderColor: metal.top, boxShadow: metal.glow }]}>
         <Icon name="medal.fill" size={22} color={metal.ink} />
       </View>
@@ -345,7 +345,7 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
 const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: space.xs },
   nameShrink: { flexShrink: 1 },
-  post: { paddingTop: space.md, gap: space.md },
+  post: { paddingTop: space.md, gap: space.md, borderTopWidth: 2 },
   inset: { marginHorizontal: layout.gutter },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   author: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: minTouch },
@@ -356,11 +356,11 @@ const styles = StyleSheet.create({
   duration: { position: "absolute", right: space.sm, bottom: space.sm, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: "rgba(0,0,0,0.55)" },
   onScrim: { color: "#FFFFFF" },
   bigHeart: { position: "absolute" },
-  board: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.tile, borderCurve: "continuous" },
+  board: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, paddingHorizontal: layout.gutter },
   boardText: { flex: 1, gap: 2 },
   statsBlock: { gap: space.sm },
   stats: { flexDirection: "row", gap: space.md },
-  stat: { gap: 2, minWidth: 64 },
+  stat: { gap: 2, minWidth: 64, flexShrink: 1 },
   medal: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth },
   action: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs, minHeight: minTouch },

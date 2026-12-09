@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, layout, size, space, state } from "@/theme/tokens";
+import { borderWidth, radius, size, space, state } from "@/theme/tokens";
 
 type Props = {
   title: string;
@@ -151,11 +151,11 @@ const styles = StyleSheet.create({
     minHeight: size.row,
     paddingVertical: space.sm + space.xs,
   },
-  inset: { paddingHorizontal: layout.cardPadding },
+  inset: { paddingHorizontal: space.sm, borderRadius: radius.field, borderCurve: "continuous" },
   insetDivider: {
     position: "absolute",
-    left: layout.cardPadding,
-    right: 0,
+    left: space.sm,
+    right: space.sm,
     bottom: 0,
     height: StyleSheet.hairlineWidth,
   },

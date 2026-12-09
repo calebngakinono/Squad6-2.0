@@ -4,7 +4,7 @@ import { borderWidth, layout, radius } from "@/theme/tokens";
 
 type Props = ViewProps & {
   /**
-   * raised (default): a soft-cloud block on the background, flat (no shadow).
+   * raised (default): a block of surface on the ground, firm corners, no border in dark.
    * outlined: flat with a hairline, for content that sits inside a raised area or many cards in a row.
    * sunken: a recessed well for secondary information (notes, sources).
    */

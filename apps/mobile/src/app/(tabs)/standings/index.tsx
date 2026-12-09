@@ -1,3 +1,4 @@
+import { SEP } from "@squad-six/shared";
 import type { AthleteStanding, SquadStanding, StandingsPlace, StandingsScope } from "@squad-six/shared";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -195,10 +196,13 @@ export default function StandingsScreen() {
 
       {squadPodium.length > 0 && (
         <Podium
+          title={`Top squads${SEP}${area}`}
           entries={squadPodium.map((r) => ({ key: r.squad_id, rank: r.rank, name: r.name, points: formatPoints(r.points), mine: r.is_mine, subtitle: squadSubtitle(r), avatarPath: squadPhotos[r.squad_id] ?? null, avatarKind: "squad" as const, onPress: () => openSquad(r.squad_id) }))}
         />
       )}
       {rest.length > 0 && (
+        <View style={styles.section}>
+        <SectionHeader title="Heat sheet" subtitle={`Squads in ${area}`} />
         <ListGroup>
           {previewRows(rest, LIST_PREVIEW, open("ranked"), (r) => r.is_mine).map((r) => (
             <StandingRow key={r.squad_id} rank={`${r.rank}`} squad={r} />
@@ -207,6 +211,7 @@ export default function StandingsScreen() {
             <ShowMoreRow expanded={open("ranked")} total={rest.length} noun="squads" onToggle={() => toggle("ranked")} />
           ) : null}
         </ListGroup>
+        </View>
       )}
 
       {unranked.length > 0 && (
@@ -225,6 +230,7 @@ export default function StandingsScreen() {
 
       {showPeoplePodium && !empty && (
         <Podium
+          title={`Top athletes${SEP}${area}`}
           entries={peoplePodium.map((x, i) => ({
             key: `${x.rank}-${i}`,
             rank: x.rank!,
@@ -238,6 +244,8 @@ export default function StandingsScreen() {
         />
       )}
       {restPeople.length > 0 && !empty && (
+        <View style={styles.section}>
+        <SectionHeader title="Heat sheet" subtitle={`People in ${area}`} />
         <ListGroup>
           {previewRows(restPeople, LIST_PREVIEW, open("people"), (x) => x.is_me).map((p, i) => (
             <PersonRow key={`${p.rank ?? "me"}-${i}`} person={p} />
@@ -246,6 +254,7 @@ export default function StandingsScreen() {
             <ShowMoreRow expanded={open("people")} total={restPeople.length} noun="athletes" onToggle={() => toggle("people")} />
           ) : null}
         </ListGroup>
+        </View>
       )}
 
       {current && !empty && (
@@ -286,7 +295,7 @@ function StandingRow({ rank, squad, ...group }: { rank: string; squad: SquadStan
       accessibilityLabel={`${rank === "–" ? "Not ranked" : `Rank ${rank}`}, ${title}${squad.is_mine ? ", your squad" : ""}, ${subtitle}, ${value} points`}
       leading={
         <View style={styles.personLead}>
-          <T variant="label" tone={squad.is_mine ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+          <T variant="metric" tone={squad.is_mine ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
             {rank}
           </T>
           <SquadAvatar squadId={squad.squad_id} name={squad.name} size={32} />
@@ -314,7 +323,7 @@ function PersonRow({ person, ...group }: { person: AthleteStanding } & GroupRowP
       accessibilityLabel={`${person.rank === null ? "Not ranked yet" : `Rank ${rank}`}, ${name}${person.city ? `, ${person.city}` : ""}, ${value} points`}
       leading={
         <View style={styles.personLead}>
-          <T variant="label" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+          <T variant="metric" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
             {rank}
           </T>
           <Avatar name={name} path={person.avatar_path} size={32} tone={person.is_me ? "accent" : "raised"} />
@@ -329,5 +338,5 @@ const styles = StyleSheet.create({
   filters: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   section: { gap: layout.headingGap },
   personLead: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  rank: { minWidth: 22 },
+  rank: { minWidth: 34 },
 });

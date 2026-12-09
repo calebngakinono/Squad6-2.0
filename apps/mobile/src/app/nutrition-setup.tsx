@@ -18,7 +18,7 @@ import { saveGoals, useDiary } from "@/features/nutrition/diary";
 import { activityFromDays, cmToIn, explainTargets, feetText, GOAL_LABEL, inToCm, kgToLb, lbToKg, suggestTargets, type Body, type Targets } from "@/features/nutrition/model";
 import { Ruler } from "@/features/nutrition/ruler";
 import { useTheme } from "@/theme/theme";
-import { layout, motion, radius, space } from "@/theme/tokens";
+import { motion, space } from "@/theme/tokens";
 
 // Get started with Nutrition: a few questions, one per screen (goal, the formula's sex, age, height,
 // weight, activity), then the daily target revealed with how it was worked out. Activity starts from the
@@ -262,12 +262,12 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
   ];
   return (
     <View style={styles.result}>
-      <Animated.View entering={FadeInDown.springify().damping(motion.spring.settle.damping + 4)} style={[styles.board, { backgroundColor: t.color.board }]}>
-        <T variant="small" tone="onBoardMuted">
+      <Animated.View entering={FadeInDown.springify().damping(motion.spring.settle.damping + 4)} style={styles.board}>
+        <T variant="heading" tone="textMuted">
           Your daily target · {GOAL_LABEL[goal].label.toLowerCase()}
         </T>
         <Calories value={targets.calories} />
-        <T variant="small" tone="onBoardMuted">
+        <T variant="heading" tone="textMuted">
           calories a day
         </T>
       </Animated.View>
@@ -307,7 +307,7 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
 function Calories({ value }: { value: number }) {
   const shown = useCountUp(value.toLocaleString());
   return (
-    <T variant="display" tone="onBoard" numeric style={styles.calories} accessibilityLabel={`${value} calories a day`}>
+    <T variant="display" numeric maxFontSizeMultiplier={1.2} style={styles.calories} accessibilityLabel={`${value} calories a day`}>
       {shown}
     </T>
   );
@@ -320,8 +320,8 @@ const styles = StyleSheet.create({
   building: { alignItems: "center", gap: space.lg, paddingTop: space.xl },
   lines: { gap: space.sm },
   result: { gap: space.lg },
-  board: { borderRadius: radius.card, borderCurve: "continuous", padding: layout.cardPadding, gap: space.xs, alignItems: "center" },
-  calories: { fontSize: 72, lineHeight: 78, letterSpacing: -0.5 },
+  board: { gap: space.xs },
+  calories: { fontSize: 96, lineHeight: 98, letterSpacing: -1 },
   rings: { flexDirection: "row", justifyContent: "space-between" },
   ringCell: { alignItems: "center", gap: space.sm, flex: 1 },
 });

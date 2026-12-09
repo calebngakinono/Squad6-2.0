@@ -16,9 +16,9 @@ import { deleteMeal, saveMeal } from "@/features/nutrition/diary";
 import { gramStep, kcalText, SLOT_LABEL, sum } from "@/features/nutrition/model";
 import { autoTitle, regram, removeItem, replaceItem, toPayload, updatePlate, usePlate, type PlateItem } from "@/features/nutrition/plate";
 import { useMealPhoto } from "@/features/nutrition/meal-photo";
-import { MacroRow, SheetCancel, sourceText, Stepper } from "@/features/nutrition/ui";
+import { Figure, MacroRow, SheetCancel, sourceText, Stepper } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
-import { layout, radius, space, state } from "@/theme/tokens";
+import { radius, space, state } from "@/theme/tokens";
 
 // Check a meal before it goes in the diary. Every food shows where its numbers came from; estimates are
 // marked and the unsure ones are flagged first, because a photo can't weigh food. Portions change with
@@ -149,6 +149,14 @@ export default function MealScreen() {
 
       {problem ? <Notice message={problem} /> : null}
 
+      <View style={styles.total} accessible accessibilityLabel={`Total ${estimated ? "about " : ""}${Math.round(totals.kcal)} calories`}>
+        <Figure size={72}>{`${kcalText(totals.kcal, estimated)}`}</Figure>
+        <T variant="heading" tone="textMuted">
+          kcal in this meal
+        </T>
+      </View>
+      <MacroRow eaten={totals} target={null} estimated={estimated} />
+
       {plate.method === "photo" || plate.method === "describe" ? (
         <Notice
           tone={unsure > 0 ? "warning" : "info"}
@@ -195,9 +203,13 @@ export default function MealScreen() {
       <Segmented label="Meal" options={SLOT_OPTIONS} value={plate.slot} onChange={(slot) => updatePlate({ slot })} />
 
       <View style={styles.items}>
-        {plate.items.map((item) => (
-          <ItemCard key={item.key} item={item} />
-        ))}
+        {plate.items.length > 0 ? (
+          <View style={[styles.lanes, { borderColor: t.color.borderStrong }]}>
+            {plate.items.map((item, i) => (
+              <ItemCard key={item.key} item={item} last={i === plate.items.length - 1} />
+            ))}
+          </View>
+        ) : null}
         <Button
           label="Add a food"
           variant="secondary"
@@ -206,22 +218,11 @@ export default function MealScreen() {
         />
       </View>
 
-      <View style={[styles.totals, { backgroundColor: t.color.board }]}>
-        <View style={styles.totalTop}>
-          <T variant="label" tone="onBoardMuted">
-            Total
-          </T>
-          <T variant="metric" tone="onBoard" numeric>
-            {`${kcalText(totals.kcal, estimated)} kcal`}
-          </T>
-        </View>
-        <MacroRow eaten={totals} target={null} estimated={estimated} onBoard />
-      </View>
     </Screen>
   );
 }
 
-function ItemCard({ item }: { item: PlateItem }) {
+function ItemCard({ item, last }: { item: PlateItem; last: boolean }) {
   const t = useTheme();
   const approx = item.estimated ? "≈ " : "";
 
@@ -232,7 +233,7 @@ function ItemCard({ item }: { item: PlateItem }) {
 
   if (item.needsMatch) {
     return (
-      <View style={[styles.item, { backgroundColor: t.color.surface }]}>
+      <View style={[styles.item, !last && { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
         <View style={styles.itemHead}>
           <T variant="headline" style={styles.flex} numberOfLines={2}>
             {item.name}
@@ -261,13 +262,14 @@ function ItemCard({ item }: { item: PlateItem }) {
 
   const scalable = item.grams !== null;
   return (
-    <View style={[styles.item, { backgroundColor: t.color.surface }]}>
+    <View style={[styles.item, !last && { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth }]}>
       <View style={styles.itemHead}>
         <T variant="headline" style={styles.flex} numberOfLines={2}>
           {item.name}
         </T>
-        <T variant="label" numeric>
-          {`${approx}${Math.round(item.kcal)} kcal`}
+        <T variant="metric" numeric maxFontSizeMultiplier={1.3}>
+          {`${approx}${Math.round(item.kcal)}`}
+          <T variant="small" tone="textMuted">{" kcal"}</T>
         </T>
       </View>
       <View style={styles.itemMeta}>
@@ -350,7 +352,8 @@ const styles = StyleSheet.create({
   photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.card, borderCurve: "continuous" },
   questions: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.xs },
   items: { gap: space.sm },
-  item: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.sm },
+  lanes: { borderTopWidth: 2, borderBottomWidth: 2 },
+  item: { paddingVertical: space.md, gap: space.sm },
   itemHead: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   itemMeta: { flexDirection: "row", alignItems: "center", gap: space.sm },
   itemActions: { flexDirection: "row", gap: space.sm },
@@ -359,6 +362,5 @@ const styles = StyleSheet.create({
   chip: { paddingHorizontal: space.sm + space.xs, minHeight: 32, justifyContent: "center", borderRadius: radius.pill, maxWidth: "100%" },
   itemLinks: { flexDirection: "row", gap: space.lg },
   link: { minHeight: 32, justifyContent: "center" },
-  totals: { borderRadius: radius.card, borderCurve: "continuous", padding: layout.cardPadding, gap: layout.stackGap },
-  totalTop: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between" },
+  total: { gap: space.xxs },
 });

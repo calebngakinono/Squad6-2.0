@@ -11,7 +11,7 @@ import { useSession } from "@/lib/session";
 import { dayTotals, useDiary } from "@/features/nutrition/diary";
 import { addDays, dayKey, kcalText } from "@/features/nutrition/model";
 import { useTheme } from "@/theme/theme";
-import { layout, motion, radius, space } from "@/theme/tokens";
+import { layout, motion, space } from "@/theme/tokens";
 
 // The last seven days: calories per day against the target as bars, and averages over the days that have
 // something logged (an empty day isn't a zero, so it doesn't drag the average down). Descriptive only:
@@ -77,10 +77,10 @@ export default function NutritionWeekScreen() {
         </View>
       </View>
 
-      <View style={styles.stats}>
+      <View style={[styles.stats, { borderTopColor: t.color.borderStrong, borderBottomColor: t.color.borderStrong }]}>
         <Stat label="Days logged" value={`${logged.length} of 7`} />
-        <Stat label="Average calories" value={avg("kcal") === null ? "–" : kcalText(avg("kcal")!, estimated)} />
-        <Stat label="Average protein" value={avg("protein_g") === null ? "–" : `${estimated ? "≈ " : ""}${avg("protein_g")} g`} sub={diary.goals ? `target ${diary.goals.protein_g} g` : undefined} />
+        <Stat first={false} label="Average calories" value={avg("kcal") === null ? "–" : kcalText(avg("kcal")!, estimated)} />
+        <Stat first={false} label="Average protein" value={avg("protein_g") === null ? "–" : `${estimated ? "≈ " : ""}${avg("protein_g")} g`} sub={diary.goals ? `target ${diary.goals.protein_g} g` : undefined} />
       </View>
       <T variant="caption" tone="textMuted">
         Averages count only days with something logged.{estimated ? " ≈ means some of it is estimated." : ""}
@@ -106,14 +106,14 @@ export default function NutritionWeekScreen() {
   );
 }
 
-function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Stat({ label, value, sub, first = true }: { label: string; value: string; sub?: string; first?: boolean }) {
   const t = useTheme();
   return (
-    <View style={[styles.stat, { backgroundColor: t.color.surface }]}>
-      <T variant="small" tone="textMuted">
+    <View style={[styles.stat, !first && { borderLeftColor: t.color.border, borderLeftWidth: StyleSheet.hairlineWidth, paddingLeft: space.md }]}>
+      <T variant="heading" tone="textMuted" style={styles.statLabel}>
         {label}
       </T>
-      <T variant="headline" numeric>
+      <T variant="metric" numeric maxFontSizeMultiplier={1.3}>
         {value}
       </T>
       {sub ? (
@@ -133,7 +133,7 @@ const weekday = (day: string) => parse(day).toLocaleDateString([], { weekday: "n
 const longDay = (day: string) => parse(day).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
 
 const styles = StyleSheet.create({
-  card: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.md },
+  card: { borderTopWidth: 2, paddingTop: space.md, gap: space.md },
   target: { position: "absolute", left: 0, right: 0, borderTopWidth: 1, borderStyle: "dashed" },
   targetLabel: { position: "absolute", right: 0, top: -18 },
   bars: { flex: 1, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
@@ -142,7 +142,8 @@ const styles = StyleSheet.create({
   empty: { height: 4, borderRadius: 2 },
   labels: { flexDirection: "row" },
   label: { flex: 1 },
-  stats: { flexDirection: "row", gap: space.sm },
-  stat: { flex: 1, borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.xxs },
+  stats: { flexDirection: "row", borderTopWidth: 2, borderBottomWidth: 2, paddingVertical: space.md },
+  stat: { flex: 1, gap: space.xxs },
+  statLabel: { fontSize: 14, lineHeight: 18 },
   section: { gap: layout.headingGap },
 });

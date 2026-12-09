@@ -1,74 +1,67 @@
 ---
 name: Squad Six
-description: Squad Night. Near-black ground, raised rounded cards, one volt accent, big bold numbers and quick physical motion.
+description: The Track. Night-track ground, tartan for identity moments, chalk lane lines and actions, condensed caps, volt only for "you".
 colors:
-  night: "#0A0C0F"
-  graphite: "#15191E"
-  graphite-raised: "#1D2228"
-  mist: "#98A3AE"
-  accent: "#2EE6C5"
-  accent-light-fill: "#14D1AF"
-  accent-text-light: "#00766A"
-  accent-ink: "#03201B"
-  board: "#0F2422"
-  cool-grey: "#F2F5F6"
-  white: "#FFFFFF"
-  danger: "#C8102E"
-  success: "#007D48"
+  night-track: "#110D0C"
+  surface: "#1B1513"
+  surface-raised: "#251D1A"
+  chalk: "#ECE6E1"
+  stone: "#ADA39D"
+  paper: "#F3F0EB"
+  ink: "#28241F"
+  tartan: "#7E2A1E"
+  tartan-deep: "#66211A"
+  chalk-on-tartan: "#FFFAF7"
+  tartan-muted: "#F4CBC0"
+  infield: "#2E6B3F"
+  volt: "#D7F25C"
+  volt-text: "#C2DA72"
+  olive: "#4A6300"
 typography:
   timer:
     fontFamily: "Barlow Condensed"
     fontSize: "80px"
     fontWeight: 700
     lineHeight: "84px"
-    letterSpacing: "-0.5px"
   display:
     fontFamily: "Barlow Condensed"
-    fontSize: "44px"
-    fontWeight: 700
-    lineHeight: "48px"
-    letterSpacing: "-0.3px"
+    fontSize: "48px"
+    fontWeight: 800
+    lineHeight: "50px"
   sign:
     fontFamily: "Barlow Condensed"
-    fontSize: "32px"
-    fontWeight: 700
+    fontSize: "34px"
+    fontWeight: 800
     lineHeight: "36px"
-    letterSpacing: "-0.2px"
-  metric:
-    fontFamily: "Barlow Condensed"
-    fontSize: "26px"
-    fontWeight: 700
-    lineHeight: "30px"
+    textTransform: "uppercase"
   title:
     fontFamily: "Barlow Condensed"
-    fontSize: "28px"
-    fontWeight: 700
-    lineHeight: "32px"
-    letterSpacing: "-0.1px"
-  headline:
-    fontFamily: "Figtree"
-    fontSize: "17px"
+    fontSize: "32px"
+    fontWeight: 800
+    lineHeight: "34px"
+  heading:
+    fontFamily: "Barlow Condensed"
+    fontSize: "19px"
     fontWeight: 700
     lineHeight: "22px"
+    letterSpacing: "0.8px"
+    textTransform: "uppercase"
+  action:
+    fontFamily: "Barlow Condensed"
+    fontSize: "20px"
+    fontWeight: 800
+    lineHeight: "24px"
+    textTransform: "uppercase"
   body:
     fontFamily: "Figtree"
-    fontSize: "16px"
+    fontSize: "17px"
     fontWeight: 400
-    lineHeight: "22px"
-  label:
-    fontFamily: "Figtree"
-    fontSize: "15px"
-    fontWeight: 600
-    lineHeight: "20px"
-  caption:
-    fontFamily: "Figtree"
-    fontSize: "12px"
-    fontWeight: 600
-    lineHeight: "16px"
+    lineHeight: "24px"
 rounded:
-  field: "14px"
-  tile: "20px"
-  card: "24px"
+  field: "12px"
+  bar: "12px"
+  tile: "14px"
+  card: "16px"
   sheet: "28px"
   pill: "999px"
 spacing:
@@ -79,106 +72,86 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-ink}"
-    rounded: "{rounded.pill}"
+    backgroundColor: "{colors.chalk}"
+    textColor: "{colors.tartan}"
+    rounded: "{rounded.bar}"
     height: "56px"
   button-secondary:
-    backgroundColor: "{colors.graphite-raised}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.pill}"
+    backgroundColor: "transparent"
+    border: "2px {colors.stone}"
+    rounded: "{rounded.bar}"
     height: "56px"
-  week-board:
-    backgroundColor: "{colors.board}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.card}"
-    padding: "20px"
-  card:
-    backgroundColor: "{colors.graphite}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.card}"
+  list-group:
+    border: "2px lane lines top and bottom, hairlines between rows"
 ---
 
-# Squad Six mobile design system: Squad Night
+# Squad Six mobile design system: The Track
 
 ## Overview
 
-**North star: your squad's week, lit up in volt on carbon.** A warm carbon ground, raised graphite cards,
-one volt accent for the thing to press and for your own progress, and big ExtraBold numbers. Things you touch
-squeeze on a spring, numbers count up, your week's marks rise into place, and finishing something is
-celebrated.
+**North star: Squad Six is a running track.** Your season is a lap of the oval, your squad's week is six
+numbered lanes racing to a goal line, and the one thing to press is a chalk-white bar like the line paint on a
+track. Lane lines, condensed capitals and big figures do the work that rounded cards used to.
 
-Layout and motion chosen by Caleb on 2026-11-30, from screen recordings of Strava, Apple Fitness and the
-Stackr onboarding (nothing copied: no colours, logos, artwork or reviews). **Colours: "Carbon & Volt",
-2026-12-08** (Caleb gave free choice "to look premium"), replacing Squad Night's blue-black and volt.
-Why: warm near-blacks read as material (carbon, rubber, matte kit) rather than as a generic tech dark mode;
-volt is the most visible colour at a glance outdoors and mid-workout, has the energy of sport without the
-alarm of red; and with only one bright colour on screen, the podium's gold, silver and bronze stay the most
-precious thing in the app. A Figma designer may replace it later: every value lives in `src/theme/tokens.ts`,
-so keep role names and change values.
+Chosen on 2026-12-09 (Caleb asked for an ambitious redesign "with premium athletic-brand confidence" and
+delegated the choice of direction). Three directions were sketched: a games identity programme (light ground,
+colour bands), a race bib (the season as your number), and the track. The track won because it is the only one
+where the product's own structure (six people, a weekly goal, a season) *is* the picture: lanes are squad
+members, the goal line is the weekly goal, the oval is the season. It replaced "Carbon & Volt" (2026-12-08).
+Every value lives in `src/theme/tokens.ts`, so a Figma designer can keep role names and change values.
+
+**Where the tartan goes.** The tartan is for identity moments only: onboarding, sign-in, Home, a finished
+workout's result, the standings podium, and profile headers. A screen opts in by wrapping in `<Field>` (from
+`src/theme/theme.tsx`); every themed component inside switches to the `field` palette on its own. Dense reading
+(chat, food logging, settings, long lists) stays on the everyday ground, because a tester found strong colour and
+glare tiring (2026-12-08).
 
 ## Colors
 
-Dark is the reference. Lime can't be read on white, so **light mode does not reuse the volt fills**: its
-action fills are ink (#141412) with volt lettering, like black-and-volt sportswear, on warm paper with white
-cards; volt stays on the carbon board, which is the same in both appearances. The app follows the phone
-setting unless the person picks Light or Dark in Settings > Appearance. Read colours with `useTheme().color`;
-never hard-code one outside `tokens.ts`.
+Three palettes with the same roles: `dark` (default), `light`, and `field` (the tartan, the same in both
+appearances). The app follows the phone unless the person picks Light or Dark in Settings > Appearance. Read
+colours with `useTheme().color`; never hard-code one outside `tokens.ts` (Home's track drawing uses the `track`
+constants, which are the field palette's values).
 
-| Role | Light | Dark | Use |
-|---|---|---|---|
-| `background` | warm paper #F3F2EE | carbon #0C0C0B | Screen ground. |
-| `surface` / `surfaceRaised` | white / white | graphite #171715 / #21201D | Cards, list groups, inputs / secondary buttons, sheets. |
-| `accent` / `onAccent` | ink #141412 / volt #D2F55C | volt #CDF24E / volt ink #161A05 | **Fills only**: the primary button, selected pills, segments and answer marks, ring arcs and bars, the progress bar. Never put `accent` on the board (in light it's ink on carbon): use `boardFill`. |
-| `accentText` | olive #4A6300 | calm lime #C2DA72 | Accent **text** (a step softer than the volt fill, because neon text vibrates on black): links, ghost buttons, "You" badges, my rank, tab and header tint. (`T tone="accent"` maps here.) |
-| `accentSoft` | #EEF5D3 | #1F2511 | Highlighted things: a chosen answer row, my row, my chat bubble. |
-| `glow` | ink 22% (a soft shadow) | volt 24% | Soft light under the primary button, the week board and the celebration ring. |
-| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #171715 / #E6E4DE / #A6A39C / #302F2B / volt | The week board, totals and the scan card: carbon in both appearances; volt only on rings, bars and marks. My marks are `boardFill`, teammates' `onBoardMuted`. Icons on a `boardFill` disc use `board`. |
-| `text` / `textMuted` | soft ink #23221F / #5C5952 | off-white #E6E4DE / stone #A6A39C | Reading text / secondary text. Warm greys, never blue-grey. Never pure white or black: reading text stays at or under 16:1, since stronger contrast glares (halation), checked in tokens.test.ts. |
-| `border` / `borderStrong` | #E0DDD6 / #7A766E | #2B2A27 / #77746C | Dividers / control outlines (3:1). |
-| `track` | #E0DDD6 | #2B2A27 | Progress track, ring tracks and empty bars off the board. |
-| `success`, `warning`, `danger` (+ `…Soft`) | #00785A, #8A5A00, #C8102E | #34D3A0, #F5B94A, #FF6B6B | Status only, never decoration. Success is a cool emerald so "done" never reads as the accent. |
+| Role | Light | Dark | Field (tartan) | Use |
+|---|---|---|---|---|
+| `background` | paper #F3F0EB | night track #110D0C | tartan #7E2A1E | Screen ground. The dark ground carries a trace of the tartan's red, so it reads as material. |
+| `surface` / `surfaceRaised` | white / white | #1B1513 / #251D1A | #66211A / #8E3427 | Inputs, wells, the occasional block / sheets. |
+| `text` / `textMuted` | ink #28241F / #5E5750 | chalk #ECE6E1 / stone #ADA39D | #FFFAF7 / #F4CBC0 | Reading / secondary text. Muted text on the tartan is tinted from the tartan, never grey. |
+| `accent` / `onAccent` | tartan / white | chalk #F1ECE6 / tartan | chalk / tartan | **The action fill**: primary bars, the selected segment underline, progress fills. |
+| `accentText` / `accentSoft` | olive #4A6300 / #EEF5D3 | volt #C2DA72 / #1F2511 | volt #D7F25C / #5A1D16 | **You**, and only you: your lane, your rows, your answers, your name on your posts. |
+| `board` / `onBoard` / `boardTrack` / `boardFill` | tartan, white, #A65B4E, volt | the same | infield green #2E6B3F, white, #4E8560, volt | The board (week board, totals): tartan off the field; on the field it becomes the green infield. |
+| `border` / `borderStrong` | #DDD6CD / #7C7269 | #322825 / #7F736C | #A65B4E / #E9B5A8 | Hairline lanes between rows / the 2pt lane lines that open and close a list, and control outlines. |
+| `success`, `warning`, `danger` | #00785A, #8A5A00, #B3261E | #34D3A0, #F5B94A, #FF7A6E | pale mint, pale amber, pale rose | Status only. On the tartan an error can't be red, so it is pale rose and always comes with words. |
 
-`src/theme/tokens.test.ts` checks every text pairing at 4.5:1, every control outline, filled-vs-empty week
-mark and accent-vs-track fill at 3:1, so a palette change that breaks contrast fails `pnpm test`.
+`src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control and fill at 3:1 in all three
+palettes, and caps reading text at 16:1 (no glare), so a palette change that breaks either fails `pnpm test`.
 
-**App icon and splash** (`assets/images`, redrawn 2026-12-08): "S6" in Barlow Condensed ExtraBold, off-white,
-inside a five-sixths volt ring (the open sixth is the seat waiting for you), on carbon with a faint warm centre.
-Android: the same mark in the adaptive foreground's safe zone, carbon background, white monochrome layer.
-Notification accent #CDF24E.
+**App icon and splash** are unchanged from 2026-12-08 (S6 in a five-sixths volt ring on carbon); redrawing them
+on the tartan is a follow-up.
 
 ## Typography
 
-Two families (2026-12-01, replacing Inter, which read as generic), loaded at runtime in `app/_layout.tsx` (no
-native rebuild):
-
-- **Barlow Condensed** (`display`), a condensed sports face like a scoreboard: the timer, hero numbers, the
-  squad's name, stat numbers, screen titles and the words on photo tiles. Condensed, so numbers stand out
-  without being huge.
-- **Figtree** (`text`), friendly and rounded: everything people read.
-
-Sizes are deliberately modest: hierarchy comes from the two faces and weight, not from size. Always go through `T`
-or `useTheme().text(variant)`. Numbers use tabular figures. Everything follows the iOS text size; the large variants
-stop growing at a cap set in `T` (`timer` 1.3x, `display` 1.4x, `sign` 1.3x, `title` and `metric` 1.5x). Reading text
-is never capped.
+Two families, loaded at runtime in `app/_layout.tsx`: **Barlow Condensed** (`display`) for figures, titles,
+headings and actions, and **Figtree** (`text`) for everything people read. Hierarchy comes from scale contrast:
+one big figure per screen beats several medium ones. Always go through `T` or `useTheme().text(variant)`.
+Numbers use tabular figures. Everything follows the iOS text size (big figures stop growing at a cap) and the
+phone's **Bold Text** setting.
 
 | Variant | Face | Size / line | Weight | Use |
 |---|---|---|---|---|
-| `timer` | Barlow Condensed | 80 / 84 | 700 | The live workout timer only. |
-| `display` | Barlow Condensed | 44 / 48 | 700 | One hero number per screen. |
-| `sign` | Barlow Condensed | 32 / 36 | 700 | The squad's name on Home. |
-| `title` | Barlow Condensed | 28 / 32 | 700 | Screen title; onboarding questions; words on photos. |
-| `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats; the week board's goal line. |
-| `headline` | Figtree | 17 / 22 | 700 | Section heading; figures on list rows. |
-| `body` | Figtree | 17 / 24 | 400 | Reading text, row titles. |
-| `label` | Figtree | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
-| `button` | Figtree | 16 / 20 | 700 | Button text. |
-| `small` | Figtree | 15 / 21 | 400 | Secondary lines, helper text. |
-| `caption` | Figtree | 13 / 18 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+| `timer` | Barlow Condensed | 80 / 84 | 700 | The live workout timer (screens may scale it up). |
+| `display` | Barlow Condensed | 48 / 50 | 800 | One hero figure per screen. |
+| `sign` | Barlow Condensed | 34 / 36 | 800, caps | A squad's or athlete's name in a header. |
+| `title` | Barlow Condensed | 32 / 34 | 800 | Screen titles and onboarding questions (sentence case, so questions stay readable). |
+| `heading` | Barlow Condensed | 19 / 22 | 700, caps, 0.8 tracking | Section headings (`SectionHeader`), native header titles, segment labels. Like a heat sheet. |
+| `action` | Barlow Condensed | 20 / 24 | 800, caps | Text in action bars (primary, secondary and destructive buttons). |
+| `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats, figures on rows. |
+| `headline` | Figtree | 17 / 22 | 700 | Card and row titles that hold content (names, foods): not caps. |
+| `body`, `label`, `button`, `small`, `caption` | Figtree | 17, 15, 16, 15, 13 | 400–700 | Reading text, labels, text links, helper lines, sources. 13pt is the smallest size. |
 
-Reading sizes went up a step on 2026-12-08 (body 16→17, small 14→15, caption 12→13, with roomier lines) after a
-tester found the writing hard on her eyes. Every size follows the phone's text size, and the phone's **Bold
-Text** setting makes each style one cut heavier (`resolveTextStyle`; custom fonts don't follow it on their own).
+Content people wrote (squad names in lists, foods, posts) is never forced into capitals except in `sign`
+headers. No eyebrow labels above headings.
 
 **Words.** Say it once, short. No intro sentence that repeats what the screen shows; one line of help at most
 where a choice has a real consequence (points, privacy). Facts about where numbers come from always stay.
@@ -204,9 +177,10 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
 
 - **Screen layout:** every screen is a `Screen` → optional title → blocks separated by `layout.sectionGap`
   → main action in `footer`. A section is a `SectionHeader` plus its content, `layout.headingGap` apart.
-- **Lists:** wrap `ListRow`s in a `ListGroup` (a rounded card). A row wrapper component must pass ListGroup's
+- **Lists:** wrap `ListRow`s in a `ListGroup`: no box, a 2pt lane line above and below, hairline lanes
+  between rows, rows reaching a little past the gutter so a pressed or "you" row has room. A row wrapper component must pass ListGroup's
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
-- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), accent tint, Figtree labels, SF Symbols: Home ·
+- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), chalk/ink tint (volt is for "you"), Figtree labels, SF Symbols: Home ·
   Squad · Standings · Nutrition · Social (2026-12-08: Nutrition replaced Challenges, which moved into Squad;
   2026-12-01: Social replaced Me). My profile opens from my avatar on
   Home, over the tabs with a back button. Full-screen tasks and short detours open over the tabs from the root Stack.
@@ -217,18 +191,20 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   then), dashed rings for open seats, and how many teammates trained; it opens the Squad tab. Rings sweep
   in, mine first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning
   colours.
-- **Home** is today and this week (Apple Fitness Summary layout): the squad name in `sign`, today's date
-  and the squad's city under it, my accent avatar (opens Me) → the week rings → captain's Waiting to join → a
-  "Fill your squad" card with an Invite button while there are open seats → my season as one row (points,
-  workouts, my place on the People board in my city, the squad's place; opens Profile) → with a squad, Squad
-  lately (teammates' last workouts as a sideways row of activity cards); without one, a "Train with a squad"
-  card (points count either way) and Your recent workouts in the same cards. Everything works without a squad
-  (2026-12-02: individual-first; squads stay the invitation). Blocks rise in on first show (`Enter`). Footer:
-  "<last activity> again" beside "Other workout", clear of the floating tab bar (`Screen aboveTabBar`).
+- **Home** (2026-12-09, the flagship; contract in `.impeccable/surfaces/src-app-tabs-index-tsx.md`) is the
+  track, all on `<Field>`: my week as a two-line condensed headline ("Week 49. / Three down.", never a warning)
+  with squad · city · date under it and my avatar (opens Me) → anything waiting on me (workouts to import,
+  join requests) → the season as a lap of the oval (`SeasonOval`: the white run is the season's week out of 52,
+  season points count up in the green infield; opens Me) → a ruled row of my city rank, my squad's city rank and
+  season workouts (open Standings / Me) → the squad's week as lanes (`Lanes`: me in lane 1 in volt, teammates by
+  days trained, one segment per goal day filling in one after another, the goal line at the end, open lanes up
+  to six that invite) → Squad lately as a results list. Without a squad: my own lane, the "Train with a squad"
+  photo card and my recent workouts. Footer: the white action bar ("Run 5 km again →") with a square "+" for
+  any other workout. View logic (`headline`, `lanes`, `seasonWeek`) is in `features/home/track-view.ts`, tested.
 - **Squad tab** (2026-12-08): a `Segmented` row under the title switches **Activity · Challenges · Members**;
   the squad chat is the header's right button (bubble icon, accent unread count on it), one tap from any
-  segment. Activity: invite while short of members → This week as a sideways carousel of member cards (ring
-  with initials, name, days) → Recent workouts as one `ListGroup` of rows (avatar, "name · activity", "day ·
+  segment. Activity: invite while short of members → This week as six numbered lanes (`SquadLanes`:
+  avatar, name, one segment per goal day filling in, open lanes for empty seats; mine in volt) → Recent workouts as one `ListGroup` of rows (avatar, "name · activity", "day ·
   minutes", points or outcome). Challenges: the medal ladder below, with its one Join pinned in the footer
   only on this segment. Members: the squad itself (members, invite code, leave). **Without a squad** the
   segments are **Challenges · Find a squad** and it opens on Challenges, so the weekly Bronze, Silver and Gold
@@ -431,6 +407,9 @@ Quick and physical. Tokens in `motion` (`tokens.ts`): `spring.press` (snappy, no
 | `Progress` | Glides to the new step on a spring. |
 | `Segmented` | The accent underline slides between options. |
 | `Ring` / `WeekStrip` | Rings sweep to their value, mine first then teammates one after another; after a workout my ring fills last. |
+| Home's track | The oval's run draws to the season's week while the points count up; lane segments fill in lane by lane, day by day. |
+| Onboarding welcome | Six lane lines draw themselves round the track from the outside in, the inside lane (you) last, in volt. "How it works" lanes slide in one after another. |
+| Finished workout | On the tartan, the points count up while a lap line draws beneath them (`LapLine`). |
 | `CelebrationRing` | The ring springs in, the check pops, two soft pulses go out, success haptic. |
 
 Everything honours Reduce Motion (Reanimated's `useReducedMotion` and layout animations): no movement, final
@@ -440,16 +419,16 @@ saving fails. Haptics never carry meaning on their own and stay quiet on builds 
 
 ## Elevation & Depth
 
-Dark mode separates layers by surface colour (graphite on night). Light mode gives white cards a soft, wide
-shadow (`raised`). The `glow` level is accent light under the primary button, the week board and the welcome
-board. Overlays use `overlay`. Apply elevation with `elevationStyle(level, color)` from `src/theme/theme.tsx`.
+Flat by default. Layers separate by lane lines and surface colour, not shadows; light mode keeps a soft
+`raised` shadow for the rare raised block, and `overlay` for sheets. The tartan has no shadows at all.
+Apply elevation with `elevationStyle(level, color)` from `src/theme/theme.tsx`.
 
 ## Shapes
 
-Soft and rounded, with continuous corners: cards, list groups and the week board `radius.card` (24); tiles,
-answer rows, notices and keypad keys `radius.tile` (20); text fields and the city picker `radius.field` (14);
-sheets `radius.sheet` (28). Buttons, chips, badges, segments and progress bars are pills. Circles are for people
-(initials), the back button and the celebration ring.
+Firm, with continuous corners: blocks `radius.card` (16), tiles and answer rows `radius.tile` (14), text fields
+and action bars `radius.field`/`radius.bar` (12), sheets 28. Pills only for small chips, badges and text-link
+pressed areas; circles for people. The shape language is the lane line: 2pt to open and close a group,
+hairline between rows.
 
 ## Components
 
@@ -457,7 +436,8 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 
 | Component | When to use | Key props |
 |---|---|---|
-| `Screen` (`screen.tsx`) | The frame of every screen: background, safe areas, scroll, keyboard, bottom action area. | `footer`, `header`, `scroll`, `refreshControl`, `contentStyle` |
+| `Field` (`theme/theme.tsx`) | Puts everything inside on the tartan (`field` palette). Identity moments only. | `on` |
+| `Screen` (`screen.tsx`) | The frame of every screen: background, safe areas, scroll, keyboard, bottom action area. On the tartan it turns the status bar white (tab screens do this on focus). | `footer`, `header`, `scroll`, `refreshControl`, `contentStyle` |
 | `T` (`screen-text.tsx`) | All text. | `variant`, `tone` (`text`, `textMuted`, `accent`, `success`, `warning`, `danger`, `onAccent`, `onBoard`, `onBoardMuted`), `numeric`, `align` |
 | `Button` | Any action. One `primary` per screen, ideally in the footer. | `label`, `onPress`, `variant`, `busy`, `disabled` |
 | `ButtonRow` | Two (at most three) related buttons sharing one row. | children |
@@ -474,27 +454,28 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `FeedList` (`features/social`) | A paged list of posts (FlatList) with pull to refresh, the Trending heading and empty states. | `feed`, `header`, `empty`, `trendingIntro` |
 | `StatRow` (`features/social`) | Two to four numbers in equal-width cells, number and label centered; a 2×2 grid at the largest text sizes. Big numbers use `compactNumber` ("12.4K", never rounded up) with the exact number for VoiceOver (`spoken`). | `items` |
 | `ShowMoreRow` | The last row of a long list shown collapsed: "Show all 23 workouts ⌄" / "Show fewer ⌃". | `expanded`, `total`, `noun`, `onToggle` |
-| `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
+| `Card` | A contained block, used sparingly: prefer lane lines. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
 | `Segmented` | 2–4 options that switch a whole view, drawn as text tabs on a hairline with a sliding accent underline (no pill track). | `label`, `options`, `value`, `onChange` |
 | `FilterChip` | A secondary filter (place, season): a small pill with the current choice and a chevron that opens the system sheet. Put several on one line. | `label`, `options`, `value`, `onChange` |
 | `Pill` (`badge.tsx`) | Selectable chips from a short set. Selected is accent. | `label`, `selected`, `onPress` |
 | `Badge` (`badge.tsx`) | One- or two-word status ("You", "Captain", "Verified"). | `label`, `tone` |
-| `ListRow` / `ListGroup` | Lines in a list; a rounded group with dividers that start at the text. | see the files |
+| `ListRow` / `ListGroup` | Lines in a list, ruled as lanes (see Patterns). | see the files |
 | `Stat` | A number (ExtraBold, counts up) with its label and source. | `value`, `label`, `unit`, `source`, `size`, `align` |
 | `Tile` | A large tappable card in a grid (activity picker). | `title`, `caption`, `onPress` |
-| `Choice` | A full-width answer row; lights up accent when chosen. | `label`, `selected`, `onPress`, `radio` |
+| `Choice` | A full-width answer row: a plain well, and once chosen it is yours (volt outline, label and mark). | `label`, `selected`, `onPress`, `radio` |
 | `SectionHeader` | Heading for a group; `level="screen"` for a screen title without a native header. | `title`, `subtitle`, `action`, `level` |
 | `Notice` | An inline message next to what it is about. | `message`, `tone`, `action` |
 | `Loading`, `Progress`, `EmptyState`, `CityPicker` | As named. | see the files |
 
-Button looks: `primary` is an accent pill with accent-ink text and an accent glow; `secondary` is a raised graphite
-(white in light mode) pill with a hairline; `ghost` and `destructiveGhost` are plain accent or red text.
+Button looks: `primary` is the action bar (chalk with tartan caps on dark and the tartan, tartan with white caps on
+paper); `secondary` is an outlined bar with a 2pt line, like a painted lane; `ghost` and `destructiveGhost` are plain
+text links.
 
 ## Do's and Don'ts
 
-- **Do** keep accent for the one action, selections and your own progress; status colours only for status.
-- **Do** use accent `accent` as a fill and `accentText` for accent words (never `accent` as text in light mode).
+- **Do** keep `accent` for the one action and `accentText`/`accentSoft` (volt) for "you"; status colours only for status.
+- **Do** contain with lane lines and type before reaching for a box; keep the tartan for identity moments.
 - **Do** build anything pressable on `PressScale`, and give real moments a haptic.
 - **Do** show where every fitness number came from (`Stat` `source`); missing data shows as not recorded.
 - **Do** keep counting-up and celebration to real, server-confirmed values and events.

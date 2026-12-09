@@ -14,7 +14,7 @@ import { itemFromProduct } from "@/features/nutrition/model";
 import { addToPlate, newKey, replaceItem, startPlate } from "@/features/nutrition/plate";
 import { SheetCancel } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
-import { radius, space } from "@/theme/tokens";
+import { radius, space, track } from "@/theme/tokens";
 
 // Scan a packaged food's barcode. The label values come from Open Food Facts (a free, crowd-sourced
 // database, credited below). A product with incomplete label values isn't guessed: the person can
@@ -66,15 +66,16 @@ export default function BarcodeScreen() {
   }
 
   const other = (
-    <View style={styles.actions}>
+    <>
       <Button label="Photograph the label" onPress={() => router.replace({ pathname: "/read-label", params: { ...params, name: found?.product.product_name ?? "" } })} />
       <Button label="Scan again" variant="secondary" onPress={again} />
       <Button label="Enter the numbers" variant="ghost" onPress={() => router.replace({ pathname: "/quick-add", params: { ...params, name: found?.product.product_name ?? "" } })} />
-    </View>
+    </>
   );
+  const showingResult = permission?.granted === true && (phase === "missing" || phase === "incomplete" || phase === "error");
 
   return (
-    <Screen header scroll={false}>
+    <Screen header scroll={false} footer={showingResult ? other : undefined}>
       <Stack.Screen options={{ headerShown: true, title: "Scan a barcode", headerLeft: () => <SheetCancel /> }} />
       {!permission ? (
         <Loading label="Opening the camera" fill />
@@ -86,14 +87,18 @@ export default function BarcodeScreen() {
         />
       ) : phase === "scanning" ? (
         <View style={styles.fill}>
-          <View style={[styles.camera, { backgroundColor: t.color.board }]}>
+          <View style={[styles.camera, { backgroundColor: t.color.surfaceSunken }]}>
             <CameraView
               style={StyleSheet.absoluteFill}
               facing="back"
               barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e"] }}
               onBarcodeScanned={(r) => void onScanned(r)}
             />
-            <View pointerEvents="none" style={[styles.frame, { borderColor: t.color.boardFill }]} />
+            <View pointerEvents="none" style={styles.frame}>
+              {(["topLeft", "topRight", "bottomLeft", "bottomRight"] as const).map((corner) => (
+                <View key={corner} style={[styles.corner, styles[corner]]} />
+              ))}
+            </View>
           </View>
           <T variant="body" tone="textMuted" align="center">
             Line up the barcode inside the frame.
@@ -111,7 +116,6 @@ export default function BarcodeScreen() {
             <Notice tone="info" message={`${found?.product.product_name ?? "This product"} is missing some label values, so we won't guess them. Photograph the label, or enter the numbers off the pack.`} />
           ) : null}
           {phase === "error" ? <Notice message="Couldn't look it up. Check your connection and try again." /> : null}
-          {other}
         </View>
       )}
     </Screen>
@@ -121,7 +125,12 @@ export default function BarcodeScreen() {
 const styles = StyleSheet.create({
   fill: { flex: 1, gap: space.md },
   camera: { flex: 1, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  frame: { width: "78%", aspectRatio: 2, borderWidth: 2, borderRadius: radius.tile },
+  // A viewfinder: four chalk corners, drawn in the track's chalk so they read over any camera image.
+  frame: { width: "78%", aspectRatio: 2 },
+  corner: { position: "absolute", width: 36, height: 36, borderColor: track.chalk },
+  topLeft: { top: 0, left: 0, borderTopWidth: 4, borderLeftWidth: 4, borderTopLeftRadius: radius.tile },
+  topRight: { top: 0, right: 0, borderTopWidth: 4, borderRightWidth: 4, borderTopRightRadius: radius.tile },
+  bottomLeft: { bottom: 0, left: 0, borderBottomWidth: 4, borderLeftWidth: 4, borderBottomLeftRadius: radius.tile },
+  bottomRight: { bottom: 0, right: 0, borderBottomWidth: 4, borderRightWidth: 4, borderBottomRightRadius: radius.tile },
   result: { gap: space.lg, paddingTop: space.md },
-  actions: { gap: space.sm },
 });

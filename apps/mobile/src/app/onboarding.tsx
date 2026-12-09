@@ -37,6 +37,7 @@ import { routeAfterOnboarding } from "@/features/onboarding/view";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { motion, space } from "@/theme/tokens";
+import { Field } from "@/theme/theme";
 
 // Onboarding runs before the account exists: questions and the pitch first, the account near the end,
 // then the Pro offer. Answers stay on the phone until sign-up, then complete_onboarding() saves them.
@@ -92,6 +93,7 @@ export default function OnboardingScreen() {
 
   if (loadError) {
     return (
+      <Field>
       <Screen>
         <EmptyState
           title="Couldn't load Squad Six"
@@ -105,13 +107,16 @@ export default function OnboardingScreen() {
           }}
         />
       </Screen>
+      </Field>
     );
   }
   if (!flow || !stepId) {
     return (
-      <Screen scroll={false}>
-        <Loading label="Loading" fill />
-      </Screen>
+      <Field>
+        <Screen scroll={false}>
+          <Loading label="Loading" fill />
+        </Screen>
+      </Field>
     );
   }
 
@@ -189,7 +194,9 @@ export default function OnboardingScreen() {
   const isWelcome = step.type === "info" && step.layout === "welcome";
   const showHeader = index > 0 && step.type !== "paywall";
 
+  // All of onboarding is on the tartan: the first thing anyone sees of Squad Six is the track.
   return (
+    <Field>
     <Screen footer={<Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} />}>
       {showHeader && <OnboardingHeader value={index + 1} total={path.length} onBack={back} />}
       {/* Each screen arrives from the side you are moving towards; the Pro offer rises like a sheet.
@@ -199,6 +206,7 @@ export default function OnboardingScreen() {
         {error && <Notice message={error} />}
       </Animated.View>
     </Screen>
+    </Field>
   );
 }
 
