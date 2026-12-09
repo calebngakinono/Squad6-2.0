@@ -18,7 +18,9 @@ import type { TextStyle } from "react-native";
 // `accent` is a fill (buttons, selected pills, filled marks) with `onAccent` text on it; text and links
 // that must read in the accent use `accentText` (lime in dark, deep olive in light). Success is a cool
 // emerald so "done" never reads as the accent.
-// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1).
+// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1), and
+// capped too (2026-12-08, after a tester said the writing hurt her eyes): reading text stays at or under 16:1,
+// because pure white on near-black, or neon lime text, glares. The volt stays full strength on fills.
 // ---------------------------------------------------------------------------------------------------
 export const palette = {
   light: {
@@ -32,7 +34,8 @@ export const palette = {
     surfaceSunken: "#E9E7E1",
     /** Pressed state for rows and quiet buttons. */
     surfacePressed: "#ECEAE4",
-    text: "#141412",
+    /** Body text: soft ink, not black, so long reading on white doesn't glare (about 16:1, not 18:1). */
+    text: "#23221F",
     /** Secondary text, captions, placeholders. Still meets 4.5:1 on every surface. */
     textMuted: "#5C5952",
     /** Hairlines and dividers (decorative, not a control boundary). */
@@ -57,7 +60,7 @@ export const palette = {
     /** Pressed state of the week board. */
     boardPressed: "#21201D",
     /** Text on the board. */
-    onBoard: "#F5F4F0",
+    onBoard: "#E6E4DE",
     /** Secondary text and teammates' filled marks on the board. */
     onBoardMuted: "#A6A39C",
     /** Unfilled week marks and the hairline on the board. */
@@ -85,20 +88,23 @@ export const palette = {
     surfaceRaised: "#21201D",
     surfaceSunken: "#080807",
     surfacePressed: "#292825",
-    text: "#F5F4F0",
+    /** Off-white, not white: bright text on near-black seems to glow at the edges (halation), which tires
+     * eyes, worst with astigmatism. About 15:1 on the ground instead of 18:1. */
+    text: "#E6E4DE",
     textMuted: "#A6A39C",
     border: "#2B2A27",
     borderStrong: "#77746C",
     accent: "#CDF24E",
     accentPressed: "#B8DC3C",
     onAccent: "#161A05",
-    accentText: "#CDF24E",
+    /** Lime for reading, a step calmer than the volt fill: saturated neon text vibrates on black. */
+    accentText: "#C2DA72",
     accentSoft: "#1F2511",
     accentSoftPressed: "#283016",
     glow: "rgba(205, 242, 78, 0.24)",
     board: "#171715",
     boardPressed: "#21201D",
-    onBoard: "#F5F4F0",
+    onBoard: "#E6E4DE",
     onBoardMuted: "#A6A39C",
     boardTrack: "#302F2B",
     boardFill: "#CDF24E",
@@ -154,16 +160,16 @@ export const type = {
   headline: { family: "text", fontSize: 17, lineHeight: 22, fontWeight: "700", letterSpacing: -0.2 },
   /** A number in a row of stats: distance, pace, points, rank. */
   metric: { family: "display", fontSize: 26, lineHeight: 30, fontWeight: "700", letterSpacing: 0, fontVariant: ["tabular-nums"] },
-  /** Default reading text. */
-  body: { family: "text", fontSize: 16, lineHeight: 22, fontWeight: "400" },
+  /** Default reading text. 17pt with roomy lines, iOS's own body size (2026-12-08, was 16/22). */
+  body: { family: "text", fontSize: 17, lineHeight: 24, fontWeight: "400" },
   /** Field labels, card titles, row titles. */
   label: { family: "text", fontSize: 15, lineHeight: 20, fontWeight: "600" },
   /** Text inside buttons. */
   button: { family: "text", fontSize: 16, lineHeight: 20, fontWeight: "700" },
-  /** Secondary lines, helper text. */
-  small: { family: "text", fontSize: 14, lineHeight: 19, fontWeight: "400" },
-  /** Footnotes, data sources, badges. The smallest size (12pt) in the app. */
-  caption: { family: "text", fontSize: 12, lineHeight: 16, fontWeight: "600", letterSpacing: 0.1 },
+  /** Secondary lines, helper text. (Was 14/19.) */
+  small: { family: "text", fontSize: 15, lineHeight: 21, fontWeight: "400" },
+  /** Footnotes, data sources, badges. The smallest size (13pt) in the app. (Was 12/16.) */
+  caption: { family: "text", fontSize: 13, lineHeight: 18, fontWeight: "600", letterSpacing: 0.1 },
 } satisfies Record<string, TypeToken>;
 
 export type TypeVariant = keyof typeof type;
@@ -171,14 +177,22 @@ export type TypeVariant = keyof typeof type;
 /** Monospace face for raw diagnostic output only (the dev device-check report), never for UI text. */
 export const monoFamily = { ios: "Menlo", default: "monospace" } as const;
 
-/** Turns a type token into a style that uses the loaded font face (or the system font). */
-export function resolveTextStyle(token: TypeToken, fontsLoaded: boolean): TextStyle {
+/** One step heavier, for iOS's Bold Text setting: regular reads as semibold, the rest one cut up. */
+const BOLDER: Record<FontWeightToken, FontWeightToken> = { "400": "600", "500": "600", "600": "700", "700": "800", "800": "800" };
+
+/**
+ * Turns a type token into a style that uses the loaded font face (or the system font). `bold` is the phone's
+ * Bold Text setting: the system font follows it on its own, but a custom face doesn't, so it's applied here.
+ */
+export function resolveTextStyle(token: TypeToken, fontsLoaded: boolean, bold = false): TextStyle {
   const { family, ...style } = token;
   if (!fontsLoaded) return style;
   // A custom face already carries its weight. Also passing fontWeight makes Android fake a bolder cut.
   const { fontWeight, ...rest } = style;
   const faces: Partial<Record<FontWeightToken, string>> = fontFaces[family];
-  return { ...rest, fontFamily: faces[fontWeight] };
+  const weight = bold ? BOLDER[fontWeight] : fontWeight;
+  // Figtree has no 800: the boldest loaded cut stands in.
+  return { ...rest, fontFamily: faces[weight] ?? faces[fontWeight] };
 }
 
 // ---------------------------------------------------------------------------------------------------
