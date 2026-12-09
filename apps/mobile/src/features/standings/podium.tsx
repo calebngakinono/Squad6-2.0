@@ -5,7 +5,7 @@ import { Avatar } from "@/components/avatar";
 import { T } from "@/components/screen-text";
 import { medal, motion, radius, space } from "@/theme/tokens";
 
-export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null; onPress?: () => void };
+export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null; avatarKind?: "person" | "squad"; onPress?: () => void };
 
 const HEIGHTS: Record<number, number> = { 1: 112, 2: 84, 3: 64 };
 
@@ -37,6 +37,7 @@ export function Podium({ entries }: { entries: PodiumEntry[] }) {
             <Avatar
               name={e.name}
               path={e.avatarPath}
+              kind={e.avatarKind}
               size={e.rank === 1 ? 64 : 52}
               tone={e.mine ? "accent" : "raised"}
               ringColor={m.mid}

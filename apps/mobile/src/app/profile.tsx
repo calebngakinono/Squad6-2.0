@@ -30,6 +30,7 @@ import { fetchScoringStart } from "@/features/workout/transport";
 import { formatDuration } from "@/features/workout/machine";
 import { minTouch, radius, space, state } from "@/theme/tokens";
 import { causeMessage, loadErrorMessage } from "@/lib/errors";
+import { AthleteTitle } from "@/components/athlete-title";
 
 // My profile, opened from my avatar on Home (it was the Me tab until Social took its place): profile
 // picture (tap to change), name and city, my season as tiles (points, workouts, goal streak, next
@@ -198,6 +199,7 @@ function ProfileHeader({ userId, name, city }: { userId: string; name: string; c
         <T variant="title" accessibilityRole="header" numberOfLines={2}>
           {name || "You"}
         </T>
+        <AthleteTitle userId={userId} />
         {city ? (
           <T variant="small" tone="textMuted">
             {city}

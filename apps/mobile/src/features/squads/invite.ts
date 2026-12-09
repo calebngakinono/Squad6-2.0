@@ -6,7 +6,7 @@ export const SQUAD_MAX = 6;
 /** A squad is ranked once it has this many members (squad_standings). */
 export const RANKED_AT = 4;
 
-const people = (n: number) => `${n} more ${n === 1 ? "member" : "members"}`;
+const people = (n: number) => `${n} more ${n === 1 ? "athlete" : "athletes"}`;
 
 /**
  * The reason to invite, for a squad that still has room. Below four members it is about getting

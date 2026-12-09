@@ -16,6 +16,8 @@ import { confirm, PostCard } from "@/features/social/post-card";
 import { patchFeeds } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, radius, space } from "@/theme/tokens";
+import { CertifiedMark } from "@/components/certified-mark";
+import { useCertified } from "@/features/photos/avatars";
 
 // One post with its comments, and a comment box in thumb reach at the bottom.
 export default function PostScreen() {
@@ -138,16 +140,22 @@ function CommentRow({ comment, onChanged }: { comment: SocialComment; onChanged:
       Alert.alert("Couldn't do that", socialErrorMessage(e) ?? "Check your connection and try again.");
     }
   }
+  const certified = useCertified([comment.author_id])[comment.author_id] ?? false;
   return (
     <View style={styles.comment}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${name}'s profile`} onPress={() => router.push({ pathname: "/athlete/[id]", params: { id: comment.author_id } })}>
         <Avatar name={name} path={comment.author_avatar} size={32} />
       </Pressable>
       <View style={[styles.bubble, { backgroundColor: t.color.surface }]}>
-        <T variant="label">
-          {name}
-          <T variant="small" tone="textMuted">{`  ${timeAgo(comment.created_at, new Date())}`}</T>
-        </T>
+        <View style={styles.commentHead}>
+          <T variant="label" style={styles.nameShrink}>
+            {name}
+          </T>
+          {certified ? <CertifiedMark size={13} /> : null}
+          <T variant="small" tone="textMuted">
+            {timeAgo(comment.created_at, new Date())}
+          </T>
+        </View>
         <T>{comment.body}</T>
       </View>
       <Pressable accessibilityRole="button" accessibilityLabel="Comment options" hitSlop={8} onPress={() => void menu()} style={styles.more}>
@@ -162,6 +170,8 @@ const styles = StyleSheet.create({
   input: { flex: 1, maxHeight: 120, paddingVertical: space.sm },
   send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   comment: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
+  commentHead: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  nameShrink: { flexShrink: 1 },
   bubble: { flex: 1, gap: 2, paddingHorizontal: space.md, paddingVertical: space.sm, borderRadius: radius.tile, borderCurve: "continuous" },
   more: { width: 32, minHeight: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });

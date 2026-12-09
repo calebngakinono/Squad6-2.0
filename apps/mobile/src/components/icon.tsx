@@ -15,6 +15,7 @@ const ICONS = {
   "chart.bar.fill": "bar_chart",
   checkmark: "check",
   "checkmark.circle.fill": "check_circle",
+  "checkmark.seal.fill": "verified",
   "chevron.down": "expand_more",
   "chevron.right": "chevron_right",
   "chevron.up": "expand_less",
