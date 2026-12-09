@@ -1,5 +1,6 @@
 import type { Activity } from "../machine";
 import type { PlatformWorkout, Span } from "../evidence/match";
+import { appBundle } from "@/lib/variant";
 
 // Which Apple Health workouts Squad Six offers to add: recorded by another app (Ladder, Apple Fitness, a
 // watch), not typed in by hand, at least 5 minutes, from the last 7 days, not already handled, and not at
@@ -70,7 +71,7 @@ export function findCandidates(
   workouts: readonly PlatformWorkout[],
   opts: { handled: ReadonlySet<string>; mine: readonly Span[]; now: number; ownBundle?: string },
 ): Candidate[] {
-  const own = (opts.ownBundle ?? "com.squadsix.app").toLowerCase();
+  const own = (opts.ownBundle ?? appBundle()).toLowerCase();
   return workouts
     .filter(
       (w) =>

@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { appScheme, appVariant } from "./variant";
+import { appBundle, appScheme, appVariant } from "./variant";
 
 describe("app variant", () => {
   test("unknown or missing means development", () => {
@@ -12,5 +12,10 @@ describe("app variant", () => {
     expect(appScheme("production")).toBe("squadsix");
     expect(appScheme("staging")).toBe("squadsix-staging");
     expect(appScheme("development")).toBe("squadsix-dev");
+  });
+  test("each variant has its own bundle ID; staging keeps the original TestFlight app", () => {
+    expect(appBundle("production")).toBe("com.squadsix.app.prod");
+    expect(appBundle("staging")).toBe("com.squadsix.app");
+    expect(appBundle("development")).toBe("com.squadsix.app.dev");
   });
 });

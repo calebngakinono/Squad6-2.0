@@ -9,7 +9,7 @@ HealthKit and GPS) that loads JavaScript from your Mac while you develop. Expo G
 2. Expo account: `npx eas-cli@latest login`, then from `apps/mobile`: `npx eas-cli@latest init`. This adds the
    EAS project id to `app.json`; commit that change.
 3. Register your iPhone: `npx eas-cli@latest device:create` and open the link on the phone.
-4. Bundle IDs: `com.squadsix.app` (production, "Squad Six"), `com.squadsix.app.staging` ("S6 Staging") and
+4. Bundle IDs: `com.squadsix.app.prod` (production, "Squad Six"), `com.squadsix.app` ("S6 Staging") and
    `com.squadsix.app.dev` (this development build, "S6 Dev"), set in `app.config.ts` from
    `EXPO_PUBLIC_APP_VARIANT` (see docs/deployment.md → TestFlight builds). Development builds made before
    2026-12-08 used `com.squadsix.app`: delete that one from the phone once S6 Dev is installed.
