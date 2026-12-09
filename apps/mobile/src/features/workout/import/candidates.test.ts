@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlatformWorkout } from "../evidence/match";
 import { activityTitle, findCandidates, sameSession, squadActivityFor } from "./candidates";
+import { appBundle } from "@/lib/variant";
 
 const now = Date.parse("2026-12-01T18:00:00Z");
 const min = 60_000;
@@ -29,7 +30,7 @@ describe("which Apple Health workouts to offer", () => {
   it("never offers hand-typed records, Squad Six's own, very short or old ones", () => {
     const list = [
       w("typed", { userEntered: true }),
-      w("ours", { bundleId: "com.squadsix.app" }),
+      w("ours", { bundleId: appBundle() }),
       w("short", { start: now - 4 * min, end: now }),
       w("old", { start: now - 8 * 24 * 60 * min, end: now - 8 * 24 * 60 * min + 40 * min }),
     ];
