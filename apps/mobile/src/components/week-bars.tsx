@@ -33,7 +33,7 @@ export function WeekBars({ weeks, goal }: Props) {
                 entering={reduced ? undefined : FadeIn.duration(motion.duration.base).delay(i * 30).easing(Easing.out(Easing.quad))}
                 style={[
                   styles.bar,
-                  { height: h, backgroundColor: w.days === 0 ? t.color.track : hit ? t.color.accent : t.color.accentSoftPressed },
+                  { height: h, backgroundColor: w.days === 0 ? t.color.track : hit ? t.color.accentText : t.color.accentSoftPressed },
                   i === last && { borderWidth: 2, borderColor: t.color.accentText },
                 ]}
               />

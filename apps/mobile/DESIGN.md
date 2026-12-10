@@ -1,6 +1,6 @@
 ---
 name: Squad Six
-description: The Track, floodlit. Graphite night ground, a floodlit black field for identity moments, chalk lane lines, condensed caps, brand teal for the action and for "you", coral for Social.
+description: The Track, floodlit. Graphite night ground, a floodlit black field for identity moments, chalk lane lines, condensed caps, brand teal for the action and for "you".
 colors:
   night: "#111112"
   surface: "#1A1A1C"
@@ -112,7 +112,8 @@ plain green so teal never means "OK".
 
 **Where the floodlit field goes.** It is for identity moments only: onboarding, sign-in, Home's header (the
 today's workout panel), a
-finished workout's result, the standings podium, and profile headers. A screen opts in by wrapping in `<Field>` (from
+finished workout's result and the standings podium. Profile headers (athlete, squad, your own) left the field on
+2026-12-10: in light mode a black block on paper read as a mistake, so they sit on the screen's own ground. A screen opts in by wrapping in `<Field>` (from
 `src/theme/theme.tsx`); every themed component inside switches to the `field` palette on its own. Dense reading
 (chat, food logging, settings, long lists) stays on the everyday ground, because a tester found strong colour and
 glare tiring (2026-12-08).
@@ -129,12 +130,11 @@ colours with `useTheme().color`; never hard-code one outside `tokens.ts` (Home's
 | `background` | paper #F3F0EB | graphite #111112 | floodlit #08080A | Screen ground. The field is a step deeper than the dark ground, so a big moment sits further back under the lights. |
 | `surface` / `surfaceRaised` | white / white | #1A1A1C / #222225 | #141417 / #1C1C20 | Inputs, wells, the occasional block / sheets. |
 | `text` / `textMuted` | ink #28241F / #4A443E | chalk #ECEAE6 / #C2BFB9 | #E6E4E0 / #C0BDB7 | Reading / secondary text. Chalk, never pure white: reading text stays at or under 16:1. |
-| `accent` / `onAccent` | teal #2EE6C5 / ink #0B1A17 | teal #2EE6C5 / #07140F | teal / #07140F | **The action fill**: primary bars, the selected segment underline, progress fills. Brand teal with ink lettering in every appearance (2026-12-10, Caleb: one spot of brand colour on every screen; it was a black or chalk bar). |
+| `accent` / `onAccent` | teal #2EE6C5 / ink #0B1A17 | teal #2EE6C5 / #07140F | teal / #07140F | **The action fill**: primary buttons and bars, checkmarks, switches. Progress fills, the segment underline and thin lines use `accentText` (deep teal on paper) so they show on the pale track. Brand teal with ink lettering in every appearance (2026-12-10, Caleb: one brand colour on every screen, Social included; it was a black or chalk bar). |
 | `accentText` / `accentSoft` | teal #00715E / #DDF5EF | teal #2EE6C5 / #0F2420 | teal #2EE6C5 / #0A1E1A | **You**: your lane, your rows, your numbers, your name on your posts; season points; avatars (soft teal disc, teal initials, never the solid action teal). |
-| `social` / `onSocial` / `socialText` / `socialSoft` | coral #FF6B5B / #1F0A07 / #C2412F / #FDE6E2 | coral #FF6B5B / #1F0A07 / #FF8A7D / #2E1714 | the same as dark | **Social's own colour** (Caleb, 2026-12-10): Follow, Post and Send fills (`Button variant="social"`), a liked heart and its count, Social's segment underline. Nowhere outside Social. |
 | `board` / `onBoard` / `boardTrack` / `boardFill` | #121214, #ECEAE6, #3A3A3F, teal | #1E1E21, the same | #141417, chalk, #2B2B30, teal | The board (week board, totals, the oval's infield): a floodlit black block in every appearance. |
 | `border` / `borderStrong` | #DDD6CD / #7C7269 | #2A2A2E / #7A7880 | #2B2B30 / #8C8A92 | Hairline lanes between rows / the 2pt lane lines that open and close a list, and control outlines. On the field Home's lane lines are chalk paint. |
-| `success`, `warning`, `danger` | #00785A, #8A5A00, #B3261E | #34D3A0, #F5B94A, #FF7A6E | #7FE3B8, #F5C96A, #FF8A7A | Status only, always with words. Dark `danger` sits close to Social's coral: errors and destructive actions must always say what they are. |
+| `success`, `warning`, `danger` | #00785A, #8A5A00, #B3261E | #34D3A0, #F5B94A, #FF7A6E | #7FE3B8, #F5C96A, #FF8A7A | Status only, always with words. |
 
 **Links** are text you tap that goes somewhere: `T tone="link"` and the `ghost` button, in body colour,
 underlined. Header buttons ("Finish", "Cancel", "Settings") are plain `text`. Teal is never a link colour.
@@ -500,8 +500,7 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `Notice` | An inline message next to what it is about. | `message`, `tone`, `action` |
 | `Loading`, `Progress`, `EmptyState`, `CityPicker` | As named. | see the files |
 
-Button looks: `primary` is the action bar (chalk with black caps on dark and on the floodlit field, black with
-white caps on paper); `secondary` is an outlined bar with a 2pt line, like a painted lane; `ghost` is an
+Button looks: `primary` is the action bar (brand teal with ink caps, in every appearance); `secondary` is an outlined bar with a 2pt line, like a painted lane; `ghost` is an
 underlined text link in body colour and `destructiveGhost` the same in the danger colour.
 
 ## Do's and Don'ts

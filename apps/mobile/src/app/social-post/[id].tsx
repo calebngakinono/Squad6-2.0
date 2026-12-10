@@ -90,9 +90,9 @@ export default function PostScreen() {
         accessibilityState={{ disabled: !text.trim() || sending }}
         disabled={!text.trim() || sending}
         onPress={() => void send()}
-        style={[styles.send, { backgroundColor: text.trim() ? t.color.social : t.color.surfaceSunken }]}
+        style={[styles.send, { backgroundColor: text.trim() ? t.color.accent : t.color.surfaceSunken }]}
       >
-        <Icon name="arrow.up" size={18} color={text.trim() ? t.color.onSocial : t.color.textMuted} />
+        <Icon name="arrow.up" size={18} color={text.trim() ? t.color.onAccent : t.color.textMuted} />
       </Pressable>
     </View>
   ) : undefined;

@@ -74,13 +74,6 @@ export const palette = {
     dangerSoft: "#FBE6E3",
     focus: "#00715E",
     scrim: "rgba(20, 14, 12, 0.45)",
-    /** Social's own colour (Caleb, 2026-12-10): coral fill for its actions (Follow, Post, Send), ink on it. */
-    social: "#FF6B5B",
-    socialPressed: "#F0584A",
-    onSocial: "#1F0A07",
-    /** Coral for text and icons on paper (likes): deepened to read at 4.5:1. */
-    socialText: "#C2412F",
-    socialSoft: "#FDE6E2",
   },
   dark: {
     /** Night ground: graphite near-black, a step lighter than the floodlit field so the big moments sit deeper. */
@@ -121,11 +114,6 @@ export const palette = {
     dangerSoft: "#2E1513",
     focus: "#2EE6C5",
     scrim: "rgba(0, 0, 0, 0.6)",
-    social: "#FF6B5B",
-    socialPressed: "#FF8273",
-    onSocial: "#1F0A07",
-    socialText: "#FF8A7D",
-    socialSoft: "#2E1714",
   },
   field: {
     /** The floodlit field: deeper than the everyday dark ground. */
@@ -170,11 +158,6 @@ export const palette = {
     dangerSoft: "#24110E",
     focus: "#2EE6C5",
     scrim: "rgba(0, 0, 0, 0.6)",
-    social: "#FF6B5B",
-    socialPressed: "#FF8273",
-    onSocial: "#1F0A07",
-    socialText: "#FF8A7D",
-    socialSoft: "#2A1412",
   },
 } as const;
 

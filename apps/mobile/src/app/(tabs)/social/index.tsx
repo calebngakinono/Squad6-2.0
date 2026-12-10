@@ -41,7 +41,6 @@ export default function SocialScreen() {
   const header = (
     <>
       <Segmented<Tab>
-        tone="social"
         label="Feed"
         options={[
           { value: "foryou", label: "For you" },

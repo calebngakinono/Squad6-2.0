@@ -11,7 +11,7 @@ export function FollowButton({ kind, id, following, onChange }: { kind: "person"
   return (
     <Button
       label={following ? "Following" : "Follow"}
-      variant={following ? "secondary" : "social"}
+      variant={following ? "secondary" : "primary"}
       busy={busy}
       accessibilityHint={following ? "Stops following" : "Their posts show first in your For you feed"}
       onPress={async () => {
