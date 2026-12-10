@@ -7,9 +7,11 @@ import { goalLabel, SQUAD_SIZE } from "@/features/goals/view";
 import { useTheme } from "@/theme/theme";
 import { radius, size, space } from "@/theme/tokens";
 
-// The squad's week as lanes, like a track: one lane per member, numbered, with a segment for each day of
-// their weekly goal. Segments fill for days trained (volt for you, plain for teammates), so it shows
-// how many days, never which days. Seats nobody has taken yet show as open lanes. Goal, days and names
+// The squad's week as lanes, like a track: one lane per member, with a segment for each day of
+// their weekly goal. No lane numbers: the order is "you first, then the squad", not a ranking, and
+// numbers read as places (Standings ranks; 2026-12-10). Segments fill for days trained (teal for you,
+// plain for teammates), so it shows how many days, never which days. Seats nobody has taken yet
+// show as open seats. Goal, days and names
 // come straight from loadWeekGoals; nothing is made up to fill a lane.
 export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Record<string, string | null | undefined> }) {
   const t = useTheme();
@@ -27,16 +29,18 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
             key={m.user_id}
             style={[styles.lane, i < week.length + open - 1 && { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth }, m.is_me && { backgroundColor: t.color.accentSoft }]}
             accessible
-            accessibilityLabel={`Lane ${i + 1}, ${name}, ${label} this week${reached ? ", goal reached" : ""}${goal === null ? ", no goal set" : ""}`}
+            accessibilityLabel={`${name}, ${label} this week${reached ? ", goal reached" : ""}${goal === null ? ", no goal set" : ""}`}
           >
-            <T variant="display" tone={m.is_me ? "accent" : "textMuted"} numeric style={styles.number} maxFontSizeMultiplier={1.2}>
-              {String(i + 1)}
-            </T>
-            <Avatar name={m.display_name} path={avatars[m.user_id] ?? null} size={40} tone={m.is_me ? "accent" : "raised"} reportable={!m.is_me} />
+            <Avatar name={m.display_name} path={avatars[m.user_id] ?? null} size={36} tone={m.is_me ? "accent" : "raised"} reportable={!m.is_me} />
             <View style={styles.body}>
-              <T variant="label" tone={tone} numberOfLines={1}>
-                {name}
-              </T>
+              <View style={styles.nameRow}>
+                <T variant="label" tone={tone} numberOfLines={1} style={styles.name}>
+                  {name}
+                </T>
+                <T variant="small" tone={reached ? "accent" : "textMuted"} numeric>
+                  {reached ? "Goal reached" : goal === null ? `${label}, no goal` : label}
+                </T>
+              </View>
               {goal !== null ? (
                 <View style={styles.segments}>
                   {Array.from({ length: Math.min(goal, 7) }, (_, d) => (
@@ -51,9 +55,6 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
                   ))}
                 </View>
               ) : null}
-              <T variant="caption" tone={reached ? "accent" : "textMuted"} numeric>
-                {reached ? "Goal reached" : goal === null ? `${label}, no goal set` : label}
-              </T>
             </View>
           </View>
         );
@@ -65,13 +66,11 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
             key={`open-${n}`}
             style={[styles.lane, n < SQUAD_SIZE && { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth }]}
             accessible
-            accessibilityLabel={`Lane ${n}, open`}
+            accessibilityLabel="Open seat"
           >
-            <T variant="display" tone="textMuted" numeric style={[styles.number, styles.dim]} maxFontSizeMultiplier={1.2}>
-              {String(n)}
-            </T>
+            <View style={[styles.openSeat, { borderColor: t.color.borderStrong }]} />
             <T variant="label" tone="textMuted">
-              Open lane
+              Open seat
             </T>
           </View>
         );
@@ -82,10 +81,11 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
 
 const styles = StyleSheet.create({
   lanes: { borderTopWidth: 2, borderBottomWidth: 2, marginHorizontal: -space.sm },
-  lane: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: size.row + space.md, paddingHorizontal: space.sm, paddingVertical: space.sm },
-  number: { minWidth: 28, textAlign: "center" },
-  dim: { opacity: 0.6 },
-  body: { flex: 1, gap: space.xxs },
+  lane: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: size.row, paddingHorizontal: space.sm, paddingVertical: space.sm },
+  openSeat: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 1.5, borderStyle: "dashed" },
+  body: { flex: 1, gap: space.xs },
+  nameRow: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
+  name: { flex: 1 },
   segments: { flexDirection: "row", gap: 3 },
   segment: { flex: 1, height: 8, borderRadius: radius.pill, overflow: "hidden" },
   fill: { borderRadius: radius.pill },

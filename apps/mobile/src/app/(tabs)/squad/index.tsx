@@ -24,7 +24,7 @@ import { loadWeekGoals } from "@/features/goals/api";
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { SquadLanes } from "@/features/squads/squad-lanes";
-import { inviteFirst, SquadPanel } from "@/features/squads/squad-panel";
+import { inviteFirst, RequestsRow, SquadPanel } from "@/features/squads/squad-panel";
 import { useUnread } from "@/features/chat/unread";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { useSession } from "@/lib/session";
@@ -58,6 +58,12 @@ export default function SquadScreen() {
   const challenges = useChallenges();
   const { view: asked } = useLocalSearchParams<{ view?: string }>();
   const [picked, setPicked] = useState<View_ | null>(null);
+  // A link that names a section (Home's "Review" opens Athletes) wins over the last one picked here.
+  const [seenAsk, setSeenAsk] = useState(asked);
+  if (seenAsk !== asked) {
+    setSeenAsk(asked);
+    setPicked(null);
+  }
 
   const load = useCallback(async () => {
     try {
@@ -151,10 +157,8 @@ export default function SquadScreen() {
         </View>
       )}
 
-      {/* Join requests wait on the captain's decision, so they come first (Home links here). */}
-      {view === "activity" && squad && squad.requests.length > 0 && (
-        <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="requests" actions={panelActions} />
-      )}
+      {/* Join requests wait on the captain: one row here, decided in Athletes. */}
+      {view === "activity" && squad && <RequestsRow squad={squad} onPress={() => setPicked("members")} />}
 
       {/* Too few members to be ranked: getting people in comes before everything else here. */}
       {view === "activity" && squad && inviteFirst(squad) && (
