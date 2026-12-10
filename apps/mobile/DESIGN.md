@@ -561,4 +561,4 @@ Studied against Cal AI: the day at a glance, then the meals.
 - **Posts:** separated by space and a hairline, not 2px lane lines. Names in plain semibold (`label`; teal when it's me), not condensed caps.
 - **Photo and video posts** read like a photo feed: header, the picture full-bleed, then likes and comments, then the caption (3 lines, "More"). A picture that fails to load is left out, never shown as an empty box.
 - **Likes and comments:** compact icons on the left with their counts (no "Like"/"Comment" words, no split bar).
-- **Workout posts:** the athlete's words, then one `surface` card holding the activity (`heading`) and its Time / Distance / Points columns.
+- **Workout posts:** the athlete's words, then a result card made to be shared: `accentSoft` (mint on paper, deep teal on dark), the activity's figure in a teal disc with its name and day, the time (and distance when included) as big `display` figures, points as a solid teal "+N pts" pill, a large faded figure behind and a small SQUAD SIX mark. A workout that didn't count shows its note instead of the pill.

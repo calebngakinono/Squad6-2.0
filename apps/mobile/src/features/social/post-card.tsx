@@ -12,9 +12,11 @@ import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import { formatDistance } from "@/features/workout/tracking/track";
+import { ACTIVITY_SYMBOL } from "@/features/workout/activity-symbol";
+import type { Activity } from "@/features/workout/machine";
 import { useCertified, usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
+import { layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
 import { CertifiedMark } from "@/components/certified-mark";
@@ -72,7 +74,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
               {certified ? <CertifiedMark /> : null}
             </View>
             <T variant="caption" tone="textMuted" numberOfLines={1}>
-              {[workout ? workoutDay(workout.local_date) : timeAgo(post.created_at, new Date()), post.author_city].filter(Boolean).join(" · ")}
+              {[timeAgo(post.created_at, new Date()), post.author_city].filter(Boolean).join(" · ")}
             </T>
           </View>
         </Pressable>
@@ -97,12 +99,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       {hasMedia ? null : body}
 
       {hasMedia ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
-      {workout ? (
-        <View style={[styles.inset, styles.workoutCard, { backgroundColor: t.color.surface }]}>
-          <WorkoutHeadline card={workout} />
-          <WorkoutStats card={workout} mine={post.mine} />
-        </View>
-      ) : null}
+      {workout ? <WorkoutCard card={workout} /> : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
       <Actions post={post} onComments={full ? undefined : open} />
@@ -235,48 +232,74 @@ function workoutDay(localDate: string): string {
   return dayLabel(localDate, new Date());
 }
 
-/** The workout's name, big: the activity in condensed caps, like the event on a results sheet. */
-function WorkoutHeadline({ card }: { card: SocialWorkoutCard }) {
-  return (
-    <T variant="heading" numberOfLines={2}>
-      {activityLabel(card.activity)}
-    </T>
-  );
-}
-
 /**
- * The numbers under the title in a labelled row: Time, Distance (only when the athlete chose to include
- * it), Points. A small line under it says when a workout did not count. All from the server's card.
+ * A finished workout as a result card worth sharing (2026-12-10): mint on paper, deep teal on dark, the
+ * activity's figure in a teal disc, the time as the big number, distance beside it when the athlete
+ * included it, points as a solid teal pill, a large faded figure behind and a small Squad Six mark.
+ * Every number comes from the server's card; a workout that didn't count says so instead of a pill.
  */
-function WorkoutStats({ card, mine }: { card: SocialWorkoutCard; mine: boolean }) {
+function WorkoutCard({ card }: { card: SocialWorkoutCard }) {
   const t = useTheme();
   const miles = useUnitSystem() === "us";
   const counted = card.outcome === "counted";
-  const cells = [
-    { label: "Time", value: duration(card.active_minutes) },
-    ...(card.distance_m ? [{ label: "Distance", value: formatDistance(card.distance_m, miles) }] : []),
-    ...(counted ? [{ label: "Points", value: `+${card.points}`, accent: mine }] : []),
-  ];
+  const symbol = ACTIVITY_SYMBOL[card.activity as Activity] ?? ACTIVITY_SYMBOL.other;
+  const name = activityLabel(card.activity);
+  const time = duration(card.active_minutes);
+  const distance = card.distance_m ? formatDistance(card.distance_m, miles) : null;
   const note = counted ? null : card.outcome === "unverified" ? "Timer only, no points" : "Points pending";
   return (
-    <View style={styles.statsBlock} accessible accessibilityLabel={`${activityLabel(card.activity)}. ${cells.map((c) => `${c.label} ${c.value}`).join(", ")}${note ? `. ${note}` : ""}`}>
-      <View style={styles.stats}>
-        {cells.map((c, i) => (
-          <View key={c.label} style={[styles.stat, i > 0 && { borderLeftWidth: borderWidth.thin, borderLeftColor: t.color.border, paddingLeft: space.md }]}>
-            <T variant="caption" tone="textMuted">
-              {c.label.toUpperCase()}
-            </T>
-            <T variant="metric" numeric numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.4} style={c.accent ? { color: t.color.accentText } : undefined}>
-              {c.value}
-            </T>
-          </View>
-        ))}
+    <View
+      style={[styles.inset, styles.result, { backgroundColor: t.color.accentSoft }]}
+      accessible
+      accessibilityLabel={`${name}, ${workoutDay(card.local_date)}. Time ${time}${distance ? `, distance ${distance}` : ""}. ${counted ? `${card.points} points` : note}`}
+    >
+      <View pointerEvents="none" style={styles.watermark}>
+        <Icon name={symbol} size={150} color={t.color.accentText} />
       </View>
-      {note ? (
-        <T variant="caption" tone="textMuted">
-          {note}
+      <View style={styles.resultHead}>
+        <View style={[styles.disc, { backgroundColor: t.color.accent }]}>
+          <Icon name={symbol} size={22} color={t.color.onAccent} />
+        </View>
+        <View style={styles.resultTitle}>
+          <T variant="heading" numberOfLines={1}>
+            {name}
+          </T>
+          <T variant="caption" tone="textMuted" numberOfLines={1}>
+            {workoutDay(card.local_date)}
+          </T>
+        </View>
+      </View>
+      <View style={styles.figures}>
+        <Figure value={time} label="Time" />
+        {distance ? <Figure value={distance} label="Distance" /> : null}
+      </View>
+      <View style={styles.resultFoot}>
+        {counted ? (
+          <View style={[styles.pointsPill, { backgroundColor: t.color.accent }]}>
+            <T variant="label" numeric style={{ color: t.color.onAccent }}>{`+${card.points} pts`}</T>
+          </View>
+        ) : (
+          <T variant="caption" tone="textMuted">
+            {note}
+          </T>
+        )}
+        <T variant="caption" tone="accent" style={styles.brand}>
+          SQUAD SIX
         </T>
-      ) : null}
+      </View>
+    </View>
+  );
+}
+
+function Figure({ value, label }: { value: string; label: string }) {
+  return (
+    <View style={styles.figure}>
+      <T variant="display" numeric numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
+        {value}
+      </T>
+      <T variant="caption" tone="textMuted">
+        {label}
+      </T>
     </View>
   );
 }
@@ -374,10 +397,16 @@ const styles = StyleSheet.create({
   bigHeart: { position: "absolute" },
   board: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, paddingHorizontal: layout.gutter },
   boardText: { flex: 1, gap: 2 },
-  statsBlock: { gap: space.sm },
-  workoutCard: { borderRadius: radius.card, padding: space.md, gap: space.sm },
-  stats: { flexDirection: "row", gap: space.md },
-  stat: { gap: 2, minWidth: 64, flexShrink: 1 },
+  result: { borderRadius: radius.card, padding: space.md, gap: space.md, overflow: "hidden" },
+  watermark: { position: "absolute", right: -space.lg, bottom: -space.lg, opacity: 0.12 },
+  resultHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  disc: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  resultTitle: { flex: 1, gap: 2 },
+  figures: { flexDirection: "row", gap: space.xl },
+  figure: { flexShrink: 1 },
+  resultFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  pointsPill: { borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs },
+  brand: { letterSpacing: 1.5 },
   medal: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", gap: space.sm, marginLeft: layout.gutter - space.xs, marginVertical: -space.xs },
   action: { flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: minTouch, minWidth: minTouch, paddingHorizontal: space.xs },
