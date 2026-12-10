@@ -3,7 +3,7 @@ import Animated, { FadeInUp } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Avatar } from "@/components/avatar";
 import { T } from "@/components/screen-text";
-import { Field, useTheme } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
 import { layout, medal, motion, radius, space } from "@/theme/tokens";
 
 export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null; avatarKind?: "person" | "squad"; onPress?: () => void };
@@ -12,19 +12,16 @@ const HEIGHTS: Record<number, number> = { 1: 112, 2: 84, 3: 64 };
 
 type Rank = keyof typeof medal;
 
-// The top three of a leaderboard, set on the floodlit field edge to edge: second, first, third, each with an
+// The top three of a leaderboard, on the page's own ground (a black field until 2026-12-10): second, first, third, each with an
 // avatar ringed in its metal, name and points over a step in brushed gold, silver or bronze whose height
 // shows the place. The steps rise in, first place last, and a chalk lane line closes the block. Ranks and
 // points come straight from the server's standings.
 export function Podium({ entries, title }: { entries: PodiumEntry[]; title?: string }) {
   return (
-    <Field>
-      <PodiumField entries={entries} title={title} />
-    </Field>
+    <PodiumField entries={entries} title={title} />
   );
 }
 
-// Inside <Field>, so every colour read here is the field's.
 function PodiumField({ entries, title }: { entries: PodiumEntry[]; title?: string }) {
   const t = useTheme();
   const byRank = [2, 1, 3].map((r) => entries.find((e) => e.rank === r)).filter((e): e is PodiumEntry => !!e);

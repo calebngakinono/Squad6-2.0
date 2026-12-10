@@ -110,10 +110,10 @@ job unchanged: it marks **you** (your points, your week, your teammates' "traine
 In light mode text and fills use the deeper #00715E so they pass contrast on paper. Success moved to a
 plain green so teal never means "OK".
 
-**Where the floodlit field goes.** It is for identity moments only: onboarding, sign-in, Home's header (the
-today's workout panel), a
-finished workout's result and the standings podium. Profile headers (athlete, squad, your own) left the field on
-2026-12-10: in light mode a black block on paper read as a mistake, so they sit on the screen's own ground. A screen opts in by wrapping in `<Field>` (from
+**Where the floodlit field goes.** It is for full-screen identity moments only: onboarding, sign-in and a
+finished workout's result. On 2026-12-10 Home's workout card, the standings podium and profile headers left the
+field: in light mode a black block on paper read as a mistake (Caleb: "it should match"), so they sit on the
+screen's own ground (Home's card on `surface`). Never put a field block inside an everyday screen. A screen opts in by wrapping in `<Field>` (from
 `src/theme/theme.tsx`); every themed component inside switches to the `field` palette on its own. Dense reading
 (chat, food logging, settings, long lists) stays on the everyday ground, because a tester found strong colour and
 glare tiring (2026-12-08).

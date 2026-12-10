@@ -6,7 +6,7 @@ import { Icon } from "@/components/icon";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
-import { Field, useTheme } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
 import { fontFaces, minTouch, radius, space } from "@/theme/tokens";
 
 // Home, 2026-12-09 (second pass, from Caleb's review of the rendered screen): one focal block (today's
@@ -41,14 +41,13 @@ type TodayProps = {
 const ITEMS_SHOWN = 4;
 
 /**
- * Today's training on a floodlit black panel (in light and dark mode alike): the session name large, the
+ * Today's training on a card in the page's own colours (it was a black panel in light mode too, until
+ * 2026-12-10): the session name large, the
  * first exercises as a short numbered list, the one teal action bar, and the other ways in as text links.
  */
 export function TodayPanel({ title, detail, items = [], summary, action, links = [], live }: TodayProps) {
   return (
-    <Field>
-      <TodayPanelBody title={title} detail={detail} items={items} summary={summary} action={action} links={links} live={live} />
-    </Field>
+    <TodayPanelBody title={title} detail={detail} items={items} summary={summary} action={action} links={links} live={live} />
   );
 }
 
@@ -59,7 +58,7 @@ function TodayPanelBody({ title, detail, items = [], summary, action, links = []
   const more = items.length - shown.length;
   const large = useLargeText();
   return (
-    <View style={[styles.today, { backgroundColor: c.background, borderColor: c.border }]}>
+    <View style={[styles.today, { backgroundColor: c.surface, borderColor: c.border }]}>
       <View style={styles.todayHead}>
         {live ? (
           <View style={styles.liveRow}>
