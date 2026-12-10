@@ -1,4 +1,4 @@
-import { SEP } from "@squad-six/shared";
+import { MIN_RANKED_SQUAD_MEMBERS, SEP } from "@squad-six/shared";
 import type { AthleteStanding, SquadStanding, StandingsPlace, StandingsScope } from "@squad-six/shared";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -27,9 +27,10 @@ import {
 import { useSquadPhotoPaths } from "@/features/photos/avatars";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { Podium } from "@/features/standings/podium";
-import { formatPoints, seasonYears, squadSubtitle } from "@/features/standings/view";
+import { formatPoints, myPlace, seasonYears, squadLine, squadSubtitle, type MyPlace } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
-import { layout, space } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { layout, radius, space } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
 
 type Board = "squads" | "people";
@@ -115,6 +116,12 @@ export default function StandingsScreen() {
   const open = (list: string) => expanded === `${key}:${list}`;
   const toggle = (list: string) => setExpanded((cur) => (cur === `${key}:${list}` ? null : `${key}:${list}`));
   const area = shownScope === "city" ? place?.city : shownScope === "country" ? place?.country : "the world";
+  const showCity = shownScope !== "city";
+  const mine =
+    board === "squads"
+      ? myPlace(ranked.map((r) => ({ rank: r.rank, name: r.name, points: r.points, mine: r.is_mine })))
+      : myPlace((people ?? []).map((x) => ({ rank: x.rank, name: x.display_name?.trim() || "Athlete", points: x.points, mine: x.is_me })));
+  const myName = board === "squads" ? ranked.find((r) => r.is_mine)?.name : "You";
   const empty = board === "squads" ? squads?.length === 0 : people?.filter((p) => !p.is_me || p.points > 0).length === 0;
 
   return (
@@ -194,6 +201,8 @@ export default function StandingsScreen() {
         />
       )}
 
+      {current && mine && myName && <YourPlace place={mine} name={myName} area={area ?? ""} board={board!} />}
+
       {squadPodium.length > 0 && (
         <Podium
           title={`Top squads${SEP}${area}`}
@@ -202,10 +211,10 @@ export default function StandingsScreen() {
       )}
       {rest.length > 0 && (
         <View style={styles.section}>
-        <SectionHeader title="Heat sheet" subtitle={`Squads in ${area}`} />
+        <SectionHeader title="The rest" subtitle={`Squads in ${area}`} />
         <ListGroup>
           {previewRows(rest, LIST_PREVIEW, open("ranked"), (r) => r.is_mine).map((r) => (
-            <StandingRow key={r.squad_id} rank={`${r.rank}`} squad={r} />
+            <StandingRow key={r.squad_id} rank={`${r.rank}`} squad={r} showCity={showCity} />
           ))}
           {needsToggle(rest, LIST_PREVIEW) ? (
             <ShowMoreRow expanded={open("ranked")} total={rest.length} noun="squads" onToggle={() => toggle("ranked")} />
@@ -216,10 +225,10 @@ export default function StandingsScreen() {
 
       {unranked.length > 0 && (
         <View style={styles.section}>
-          <SectionHeader title="Not ranked yet" subtitle="Fewer than four athletes so far." />
+          <SectionHeader title="Not ranked yet" subtitle={`Squads rank once they have ${MIN_RANKED_SQUAD_MEMBERS} athletes.`} />
           <ListGroup>
             {previewRows(unranked, UNRANKED_PREVIEW, open("unranked"), (r) => r.is_mine).map((r) => (
-              <StandingRow key={r.squad_id} rank="–" squad={r} />
+              <StandingRow key={r.squad_id} rank={null} squad={r} showCity={showCity} />
             ))}
             {needsToggle(unranked, UNRANKED_PREVIEW) ? (
               <ShowMoreRow expanded={open("unranked")} total={unranked.length} noun="squads" onToggle={() => toggle("unranked")} />
@@ -245,7 +254,7 @@ export default function StandingsScreen() {
       )}
       {restPeople.length > 0 && !empty && (
         <View style={styles.section}>
-        <SectionHeader title="Heat sheet" subtitle={`People in ${area}`} />
+        <SectionHeader title="The rest" subtitle={`Athletes in ${area}`} />
         <ListGroup>
           {previewRows(restPeople, LIST_PREVIEW, open("people"), (x) => x.is_me).map((p, i) => (
             <PersonRow key={`${p.rank ?? "me"}-${i}`} person={p} />
@@ -276,9 +285,46 @@ const openPerson = (id: string) => router.push({ pathname: "/athlete/[id]", para
 // (without them the row has no side padding and the figures touch the group's edge).
 type GroupRowProps = { inset?: boolean; divider?: boolean };
 
-function StandingRow({ rank, squad, ...group }: { rank: string; squad: SquadStanding } & GroupRowProps) {
+/**
+ * Where I stand, above the podium: my rank big in teal, my points, and the one thing to chase, the gap to
+ * the place above, or my lead when I'm first. Mint card on paper, deep teal on dark (never a black block).
+ */
+function YourPlace({ place, name, area, board }: { place: MyPlace; name: string; area: string; board: Board }) {
+  const t = useTheme();
+  const who = board === "squads" ? "Your squad" : "You";
+  const line =
+    place.kind === "lead"
+      ? place.over
+        ? `Leading ${place.over} by ${formatPoints(place.by)} pts`
+        : `First in ${area}`
+      : `${formatPoints(place.gap)} pts to pass ${place.ahead} for #${place.aheadRank}`;
+  return (
+    <View
+      accessible
+      accessibilityLabel={`${who}${board === "squads" ? `, ${name}` : ""}: rank ${place.rank} in ${area}, ${formatPoints(place.points)} points. ${line}.`}
+      style={[styles.place, { backgroundColor: t.color.accentSoft }]}
+    >
+      <T variant="display" numeric style={[styles.placeRank, { color: t.color.accentText }]} maxFontSizeMultiplier={1.2}>
+        {`#${place.rank}`}
+      </T>
+      <View style={styles.placeText}>
+        <T variant="caption" style={{ color: t.color.accentText }} numberOfLines={1}>
+          {board === "squads" ? `${name} · ${area}` : `You · ${area}`}
+        </T>
+        <T variant="headline" numeric numberOfLines={1}>
+          {`${formatPoints(place.points)} pts`}
+        </T>
+        <T variant="small" numberOfLines={2}>
+          {line}
+        </T>
+      </View>
+    </View>
+  );
+}
+
+function StandingRow({ rank, squad, showCity, ...group }: { rank: string | null; squad: SquadStanding; showCity: boolean } & GroupRowProps) {
   const title = squad.name;
-  const subtitle = squadSubtitle(squad);
+  const subtitle = squadLine(squad, showCity);
   const value = formatPoints(squad.points);
   return (
     <ListRow
@@ -292,12 +338,19 @@ function StandingRow({ rank, squad, ...group }: { rank: string; squad: SquadStan
       onPress={() => openSquad(squad.squad_id)}
       chevron={false}
       trailing={squad.is_mine ? <Badge label="You" tone="accent" /> : undefined}
-      accessibilityLabel={`${rank === "–" ? "Not ranked" : `Rank ${rank}`}, ${title}${squad.is_mine ? ", your squad" : ""}, ${subtitle}, ${value} points`}
+      accessibilityLabel={`${rank === null ? `Not ranked, ${squad.members} of ${MIN_RANKED_SQUAD_MEMBERS} athletes` : `Rank ${rank}`}, ${title}${squad.is_mine ? ", your squad" : ""}, ${subtitle}, ${value} points`}
       leading={
         <View style={styles.personLead}>
-          <T variant="metric" tone={squad.is_mine ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
-            {rank}
-          </T>
+          {rank === null ? (
+            // An unranked squad shows how close it is instead of a dash.
+            <T variant="caption" tone={squad.is_mine ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+              {`${squad.members}/${MIN_RANKED_SQUAD_MEMBERS}`}
+            </T>
+          ) : (
+            <T variant="metric" tone={squad.is_mine ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>
+              {rank}
+            </T>
+          )}
           <SquadAvatar squadId={squad.squad_id} name={squad.name} size={32} />
         </View>
       }
@@ -339,4 +392,7 @@ const styles = StyleSheet.create({
   section: { gap: layout.headingGap },
   personLead: { flexDirection: "row", alignItems: "center", gap: space.sm },
   rank: { minWidth: 34 },
+  place: { flexDirection: "row", alignItems: "center", gap: space.md, borderRadius: radius.card, borderCurve: "continuous", padding: space.md, paddingRight: space.lg },
+  placeRank: { minWidth: 72, textAlign: "center" },
+  placeText: { flex: 1, gap: 2 },
 });
