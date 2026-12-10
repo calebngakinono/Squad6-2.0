@@ -133,7 +133,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           onPress={() => router.push({ pathname: "/squad-page/[id]", params: { id: profile.squad_id! } })}
           style={styles.squad}
         >
-          <Badge label={profile.squad_name} />
+          <Badge label={profile.squad_name} tone="accent" />
         </Pressable>
       ) : null}
       {/* Only when they appear in the rankings (or it's me): the server sends null otherwise. */}

@@ -71,7 +71,7 @@ export default function NewPostScreen() {
   }
 
   return (
-    <Screen header footer={<Button label={busy ?? "Post"} busy={!!busy} disabled={!canPost} onPress={() => void post()} />}>
+    <Screen header footer={<Button label={busy ?? "Post"} variant="social" busy={!!busy} disabled={!canPost} onPress={() => void post()} />}>
       <Stack.Screen
         options={{
           headerShown: true,

@@ -2,13 +2,14 @@ import { Text, type TextProps } from "react-native";
 import { useTheme } from "@/theme/theme";
 import type { ColorRole, TypeVariant } from "@/theme/tokens";
 
-export type TextTone = "text" | "textMuted" | "accent" | "link" | "success" | "warning" | "danger" | "onAccent" | "onBoard" | "onBoardMuted";
+export type TextTone = "text" | "textMuted" | "accent" | "social" | "link" | "success" | "warning" | "danger" | "onAccent" | "onBoard" | "onBoardMuted";
 
 type Props = TextProps & {
   /** Size and weight from the type scale. Default `body`. */
   variant?: TypeVariant;
   /**
-   * Color role. Default `text`. `accent` is volt and means "you" only (your name, your marks, your numbers);
+   * Color role. Default `text`. `accent` is brand teal ("you": your name, your marks, your numbers); `social`
+   * is Social's coral (likes);
    * `link` is for text you tap that goes somewhere or does something: body colour, underlined.
    */
   tone?: TextTone;
@@ -21,6 +22,7 @@ const toneRole: Record<TextTone, ColorRole> = {
   text: "text",
   textMuted: "textMuted",
   accent: "accentText",
+  social: "socialText",
   link: "text",
   success: "success",
   warning: "warning",

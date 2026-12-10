@@ -108,7 +108,7 @@ export function Ruler({ min, max, step, value, onChange, format, unit, label, ma
             );
           })}
         </ScrollView>
-        <View pointerEvents="none" style={[styles.needle, { left: width / 2 - 2, backgroundColor: t.color.accent }]} />
+        <View pointerEvents="none" style={[styles.needle, { left: width / 2 - 2, backgroundColor: t.color.accentText }]} />
       </View>
     </View>
   );

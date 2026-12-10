@@ -28,7 +28,7 @@ export function Bar({ value, total, onBoard = false, height = 6, delay = 0 }: { 
   const fill = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
   return (
     <View style={[styles.track, { height, backgroundColor: onBoard ? t.color.boardTrack : t.color.track }]}>
-      <Animated.View style={[styles.fill, { backgroundColor: onBoard ? t.color.boardFill : t.color.accent }, fill]} />
+      <Animated.View style={[styles.fill, { backgroundColor: onBoard ? t.color.boardFill : t.color.accentText }, fill]} />
     </View>
   );
 }

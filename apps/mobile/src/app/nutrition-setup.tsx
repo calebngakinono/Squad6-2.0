@@ -238,7 +238,7 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
   if (!revealed) {
     return (
       <View style={styles.building} accessibilityLiveRegion="polite">
-        <Ring size={132} stroke={10} progress={1} color={t.color.accent} track={t.color.track} />
+        <Ring size={132} stroke={10} progress={1} color={t.color.accentText} track={t.color.track} />
         <T variant="title" align="center">
           Working out your target
         </T>
@@ -274,7 +274,7 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
       <View style={styles.rings}>
         {macros.map((m, i) => (
           <Animated.View key={m.label} entering={FadeInDown.delay(120 + i * motion.stagger * 2).springify().damping(motion.spring.settle.damping + 4)} style={styles.ringCell}>
-            <Ring size={88} stroke={8} progress={m.kcal / targets.calories} delay={240 + i * 140} color={t.color.accent} track={t.color.track}>
+            <Ring size={88} stroke={8} progress={m.kcal / targets.calories} delay={240 + i * 140} color={t.color.accentText} track={t.color.track}>
               <T variant="label" numeric>
                 {`${m.grams}g`}
               </T>

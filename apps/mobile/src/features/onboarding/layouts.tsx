@@ -235,7 +235,7 @@ export function ProItems({ items }: { items: Item[] }) {
     <View style={styles.items}>
       {items.map((item) => (
         <View key={item.title} style={styles.item}>
-          <View style={[styles.dot, { backgroundColor: t.color.accent }]} />
+          <View style={[styles.dot, { backgroundColor: t.color.accentText }]} />
           <View style={styles.itemText}>
             <T variant="label">{item.title}</T>
             <T variant="small" tone="textMuted">

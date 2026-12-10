@@ -320,9 +320,9 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
         style={styles.action}
       >
         <Animated.View style={pop}>
-          <Icon name={post.liked_by_me ? "heart.fill" : "heart"} size={20} color={post.liked_by_me ? t.color.accentText : t.color.textMuted} />
+          <Icon name={post.liked_by_me ? "heart.fill" : "heart"} size={20} color={post.liked_by_me ? t.color.socialText : t.color.textMuted} />
         </Animated.View>
-        <T variant="label" tone={post.liked_by_me ? "accent" : "textMuted"} numeric>
+        <T variant="label" tone={post.liked_by_me ? "social" : "textMuted"} numeric>
           {post.like_count > 0 ? String(post.like_count) : "Like"}
         </T>
       </Pressable>

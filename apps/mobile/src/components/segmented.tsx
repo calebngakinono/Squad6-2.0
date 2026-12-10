@@ -11,12 +11,14 @@ type Props<V extends string | number> = {
   options: readonly { value: V; label: string }[];
   value: V;
   onChange: (value: V) => void;
+  /** The underline's colour: brand teal, or coral inside Social. */
+  tone?: "accent" | "social";
 };
 
 // A row of 2–4 mutually exclusive choices (tabs, filters), drawn as text tabs: the chosen one in full
 // text colour with a short accent underline that slides along a hairline, the others muted. No pill track
 // (2026-12-02: the filled track read as basic). Each option is a full-height tap target.
-export function Segmented<V extends string | number>({ label, options, value, onChange }: Props<V>) {
+export function Segmented<V extends string | number>({ label, options, value, onChange, tone = "accent" }: Props<V>) {
   const t = useTheme();
   const reduced = useReducedMotion();
   const [width, setWidth] = useState(0);
@@ -58,7 +60,7 @@ export function Segmented<V extends string | number>({ label, options, value, on
       })}
       {segment > 0 && (
         <Animated.View pointerEvents="none" style={[styles.barSlot, { width: segment }, bar]}>
-          <View style={[styles.bar, { backgroundColor: t.color.accent }]} />
+          <View style={[styles.bar, { backgroundColor: tone === "social" ? t.color.social : t.color.accentText }]} />
         </Animated.View>
       )}
     </View>

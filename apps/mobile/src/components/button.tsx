@@ -4,7 +4,7 @@ import { haptic } from "@/lib/haptics";
 import { elevationStyle, useTheme } from "@/theme/theme";
 import { radius, size, space, state, type ColorRole } from "@/theme/tokens";
 
-export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | "destructiveGhost";
+export type ButtonVariant = "primary" | "social" | "secondary" | "ghost" | "destructive" | "destructiveGhost";
 
 type Props = {
   label: string;
@@ -27,8 +27,10 @@ type Props = {
 type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; glow?: boolean; line?: ColorRole };
 
 const looks: Record<ButtonVariant, Look> = {
-  // The action bar: chalk on the dark ground and the field, ink on paper. The one thing to press.
+  // The action bar: brand teal with ink lettering, in every appearance. The one thing to press.
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
+  // Social's primary (Follow, Post): coral, Social's own colour.
+  social: { bg: "social", pressedBg: "socialPressed", fg: "onSocial", glow: true },
   // An outlined bar, like a painted lane: the quiet alternative beside a primary.
   secondary: { bg: null, pressedBg: "surfacePressed", fg: "text", line: "borderStrong" },
   ghost: { bg: null, pressedBg: "surfacePressed", fg: "text" },

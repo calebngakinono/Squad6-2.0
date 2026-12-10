@@ -178,9 +178,9 @@ function Trend({ entries, format }: { entries: WeightEntry[]; format: (kg: numbe
           <Svg width={width} height={height}>
             <Line x1={0} x2={width} y1={y(hi)} y2={y(hi)} stroke={t.color.border} strokeWidth={1} />
             <Line x1={0} x2={width} y1={y(lo)} y2={y(lo)} stroke={t.color.border} strokeWidth={1} />
-            {entries.length > 1 ? <Path d={path} stroke={t.color.accent} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
+            {entries.length > 1 ? <Path d={path} stroke={t.color.accentText} strokeWidth={2} fill="none" strokeLinejoin="round" strokeLinecap="round" /> : null}
             {entries.map((e) => (
-              <Circle key={e.local_date} cx={x(e)} cy={y(e.weight_kg)} r={e === latest ? 5 : 3} fill={e === latest ? t.color.accent : t.color.surface} stroke={t.color.accent} strokeWidth={2} />
+              <Circle key={e.local_date} cx={x(e)} cy={y(e.weight_kg)} r={e === latest ? 5 : 3} fill={e === latest ? t.color.accentText : t.color.surface} stroke={t.color.accentText} strokeWidth={2} />
             ))}
           </Svg>
         ) : null}
