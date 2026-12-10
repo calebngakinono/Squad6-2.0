@@ -1,6 +1,6 @@
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { HERO_PHOTOS } from "@/theme/photos";
@@ -13,6 +13,7 @@ import { useAvatarPaths } from "@/features/photos/avatars";
 import { loadSettings } from "@/features/settings/api";
 import { FeedList } from "@/features/social/feed-list";
 import { useFeed } from "@/features/social/use-feed";
+import { useDmUnread } from "@/features/messages/use-dm";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, space, state } from "@/theme/tokens";
 
@@ -65,7 +66,7 @@ export default function SocialScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: "Social", headerRight: () => <NewPostButton /> }} />
+      <Stack.Screen options={{ headerShown: true, title: "Social", headerRight: () => <HeaderButtons /> }} />
       <FeedList
         key={tab}
         feed={feed}
@@ -117,6 +118,39 @@ function ComposePrompt({ userId, name }: { userId: string; name: string | null }
   );
 }
 
+function HeaderButtons() {
+  return (
+    <View style={styles.headerButtons}>
+      <MessagesButton />
+      <NewPostButton />
+    </View>
+  );
+}
+
+/** Private messages, with a teal count of unread ones. */
+function MessagesButton() {
+  const t = useTheme();
+  const unread = useDmUnread();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={unread > 0 ? `Messages, ${unread} unread` : "Messages"}
+      onPress={() => router.push("/messages")}
+      hitSlop={space.sm}
+      style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
+    >
+      <Icon name="paperplane" size={20} color={t.color.text} />
+      {unread > 0 ? (
+        <View style={[styles.unread, { backgroundColor: t.color.accent, borderColor: t.color.background }]}>
+          <T variant="caption" numeric style={[styles.unreadText, { color: t.color.onAccent }]}>
+            {unread > 9 ? "9+" : String(unread)}
+          </T>
+        </View>
+      ) : null}
+    </Pressable>
+  );
+}
+
 function NewPostButton() {
   const t = useTheme();
   return (
@@ -135,5 +169,8 @@ function NewPostButton() {
 const styles = StyleSheet.create({
   prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingHorizontal: space.sm, paddingRight: space.md, borderRadius: radius.pill },
   promptText: { flex: 1 },
+  headerButtons: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  unread: { position: "absolute", top: 4, right: 0, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, paddingHorizontal: 3, alignItems: "center", justifyContent: "center" },
+  unreadText: { fontSize: 11, lineHeight: 13 },
   headerButton: { minHeight: minTouch, minWidth: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });

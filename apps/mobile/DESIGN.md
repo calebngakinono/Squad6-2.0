@@ -563,3 +563,17 @@ Studied against Cal AI: the day at a glance, then the meals.
 - **Likes and comments:** compact icons on the left with their counts (no "Like"/"Comment" words, no split bar).
 - **Workout posts:** the athlete's words, then a result card made to be shared: `accentSoft` (mint on paper, deep teal on dark), the activity's figure in a teal disc with its name and day, the time (and distance when included) as big `display` figures, points as a solid teal "+N pts" pill, a large faded figure behind and a small SQUAD SIX mark. A workout that didn't count shows its note instead of the pill.
 - **Share (my own workout posts only):** a share icon at the right of the likes row turns the result card into a PNG (react-native-view-shot) and opens the system share sheet (expo-sharing): Save Image, Messages, Instagram Stories. Someone else's workout can't be exported.
+
+## Direct messages (2026-12-10)
+
+- **Who:** only two people who follow each other (and neither blocked). The server decides; the app only
+  shows the **Message** button on a profile when `dm_can_message` says yes. It sits beside Follow, secondary.
+- **Entry:** a paper-plane button left of New post in the Social header, with a teal unread count (9+ cap).
+- **Inbox** (`/messages`): avatar 52, name, one-line preview ("You: ..." for mine), time. Unread rows use the
+  headline weight, a teal time and a teal count pill. Empty state says how messaging is unlocked.
+- **Conversation** (`/messages/[id]`): newest at the bottom by the thumb. Mine: teal fill, `onAccent` text,
+  right. Theirs: `surface`, left. Tail corner 6, others 20. Time under the last bubble of a run; a day line
+  above each day's first message. Hold a bubble: Delete (mine) or Report (theirs). Deleted messages show an
+  outlined "Message deleted".
+- **Composer:** rounded `surface` field with a teal round send button (dimmed until there is text). When the
+  mutual follow ends, the conversation stays readable and the composer is replaced by one line explaining why.

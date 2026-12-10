@@ -19,6 +19,7 @@ import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { blockUser, loadProfile, socialErrorMessage, unblockUser } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
+import { MessageButton } from "@/features/messages/message-button";
 import { confirm } from "@/features/social/post-card";
 import { patchFeeds, refreshFeeds, useFeed } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
@@ -149,14 +150,28 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
       {profile.is_me ? (
         <Button label="Edit profile" variant="secondary" onPress={() => router.push("/profile")} />
       ) : (
-        <FollowButton
-          kind="person"
-          id={profile.id}
-          following={profile.i_follow}
-          onChange={(now) => onChange({ i_follow: now, followers: Math.max(0, profile.followers + (now ? 1 : -1)) })}
-        />
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <FollowButton
+              kind="person"
+              id={profile.id}
+              following={profile.i_follow}
+              onChange={(now) => onChange({ i_follow: now, followers: Math.max(0, profile.followers + (now ? 1 : -1)) })}
+            />
+          </View>
+          {/* Only when we follow each other: the server decides. */}
+          <MessageSlot userId={profile.id} following={profile.i_follow} />
+        </View>
       )}
     </HeadField>
+  );
+}
+
+function MessageSlot({ userId, following }: { userId: string; following: boolean }) {
+  return (
+    <View style={styles.actionMessage}>
+      <MessageButton userId={userId} following={following} />
+    </View>
   );
 }
 
@@ -203,5 +218,8 @@ const styles = StyleSheet.create({
   identity: { flexDirection: "row", alignItems: "center", gap: space.md },
   identityText: { flex: 1, gap: space.xxs },
   squad: { alignSelf: "flex-start", minHeight: minTouch - 16, justifyContent: "center" },
+  actions: { flexDirection: "row", gap: space.sm },
+  action: { flex: 1 },
+  actionMessage: { flexShrink: 0 },
   headerButton: { minHeight: minTouch, minWidth: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });

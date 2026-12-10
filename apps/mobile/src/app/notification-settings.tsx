@@ -106,6 +106,7 @@ export default function NotificationSettingsScreen() {
         <Lanes>
         <Toggle label="Workout verified" detail="With the points it earned." value={prefs.scoring} onChange={(v) => change({ scoring: v })} />
         <Toggle label="Squad messages" detail="Grouped, at most every 10 minutes." value={prefs.squad_messages} onChange={(v) => change({ squad_messages: v })} />
+        <Toggle label="Direct messages" detail="From people you follow who follow you back. Grouped, at most every 10 minutes." value={prefs.direct_messages} onChange={(v) => change({ direct_messages: v })} />
         <Toggle label="Squad activity" detail="When a teammate's workout counts." value={prefs.squad_activity} onChange={(v) => change({ squad_activity: v })} />
         <Toggle label="Challenges" detail="When you reach a tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
         <Toggle label="Weekly goal" detail="When one more workout hits your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />

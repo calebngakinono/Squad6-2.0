@@ -14,6 +14,7 @@ export type NotificationPrefs = {
   goal_progress: boolean;
   squad_activity: boolean;
   squad_messages: boolean;
+  direct_messages: boolean;
   challenges: boolean;
   reminders: boolean;
   quiet_start: string;
@@ -27,6 +28,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   goal_progress: true,
   squad_activity: true,
   squad_messages: true,
+  direct_messages: true,
   challenges: true,
   reminders: false,
   quiet_start: "21:30",
