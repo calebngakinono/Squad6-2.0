@@ -13,7 +13,7 @@ export function SeasonFigure({ points, spoken, label }: { points: string; spoken
   const t = useTheme();
   return (
     <View style={[styles.season, { borderColor: t.color.borderStrong }]} accessible accessibilityLabel={`${spoken} ${label}`}>
-      <T variant="display" numeric numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3} style={styles.figure}>
+      <T variant="display" tone="accent" numeric numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.3} style={styles.figure}>
         {points}
       </T>
       <T variant="label" tone="textMuted" style={styles.seasonLabel}>

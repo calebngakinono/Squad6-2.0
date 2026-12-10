@@ -27,7 +27,7 @@ type Props = {
 type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; glow?: boolean; line?: ColorRole };
 
 const looks: Record<ButtonVariant, Look> = {
-  // The action bar: chalk on the dark ground and the field, ink on paper. The one thing to press.
+  // The action bar: brand teal with ink lettering, in every appearance. The one thing to press.
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
   // An outlined bar, like a painted lane: the quiet alternative beside a primary.
   secondary: { bg: null, pressedBg: "surfacePressed", fg: "text", line: "borderStrong" },

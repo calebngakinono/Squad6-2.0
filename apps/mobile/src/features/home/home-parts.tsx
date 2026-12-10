@@ -42,7 +42,7 @@ const ITEMS_SHOWN = 4;
 
 /**
  * Today's training on a floodlit black panel (in light and dark mode alike): the session name large, the
- * first exercises as a short numbered list, the one white action bar, and the other ways in as text links.
+ * first exercises as a short numbered list, the one teal action bar, and the other ways in as text links.
  */
 export function TodayPanel({ title, detail, items = [], summary, action, links = [], live }: TodayProps) {
   return (
@@ -146,7 +146,7 @@ function TodayPanelBody({ title, detail, items = [], summary, action, links = []
   );
 }
 
-/** The white bar: the one thing to press on Home. */
+/** The teal action bar: the one thing to press on Home. */
 function ActionBar({ label, hint, onPress }: { label: string; hint?: string; onPress: () => void }) {
   const t = useTheme();
   const c = t.color;

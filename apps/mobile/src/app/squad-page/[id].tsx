@@ -16,7 +16,7 @@ import { FollowButton } from "@/features/social/follow-button";
 import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { useFeed } from "@/features/social/use-feed";
-import { Field, useTheme } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 
 // A squad's public page: picture, name, city, what it's about, athletes, followers and season points, Follow, and
@@ -53,7 +53,6 @@ export default function SquadPageScreen() {
   }
 
   const header = squad ? (
-    <Field>
     <HeadField>
       <SquadAvatar squadId={squad.id} name={squad.name} size={76} reportable={!squad.is_mine} />
       <View style={styles.text}>
@@ -83,7 +82,6 @@ export default function SquadPageScreen() {
         />
       )}
     </HeadField>
-    </Field>
   ) : error ? (
     <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />
   ) : (
@@ -102,7 +100,7 @@ export default function SquadPageScreen() {
   );
 }
 
-// The squad's header on the floodlit field, edge to edge (the list's gutter is undone, then put back inside).
+// The squad's header edge to edge, on the screen's own ground (the list's gutter is undone, then put back inside).
 function HeadField({ children }: { children: ReactNode }) {
   const t = useTheme();
   return <View style={[styles.head, { backgroundColor: t.color.background }]}>{children}</View>;

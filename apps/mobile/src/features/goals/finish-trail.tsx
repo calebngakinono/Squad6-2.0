@@ -68,7 +68,7 @@ export function FinishTrail({ open, counted }: Props) {
           size={52}
           stroke={6}
           progress={ringShare(me.days_this_week, me.weekly_goal)}
-          color={t.color.accent}
+          color={t.color.accentText}
           track={t.color.track}
           delay={week.newDay ? motion.duration.slow * 2 : motion.duration.base}
         >

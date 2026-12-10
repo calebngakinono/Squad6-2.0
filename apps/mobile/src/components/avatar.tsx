@@ -16,7 +16,8 @@ type Props = {
   /** Whose picture: a person's (default) or a squad's. */
   kind?: "person" | "squad";
   size: number;
-  /** Fill behind the initials: accent for me, raised graphite for others. */
+  /** Fill behind the initials: a soft teal with teal letters (accent), or raised graphite. Not the solid
+   * teal of the action bar, which would make a picture look like a button. */
   tone?: "accent" | "raised";
   /** A ring around the picture (the podium's metals). */
   ringColor?: string;
@@ -45,7 +46,7 @@ export function Avatar({ name, letters: given, path, kind = "person", size, tone
     <View
       style={[
         styles.circle,
-        { width: size, height: size, backgroundColor: tone === "accent" ? t.color.accent : t.color.surfaceRaised },
+        { width: size, height: size, backgroundColor: tone === "accent" ? t.color.accentSoft : t.color.surfaceRaised },
         ringColor ? { borderWidth: ringWidth || 2, borderColor: ringColor } : null,
         style,
       ]}
@@ -53,7 +54,7 @@ export function Avatar({ name, letters: given, path, kind = "person", size, tone
       {showPhoto ? (
         <Image source={{ uri: url }} style={StyleSheet.absoluteFill} onError={() => setFailed(url)} accessibilityIgnoresInvertColors />
       ) : (
-        <T variant={fontScale} tone={tone === "accent" ? "onAccent" : "text"} maxFontSizeMultiplier={1.3}>
+        <T variant={fontScale} tone={tone === "accent" ? "accent" : "text"} maxFontSizeMultiplier={1.3}>
           {letters}
         </T>
       )}

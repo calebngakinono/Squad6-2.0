@@ -21,7 +21,7 @@ import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
 import { confirm } from "@/features/social/post-card";
 import { patchFeeds, refreshFeeds, useFeed } from "@/features/social/use-feed";
-import { Field, useTheme } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
 import { AthleteTitle } from "@/components/athlete-title";
 
@@ -112,7 +112,6 @@ export default function AthleteScreen() {
 function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name: string; onChange: (p: Partial<SocialProfile>) => void }) {
   const joined = new Date(profile.joined_at).toLocaleDateString("en-US", { month: "long", year: "numeric" });
   return (
-    <Field>
     <HeadField>
       <View style={styles.identity}>
         <Avatar name={name} path={profile.avatar_path} size={84} tone="accent" />
@@ -133,7 +132,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           onPress={() => router.push({ pathname: "/squad-page/[id]", params: { id: profile.squad_id! } })}
           style={styles.squad}
         >
-          <Badge label={profile.squad_name} />
+          <Badge label={profile.squad_name} tone="accent" />
         </Pressable>
       ) : null}
       {/* Only when they appear in the rankings (or it's me): the server sends null otherwise. */}
@@ -158,12 +157,10 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
         />
       )}
     </HeadField>
-    </Field>
   );
 }
 
-// The profile's header on the floodlit field, edge to edge (the list's gutter is undone, then put back inside).
-// Must be inside <Field>.
+// The profile's header edge to edge, on the screen's own ground (the list's gutter is undone, then put back inside).
 function HeadField({ children }: { children: ReactNode }) {
   const t = useTheme();
   return <View style={[styles.head, { backgroundColor: t.color.background }]}>{children}</View>;

@@ -36,16 +36,16 @@ export const palette = {
     /** Body text: soft ink, not black (about 15:1, not 18:1). */
     text: "#28241F",
     /** Secondary text, captions, placeholders. */
-    textMuted: "#5E5750",
+    textMuted: "#4A443E",
     /** Lane lines between rows (decorative). */
     border: "#DDD6CD",
     /** Control boundaries and the strong lane lines that open and close a list (3:1). */
     borderStrong: "#7C7269",
-    /** The one action fill: ink on paper (a black bar, white lettering). */
-    accent: "#1A1917",
-    accentPressed: "#34312D",
+    /** The one action fill: brand teal with ink lettering (2026-12-10, Caleb: one colour per screen, on the action). */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
     /** Text on the action fill. */
-    onAccent: "#F7F5F1",
+    onAccent: "#0B1A17",
     /** "You": your name, your rows, your numbers. Deep teal, the brand teal's dark side, readable on paper. */
     accentText: "#00715E",
     /** Background for "you" rows; put `accentText` or `text` on it. */
@@ -84,14 +84,14 @@ export const palette = {
     surfacePressed: "#28282B",
     /** Chalk, not white: about 15:1 on the ground. */
     text: "#ECEAE6",
-    textMuted: "#A9A7A2",
+    textMuted: "#C2BFB9",
     border: "#2A2A2E",
     borderStrong: "#7A7880",
-    /** The action fill is chalk: a white bar, like the line paint on a track. */
-    accent: "#F0EEEA",
-    accentPressed: "#D6D3CE",
-    /** Ink lettering on the chalk. */
-    onAccent: "#111112",
+    /** The action fill: brand teal with ink lettering (was chalk white until 2026-12-10). */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
+    /** Ink lettering on the teal. */
+    onAccent: "#07140F",
     /** "You": the brand teal. */
     accentText: "#2EE6C5",
     accentSoft: "#0F2420",
@@ -125,15 +125,15 @@ export const palette = {
     surfacePressed: "#202024",
     /** Chalk. */
     text: "#E6E4E0",
-    /** Secondary chalk, warm grey. */
-    textMuted: "#A7A5A0",
+    /** Secondary chalk, warm and light enough not to read as grey. */
+    textMuted: "#C0BDB7",
     /** Lane lines. */
     border: "#2B2B30",
     borderStrong: "#8C8A92",
-    /** The white action bar. */
-    accent: "#E6E4E0",
-    accentPressed: "#CFCCC7",
-    onAccent: "#08080A",
+    /** The action bar: brand teal under the floodlights. */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
+    onAccent: "#07140F",
     /** You: the brand teal under the floodlights. */
     accentText: "#2EE6C5",
     accentSoft: "#0A1E1A",
