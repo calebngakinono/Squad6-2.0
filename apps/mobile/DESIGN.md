@@ -303,10 +303,16 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   label ever breaks; 2026-12-10, replacing four squeezed columns), Follow / Following, then their posts. Standings rows open
   these pages. The composer: a caption field, Photo or video / Camera tiles, Everyone / My squad when in one,
   and a line saying what others will see; workout shares show the board preview and "Include the distance".
-- **Standings:** the top three stand on a `Podium` (second, first, third) whose steps are brushed gold, silver
+- **Standings** (v2, 2026-12-10): first a **your place** card (`accentSoft`, mint on paper and deep teal on
+  dark): my rank in big teal `display`, my squad (or me) and the area, my points, and one line to chase, "N pts
+  to pass X for #2", or "Leading X by N pts" when first. Then the top three stand on a `Podium` on the
+  screen's own ground (no black panel in light mode; names in plain `label` over up to two lines, never cut
+  to "DEMO · RED R…") whose steps are brushed gold, silver
   and bronze (`medal` tokens: a muted vertical gradient, a faint diagonal sheen, a light top edge, a soft glow
   in the metal's colour, dark ink for the rank; avatars ringed in the same metal)
-  once there are three to show; the list carries on below.
+  once there are three to show; the list carries on below ("The rest"). Rows keep one line under the name: the
+  size ("6 athletes"), plus the city only when the board spans more than one city. Unranked squads show how
+  close they are ("3/4") where the rank would be, and "1 more athlete to be ranked".
 - **Challenges** (medal ladder, 2026-12-02; refined 2026-12-10): the week on top, not in a card ("4 days left"
   in `title`, this week's challenge points in `metric` against the 250 cap, a bar). Weekly tiers: Bronze, Silver
   and Gold as medals in the podium's metals on one track that fills teal up to the level reached; before a
