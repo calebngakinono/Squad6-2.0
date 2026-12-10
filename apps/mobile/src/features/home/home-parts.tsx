@@ -435,10 +435,11 @@ const styles = StyleSheet.create({
   itemsFoot: { paddingTop: space.sm },
   bar: { height: 56, borderRadius: radius.bar, borderCurve: "continuous", flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: space.lg - 4 },
   barText: { flexShrink: 1 },
-  links: { flexDirection: "row", marginTop: -space.sm, marginBottom: -space.sm, marginHorizontal: -space.sm },
+  // Each link is as wide as its words (equal thirds cut "Other workout" off on a 375pt iPhone SE).
+  links: { flexDirection: "row", justifyContent: "space-between", marginTop: -space.sm, marginBottom: -space.sm, marginHorizontal: -space.sm },
   linksStacked: { flexDirection: "column", marginTop: 0 },
-  linkStacked: { flex: 0 },
-  link: { flex: 1, minHeight: minTouch, alignItems: "center", justifyContent: "center", paddingHorizontal: space.xs, borderRadius: radius.pill },
+  linkStacked: { flexShrink: 0 },
+  link: { flexShrink: 1, minHeight: minTouch, alignItems: "center", justifyContent: "center", paddingHorizontal: space.sm, borderRadius: radius.pill },
 
   block: { gap: space.sm },
   blockHead: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: space.sm },
