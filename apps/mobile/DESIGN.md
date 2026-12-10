@@ -554,3 +554,18 @@ Studied against Cal AI: the day at a glance, then the meals.
 - **Meal cards:** title on one line, slot and time, `P · C · F` grams, kcal on the right in teal; the photo shows only when there is one. Estimates keep their "≈".
 - **Ruler** (weight, height, age): swipe it, tap a mark to jump there, or tap the number to type it. Feet and inches accept `6'1`, `6 1` or `73`.
 - **Units:** automatic from the profile city's country (a US city shows lb, ft/in, miles; anywhere else kg, cm, km; no city yet falls back to the phone's region). The override is one quiet row in Settings > Training ("Units · Automatic · US") that opens a system sheet, not a big toggle. Body weight, gym weights, height and distances all follow it; data is stored in metric.
+
+## Direct messages (2026-12-10)
+
+- **Who:** only two people who follow each other (and neither blocked). The server decides; the app only
+  shows the **Message** button on a profile when `dm_can_message` says yes. It sits beside Follow, secondary.
+- **Entry:** a paper-plane button left of New post in the Social header, with a teal unread count (9+ cap).
+- **Inbox** (`/messages`): avatar 52, name, one-line preview ("You: ..." for mine), time. Unread rows use the
+  headline weight, a teal time and a teal count pill. Empty state says how messaging is unlocked.
+- **Conversation** (`/messages/[id]`): newest at the bottom by the thumb. Mine: teal fill, `onAccent` text,
+  right. Theirs: `surface`, left. Tail corner 6, others 20. Time under the last bubble of a run; a day line
+  above each day's first message. Hold a bubble: Delete (mine) or Report (theirs). Deleted messages show an
+  outlined "Message deleted".
+- **Composer:** rounded `surface` field with a teal round send button (dimmed until there is text). When the
+  mutual follow ends, the conversation stays readable and the composer is replaced by one line explaining why.
+

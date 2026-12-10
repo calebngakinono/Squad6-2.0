@@ -107,6 +107,8 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="import-workout" />
           <Stack.Screen name="notification-settings" />
           <Stack.Screen name="chat" />
+          <Stack.Screen name="messages/index" />
+          <Stack.Screen name="messages/[id]" />
           <Stack.Screen name="past-workout/[id]" />
           {/* Nutrition: logging a meal is a short task in sheets over the tabs (each way in, then the
               meal check); saving dismisses them all back to the diary. */}
