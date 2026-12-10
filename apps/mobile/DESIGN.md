@@ -222,12 +222,17 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   join request with Review). Detail (lanes, the full feed, requests) lives on the Squad tab. Without a squad:
   the "Train with a squad" photo card and my recent workouts. At accessibility text sizes the figures,
   exercise rows, links and squad glance stack instead of truncating (`fontScale >= 1.35`).
-- **Squad tab** (2026-12-08): a `Segmented` row under the title switches **Activity · Challenges · Members**;
-  the squad chat is the header's right button (bubble icon, accent unread count on it), one tap from any
-  segment. Activity: invite while short of members → This week as six numbered lanes (`SquadLanes`:
-  avatar, name, one segment per goal day filling in, open lanes for empty seats; mine in teal) → Recent workouts as one `ListGroup` of rows (avatar, "name · activity", "day ·
-  minutes", points or outcome). Challenges: the medal ladder below, with its one Join pinned in the footer
-  only on this segment. Members: the squad itself (members, invite code, leave). **Without a squad** the
+- **Squad tab** (2026-12-08; v2 2026-12-10): a `Segmented` row under the title switches **Activity · Challenges ·
+  Athletes**; the squad chat is the header's right button (bubble icon, accent unread count on it), one tap
+  from any segment. Activity is about training: a join request is one teal row for the captain
+  (`RequestsRow`, "Rafa M. wants to join", opens Athletes) → invite while short of members → This week as
+  compact lanes (`SquadLanes`: avatar, name with "2 of 4 days" beside it, one segment per goal day filling
+  in, dashed open seats; mine in teal; **no lane numbers**, which read as places: Standings ranks) → Recent
+  workouts as one `ListGroup` of rows (avatar, "name · activity", "day · minutes", points or outcome).
+  Challenges: the medal ladder below, with its one Join pinned in the footer only on this segment. Athletes:
+  join requests in full (no Approve while the squad is full) → the squad photo in one row with its home city
+  and "6 of 6 athletes" (the name is the screen title) → the roster with avatars, captain first → home city
+  and invite code at row size (no Share while full) → leave. **Without a squad** the
   segments are **Challenges · Find a squad** and it opens on Challenges, so the weekly Bronze, Silver and Gold
   tiers stay one tap from the tab bar for solo athletes; Squad week explains it needs a squad.
   `/squad?view=challenges` opens a segment directly.

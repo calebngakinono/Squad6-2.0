@@ -290,7 +290,7 @@ export default function HomeScreen() {
             latest={teammate ? { who: teammate.display_name?.trim() || "Athlete", what: `${activityLabel(teammate.activity)}${SEP}${teammate.active_minutes} min${SEP}${dayLabel(teammate.local_date, new Date())}`, points: teammate.status === "accepted" ? `+${teammate.points}` : null } : null}
             request={requests.length === 0 ? null : requests.length === 1 ? `${requests[0].name?.trim() || "Someone"} wants to join` : `${requests.length} people want to join`}
             onOpen={() => router.navigate("/squad")}
-            onRequest={() => router.navigate("/squad")}
+            onRequest={() => router.navigate("/squad?view=members")}
           />
         </Enter>
       )}
