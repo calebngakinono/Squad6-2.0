@@ -33,6 +33,7 @@ const ICONS = {
   "figure.walk": "directions_walk",
   "figure.yoga": "self_improvement",
   "flag.checkered": "sports_score",
+  "person.badge.plus": "person_add",
   "doc.text.viewfinder": "document_scanner",
   "fork.knife": "restaurant",
   flame: "local_fire_department",
