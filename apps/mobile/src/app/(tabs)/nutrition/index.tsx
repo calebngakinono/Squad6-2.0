@@ -1,7 +1,7 @@
 import { router, Stack } from "expo-router";
 import { FUEL, type FuelWeek } from "@squad-six/shared";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useCountUp } from "@/components/count-up";
 import { Enter } from "@/components/enter";
 import { Loading } from "@/components/loading";
@@ -373,10 +373,11 @@ function CalorieCard({ eaten, target, estimated, isToday }: { eaten: number; tar
   );
 }
 
+// Each macro's ring holds a food that stands for it (Caleb, 2026-12-10: clearer than its first letter).
 const MACROS = [
-  { key: "protein_g", label: "Protein" },
-  { key: "carbs_g", label: "Carbs" },
-  { key: "fat_g", label: "Fat" },
+  { key: "protein_g", label: "Protein", emoji: "🍗" },
+  { key: "carbs_g", label: "Carbs", emoji: "🌾" },
+  { key: "fat_g", label: "Fat", emoji: "🥑" },
 ] as const;
 
 /** Protein, carbs and fat as three small cards: grams left (or eaten, with no targets) over a ring. */
@@ -398,9 +399,9 @@ function MacroCards({ eaten, target, estimated }: { eaten: Totals; target: Total
             accessibilityLabel={`${m.label}: ${approx}${over > 0 ? over : left} grams ${word}${goal !== null ? `, ${e} of ${goal} eaten` : ""}`}
           >
             <Ring size={56} stroke={6} progress={goal ? e / goal : 0} color={t.color.accentText} track={t.color.track} delay={120 + i * motion.stagger}>
-              <T variant="heading" tone="accent" style={styles.dayName}>
-                {m.label[0]}
-              </T>
+              <Text style={styles.emoji} maxFontSizeMultiplier={1.2} importantForAccessibility="no" accessibilityElementsHidden>
+                {m.emoji}
+              </Text>
             </Ring>
             <T variant="metric" numeric maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit>
               {approx}
@@ -517,6 +518,7 @@ const styles = StyleSheet.create({
   calorie: { flexDirection: "row", alignItems: "center", gap: space.md },
   calorieText: { flex: 1, gap: space.xxs },
   macroCards: { flexDirection: "row", gap: space.sm },
+  emoji: { fontSize: 22, lineHeight: 28 },
   macroCard: { flex: 1, alignItems: "center", gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.md },
   meal: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
   mealText: { flex: 1, gap: space.xxs },

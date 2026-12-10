@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useUnitSystem } from "@/features/settings/units";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
@@ -11,7 +12,7 @@ import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { activityLabel } from "@/features/history/view";
-import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
+import { formatDistance } from "@/features/workout/tracking/track";
 import { appleHealth } from "@/features/workout/evidence/healthkit";
 import { summarizeHeartRate } from "@/features/workout/evidence/match";
 import { Icon } from "@/components/icon";
@@ -42,7 +43,7 @@ export default function ImportWorkoutScreen() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [result, setResult] = useState<ImportResult | null>(null);
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = useUnitSystem() === "us";
   // Whether a watch recorded heart rate through it: that decides if it can earn points (70% of it, the
   // same rule as any workout), so say so before the person decides.
   const [heart, setHeart] = useState<{ coverage: number; avg: number } | null | undefined>(undefined);

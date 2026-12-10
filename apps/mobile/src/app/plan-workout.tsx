@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useUnitSystem } from "@/features/settings/units";
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Pill } from "@/components/badge";
@@ -24,7 +25,6 @@ import { ACTIVITIES, activityInfo, type Activity } from "@/features/workout/mach
 import { GOAL_LABEL, goalParam, goalsFor, PLACES, QUICK_START, type GoalKind } from "@/features/workout/session-setup";
 import { startQuick } from "@/features/workout/quick-start";
 import { refreshGuideCues, startWorkout } from "@/features/workout/store";
-import { usesMiles } from "@/features/workout/tracking/track";
 import { useWorkout } from "@/features/workout/use-workout";
 import { space } from "@/theme/tokens";
 
@@ -54,7 +54,7 @@ export default function PlanWorkoutScreen() {
   const { session } = useSession();
   const { memory } = useGuideMemory(session!.user.id);
   const { health } = useWorkout();
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = useUnitSystem() === "us";
   const remembered = activity ? memory.quick[activity] : undefined;
   const [indoor, setIndoor] = useState(remembered?.indoor ?? false);
   const [goal, setGoal] = useState<GoalKind>(remembered?.goal ?? "open");

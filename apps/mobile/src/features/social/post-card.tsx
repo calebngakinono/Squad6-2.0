@@ -1,4 +1,5 @@
 import { countLabel, timeAgo, type SocialAchievementCard, type SocialPost, type SocialWorkoutCard } from "@squad-six/shared";
+import { useUnitSystem } from "@/features/settings/units";
 import { router } from "expo-router";
 import { memo, useEffect, useRef, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, View } from "react-native";
@@ -10,7 +11,7 @@ import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { activityLabel, dayLabel } from "@/features/history/view";
-import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
+import { formatDistance } from "@/features/workout/tracking/track";
 import { useCertified, usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
@@ -238,7 +239,7 @@ function WorkoutHeadline({ card }: { card: SocialWorkoutCard }) {
  */
 function WorkoutStats({ card, mine }: { card: SocialWorkoutCard; mine: boolean }) {
   const t = useTheme();
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = useUnitSystem() === "us";
   const counted = card.outcome === "counted";
   const cells = [
     { label: "Time", value: duration(card.active_minutes) },

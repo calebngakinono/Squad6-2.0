@@ -19,6 +19,7 @@ import { deviceTimeZone } from "@/features/onboarding/api";
 import { ChangePassword } from "@/features/auth/change-password";
 import { loadSettings, settingsApi, settingsErrorMessage, type AccountSettings } from "@/features/settings/api";
 import { loadAppearance, setAppearance } from "@/features/settings/appearance";
+import { setUnitSystem, UNIT_CHOICES, useUnitSystem } from "@/features/settings/units";
 import { APPEARANCE_CHOICES, type AppearanceChoice } from "@/features/settings/appearance-choice";
 import { connectAppleHealth } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -47,6 +48,7 @@ export default function SettingsScreen() {
   const [message, setMessage] = useState<{ key: SaveKey; text: string; error: boolean } | null>(null);
   // Light or dark for this phone; null until the saved choice is read.
   const [appearance, setAppearanceChoice] = useState<AppearanceChoice | null>(null);
+  const units = useUnitSystem();
   useEffect(() => {
     loadAppearance().then(setAppearanceChoice);
   }, []);
@@ -237,6 +239,11 @@ export default function SettingsScreen() {
             <ListGroup>
               <ListRow title="Blocked people" chevron onPress={() => router.push("/blocked-people")} />
             </ListGroup>
+          </View>
+
+          <View style={styles.section}>
+            <SectionHeader title="Units" subtitle="Body weight, gym weights, height and distances." />
+            <Segmented label="Units" options={UNIT_CHOICES} value={units} onChange={setUnitSystem} />
           </View>
 
           {appearance && (

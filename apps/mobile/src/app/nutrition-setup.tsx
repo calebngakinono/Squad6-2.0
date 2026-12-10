@@ -1,4 +1,5 @@
 import { ACTIVITY_LEVELS, NUTRITION_GOALS, type ActivityLevel, type NutritionGoal } from "@squad-six/shared";
+import { useUnitSystem } from "@/features/settings/units";
 import { router, Stack } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -46,8 +47,10 @@ export default function NutritionSetupScreen() {
   const [age, setAge] = useState(g?.birth_year ? new Date().getFullYear() - g.birth_year : 30);
   const [heightCm, setHeightCm] = useState(g?.height_cm ?? 170);
   const [weightKg, setWeightKg] = useState(g?.weight_kg ?? 70);
-  const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
-  const [weightUnit, setWeightUnit] = useState<"kg" | "lb">("kg");
+  // Start in the app's units (Settings > Units, US by default); the toggles change only this setup.
+  const units = useUnitSystem();
+  const [heightUnit, setHeightUnit] = useState<"cm" | "ft">(units === "us" ? "ft" : "cm");
+  const [weightUnit, setWeightUnit] = useState<"kg" | "lb">(units === "us" ? "lb" : "kg");
   const [activity, setActivity] = useState<ActivityLevel | null>(g?.activity ?? null);
   const [fromOnboarding, setFromOnboarding] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);

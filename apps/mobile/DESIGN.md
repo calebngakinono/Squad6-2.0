@@ -550,7 +550,7 @@ Studied against Cal AI: the day at a glance, then the meals.
 
 - **Week strip:** the selected day is a teal letter, number and short underline (no filled block); a dot marks days with something logged.
 - **Calorie card** (`surface`): calories left as the big figure, "eaten of target" under it, and a ring of the day eaten. Over the target the ring is full and the word says "over", never red.
-- **Macro cards:** three small cards, each a ring with its letter and the grams *left* (or "over").
+- **Macro cards:** three small cards, each a ring holding a food that stands for it (🍗 protein, 🌾 carbs, 🥑 fat) and the grams *left* (or "over").
 - **Meal cards:** title on one line, slot and time, `P · C · F` grams, kcal on the right in teal; the photo shows only when there is one. Estimates keep their "≈".
 - **Ruler** (weight, height, age): swipe it, tap a mark to jump there, or tap the number to type it. Feet and inches accept `6'1`, `6 1` or `73`.
-
+- **Units:** one app-wide setting (Settings > Units): US (lb, ft/in, miles) by default, or Metric. Body weight, gym weights, height and distances all follow it; data is stored in metric.

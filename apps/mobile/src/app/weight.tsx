@@ -2,7 +2,6 @@ import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import Svg, { Circle, Line, Path } from "react-native-svg";
-import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -11,7 +10,8 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
-import { setPrefs, useDiary } from "@/features/nutrition/diary";
+import { useDiary } from "@/features/nutrition/diary";
+import { useUnitSystem, weightUnitFor } from "@/features/settings/units";
 import { dayKey, kgToLb, lbToKg } from "@/features/nutrition/model";
 import { Ruler } from "@/features/nutrition/ruler";
 import { deleteWeight, loadWeights, saveWeight } from "@/features/nutrition/weight";
@@ -28,7 +28,7 @@ export default function WeightScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
   const diary = useDiary(userId);
-  const unit = diary.prefs.weightUnit;
+  const unit = weightUnitFor(useUnitSystem());
   const today = dayKey(new Date());
   const [entries, setEntries] = useState<WeightEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
@@ -93,10 +93,6 @@ export default function WeightScreen() {
       <Stack.Screen options={{ headerShown: true, title: "Weight" }} />
       {failed ? <Notice message="Couldn't load your entries. Check your connection." action={{ label: "Back", onPress: () => router.back() }} /> : null}
 
-      <View style={styles.units}>
-        <Pill label="kg" selected={unit === "kg"} onPress={() => setPrefs({ weightUnit: "kg" })} />
-        <Pill label="lb" selected={unit === "lb"} onPress={() => setPrefs({ weightUnit: "lb" })} />
-      </View>
       {entries === null && !failed ? null : unit === "kg" ? (
         <Ruler key={`kg-${center}`} label="Today's weight" min={loKg} max={hiKg} step={0.1} major={10} value={Math.round(value * 10) / 10} onChange={setKg} format={(v) => v.toFixed(1)} unit="kg" onType={typed} />
       ) : (
@@ -205,7 +201,6 @@ function Trend({ entries, format }: { entries: WeightEntry[]; format: (kg: numbe
 }
 
 const styles = StyleSheet.create({
-  units: { flexDirection: "row", gap: space.sm, alignSelf: "center" },
   card: { borderTopWidth: 2, paddingTop: space.md, gap: space.md },
   big: { fontSize: 44, lineHeight: 46 },
   stats: { flexDirection: "row", gap: layout.stackGap },
