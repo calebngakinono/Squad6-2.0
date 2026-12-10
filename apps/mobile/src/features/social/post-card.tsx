@@ -29,10 +29,11 @@ type Props = {
 const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
 const MAX_RATIO = 16 / 9; // widest
 
-// One post, laid out like a results sheet: a lane line opens it, the athlete's name in condensed caps
-// (volt when it's me), a workout's name as a big condensed headline with its numbers in ruled columns,
-// the words, a photo or video full-bleed, then likes and comments under a hairline. Posts run edge to
-// edge and are separated by the lane line, not boxed. Challenge tiers use the podium's metals.
+// One post (Social v2, 2026-12-10). Reads like a photo feed, not a results sheet: the athlete's name in
+// plain semibold (teal when it's me), then the picture straight under it, full-bleed, then likes and
+// comments as compact icons on the left, then the caption. Text and workout posts keep their words and
+// numbers up top. Posts are separated by space and a hairline, not heavy lane lines. Challenge tiers
+// use the podium's metals.
 export const PostCard = memo(function PostCard({ post, full = false, onDeleted }: Props) {
   const t = useTheme();
   const [expanded, setExpanded] = useState(full);
@@ -41,8 +42,19 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const certified = useCertified([post.author_id])[post.author_id] ?? false;
 
   const workout = post.workout;
+  const hasMedia = (post.kind === "photo" || post.kind === "video") && !!post.media_path;
+  const body = post.body ? (
+    <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
+      <T numberOfLines={expanded ? undefined : hasMedia ? 3 : 6}>{post.body}</T>
+      {!expanded && post.body.length > (hasMedia ? 140 : 280) ? (
+        <T variant="label" tone="link">
+          More
+        </T>
+      ) : null}
+    </Pressable>
+  ) : null;
   return (
-    <View style={[styles.post, { borderTopColor: t.color.borderStrong }]}>
+    <View style={[styles.post, { borderTopColor: t.color.border }]}>
       <View style={[styles.head, styles.inset]}>
         <Pressable
           accessibilityRole="button"
@@ -54,7 +66,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
           <Avatar name={name} path={post.author_avatar} size={36} tone={post.mine ? "accent" : "raised"} />
           <View style={styles.authorText}>
             <View style={styles.nameRow}>
-              <T variant="heading" tone={post.mine ? "accent" : "text"} numberOfLines={1} style={styles.nameShrink}>
+              <T variant="label" tone={post.mine ? "accent" : "text"} numberOfLines={1} style={styles.nameShrink}>
                 {name}
               </T>
               {certified ? <CertifiedMark /> : null}
@@ -76,30 +88,26 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
         </Pressable>
       </View>
 
-      {workout ? <WorkoutHeadline card={workout} /> : null}
-
       {post.hidden && (
         <T variant="small" tone="warning" style={styles.inset}>
           Hidden from others while it&apos;s reviewed, after reports from the community.
         </T>
       )}
 
-      {post.body ? (
-        <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
-          <T numberOfLines={expanded ? undefined : 6}>{post.body}</T>
-          {!expanded && post.body.length > 280 ? (
-            <T variant="label" tone="link">
-              More
-            </T>
-          ) : null}
-        </Pressable>
-      ) : null}
+      {hasMedia ? null : body}
 
-      {(post.kind === "photo" || post.kind === "video") && post.media_path ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
-      {workout ? <WorkoutStats card={workout} mine={post.mine} /> : null}
+      {hasMedia ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
+      {workout ? (
+        <View style={[styles.inset, styles.workoutCard, { backgroundColor: t.color.surface }]}>
+          <WorkoutHeadline card={workout} />
+          <WorkoutStats card={workout} mine={post.mine} />
+        </View>
+      ) : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
       <Actions post={post} onComments={full ? undefined : open} />
+      {/* On a photo the words are its caption, under the likes, like any photo feed. */}
+      {hasMedia ? body : null}
     </View>
   );
 });
@@ -158,6 +166,8 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
   const reduced = useReducedMotion();
   const isVideo = post.kind === "video";
   const url = usePhotoUrl("social-media", isVideo ? post.poster_path : post.media_path);
+  // A picture that can't load is left out rather than shown as a big empty box.
+  const [failed, setFailed] = useState(false);
   const ratio = Math.min(MAX_RATIO, Math.max(MIN_RATIO, (post.media_width ?? 4) / (post.media_height ?? 3)));
   const lastTap = useRef(0);
   const mounted = useRef(true);
@@ -190,6 +200,7 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
     );
   };
 
+  if (failed) return null;
   return (
     <Pressable
       accessibilityRole="imagebutton"
@@ -197,7 +208,7 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
       onPress={onPress}
       style={[styles.media, { aspectRatio: ratio, backgroundColor: t.color.surfaceSunken }]}
     >
-      {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors /> : null}
+      {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors onError={() => setFailed(true)} /> : null}
       {isVideo && (
         <>
           <View style={styles.play}>
@@ -227,7 +238,7 @@ function workoutDay(localDate: string): string {
 /** The workout's name, big: the activity in condensed caps, like the event on a results sheet. */
 function WorkoutHeadline({ card }: { card: SocialWorkoutCard }) {
   return (
-    <T variant="sign" style={styles.inset} numberOfLines={2}>
+    <T variant="heading" numberOfLines={2}>
       {activityLabel(card.activity)}
     </T>
   );
@@ -248,7 +259,7 @@ function WorkoutStats({ card, mine }: { card: SocialWorkoutCard; mine: boolean }
   ];
   const note = counted ? null : card.outcome === "unverified" ? "Timer only, no points" : "Points pending";
   return (
-    <View style={[styles.inset, styles.statsBlock]} accessible accessibilityLabel={`${activityLabel(card.activity)}. ${cells.map((c) => `${c.label} ${c.value}`).join(", ")}${note ? `. ${note}` : ""}`}>
+    <View style={styles.statsBlock} accessible accessibilityLabel={`${activityLabel(card.activity)}. ${cells.map((c) => `${c.label} ${c.value}`).join(", ")}${note ? `. ${note}` : ""}`}>
       <View style={styles.stats}>
         {cells.map((c, i) => (
           <View key={c.label} style={[styles.stat, i > 0 && { borderLeftWidth: borderWidth.thin, borderLeftColor: t.color.border, paddingLeft: space.md }]}>
@@ -307,7 +318,7 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
   const scale = useSharedValue(1);
   const pop = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
   return (
-    <View style={[styles.actions, { borderTopColor: t.color.border }]}>
+    <View style={[styles.actions, styles.inset]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={post.liked_by_me ? "Unlike" : "Like"}
@@ -321,11 +332,13 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
         style={styles.action}
       >
         <Animated.View style={pop}>
-          <Icon name={post.liked_by_me ? "heart.fill" : "heart"} size={20} color={post.liked_by_me ? t.color.accentText : t.color.textMuted} />
+          <Icon name={post.liked_by_me ? "heart.fill" : "heart"} size={24} color={post.liked_by_me ? t.color.accentText : t.color.text} />
         </Animated.View>
-        <T variant="label" tone={post.liked_by_me ? "accent" : "textMuted"} numeric>
-          {post.like_count > 0 ? String(post.like_count) : "Like"}
-        </T>
+        {post.like_count > 0 ? (
+          <T variant="label" tone={post.liked_by_me ? "accent" : "text"} numeric>
+            {String(post.like_count)}
+          </T>
+        ) : null}
       </Pressable>
       <Pressable
         accessibilityRole="button"
@@ -334,10 +347,12 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
         onPress={onComments}
         style={styles.action}
       >
-        <Icon name="bubble.right" size={19} color={t.color.textMuted} />
-        <T variant="label" tone="textMuted" numeric>
-          {post.comment_count > 0 ? String(post.comment_count) : "Comment"}
-        </T>
+        <Icon name="bubble.right" size={23} color={t.color.text} />
+        {post.comment_count > 0 ? (
+          <T variant="label" numeric>
+            {String(post.comment_count)}
+          </T>
+        ) : null}
       </Pressable>
     </View>
   );
@@ -346,7 +361,7 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
 const styles = StyleSheet.create({
   nameRow: { flexDirection: "row", alignItems: "center", gap: space.xs },
   nameShrink: { flexShrink: 1 },
-  post: { paddingTop: space.md, gap: space.md, borderTopWidth: 2 },
+  post: { paddingTop: space.md, paddingBottom: space.lg, gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth },
   inset: { marginHorizontal: layout.gutter },
   head: { flexDirection: "row", alignItems: "center", gap: space.sm },
   author: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: minTouch },
@@ -360,9 +375,10 @@ const styles = StyleSheet.create({
   board: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, paddingHorizontal: layout.gutter },
   boardText: { flex: 1, gap: 2 },
   statsBlock: { gap: space.sm },
+  workoutCard: { borderRadius: radius.card, padding: space.md, gap: space.sm },
   stats: { flexDirection: "row", gap: space.md },
   stat: { gap: 2, minWidth: 64, flexShrink: 1 },
   medal: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  actions: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth },
-  action: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs, minHeight: minTouch },
+  actions: { flexDirection: "row", gap: space.sm, marginLeft: layout.gutter - space.xs, marginVertical: -space.xs },
+  action: { flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: minTouch, minWidth: minTouch, paddingHorizontal: space.xs },
 });

@@ -14,7 +14,7 @@ import { loadSettings } from "@/features/settings/api";
 import { FeedList } from "@/features/social/feed-list";
 import { useFeed } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
-import { minTouch, space, state } from "@/theme/tokens";
+import { minTouch, radius, space, state } from "@/theme/tokens";
 
 type Tab = "foryou" | "city";
 
@@ -28,13 +28,20 @@ export default function SocialScreen() {
   // Your city loads the first time it's opened, not with the tab.
   const [cityOpened, setCityOpened] = useState(false);
   const [city, setCity] = useState<string | null | undefined>(undefined);
+  const [myName, setMyName] = useState<string | null>(null);
   const forYou = useFeed({ kind: "foryou" });
   const nearby = useFeed({ kind: "city" }, cityOpened);
   const feed = tab === "foryou" ? forYou : nearby;
 
   useFocusEffect(
     useCallback(() => {
-      loadSettings(userId).then((s) => setCity(s.city), () => setCity(null));
+      loadSettings(userId).then(
+        (s) => {
+          setCity(s.city);
+          setMyName(s.displayName || null);
+        },
+        () => setCity(null),
+      );
     }, [userId]),
   );
 
@@ -52,7 +59,7 @@ export default function SocialScreen() {
           setTab(next);
         }}
       />
-      <ComposePrompt userId={userId} />
+      <ComposePrompt userId={userId} name={myName} />
     </>
   );
 
@@ -89,8 +96,8 @@ export default function SocialScreen() {
   );
 }
 
-/** "Share something…" with my avatar, at the top of the feed, between two lane lines: the quickest way in. */
-function ComposePrompt({ userId }: { userId: string }) {
+/** "Share a win…" with my avatar, as a soft field at the top of the feed: the quickest way in. */
+function ComposePrompt({ userId, name }: { userId: string; name: string | null }) {
   const t = useTheme();
   const path = useAvatarPaths([userId])[userId] ?? null;
   return (
@@ -99,13 +106,13 @@ function ComposePrompt({ userId }: { userId: string }) {
       accessibilityLabel="New post"
       accessibilityHint="Share a workout, a photo or a short video"
       onPress={() => router.push("/social-new")}
-      style={[styles.prompt, { borderColor: t.color.borderStrong }]}
+      style={[styles.prompt, { backgroundColor: t.color.surface }]}
     >
-      <Avatar name={null} path={path} size={36} tone="accent" />
-      <T variant="heading" style={styles.promptText}>
+      <Avatar name={name} path={path} size={36} tone="accent" />
+      <T tone="textMuted" numberOfLines={1} style={styles.promptText}>
         Share a win, a photo or a video
       </T>
-      <Icon name="photo.on.rectangle" size={20} color={t.color.textMuted} />
+      <Icon name="photo.on.rectangle" size={22} color={t.color.accentText} />
     </PressScale>
   );
 }
@@ -126,7 +133,7 @@ function NewPostButton() {
 }
 
 const styles = StyleSheet.create({
-  prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, borderTopWidth: 2, borderBottomWidth: 2 },
+  prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingHorizontal: space.sm, paddingRight: space.md, borderRadius: radius.pill },
   promptText: { flex: 1 },
   headerButton: { minHeight: minTouch, minWidth: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });
