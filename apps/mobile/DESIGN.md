@@ -229,7 +229,7 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   compact lanes (`SquadLanes`: avatar, name with "2 of 4 days" beside it, one segment per goal day filling
   in, dashed open seats; mine in teal; **no lane numbers**, which read as places: Standings ranks) → Recent
   workouts as one `ListGroup` of rows (avatar, "name · activity", "day · minutes", points or outcome).
-  Challenges: the medal ladder below, with its one Join pinned in the footer only on this segment. Athletes:
+  Challenges: the medal ladder below, with a pinned Join only while there's one to join this week. Athletes:
   join requests in full (no Approve while the squad is full) → the squad photo in one row with its home city
   and "6 of 6 athletes" (the name is the screen title) → the roster with avatars, captain first → home city
   and invite code at row size (no Share while full) → leave. **Without a squad** the
@@ -303,14 +303,16 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   and bronze (`medal` tokens: a muted vertical gradient, a faint diagonal sheen, a light top edge, a soft glow
   in the metal's colour, dark ink for the rank; avatars ringed in the same metal)
   once there are three to show; the list carries on below.
-- **Challenges** (medal ladder, 2026-12-02): the week on top, not in a card ("4 days left" in `title`, this
-  week's challenge points in `metric` accent against the 250 cap, a bar). Weekly tiers: Bronze, Silver and Gold
-  as medals in the podium's metals on one track that fills accent up to the level reached (empty discs before),
-  each with its short goal and points; once joined, a bar toward the next workout level and one per distance
-  goal, with their sources. Squad week: one seat per member when the week started, accent with a tick once
-  they've done their part (counts only; the server doesn't say who), "2 of 3 needed". One primary Join in
-  the footer (this week's before next week's); any other Join is a secondary button in its card. "How it
-  works" shows the description once joined.
+- **Challenges** (medal ladder, 2026-12-02; refined 2026-12-10): the week on top, not in a card ("4 days left"
+  in `title`, this week's challenge points in `metric` against the 250 cap, a bar). Weekly tiers: Bronze, Silver
+  and Gold as medals in the podium's metals on one track that fills teal up to the level reached; before a
+  medal is won it is an empty disc outlined in its own metal, so the three can be told apart. Each has its
+  short goal and points; once joined, a teal bar (my progress) toward the next workout level and one per
+  distance goal. Squad week: one seat per member when the week started, teal with a tick once they've done
+  their part (counts only; the server doesn't say who), "2 of 3 needed". The footer carries one primary Join,
+  and **only to join this week**; signing up for next week is a small underlined "Sign up for next week" link
+  inside its challenge, next to "How it works" (a pinned "Join … next week" outshouted a week already under
+  way). One source note at the bottom: scoring counts workouts, distance from phone GPS or Apple Health.
 - **Gym** (2026-12-02; renamed from Strength and refined 2026-12-07; the activity value stays `strength`): the
   first time, the Gym tile opens a short setup in the onboarding's style (`OnboardingHeader` back + progress,
   `StepHeading`, one `Choice` per answer, Continue pinned): What can you train with? · How much have you lifted? ·
