@@ -34,6 +34,8 @@ export default function WeightScreen() {
   const [failed, setFailed] = useState(false);
   const [kg, setKg] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
+  // A typed weight outside the ruler's span moves the span to it.
+  const [anchor, setAnchor] = useState<number | null>(null);
 
   useEffect(() => {
     loadWeights(today).then(
@@ -45,7 +47,12 @@ export default function WeightScreen() {
   const last = entries?.at(-1) ?? null;
   const value = kg ?? last?.weight_kg ?? diary.goals?.weight_kg ?? 70;
   // The ruler spans ±25 kg (±55 lb) around the last known weight, so it stays light to draw.
-  const center = Math.round(last?.weight_kg ?? diary.goals?.weight_kg ?? 70);
+  const center = Math.round(anchor ?? last?.weight_kg ?? diary.goals?.weight_kg ?? 70);
+  const typed = (v: number) => {
+    const k = Math.min(300, Math.max(30, Math.round(v * 10) / 10));
+    setKg(k);
+    if (k < loKg || k > hiKg) setAnchor(k);
+  };
   const loKg = Math.max(30, center - 25);
   const hiKg = Math.min(300, center + 25);
   const show = (v: number) => (unit === "kg" ? `${v.toFixed(1)} kg` : `${kgToLb(v)} lb`);
@@ -91,9 +98,9 @@ export default function WeightScreen() {
         <Pill label="lb" selected={unit === "lb"} onPress={() => setPrefs({ weightUnit: "lb" })} />
       </View>
       {entries === null && !failed ? null : unit === "kg" ? (
-        <Ruler key={`kg-${center}`} label="Today's weight" min={loKg} max={hiKg} step={0.1} major={10} value={Math.round(value * 10) / 10} onChange={setKg} format={(v) => v.toFixed(1)} unit="kg" />
+        <Ruler key={`kg-${center}`} label="Today's weight" min={loKg} max={hiKg} step={0.1} major={10} value={Math.round(value * 10) / 10} onChange={setKg} format={(v) => v.toFixed(1)} unit="kg" onType={typed} />
       ) : (
-        <Ruler key={`lb-${center}`} label="Today's weight" min={kgToLb(loKg)} max={kgToLb(hiKg)} step={1} value={kgToLb(value)} onChange={(v) => setKg(lbToKg(v))} format={(v) => String(v)} unit="lb" />
+        <Ruler key={`lb-${center}`} label="Today's weight" min={kgToLb(loKg)} max={kgToLb(hiKg)} step={1} value={kgToLb(value)} onChange={(v) => setKg(lbToKg(v))} format={(v) => String(v)} unit="lb" onType={(v) => typed(lbToKg(v))} />
       )}
 
       {entries && entries.length > 0 ? (
