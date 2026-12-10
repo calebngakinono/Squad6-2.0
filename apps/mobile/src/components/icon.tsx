@@ -52,6 +52,7 @@ const ICONS = {
   "play.fill": "play_arrow",
   plus: "add",
   scalemass: "monitor_weight",
+  "square.and.arrow.up": "ios_share",
   "square.and.pencil": "edit_square",
   "wand.and.stars": "edit_note",
   "star.fill": "star",

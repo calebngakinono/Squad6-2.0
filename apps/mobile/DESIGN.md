@@ -554,3 +554,12 @@ Studied against Cal AI: the day at a glance, then the meals.
 - **Meal cards:** title on one line, slot and time, `P · C · F` grams, kcal on the right in teal; the photo shows only when there is one. Estimates keep their "≈".
 - **Ruler** (weight, height, age): swipe it, tap a mark to jump there, or tap the number to type it. Feet and inches accept `6'1`, `6 1` or `73`.
 - **Units:** automatic from the profile city's country (a US city shows lb, ft/in, miles; anywhere else kg, cm, km; no city yet falls back to the phone's region). The override is one quiet row in Settings > Training ("Units · Automatic · US") that opens a system sheet, not a big toggle. Body weight, gym weights, height and distances all follow it; data is stored in metric.
+
+## Social tab (v2, 2026-12-10)
+
+- **Composer:** a soft rounded field on `surface` (my avatar, muted "Share a win, a photo or a video", teal photo icon), not a caps headline between lane lines.
+- **Posts:** separated by space and a hairline, not 2px lane lines. Names in plain semibold (`label`; teal when it's me), not condensed caps.
+- **Photo and video posts** read like a photo feed: header, the picture full-bleed, then likes and comments, then the caption (3 lines, "More"). A picture that fails to load is left out, never shown as an empty box.
+- **Likes and comments:** compact icons on the left with their counts (no "Like"/"Comment" words, no split bar).
+- **Workout posts:** the athlete's words, then a result card made to be shared: `accentSoft` (mint on paper, deep teal on dark), the activity's figure in a teal disc with its name and day, the time (and distance when included) as big `display` figures, points as a solid teal "+N pts" pill, a large faded figure behind and a small SQUAD SIX mark. A workout that didn't count shows its note instead of the pill.
+- **Share (my own workout posts only):** a share icon at the right of the likes row turns the result card into a PNG (react-native-view-shot) and opens the system share sheet (expo-sharing): Save Image, Messages, Instagram Stories. Someone else's workout can't be exported.
