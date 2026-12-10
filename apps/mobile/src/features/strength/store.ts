@@ -1,8 +1,8 @@
 import * as Crypto from "expo-crypto";
+import { useUnitSystem, weightUnitFor } from "@/features/settings/units";
 import Storage from "expo-sqlite/kv-store";
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
-import { usesMiles } from "@/features/workout/tracking/track";
 import { summarize, type LoggedRow, type PastWorkout } from "./history";
 import { exerciseByName, type Access, type Measure } from "./library";
 import type { Plan } from "./plan";
@@ -151,7 +151,8 @@ export function useStrength(userId: string) {
     void refreshLifts();
     void syncPrefs();
   }, [userId]);
-  const unit: WeightUnit = s.prefs.unit ?? (usesMiles(Intl.DateTimeFormat().resolvedOptions().locale) ? "lb" : "kg");
+  // The app-wide Units setting (Settings > Units) decides; prefs.unit is kept only for older copies.
+  const unit: WeightUnit = weightUnitFor(useUnitSystem());
   const level: Level = s.prefs.level ?? levelFromHistory(s.workouts.length);
   return { ...s, unit, level };
 }

@@ -19,6 +19,8 @@ import { deviceTimeZone } from "@/features/onboarding/api";
 import { ChangePassword } from "@/features/auth/change-password";
 import { loadSettings, settingsApi, settingsErrorMessage, type AccountSettings } from "@/features/settings/api";
 import { loadAppearance, setAppearance } from "@/features/settings/appearance";
+import { refreshUnitCountry, setUnitChoice, UNIT_LABEL, useUnitChoice, useUnitSystem, type UnitChoice } from "@/features/settings/units";
+import { chooseAction } from "@/lib/action-sheet";
 import { APPEARANCE_CHOICES, type AppearanceChoice } from "@/features/settings/appearance-choice";
 import { connectAppleHealth } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -47,6 +49,17 @@ export default function SettingsScreen() {
   const [message, setMessage] = useState<{ key: SaveKey; text: string; error: boolean } | null>(null);
   // Light or dark for this phone; null until the saved choice is read.
   const [appearance, setAppearanceChoice] = useState<AppearanceChoice | null>(null);
+  const units = useUnitSystem();
+  const unitPick = useUnitChoice();
+  // Units follow the city automatically; the override is one quiet row, opened as a system sheet.
+  const pickUnits = async () => {
+    const next = await chooseAction<UnitChoice>("Units", [
+      { label: "Automatic (from your city)", value: "auto" },
+      { label: UNIT_LABEL.us, value: "us" },
+      { label: UNIT_LABEL.metric, value: "metric" },
+    ]);
+    if (next) setUnitChoice(next);
+  };
   useEffect(() => {
     loadAppearance().then(setAppearanceChoice);
   }, []);
@@ -138,7 +151,7 @@ export default function SettingsScreen() {
               label="City"
               value={settings.cityId}
               onChange={(id) => {
-                if (id !== null && id !== settings.cityId) void save("city", () => settingsApi.setCity(userId, id), "City saved.");
+                if (id !== null && id !== settings.cityId) void save("city", () => settingsApi.setCity(userId, id).then(() => refreshUnitCountry(userId)), "City saved.");
               }}
             />
             {feedback("name", "city")}
@@ -170,6 +183,12 @@ export default function SettingsScreen() {
                 title="Home time zone"
                 subtitle="Decides which day a workout counts for. It can change once a week."
                 value={settings.homeTimezone ?? "Not set"}
+              />
+              <ListRow
+                title="Units"
+                value={unitPick === "auto" ? `Automatic · ${units === "us" ? "US" : "Metric"}` : units === "us" ? "US" : "Metric"}
+                onPress={() => void pickUnits()}
+                accessibilityLabel={`Units, ${unitPick === "auto" ? "automatic, " : ""}${units === "us" ? "pounds, feet and miles" : "kilograms, centimetres and kilometres"}`}
               />
             </ListGroup>
             {phoneZone && phoneZone !== settings.homeTimezone && (

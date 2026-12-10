@@ -1,4 +1,5 @@
 import { router, Stack } from "expo-router";
+import { useUnitSystem } from "@/features/settings/units";
 import { useEffect } from "react";
 import { Alert, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Badge, type BadgeTone } from "@/components/badge";
@@ -20,7 +21,7 @@ import { useStrength } from "@/features/strength/store";
 import { useSession } from "@/lib/session";
 import { GuideLive } from "@/features/guide/guide-live";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
-import { formatDistance, formatPace, formatSpeed, usesMiles } from "@/features/workout/tracking/track";
+import { formatDistance, formatPace, formatSpeed } from "@/features/workout/tracking/track";
 import { PLACES, paceStatus, usesGps } from "@/features/workout/session-setup";
 import { formatPaceGoal } from "@/features/guide/format";
 import { useOutcome } from "@/features/workout/use-outcome";
@@ -48,6 +49,7 @@ export default function WorkoutScreen() {
   const { session } = useSession();
   const { unit } = useStrength(session!.user.id);
   const t = useTheme();
+  const units = useUnitSystem();
 
   // The "you did it" buzz, once, when a finished workout is safely on the server.
   const landed = state === "finished" && pending === 0 && !tracking.pending;
@@ -96,7 +98,7 @@ export default function WorkoutScreen() {
   const confirmed = tracking.metrics !== null;
   const distance = official.distance_m ?? tracking.distanceM;
   const steps = official.steps ?? tracking.steps;
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = units === "us";
   const rate = distance == null ? null : workout.activity === "cycle" ? formatSpeed(distance, seconds, miles) : formatPace(distance, seconds, miles);
   // After the workout, no distance at all means GPS didn't record one (no usable signal, location off, or
   // not moving), not that the person covered zero: say so instead of showing "0.00 mi".

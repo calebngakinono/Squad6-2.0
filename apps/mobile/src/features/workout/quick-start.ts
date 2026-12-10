@@ -1,4 +1,5 @@
 import { Alert } from "react-native";
+import { prefersMiles } from "@/features/settings/units";
 import { router } from "expo-router";
 import { enableCues } from "@/features/guide/cues";
 import { formatParam } from "@/features/guide/format";
@@ -6,7 +7,6 @@ import { newGuideId, rememberQuick, rememberStarted, type QuickChoice } from "@/
 import { activityInfo, type Activity } from "./machine";
 import { goalParam, goalPlan, goalsFor, PLACES } from "./session-setup";
 import { refreshGuideCues, startWorkout } from "./store";
-import { usesMiles } from "./tracking/track";
 
 const NOUN: Partial<Record<Activity, string>> = { run: "run", walk: "walk", hike: "hike", cycle: "ride" };
 export const nounFor = (a: Activity) => NOUN[a] ?? activityInfo(a).label.toLowerCase();
@@ -31,7 +31,7 @@ export function quickTitle(activity: Activity, indoor: boolean): string {
  * "Run again" with the ones used last time). False if another workout is open.
  */
 export function startQuick(activity: Activity, choice: QuickChoice): boolean {
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = prefersMiles();
   const goal = goalsFor(activity, choice.indoor).includes(choice.goal) ? choice.goal : "open";
   const value = goalValueOf(activity, choice);
   const text = goal === "open" ? null : formatParam(goalParam(activity, goal).param, value, miles);

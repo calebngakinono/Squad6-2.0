@@ -1,4 +1,5 @@
 import { ACTIVITY_LEVELS, NUTRITION_GOALS, type ActivityLevel, type NutritionGoal } from "@squad-six/shared";
+import { useUnitSystem } from "@/features/settings/units";
 import { router, Stack } from "expo-router";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -15,7 +16,7 @@ import { useSession } from "@/lib/session";
 import { OnboardingHeader, StepHeading } from "@/features/onboarding/layouts";
 import { loadMyProgress } from "@/features/progress/api";
 import { saveGoals, useDiary } from "@/features/nutrition/diary";
-import { activityFromDays, cmToIn, explainTargets, feetText, GOAL_LABEL, inToCm, kgToLb, lbToKg, suggestTargets, type Body, type Targets } from "@/features/nutrition/model";
+import { activityFromDays, cmToIn, explainTargets, feetText, GOAL_LABEL, inToCm, kgToLb, lbToKg, suggestTargets, type Body, type Targets, parseFeet } from "@/features/nutrition/model";
 import { Ruler } from "@/features/nutrition/ruler";
 import { useTheme } from "@/theme/theme";
 import { motion, space } from "@/theme/tokens";
@@ -31,8 +32,8 @@ const STEPS: Step[] = ["goal", "sex", "age", "height", "weight", "activity", "re
 const ACTIVITY: Record<ActivityLevel, { label: string; detail: string }> = {
   light: { label: "Lightly active", detail: "0–2 workouts a week, mostly sitting" },
   moderate: { label: "Moderately active", detail: "3–4 workouts a week" },
-  active: { label: "Active", detail: "5 workouts a week or an active job" },
-  very_active: { label: "Very active", detail: "6+ hard sessions a week or a physical job" },
+  active: { label: "Active", detail: "5 workouts a week" },
+  very_active: { label: "Very active", detail: "6 or more hard sessions a week" },
 };
 
 export default function NutritionSetupScreen() {
@@ -46,8 +47,10 @@ export default function NutritionSetupScreen() {
   const [age, setAge] = useState(g?.birth_year ? new Date().getFullYear() - g.birth_year : 30);
   const [heightCm, setHeightCm] = useState(g?.height_cm ?? 170);
   const [weightKg, setWeightKg] = useState(g?.weight_kg ?? 70);
-  const [heightUnit, setHeightUnit] = useState<"cm" | "ft">("cm");
-  const [weightUnit, setWeightUnit] = useState<"kg" | "lb">("kg");
+  // Start in the app's units (Settings > Units, US by default); the toggles change only this setup.
+  const units = useUnitSystem();
+  const [heightUnit, setHeightUnit] = useState<"cm" | "ft">(units === "us" ? "ft" : "cm");
+  const [weightUnit, setWeightUnit] = useState<"kg" | "lb">(units === "us" ? "lb" : "kg");
   const [activity, setActivity] = useState<ActivityLevel | null>(g?.activity ?? null);
   const [fromOnboarding, setFromOnboarding] = useState<number | null>(null);
   const [busy, setBusy] = useState(false);
@@ -167,7 +170,7 @@ export default function NutritionSetupScreen() {
             {heightUnit === "cm" ? (
               <Ruler key="cm" label="Height" min={120} max={230} step={1} value={Math.round(heightCm)} onChange={setHeightCm} format={(v) => String(v)} unit="cm" />
             ) : (
-              <Ruler key="ft" label="Height" min={48} max={90} step={1} major={12} value={cmToIn(heightCm)} onChange={(v) => setHeightCm(inToCm(v))} format={feetText} />
+              <Ruler key="ft" label="Height" min={48} max={90} step={1} major={12} value={cmToIn(heightCm)} onChange={(v) => setHeightCm(inToCm(v))} format={feetText} parse={parseFeet} />
             )}
           </>
         ) : step === "weight" ? (

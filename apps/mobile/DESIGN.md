@@ -543,3 +543,14 @@ underlined text link in body colour and `destructiveGhost` the same in the dange
   drawn from code (no stock or third-party artwork); a designer may refine them later.
 - Haptics, rings (`react-native-svg`) and icons (`expo-symbols`) need a native build that includes them.
 - Ideas from the references not built yet: a drag ruler for number answers, a floating hero on the welcome.
+
+## Nutrition tab (v2, 2026-12-10)
+
+Studied against Cal AI: the day at a glance, then the meals.
+
+- **Week strip:** the selected day is a teal letter, number and short underline (no filled block); a dot marks days with something logged.
+- **Calorie card** (`surface`): calories left as the big figure, "eaten of target" under it, and a ring of the day eaten. Over the target the ring is full and the word says "over", never red.
+- **Macro cards:** three small cards, each a ring holding a food that stands for it (🍗 protein, 🌾 carbs, 🥑 fat) and the grams *left* (or "over").
+- **Meal cards:** title on one line, slot and time, `P · C · F` grams, kcal on the right in teal; the photo shows only when there is one. Estimates keep their "≈".
+- **Ruler** (weight, height, age): swipe it, tap a mark to jump there, or tap the number to type it. Feet and inches accept `6'1`, `6 1` or `73`.
+- **Units:** automatic from the profile city's country (a US city shows lb, ft/in, miles; anywhere else kg, cm, km; no city yet falls back to the phone's region). The override is one quiet row in Settings > Training ("Units · Automatic · US") that opens a system sheet, not a big toggle. Body weight, gym weights, height and distances all follow it; data is stored in metric.

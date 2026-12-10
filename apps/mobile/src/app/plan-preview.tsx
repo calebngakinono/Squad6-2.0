@@ -1,4 +1,5 @@
 import { router, Stack } from "expo-router";
+import { useUnitSystem } from "@/features/settings/units";
 import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -19,7 +20,6 @@ import { deletePlan, newGuideId, rememberStarted, savePlan, setGuideDraft, updat
 import { rebuild, templateById } from "@/features/guide/templates";
 import { refreshGuideCues, startWorkout } from "@/features/workout/store";
 import { enableCues } from "@/features/guide/cues";
-import { usesMiles } from "@/features/workout/tracking/track";
 import { useTheme } from "@/theme/theme";
 import { space } from "@/theme/tokens";
 
@@ -30,7 +30,7 @@ export default function PlanPreviewScreen() {
   const { session } = useSession();
   const { draft } = useGuideMemory(session!.user.id);
   const t = useTheme();
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = useUnitSystem() === "us";
 
   if (!draft) {
     return (

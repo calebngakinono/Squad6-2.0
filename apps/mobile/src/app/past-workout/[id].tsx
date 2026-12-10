@@ -1,4 +1,5 @@
 import { loadErrorMessage } from "@/lib/errors";
+import { useUnitSystem } from "@/features/settings/units";
 import type { WorkoutMetric, WorkoutScore } from "@squad-six/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
@@ -13,7 +14,7 @@ import { formatDuration } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
 import { fieldHeader, Lane, LaneGroup } from "@/features/workout/lanes";
 import { OutcomeCard } from "@/features/workout/outcome-card";
-import { formatDistance, usesMiles } from "@/features/workout/tracking/track";
+import { formatDistance } from "@/features/workout/tracking/track";
 import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
 import type { LoggedRow } from "@/features/strength/history";
 import { PastSets } from "@/features/strength/past-sets";
@@ -63,7 +64,7 @@ export default function PastWorkoutScreen() {
     };
   }, [id]);
 
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = useUnitSystem() === "us";
   const metric = (name: WorkoutMetric["metric"], sources: WorkoutMetric["source"][]) =>
     loaded?.metrics.find((m) => m.metric === name && sources.includes(m.source));
   const distance = metric("distance_m", ["gps"]);
