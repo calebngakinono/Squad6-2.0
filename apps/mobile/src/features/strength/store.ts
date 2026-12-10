@@ -8,7 +8,7 @@ import { exerciseByName, type Access, type Measure } from "./library";
 import type { Plan } from "./plan";
 import { DEFAULT_PREFS, localCopy, readLocalPrefs, syncDecision, type Prefs } from "./prefs";
 import { fetchServerPrefs, pushServerPrefs } from "./prefs-api";
-import type { Setup } from "./setup";
+import { planFinishes, type Setup } from "./setup";
 import { levelFromHistory, type History, type Level } from "./templates";
 import type { WeightUnit } from "./units";
 
@@ -33,9 +33,14 @@ type State = {
   prefsAt: number;
   routines: Routine[];
   custom: CustomExercise[];
+  /**
+   * When each recent gym workout finished (ms), however it was recorded: live with sets, live without
+   * ticking sets, or added from Apple Health. Each one moves a weekly plan on (see nextSessionIndex).
+   */
+  finishes: number[];
 };
 
-let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [] };
+let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [], finishes: [] };
 const listeners = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -47,6 +52,7 @@ const keys = (uid: string) => ({
   prefs: `squadsix.strength.prefs.v1.${uid}`,
   routines: `squadsix.strength.routines.v1.${uid}`,
   custom: `squadsix.strength.custom.v1.${uid}`,
+  finishes: `squadsix.strength.finishes.v1.${uid}`,
 });
 
 function read<T>(key: string, fallback: T): T {
@@ -64,12 +70,14 @@ function load(userId: string) {
   const rows = read<LoggedRow[]>(k.rows, []);
   // Called while rendering, so it sets the state without notifying (the caller reads it right after).
   const local = readLocalPrefs(read<unknown>(k.prefs, null));
-  state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []) };
+  state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []), finishes: read<number[]>(k.finishes, []) };
 }
 
 // Roughly the last 60–70 gym workouts: "last time", repeat last workout and personal bests (records.ts)
 // all read from this. A few small columns per row, so about 100 KB.
 const HISTORY_ROWS = 2000;
+/** How far back finished gym workouts are read for the weekly plan's place. */
+const FINISHES_DAYS = 60;
 
 let refreshing: Promise<void> | null = null;
 // Every gym screen asks for a refresh when it opens. One read every 30 seconds is plenty, unless a
@@ -100,7 +108,21 @@ export function refreshLifts(): Promise<void> {
       const rows: LoggedRow[] = data.map(({ session_id, exercise, reps, duration_s, weight_kg, effective_at }) => ({ session_id, exercise, reps, duration_s, weight_kg, effective_at }));
       Storage.setItemSync(keys(userId).rows, JSON.stringify(rows));
       refreshedAt = Date.now();
-      emit({ rows, ...summarize(rows) });
+      const summary = summarize(rows);
+      // Finished gym workouts of the last few weeks, also those without logged sets (Apple Health imports).
+      const sessions = await supabase
+        .from("workout_sessions")
+        .select("id, ended_at, active_seconds")
+        .eq("activity", "strength")
+        .neq("state", "abandoned")
+        .not("ended_at", "is", null)
+        .gte("ended_at", new Date(Date.now() - FINISHES_DAYS * 86_400_000).toISOString())
+        .order("ended_at", { ascending: false })
+        .limit(200);
+      if (state.userId !== userId) return;
+      const finishes = sessions.error ? state.finishes : planFinishes(sessions.data, new Set(summary.workouts.map((w) => w.sessionId)));
+      Storage.setItemSync(keys(userId).finishes, JSON.stringify(finishes));
+      emit({ rows, ...summary, finishes });
     } catch {
       // Offline: keep what is saved on the phone.
     } finally {
@@ -180,9 +202,9 @@ export function savePrefs(patch: Partial<Prefs>) {
   void pushPrefs(userId);
 }
 
-/** Saves the setup questions' answers. A new setup starts its plan from the first session. */
+/** Saves the setup questions' answers. A new setup starts its plan from the first session, counting gym workouts from now. */
 export function saveSetup(setup: Setup, access: Access, level: Level) {
-  savePrefs({ setup, access, level, progress: null });
+  savePrefs({ setup, access, level, progress: { index: 0, at: Date.now() } });
 }
 
 /** Remembers that a plan session was started, so the next one comes up once it is logged. */

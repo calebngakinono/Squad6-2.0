@@ -151,6 +151,11 @@ export default function SquadScreen() {
         </View>
       )}
 
+      {/* Join requests wait on the captain's decision, so they come first (Home links here). */}
+      {view === "activity" && squad && squad.requests.length > 0 && (
+        <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="requests" actions={panelActions} />
+      )}
+
       {/* Too few members to be ranked: getting people in comes before everything else here. */}
       {view === "activity" && squad && inviteFirst(squad) && (
         <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="invite" actions={panelActions} />

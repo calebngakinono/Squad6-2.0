@@ -1,6 +1,6 @@
 ---
 name: Squad Six
-description: The Track, floodlit. Graphite night ground, a floodlit black field for identity moments, chalk lane lines and actions, condensed caps, volt only for "you".
+description: The Track, floodlit. Graphite night ground, a floodlit black field for identity moments, chalk lane lines and actions, condensed caps, brand teal only for "you".
 colors:
   night: "#111112"
   surface: "#1A1A1C"
@@ -14,9 +14,8 @@ colors:
   floodlit-well: "#141417"
   chalk-on-floodlit: "#E6E4E0"
   floodlit-muted: "#A7A5A0"
-  volt: "#D7F25C"
-  volt-text: "#C2DA72"
-  olive: "#4A6300"
+  teal: "#2EE6C5"
+  teal-deep: "#00715E"
 typography:
   timer:
     fontFamily: "Barlow Condensed"
@@ -97,16 +96,22 @@ Chosen on 2026-12-09 (Caleb asked for an ambitious redesign "with premium athlet
 delegated the choice of direction). Three directions were sketched: a games identity programme (light ground,
 colour bands), a race bib (the season as your number), and the track. The track won because it is the only one
 where the product's own structure (six people, a weekly goal, a season) *is* the picture: lanes are squad
-members, the goal line is the weekly goal, the oval is the season. It replaced "Carbon & Volt" (2026-12-08).
+members, the goal line is the weekly goal, the oval is the season. It replaced "Carbon & Volt" (2026-12-08). Home v2 (2026-12-09) dropped the
+oval from Home: a lap nobody could read is not a quantity, so Home shows points and the gap to the next athlete.
 Every value lives in `src/theme/tokens.ts`, so a Figma designer can keep role names and change values.
 
 **Floodlit, not tartan (2026-12-09).** The first version put identity moments on the red of a running track's
 surface (tartan). Caleb found the red cheap rather than premium, so the same day it became a floodlit stadium
-at night: deeper black than the everyday dark ground, chalk lines, volt only for you. Big moments now stand out
+at night: deeper black than the everyday dark ground, chalk lines, one accent only for you. Big moments now stand out
 by scale, light and motion, not by colour. There is no red anywhere in the system except errors.
 
+**Brand teal replaces volt (2026-12-09, Home v2).** Caleb set the brand accent to #2EE6C5. It takes volt's
+job unchanged: it marks **you** (your points, your week, your teammates' "trained" rings) and nothing else.
+In light mode text and fills use the deeper #00715E so they pass contrast on paper. Success moved to a
+plain green so teal never means "OK".
+
 **Where the floodlit field goes.** It is for identity moments only: onboarding, sign-in, Home's header (the
-headline, the season oval and the squad's lanes; everything to read below it is on the everyday ground), a
+today's workout panel), a
 finished workout's result, the standings podium, and profile headers. A screen opts in by wrapping in `<Field>` (from
 `src/theme/theme.tsx`); every themed component inside switches to the `field` palette on its own. Dense reading
 (chat, food logging, settings, long lists) stays on the everyday ground, because a tester found strong colour and
@@ -125,13 +130,13 @@ colours with `useTheme().color`; never hard-code one outside `tokens.ts` (Home's
 | `surface` / `surfaceRaised` | white / white | #1A1A1C / #222225 | #141417 / #1C1C20 | Inputs, wells, the occasional block / sheets. |
 | `text` / `textMuted` | ink #28241F / #5E5750 | chalk #ECEAE6 / stone #A9A7A2 | #E6E4E0 / #A7A5A0 | Reading / secondary text. Chalk, never pure white: reading text stays at or under 16:1. |
 | `accent` / `onAccent` | ink #1A1917 / #F7F5F1 | chalk #F0EEEA / #111112 | chalk / #08080A | **The action fill**: primary bars, the selected segment underline, progress fills. A black bar on paper, a chalk bar on black. |
-| `accentText` / `accentSoft` | olive #4A6300 / #EEF5D3 | volt #C2DA72 / #1F2511 | volt #D7F25C / #171C08 | **You**, and only you: your lane, your rows, your answers, your name on your posts. Never links, icons or buttons. |
-| `board` / `onBoard` / `boardTrack` / `boardFill` | #121214, #ECEAE6, #3A3A3F, volt | #1E1E21, the same | #141417, chalk, #2B2B30, volt | The board (week board, totals, the oval's infield): a floodlit black block in every appearance. |
+| `accentText` / `accentSoft` | teal #00715E / #DDF5EF | teal #2EE6C5 / #0F2420 | teal #2EE6C5 / #0A1E1A | **You**, and only you: your lane, your rows, your answers, your name on your posts. Never links, icons or buttons. |
+| `board` / `onBoard` / `boardTrack` / `boardFill` | #121214, #ECEAE6, #3A3A3F, teal | #1E1E21, the same | #141417, chalk, #2B2B30, teal | The board (week board, totals, the oval's infield): a floodlit black block in every appearance. |
 | `border` / `borderStrong` | #DDD6CD / #7C7269 | #2A2A2E / #7A7880 | #2B2B30 / #8C8A92 | Hairline lanes between rows / the 2pt lane lines that open and close a list, and control outlines. On the field Home's lane lines are chalk paint. |
 | `success`, `warning`, `danger` | #00785A, #8A5A00, #B3261E | #34D3A0, #F5B94A, #FF7A6E | #7FE3B8, #F5C96A, #FF8A7A | Status only, always with words. |
 
 **Links** are text you tap that goes somewhere: `T tone="link"` and the `ghost` button, in body colour,
-underlined. Header buttons ("Finish", "Cancel", "Settings") are plain `text`. Volt is never a link colour.
+underlined. Header buttons ("Finish", "Cancel", "Settings") are plain `text`. Teal is never a link colour.
 
 `src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control and fill at 3:1 in all three
 palettes, and caps reading text at 16:1 (no glare), so a palette change that breaks either fails `pnpm test`.
@@ -189,7 +194,7 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
 - **Lists:** wrap `ListRow`s in a `ListGroup`: no box, a 2pt lane line above and below, hairline lanes
   between rows, rows reaching a little past the gutter so a pressed or "you" row has room. A row wrapper component must pass ListGroup's
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
-- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), chalk/ink tint (volt is for "you"), Figtree labels, SF Symbols: Home ·
+- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), chalk/ink tint (teal is for "you"), Figtree labels, SF Symbols: Home ·
   Squad · Standings · Nutrition · Social (2026-12-08: Nutrition replaced Challenges, which moved into Squad;
   2026-12-01: Social replaced Me). My profile opens from my avatar on
   Home, over the tabs with a back button. Full-screen tasks and short detours open over the tabs from the root Stack.
@@ -200,21 +205,27 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   then), dashed rings for open seats, and how many teammates trained; it opens the Squad tab. Rings sweep
   in, mine first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning
   colours.
-- **Home** (2026-12-09, the flagship; contract in `.impeccable/surfaces/src-app-tabs-index-tsx.md`) is the
-  track. A floodlit header (`<Field>`, edge to edge, up under the status bar, which is white over it and follows
-  the appearance once scrolled past): my week as a two-line condensed headline ("Week 49. / Three down.", never a warning)
-  with squad · city · date under it and my avatar (opens Me) → anything waiting on me (workouts to import,
-  join requests; below the header, on the ground) → the season as a lap of the oval (`SeasonOval`: the white run is the season's week out of 52,
-  season points count up in the black infield; opens Me) → a ruled row of my city rank, my squad's city rank and
-  season workouts (open Standings / Me) → the squad's week as lanes (`Lanes`: me in lane 1 in volt, teammates by
-  days trained, one segment per goal day filling in one after another, the goal line at the end, open lanes up
-  to six that invite) → (end of the header) → Squad lately as a results list on the ground. Without a squad: my own lane, the "Train with a squad"
-  photo card and my recent workouts. Footer: the white action bar ("Run 5 km again →") with a square "+" for
-  any other workout. View logic (`headline`, `lanes`, `seasonWeek`) is in `features/home/track-view.ts`, tested.
+- **Home** (v2, 2026-12-09; contract in `.impeccable/surfaces/src-app-tabs-index-tsx.md`) is ordered by what
+  matters, and sizes follow that order. A top line: a short athlete line that changes daily (`features/home/daily-line.ts`, written for
+  Squad Six, never credited to a real person; Caleb, 2026-12-10, after "Two down." read as unclear), "Week 49 · Wed, Dec 9" under it, my avatar (opens Profile). → **Today** (`TodayPanel` in
+  `features/home/home-parts.tsx`, the only floodlit block): the workout to do now as a 40pt title ("PULL
+  DAY"), where it comes from ("Session 2 of 6 · Build muscle", from `useGymToday` in
+  `features/strength/today.ts`, the same source as the Gym screen), the first four exercises with their targets,
+  "and N more · sets · min", the white action bar ("START PULL DAY →"), and one row of links (Change · Gym
+  options · Other workout). An open workout shows "Back to workout"; a finished one "View finished workout";
+  without a gym plan it repeats the last activity. → workouts to import, if any → **This week** (`MyWeek`:
+  one teal segment per goal day, "2 of 4 days", the streak) → **2026 season** (`SeasonPoints`: my points large
+  in teal, and the gap to the next athlete above me, "117 points to pass Demo, #6"; opens Standings) → a ruled
+  row of three centred figures (`Figures`: Your rank / Squad rank / Workouts, each with its place or context;
+  a dash and a reason when there is none) → **the squad, compact** (`SquadGlance`: name, avatars ringed in teal
+  if they trained this week, "4 of 6 trained", the latest teammate workout with its points, and a one-line
+  join request with Review). Detail (lanes, the full feed, requests) lives on the Squad tab. Without a squad:
+  the "Train with a squad" photo card and my recent workouts. At accessibility text sizes the figures,
+  exercise rows, links and squad glance stack instead of truncating (`fontScale >= 1.35`).
 - **Squad tab** (2026-12-08): a `Segmented` row under the title switches **Activity · Challenges · Members**;
   the squad chat is the header's right button (bubble icon, accent unread count on it), one tap from any
   segment. Activity: invite while short of members → This week as six numbered lanes (`SquadLanes`:
-  avatar, name, one segment per goal day filling in, open lanes for empty seats; mine in volt) → Recent workouts as one `ListGroup` of rows (avatar, "name · activity", "day ·
+  avatar, name, one segment per goal day filling in, open lanes for empty seats; mine in teal) → Recent workouts as one `ListGroup` of rows (avatar, "name · activity", "day ·
   minutes", points or outcome). Challenges: the medal ladder below, with its one Join pinned in the footer
   only on this segment. Members: the squad itself (members, invite code, leave). **Without a squad** the
   segments are **Challenges · Find a squad** and it opens on Challenges, so the weekly Bronze, Silver and Gold
@@ -417,8 +428,8 @@ Quick and physical. Tokens in `motion` (`tokens.ts`): `spring.press` (snappy, no
 | `Progress` | Glides to the new step on a spring. |
 | `Segmented` | The accent underline slides between options. |
 | `Ring` / `WeekStrip` | Rings sweep to their value, mine first then teammates one after another; after a workout my ring fills last. |
-| Home's track | The oval's run draws to the season's week while the points count up; lane segments fill in lane by lane, day by day. |
-| Onboarding welcome | Six lane lines draw themselves round the track from the outside in, the inside lane (you) last, in volt. "How it works" lanes slide in one after another. |
+| Home | Season points count up; this week's segments fill in one after another. |
+| Onboarding welcome | Six lane lines draw themselves round the track from the outside in, the inside lane (you) last, in teal. "How it works" lanes slide in one after another. |
 | Finished workout | On the floodlit field, the points count up while a lap line draws beneath them (`LapLine`). |
 | `CelebrationRing` | The ring springs in, the check pops, two soft pulses go out, success haptic. |
 
@@ -473,7 +484,7 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `ListRow` / `ListGroup` | Lines in a list, ruled as lanes (see Patterns). | see the files |
 | `Stat` | A number (ExtraBold, counts up) with its label and source. | `value`, `label`, `unit`, `source`, `size`, `align` |
 | `Tile` | A large tappable card in a grid (activity picker). | `title`, `caption`, `onPress` |
-| `Choice` | A full-width answer row: a plain well, and once chosen it is yours (volt outline, label and mark). | `label`, `selected`, `onPress`, `radio` |
+| `Choice` | A full-width answer row: a plain well, and once chosen it is yours (teal outline, label and mark). | `label`, `selected`, `onPress`, `radio` |
 | `SectionHeader` | Heading for a group; `level="screen"` for a screen title without a native header. | `title`, `subtitle`, `action`, `level` |
 | `Notice` | An inline message next to what it is about. | `message`, `tone`, `action` |
 | `Loading`, `Progress`, `EmptyState`, `CityPicker` | As named. | see the files |
@@ -484,7 +495,7 @@ underlined text link in body colour and `destructiveGhost` the same in the dange
 
 ## Do's and Don'ts
 
-- **Do** keep `accent` for the one action and `accentText`/`accentSoft` (volt) for "you"; status colours only for status.
+- **Do** keep `accent` for the one action and `accentText`/`accentSoft` (teal) for "you"; status colours only for status.
 - **Do** contain with lane lines and type before reaching for a box; keep the floodlit field for identity moments and never put long reading on it.
 - **Do** build anything pressable on `PressScale`, and give real moments a haptic.
 - **Do** show where every fitness number came from (`Stat` `source`); missing data shows as not recorded.

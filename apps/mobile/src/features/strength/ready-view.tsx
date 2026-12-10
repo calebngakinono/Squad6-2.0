@@ -14,11 +14,12 @@ import { targetLine } from "./exercise-card";
 import { repeatPlan } from "./history";
 import { asRoutine, estimateMinutes, setCount } from "./plan";
 import { EMPTY_PLAN } from "./session";
-import { goalLabel, goalOf, nextSessionIndex, planSessions, type Setup } from "./setup";
+import { goalOf, type Setup } from "./setup";
+import { useGymToday } from "./today";
 import { topSet } from "./records";
 import { newId, useStrength } from "./store";
 import { formatSeconds, formatWeight } from "./units";
-import { focusById, suggestWorkout } from "./templates";
+import { suggestWorkout } from "./templates";
 
 const dayLabel = (at: number) => new Date(at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 
@@ -39,18 +40,19 @@ type Props = {
 // exercises, or just start the timer.
 export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPickFocus, onChangeSetup }: Props) {
   const s = useStrength(userId);
-  const sessions = useMemo(() => (setup.mode === "plan" ? planSessions(setup.goal, setup.days) : []), [setup]);
-  const nextIndex = nextSessionIndex(sessions.length, s.prefs.progress, s.workouts[0]?.at ?? null);
-  const picked = focusById(todayFocus);
-  const focus = picked ?? (setup.mode === "plan" ? sessions[nextIndex] : focusById(setup.focus));
-  const planDay = setup.mode === "plan" && !picked ? nextIndex : undefined;
+  const gym = useGymToday(userId, todayFocus);
+  const sessions = gym?.sessions ?? [];
+  const nextIndex = gym?.nextIndex ?? 0;
+  const focus = gym?.focus ?? null;
+  const planDay = gym?.planDay;
+  const today = gym?.plan ?? null;
+  const picked = !!todayFocus && gym?.where === "Today's pick";
   const last = s.workouts[0];
 
   const { level, unit, history } = s;
   const access = s.prefs.access;
   const goal = goalOf(setup);
   const ctx = useMemo(() => ({ level, unit, history, newId, goal }), [level, unit, history, goal]);
-  const today = useMemo(() => (focus ? suggestWorkout(focus, access, ctx) : null), [focus, access, ctx]);
 
   return (
     <Screen
@@ -73,7 +75,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
               {today.title}
             </T>
             <T variant="small" tone="textMuted">
-              {picked ? "Today's pick" : setup.mode === "plan" ? `Day ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}` : "Your usual"}
+              {gym?.where}
             </T>
             {today.items.length > 0 ? (
               <T variant="small" tone="textMuted">
@@ -109,7 +111,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
             </ListGroup>
           ) : null}
           <Button variant="secondary" label="See or change" onPress={() => previewPlan({ plan: today, routineId: null, planDay })} />
-          {picked && setup.mode === "plan" && onBackToPlan ? <Button variant="ghost" label={`Back to day ${nextIndex + 1} of your plan`} onPress={onBackToPlan} /> : null}
+          {picked && setup.mode === "plan" && onBackToPlan ? <Button variant="ghost" label={`Back to session ${nextIndex + 1} of your plan`} onPress={onBackToPlan} /> : null}
         </View>
       ) : (
         <T variant="title" accessibilityRole="header">
@@ -126,7 +128,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
               <ListRow
                 key={`${f.id}-${k}`}
                 inset
-                title={`Day ${k + 1} · ${f.label}`}
+                title={`${k + 1} · ${f.label}`}
                 subtitle={f.summary}
                 value={k === nextIndex ? "Next" : undefined}
                 highlighted={k === nextIndex}
