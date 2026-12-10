@@ -1,5 +1,6 @@
 import { causeMessage } from "@/lib/errors";
 import { onboardingFlowSchema, profileUpdates, answersOnPath, type Answers, type OnboardingFlow } from "@squad-six/shared";
+import { refreshUnitCountry } from "@/features/settings/units";
 import { supabase } from "@/lib/supabase";
 
 /**
@@ -31,6 +32,9 @@ export async function completeOnboarding(flow: OnboardingFlow, answers: Answers,
     weekly_commitment: (typeof p.weekly_commitment === "number" ? p.weekly_commitment : null) as unknown as number,
   });
   if (error) throw error;
+  // Units follow the city just chosen (US city: lb, ft, mi; elsewhere metric).
+  const { data } = await supabase.auth.getUser();
+  if (data.user) void refreshUnitCountry(data.user.id).catch(() => {});
 }
 
 const MESSAGES: Record<string, string> = {

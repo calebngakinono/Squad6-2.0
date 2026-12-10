@@ -553,4 +553,4 @@ Studied against Cal AI: the day at a glance, then the meals.
 - **Macro cards:** three small cards, each a ring holding a food that stands for it (🍗 protein, 🌾 carbs, 🥑 fat) and the grams *left* (or "over").
 - **Meal cards:** title on one line, slot and time, `P · C · F` grams, kcal on the right in teal; the photo shows only when there is one. Estimates keep their "≈".
 - **Ruler** (weight, height, age): swipe it, tap a mark to jump there, or tap the number to type it. Feet and inches accept `6'1`, `6 1` or `73`.
-- **Units:** one app-wide setting (Settings > Units): US (lb, ft/in, miles) by default, or Metric. Body weight, gym weights, height and distances all follow it; data is stored in metric.
+- **Units:** automatic from the profile city's country (a US city shows lb, ft/in, miles; anywhere else kg, cm, km; no city yet falls back to the phone's region). The override is one quiet row in Settings > Training ("Units · Automatic · US") that opens a system sheet, not a big toggle. Body weight, gym weights, height and distances all follow it; data is stored in metric.

@@ -22,6 +22,7 @@ import { useNotificationRouting } from "@/features/notifications/routing";
 import { loadPrefs } from "@/features/notifications/prefs";
 import { NotificationToasts } from "@/features/notifications/toast";
 import { registerPush } from "@/lib/push";
+import { refreshUnitCountry } from "@/features/settings/units";
 import { startImportDetection, stopImportDetection } from "@/features/workout/import/store";
 // Register the background location tasks at startup (required by expo-task-manager).
 import "@/features/workout/tracking/device";
@@ -45,6 +46,8 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
       return;
     }
     void loadPrefs(userId).catch(() => {});
+    // Units follow the profile city (US city: lb, ft, mi; elsewhere metric).
+    void refreshUnitCountry(userId).catch(() => {});
     startImportDetection(userId);
     // Pushes from the server reach this phone (only if notifications are already allowed).
     void registerPush(userId);
