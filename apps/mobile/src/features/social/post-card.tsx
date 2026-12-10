@@ -1,7 +1,7 @@
 import { countLabel, timeAgo, type SocialAchievementCard, type SocialPost, type SocialWorkoutCard } from "@squad-six/shared";
 import { useUnitSystem } from "@/features/settings/units";
 import { router } from "expo-router";
-import { memo, useEffect, useRef, useState } from "react";
+import { memo, useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { Alert, Image, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { Avatar } from "@/components/avatar";
@@ -28,6 +28,8 @@ type Props = {
   onDeleted?: () => void;
 };
 
+type CardHandle = ComponentRef<typeof View>;
+
 const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
 const MAX_RATIO = 16 / 9; // widest
 
@@ -44,6 +46,8 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const certified = useCertified([post.author_id])[post.author_id] ?? false;
 
   const workout = post.workout;
+  // The result card, captured as a picture when I share my own workout.
+  const cardRef = useRef<CardHandle>(null);
   const hasMedia = (post.kind === "photo" || post.kind === "video") && !!post.media_path;
   const body = post.body ? (
     <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
@@ -99,15 +103,36 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       {hasMedia ? null : body}
 
       {hasMedia ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
-      {workout ? <WorkoutCard card={workout} /> : null}
+      {workout ? <WorkoutCard card={workout} cardRef={cardRef} /> : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
-      <Actions post={post} onComments={full ? undefined : open} />
+      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => void shareCard(cardRef) : undefined} />
       {/* On a photo the words are its caption, under the likes, like any photo feed. */}
       {hasMedia ? body : null}
     </View>
   );
 });
+
+/**
+ * My workout's result card as a picture, out through the system share sheet (Instagram Stories,
+ * Messages, Photos…). Only my own posts: someone else's workout isn't mine to export. The modules are
+ * loaded on tap so an older development build without them still opens; it just says sharing isn't there.
+ */
+async function shareCard(ref: RefObject<CardHandle | null>) {
+  if (!ref.current) return;
+  haptic.tap();
+  try {
+    const [{ captureRef }, Sharing] = await Promise.all([import("react-native-view-shot"), import("expo-sharing")]);
+    if (!(await Sharing.isAvailableAsync())) {
+      Alert.alert("Sharing isn't available", "This phone can't open the share sheet right now.");
+      return;
+    }
+    const uri = await captureRef(ref, { format: "png", quality: 1, result: "tmpfile" });
+    await Sharing.shareAsync(uri, { mimeType: "image/png", UTI: "public.png" });
+  } catch {
+    Alert.alert("Couldn't share", "Update the app and try again.");
+  }
+}
 
 async function postMenu(post: SocialPost, onDeleted?: () => void) {
   const name = post.author_name || "this athlete";
@@ -238,7 +263,7 @@ function workoutDay(localDate: string): string {
  * included it, points as a solid teal pill, a large faded figure behind and a small Squad Six mark.
  * Every number comes from the server's card; a workout that didn't count says so instead of a pill.
  */
-function WorkoutCard({ card }: { card: SocialWorkoutCard }) {
+function WorkoutCard({ card, cardRef }: { card: SocialWorkoutCard; cardRef?: RefObject<CardHandle | null> }) {
   const t = useTheme();
   const miles = useUnitSystem() === "us";
   const counted = card.outcome === "counted";
@@ -249,6 +274,8 @@ function WorkoutCard({ card }: { card: SocialWorkoutCard }) {
   const note = counted ? null : card.outcome === "unverified" ? "Timer only, no points" : "Points pending";
   return (
     <View
+      ref={cardRef}
+      collapsable={false}
       style={[styles.inset, styles.result, { backgroundColor: t.color.accentSoft }]}
       accessible
       accessibilityLabel={`${name}, ${workoutDay(card.local_date)}. Time ${time}${distance ? `, distance ${distance}` : ""}. ${counted ? `${card.points} points` : note}`}
@@ -335,7 +362,7 @@ function AchievementTile({ card }: { card: SocialAchievementCard }) {
   );
 }
 
-function Actions({ post, onComments }: { post: SocialPost; onComments?: () => void }) {
+function Actions({ post, onComments, onShare }: { post: SocialPost; onComments?: () => void; onShare?: () => void }) {
   const t = useTheme();
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
@@ -377,6 +404,11 @@ function Actions({ post, onComments }: { post: SocialPost; onComments?: () => vo
           </T>
         ) : null}
       </Pressable>
+      {onShare ? (
+        <Pressable accessibilityRole="button" accessibilityLabel="Share workout card" accessibilityHint="Opens the share sheet with a picture of this card" onPress={onShare} style={[styles.action, styles.share]}>
+          <Icon name="square.and.arrow.up" size={22} color={t.color.text} />
+        </Pressable>
+      ) : null}
     </View>
   );
 }
@@ -409,5 +441,6 @@ const styles = StyleSheet.create({
   brand: { letterSpacing: 1.5 },
   medal: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", gap: space.sm, marginLeft: layout.gutter - space.xs, marginVertical: -space.xs },
+  share: { marginLeft: "auto", marginRight: layout.gutter - space.xs },
   action: { flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: minTouch, minWidth: minTouch, paddingHorizontal: space.xs },
 });
