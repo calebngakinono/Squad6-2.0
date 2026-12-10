@@ -206,8 +206,8 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   in, mine first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning
   colours.
 - **Home** (v2, 2026-12-09; contract in `.impeccable/surfaces/src-app-tabs-index-tsx.md`) is ordered by what
-  matters, and sizes follow that order. A top line: my week in one condensed sentence ("Two down.", never a
-  warning), "Week 49 · Wed, Dec 9" under it, my avatar (opens Profile). → **Today** (`TodayPanel` in
+  matters, and sizes follow that order. A top line: a short athlete line that changes daily (`features/home/daily-line.ts`, written for
+  Squad Six, never credited to a real person; Caleb, 2026-12-10, after "Two down." read as unclear), "Week 49 · Wed, Dec 9" under it, my avatar (opens Profile). → **Today** (`TodayPanel` in
   `features/home/home-parts.tsx`, the only floodlit block): the workout to do now as a 40pt title ("PULL
   DAY"), where it comes from ("Session 2 of 6 · Build muscle", from `useGymToday` in
   `features/strength/today.ts`, the same source as the Gym screen), the first four exercises with their targets,

@@ -40,7 +40,8 @@ import { Photo } from "@/components/photo";
 import { HERO_PHOTOS } from "@/theme/photos";
 import { loadErrorMessage } from "@/lib/errors";
 import { Chalk, TrackHeading, useInk } from "@/features/home/track";
-import { headline, seasonWeek } from "@/features/home/track-view";
+import { dailyLine } from "@/features/home/daily-line";
+import { seasonWeek } from "@/features/home/track-view";
 import { Figures, HomeTopLine, MyWeek, SeasonPoints, SquadGlance, TodayPanel, type Ahead, type Figure, type GlanceMember } from "@/features/home/home-parts";
 import { useGymToday } from "@/features/strength/today";
 import { previewPlan, startStrength } from "@/features/strength/actions";
@@ -159,7 +160,7 @@ export default function HomeScreen() {
   // A run, walk, hike or ride: "again" starts it in one tap with the choices used last time.
   const quickAgain = lastActivity && QUICK_START.has(lastActivity) ? (guide.memory.quick[lastActivity] ?? NO_CHOICE) : null;
   const me = goals?.find((r) => r.is_me) ?? null;
-  const [, mood] = headline(week, me ? { days: me.days_this_week, goal: me.weekly_goal } : null);
+  const line = dailyLine();
   const date = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const city = (name: string) => name.split(",")[0];
 
@@ -239,7 +240,7 @@ export default function HomeScreen() {
         />
       }
     >
-      {/* Who and when, quietly: the week in two words, then week number, date and squad. */}
+      {/* A line for the day that speaks to them as an athlete, then week number and date. */}
       <Enter index={0}>
         <HomeTopLine
           avatar={
@@ -248,8 +249,8 @@ export default function HomeScreen() {
             </PressScale>
           }
         >
-          <T variant="title" accessibilityRole="header" numberOfLines={1}>
-            {mood}
+          <T variant="title" accessibilityRole="header" numberOfLines={2} style={styles.line}>
+            {line}
           </T>
           <T variant="small" tone="textMuted" numberOfLines={2}>
             {`Week ${week}${SEP}${date}`}
@@ -384,6 +385,8 @@ function ResultRow({ name, what, outcome, earned, you = false, onPress }: { name
 }
 
 const styles = StyleSheet.create({
+  // The daily line: smaller than a screen title so two lines stay a quiet top line, not a headline.
+  line: { fontSize: 26, lineHeight: 28 },
   season: { gap: space.md },
   section: { gap: space.sm },
   result: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: 56, borderTopWidth: 1, paddingVertical: space.xs },
