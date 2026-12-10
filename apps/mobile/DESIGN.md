@@ -295,8 +295,11 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   points in `metric` accent); a challenge tier gets the podium's metal disc for its tier. Under it, Like (the
   heart pops and turns accent) and Comment counts. The post screen adds comments as bubbles beside small
   avatars and a comment box pinned at the bottom. Profiles and squad pages: avatar or name in `title`, city
-  and joined date, the squad as an accent `Badge` (only when they appear in the rankings), a `StatRow` (posts,
-  followers, following or members, season points), Follow / Following, then their posts. Standings rows open
+  and joined date, the squad as an accent `Badge` (only when they appear in the rankings), season points as
+  one large figure between lane lines with "points this 2026 season" beside it (`SeasonFigure`; only when
+  ranked), then the social counts as one line of text, "1,284 posts · 23.4K followers · 987 following" or
+  "6 of 6 athletes · 12 followers" (`SocialCounts`: each count bold, its word muted, each wraps whole, so no
+  label ever breaks; 2026-12-10, replacing four squeezed columns), Follow / Following, then their posts. Standings rows open
   these pages. The composer: a caption field, Photo or video / Camera tiles, Everyone / My squad when in one,
   and a line saying what others will see; workout shares show the board preview and "Include the distance".
 - **Standings:** the top three stand on a `Podium` (second, first, third) whose steps are brushed gold, silver

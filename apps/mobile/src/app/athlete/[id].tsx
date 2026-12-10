@@ -15,7 +15,7 @@ import { chooseAction } from "@/lib/action-sheet";
 import { loadErrorMessage } from "@/lib/errors";
 import { reportProfilePhoto } from "@/features/photos/api";
 import { compactNumber, formatPoints } from "@/features/standings/view";
-import { LaneStats } from "@/features/squads/lane-stats";
+import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { blockUser, loadProfile, socialErrorMessage, unblockUser } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
@@ -136,12 +136,15 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           <Badge label={profile.squad_name} />
         </Pressable>
       ) : null}
-      <LaneStats
+      {/* Only when they appear in the rankings (or it's me): the server sends null otherwise. */}
+      {profile.season_points != null ? (
+        <SeasonFigure points={formatPoints(profile.season_points)} spoken={formatPoints(profile.season_points)} label={`points this ${new Date().getFullYear()} season`} />
+      ) : null}
+      <SocialCounts
         items={[
-          { label: profile.posts === 1 ? "Post" : "Posts", value: compactNumber(profile.posts) },
-          { label: profile.followers === 1 ? "Follower" : "Followers", value: compactNumber(profile.followers), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "followers", name } }) },
-          { label: "Following", value: compactNumber(profile.following), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "following", name } }) },
-          ...(profile.season_points != null ? [{ label: "Season pts", value: compactNumber(profile.season_points), spoken: formatPoints(profile.season_points) }] : []),
+          { label: profile.posts === 1 ? "post" : "posts", value: compactNumber(profile.posts) },
+          { label: profile.followers === 1 ? "follower" : "followers", value: compactNumber(profile.followers), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "followers", name } }) },
+          { label: "following", value: compactNumber(profile.following), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "following", name } }) },
         ]}
       />
       {profile.is_me ? (
