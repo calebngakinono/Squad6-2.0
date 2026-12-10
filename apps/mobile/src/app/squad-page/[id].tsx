@@ -13,7 +13,7 @@ import { compactNumber, formatPoints } from "@/features/standings/view";
 import { loadSquadPage } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
-import { LaneStats } from "@/features/squads/lane-stats";
+import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { useFeed } from "@/features/social/use-feed";
 import { Field, useTheme } from "@/theme/theme";
@@ -65,11 +65,11 @@ export default function SquadPageScreen() {
         </T>
         {squad.description ? <T>{squad.description}</T> : null}
       </View>
-      <LaneStats
+      <SeasonFigure points={formatPoints(squad.season_points)} spoken={formatPoints(squad.season_points)} label={`points this ${new Date().getFullYear()} season`} />
+      <SocialCounts
         items={[
-          { label: squad.members === 1 ? "Athlete" : "Athletes", value: `${squad.members}/6` },
-          { label: squad.followers === 1 ? "Follower" : "Followers", value: compactNumber(squad.followers) },
-          { label: "Season pts", value: compactNumber(squad.season_points), spoken: formatPoints(squad.season_points) },
+          { label: "athletes", value: `${squad.members} of 6` },
+          { label: squad.followers === 1 ? "follower" : "followers", value: compactNumber(squad.followers) },
         ]}
       />
       {squad.is_mine ? (
