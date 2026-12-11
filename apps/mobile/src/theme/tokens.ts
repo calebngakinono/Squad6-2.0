@@ -211,8 +211,8 @@ export const type = {
   sign: { family: "display", fontSize: 34, lineHeight: 36, fontWeight: "800", letterSpacing: 0, textTransform: "uppercase" },
   /** Screen title. One per screen. ExtraBold condensed, sentence case so questions stay readable. */
   title: { family: "display", fontSize: 32, lineHeight: 34, fontWeight: "800", letterSpacing: -0.2 },
-  /** Section headings: condensed caps with air between the letters, like a heat sheet. */
-  heading: { family: "display", fontSize: 19, lineHeight: 22, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase" },
+  /** Section headings: condensed, sentence case (2026-12-10; was spaced caps like a heat sheet). */
+  heading: { family: "display", fontSize: 22, lineHeight: 26, fontWeight: "800", letterSpacing: -0.1 },
   /** Text in action bars (primary and secondary buttons): condensed caps. */
   action: { family: "display", fontSize: 20, lineHeight: 24, fontWeight: "800", letterSpacing: 0.4, textTransform: "uppercase" },
   /** Section heading inside a screen. */

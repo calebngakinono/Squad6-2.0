@@ -112,5 +112,5 @@ export default function QuickAddScreen() {
 const styles = StyleSheet.create({
   flex: { flex: 1 },
   row: { flexDirection: "row", gap: space.sm },
-  choices: { gap: space.sm, borderTopWidth: 2, paddingTop: space.md },
+  choices: { gap: space.sm, paddingTop: space.sm },
 });

@@ -17,7 +17,7 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
   const t = useTheme();
   const open = Math.max(0, SQUAD_SIZE - week.length);
   return (
-    <View style={[styles.lanes, { borderColor: t.color.borderStrong }]}>
+    <View style={[styles.lanes, { backgroundColor: t.color.surface }]}>
       {week.map((m, i) => {
         const name = m.is_me ? "You" : (m.display_name ?? "Teammate");
         const goal = m.weekly_goal;
@@ -80,7 +80,7 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
 }
 
 const styles = StyleSheet.create({
-  lanes: { borderTopWidth: 2, borderBottomWidth: 2, marginHorizontal: -space.sm },
+  lanes: { borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
   lane: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: size.row, paddingHorizontal: space.sm, paddingVertical: space.sm },
   openSeat: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 1.5, borderStyle: "dashed" },
   body: { flex: 1, gap: space.xs },

@@ -17,7 +17,7 @@ import { saveGoals, setPrefs, useDiary, type Prefs } from "@/features/nutrition/
 import { activityFromDays, GOAL_LABEL, macroCalories, suggestTargets, type Body } from "@/features/nutrition/model";
 import { Figure } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
-import { layout, space } from "@/theme/tokens";
+import { layout, radius, space } from "@/theme/tokens";
 
 // Daily targets. Pick a goal; with a few optional details (sex, birth year, height, weight, activity) the
 // app suggests targets from a standard formula, and every number stays editable. Activity starts from
@@ -174,7 +174,7 @@ function GoalsForm({ initial, prefs }: { initial: NutritionGoals | null; prefs: 
         <PillGroup label="How active you are" options={ACTIVITY_OPTIONS} value={activity} onChange={setActivity} />
         {tooYoung ? <Notice tone="info" message="Suggested targets are for adults. Set your own numbers with a parent, coach or doctor." /> : null}
         {suggestion ? (
-          <View style={[styles.suggestion, { borderColor: t.color.borderStrong }]}>
+          <View style={[styles.suggestion, { backgroundColor: t.color.surface }]}>
             <T variant="heading" tone="textMuted">
               Suggested for {GOAL_LABEL[goal].label.toLowerCase()}
             </T>
@@ -246,5 +246,5 @@ const styles = StyleSheet.create({
   choices: { gap: space.xs },
   row: { flexDirection: "row", gap: space.sm },
   flex: { flex: 1 },
-  suggestion: { borderTopWidth: 2, borderBottomWidth: 2, paddingVertical: space.md, gap: space.sm },
+  suggestion: { borderRadius: radius.card, borderCurve: "continuous", padding: space.md, gap: space.sm },
 });

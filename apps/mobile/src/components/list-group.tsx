@@ -9,8 +9,9 @@ type RowProps = { divider?: boolean; inset?: boolean };
 // rows, no box around it. Rows reach a little past the gutter so a pressed or highlighted row has room,
 // while its text lines up with the screen's content. The last row's divider is removed automatically, so
 // rows can be added or hidden conditionally without touching their neighbours.
-// `card` (2026-12-10) puts the rows on one rounded surface card instead, for screens redesigned to cards.
-export function ListGroup({ children, card = false }: { children: ReactNode; card?: boolean }) {
+// Since 2026-12-10 the rows sit on one rounded surface card by default; `card={false}` keeps the ruled
+// lanes (the live workout's step list, where the lines read like a track).
+export function ListGroup({ children, card = true }: { children: ReactNode; card?: boolean }) {
   const t = useTheme();
   const rows = Children.toArray(children).filter(isValidElement) as ReactElement<RowProps>[];
   return (
