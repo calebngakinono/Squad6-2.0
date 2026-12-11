@@ -9,6 +9,7 @@ import {
   goalOf,
   isAnswered,
   nextSessionIndex,
+  planFinishes,
   parseProgress,
   parseSetup,
   planSessions,
@@ -58,22 +59,42 @@ describe("weekly plans", () => {
 
 describe("next session in the plan", () => {
   it("starts at the first session", () => {
-    expect(nextSessionIndex(3, null, null)).toBe(0);
-    expect(nextSessionIndex(3, null, 5000)).toBe(0);
+    expect(nextSessionIndex(3, null, [])).toBe(0);
+    expect(nextSessionIndex(3, null, [5000])).toBe(0);
   });
 
-  it("moves on once a workout is logged after the session was started", () => {
-    expect(nextSessionIndex(3, { index: 0, at: 1000 }, 1500)).toBe(1);
-    expect(nextSessionIndex(3, { index: 2, at: 1000 }, 1500)).toBe(0); // wraps to the start of the week
+  it("moves on once a gym workout is finished after the session was started", () => {
+    expect(nextSessionIndex(3, { index: 0, at: 1000 }, [1500])).toBe(1);
+    expect(nextSessionIndex(3, { index: 2, at: 1000 }, [1500])).toBe(0); // wraps to the start of the week
   });
 
-  it("stays on the session when nothing was logged since starting it", () => {
-    expect(nextSessionIndex(3, { index: 1, at: 1000 }, 900)).toBe(1);
-    expect(nextSessionIndex(3, { index: 1, at: 1000 }, null)).toBe(1);
+  it("counts every workout finished since, including ones trained elsewhere", () => {
+    // Set up on day 1, then three gym workouts (e.g. two imported from Apple Health): day 4 is next.
+    expect(nextSessionIndex(6, { index: 0, at: 1000 }, [4000, 3000, 2000])).toBe(3);
+    expect(nextSessionIndex(6, { index: 0, at: 1000 }, [4000, 3000, 900])).toBe(2); // one was before the plan
+  });
+
+  it("stays on the session when nothing was finished since starting it", () => {
+    expect(nextSessionIndex(3, { index: 1, at: 1000 }, [900])).toBe(1);
+    expect(nextSessionIndex(3, { index: 1, at: 1000 }, [])).toBe(1);
   });
 
   it("copes with a plan that got shorter", () => {
-    expect(nextSessionIndex(2, { index: 4, at: 1000 }, null)).toBe(0);
+    expect(nextSessionIndex(2, { index: 4, at: 1000 }, [])).toBe(0);
+  });
+});
+
+describe("gym workouts that move the plan on", () => {
+  const at = (iso: string) => Date.parse(iso);
+  it("counts logged sets at any length and other workouts from 10 minutes", () => {
+    const sessions = [
+      { id: "live-sets", ended_at: "2026-12-08T10:05:00Z", active_seconds: 120 },
+      { id: "imported", ended_at: "2026-12-07T10:00:00Z", active_seconds: 3600 },
+      { id: "mis-tap", ended_at: "2026-12-06T10:00:00Z", active_seconds: 18 },
+      { id: "no-sets", ended_at: "2026-12-05T10:00:00Z", active_seconds: 1500 },
+      { id: "open", ended_at: null, active_seconds: null },
+    ];
+    expect(planFinishes(sessions, new Set(["live-sets"]))).toEqual([at("2026-12-08T10:05:00Z"), at("2026-12-07T10:00:00Z"), at("2026-12-05T10:00:00Z")]);
   });
 });
 

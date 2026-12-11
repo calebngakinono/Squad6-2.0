@@ -5,6 +5,7 @@ import type { AndroidSymbol } from "expo-symbols";
 // by expo-symbols). Only names in this table can be used, so a new icon can't ship without its Android
 // match: add a row here first.
 const ICONS = {
+  "arrow.right": "arrow_forward",
   "arrow.up": "arrow_upward",
   "barcode.viewfinder": "barcode_scanner",
   "bubble.left.and.bubble.right": "forum",
@@ -15,6 +16,7 @@ const ICONS = {
   "chart.bar.fill": "bar_chart",
   checkmark: "check",
   "checkmark.circle.fill": "check_circle",
+  "checkmark.seal.fill": "verified",
   "chevron.down": "expand_more",
   "chevron.right": "chevron_right",
   "chevron.up": "expand_less",
@@ -31,6 +33,7 @@ const ICONS = {
   "figure.walk": "directions_walk",
   "figure.yoga": "self_improvement",
   "flag.checkered": "sports_score",
+  "person.badge.plus": "person_add",
   "doc.text.viewfinder": "document_scanner",
   "fork.knife": "restaurant",
   flame: "local_fire_department",
@@ -44,11 +47,14 @@ const ICONS = {
   minus: "remove",
   "minus.circle": "do_not_disturb_on",
   number: "dialpad",
+  paperplane: "send",
+  trash: "delete",
   "photo.on.rectangle": "photo_library",
   "play.circle": "play_circle",
   "play.fill": "play_arrow",
   plus: "add",
   scalemass: "monitor_weight",
+  "square.and.arrow.up": "ios_share",
   "square.and.pencil": "edit_square",
   "wand.and.stars": "edit_note",
   "star.fill": "star",

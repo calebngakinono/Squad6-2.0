@@ -1,10 +1,9 @@
 import { WEEKLY_CHALLENGE_CAP, type MyChallenge } from "@squad-six/shared";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { Enter } from "@/components/enter";
 import { Loading } from "@/components/loading";
@@ -12,7 +11,8 @@ import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
 import { loadErrorMessage } from "@/lib/errors";
 import { formatPoints } from "@/features/standings/view";
-import { layout, space } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { layout, minTouch, space, state } from "@/theme/tokens";
 import { joinChallenge, loadMyChallenges } from "./api";
 import { Bar, GoalBar, MedalLadder, SquadSeats } from "./medal-ladder";
 import {
@@ -72,12 +72,9 @@ export function useChallenges() {
     setJoining(null);
   };
 
-  // One primary button, in the footer: joining this week beats signing up for next week.
-  const offers = (challenges ?? []).flatMap((c) => {
-    const action = joinAction(c);
-    return action ? [{ c, week: action.week }] : [];
-  });
-  const lead = offers.find((o) => o.week === "current") ?? offers[0];
+  // One primary button, in the footer, and only to join this week. Signing up for next week is a quiet
+  // row inside its challenge: pinned and primary, it outshouted a week already under way (2026-12-10).
+  const lead = (challenges ?? []).flatMap((c) => (joinAction(c)?.week === "current" ? [{ c, week: "current" as const }] : []))[0];
 
   const footer = lead ? (
     <Button
@@ -119,7 +116,8 @@ export function useChallenges() {
       {challenges && challenges.length > 0 && (
         <T variant="small" tone="textMuted">
           {challenges.some((c) => !c.scoring_on) ? "Challenge points show here once they're awarded. Your progress already counts. " : ""}
-          Only counted workouts count. Weeks run Monday to Sunday in your home time zone.
+          Workouts are counted by Squad Six scoring; distance comes from phone GPS or Apple Health. Weeks run
+          Monday to Sunday in your home time zone.
         </T>
       )}
     </>
@@ -146,9 +144,6 @@ function WeekHeader({ challenges }: { challenges: MyChallenge[] }) {
         </T>
       </View>
       <Bar share={share(points, WEEKLY_CHALLENGE_CAP)} label={`${points} of ${WEEKLY_CHALLENGE_CAP} challenge points this week`} />
-      <T variant="small" tone="textMuted">
-        Challenge points this week, from Squad Six scoring
-      </T>
     </View>
   );
 }
@@ -168,14 +163,16 @@ function ChallengeCard({
   error: string | null;
   onJoin: Join;
 }) {
+  const t = useTheme();
   const [open, setOpen] = useState(false);
   const action = joinAction(c);
   const note = joinNote(c);
 
   return (
-    <Card>
+    // A lane, not a card: a strong lane line above, the challenge laid out under it.
+    <View style={[styles.lane, { borderTopColor: t.color.borderStrong }]}>
       <View style={styles.heading}>
-        <T variant="headline" accessibilityRole="header" style={styles.grow}>
+        <T variant="heading" accessibilityRole="header" style={styles.grow}>
           {c.title}
         </T>
         {c.tier ? (
@@ -195,20 +192,27 @@ function ChallengeCard({
         </T>
       )}
       {note && <T variant="small">{note}</T>}
+      {c.joined && c.joined_next_week && (
+        <T variant="small" tone="textMuted">
+          {"You're in for next week too."}
+        </T>
+      )}
       {error && <Notice message={error} />}
-      {action && !inFooter && (
-        <Button
-          label={joinLabel(c.title, action.week)}
-          variant="secondary"
-          busy={busy}
-          disabled={disabled}
-          onPress={() => onJoin(c, action.week)}
-        />
+      {action?.week === "current" && !inFooter && (
+        <Button label={joinLabel(c.title, "current")} variant="secondary" busy={busy} disabled={disabled} onPress={() => onJoin(c, "current")} />
       )}
-      {c.joined && (
-        <Button label={open ? "Show less" : "How it works"} variant="ghost" onPress={() => setOpen((o) => !o)} />
-      )}
-    </Card>
+      <View style={styles.links}>
+        {c.joined && <TextLink label={open ? "Show less" : "How it works"} onPress={() => setOpen((o) => !o)} />}
+        {action?.week === "next" && (
+          <TextLink
+            label={busy ? "Signing up…" : "Sign up for next week"}
+            disabled={disabled}
+            accessibilityHint={`Joins ${c.title} for next week`}
+            onPress={() => onJoin(c, "next")}
+          />
+        )}
+      </View>
+    </View>
   );
 }
 
@@ -239,9 +243,6 @@ function TieredBody({ c }: { c: Extract<MyChallenge, { kind: "individual_tiered"
                 delay={(i + 1) * 120}
               />
             ))}
-          <T variant="caption" tone="textMuted">
-            Workouts counted by Squad Six scoring. Distance from phone GPS or Apple Health.
-          </T>
         </View>
       )}
     </View>
@@ -268,9 +269,32 @@ function SquadBody({ c }: { c: Extract<MyChallenge, { kind: "squad_participation
   );
 }
 
+/** A small underlined text action, left-aligned under a challenge (a full-width button was too loud). */
+function TextLink({ label, onPress, disabled, accessibilityHint }: { label: string; onPress: () => void; disabled?: boolean; accessibilityHint?: string }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityHint={accessibilityHint}
+      accessibilityState={{ disabled: !!disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      hitSlop={space.xs}
+      style={({ pressed }) => [styles.link, (pressed || disabled) && { opacity: state.pressedOpacity }]}
+    >
+      <T variant="label" style={styles.underline}>
+        {label}
+      </T>
+    </Pressable>
+  );
+}
+
 const styles = StyleSheet.create({
+  links: { flexDirection: "row", flexWrap: "wrap", columnGap: space.lg, marginVertical: -space.sm },
+  link: { minHeight: minTouch, justifyContent: "center" },
+  underline: { textDecorationLine: "underline" },
   week: { gap: space.sm },
   weekTop: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
+  lane: { gap: layout.stackGap, paddingTop: space.sm },
   heading: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },
   body: { gap: layout.stackGap + space.xs },

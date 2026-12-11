@@ -1,19 +1,23 @@
 import { SEP } from "@squad-six/shared";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
+import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
-import { Card } from "@/components/card";
 import { CityPicker } from "@/components/city-picker";
+import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
+import { useAvatarPaths } from "@/features/photos/avatars";
+import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import type { Member, MySquad } from "./api";
 import { inviteMessage, inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
 import { requestMemberSince, requestPlace, requestSeason } from "./request-view";
+import { SquadPhotoHeader } from "./squad-photo";
 
 type Props = {
   squad: MySquad;
@@ -21,11 +25,10 @@ type Props = {
   busy: boolean;
   act: (fn: () => Promise<unknown>) => void;
   /**
-   * requests: the captain's "Waiting to join" list, which needs action, so Home shows it near the top.
-   * invite: the invite code card on its own, first on the Squad tab while the squad is too small to rank.
-   * manage: members, invite code (unless shown first) and leave, at the bottom of the Squad tab.
+   * invite: the invite code card on its own, first on Activity while the squad is too small to rank.
+   * manage: the Athletes section: join requests (captain), the roster, home city, invite code and leave.
    */
-  part: "requests" | "invite" | "manage";
+  part: "invite" | "manage";
   actions: {
     decide: (id: string, approve: boolean) => Promise<unknown>;
     remove: (userId: string) => Promise<unknown>;
@@ -38,14 +41,40 @@ type Props = {
 
 const displayName = (name: string | null) => name ?? "Athlete (no name yet)";
 
-// The squad parts of two tabs: join requests (captain) near the top of Home; members, invite code and
-// leave at the bottom of the Squad tab.
-// The squad's name and city are already the title on both, so they are not repeated here.
+// The Squad tab's Athletes section (and the invite card Activity shows first while the squad is small).
+// The squad's name is already the screen title, so it isn't repeated here.
 /** The Squad tab shows the invite card first while the squad still needs members to be ranked. */
 export const inviteFirst = (squad: MySquad) => !!squad.inviteCode && squad.members.length < RANKED_AT;
 
+/**
+ * Join requests on Activity, for the captain: one row that opens Athletes, where they're decided. The
+ * full request (who, where, their note, Approve) lives there, so Activity stays about training.
+ */
+export function RequestsRow({ squad, onPress }: { squad: MySquad; onPress: () => void }) {
+  const t = useTheme();
+  const n = squad.requests.length;
+  if (squad.myRole !== "captain" || n === 0) return null;
+  const full = squad.members.length >= SQUAD_MAX;
+  return (
+    <ListGroup>
+      <ListRow
+        title={n === 1 ? `${displayName(squad.requests[0].name)} wants to join` : `${n} athletes want to join`}
+        subtitle={full ? "The squad is full. Decide in Athletes." : "You decide who joins"}
+        highlighted
+        divider={false}
+        leading={<Icon name="person.badge.plus" size={22} color={t.color.accentText} />}
+        accessibilityHint="Opens Athletes, where you approve or decline"
+        onPress={onPress}
+      />
+    </ListGroup>
+  );
+}
+
 export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props) {
   const isCaptain = squad.myRole === "captain";
+  const avatars = useAvatarPaths(squad.members.map((m) => m.userId));
+  // The captain first, then everyone else in the order the squad formed.
+  const roster = [...squad.members].sort((a, b) => Number(b.role === "captain") - Number(a.role === "captain"));
   const others = squad.members.filter((m) => m.userId !== myUserId);
   const full = squad.members.length >= SQUAD_MAX;
 
@@ -55,7 +84,7 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
       ? "You can join another squad afterwards."
       : successor
         ? `${displayName(successor.name)} will become captain.`
-        : "You're the last member, so the squad will be closed.";
+        : "You're the last athlete, so the squad will be closed.";
     Alert.alert(`Leave ${squad.name}?`, detail, [
       { text: "Stay", style: "cancel" },
       { text: "Leave", style: "destructive", onPress: () => act(actions.leave) },
@@ -89,12 +118,12 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
 
   const reason = inviteReason(squad.name, squad.members.length);
   const inviteCard = squad.inviteCode ? (
-    <Card>
+    <LaneBlock>
       <View style={styles.code}>
-        <T variant="label" tone="textMuted">
+        <T variant="heading" tone="textMuted">
           Invite code
         </T>
-        <T variant="title" numeric selectable accessibilityLabel={`Invite code ${squad.inviteCode.split("").join(" ")}`}>
+        <T variant="metric" numeric selectable accessibilityLabel={`Invite code ${squad.inviteCode.split("").join(" ")}`}>
           {squad.inviteCode}
         </T>
       </View>
@@ -102,15 +131,17 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
       <T variant="small" tone="textMuted">
         {full
           ? "The squad is full, so new requests can't be approved."
-          : "People who use this code ask to join. The captain approves each request."}
+          : "Athletes who use this code ask to join. The captain approves each request."}
       </T>
-      <Button
-        label="Share invite"
-        // While the squad is too small to rank, inviting is the thing to do here.
-        variant={part === "invite" ? "primary" : "secondary"}
-        disabled={full}
-        onPress={() => Share.share({ message: inviteMessage(squad.name, squad.inviteCode!) })}
-      />
+      {/* A full squad can't take anyone, so there's nothing to share (the note above says why). */}
+      {!full && (
+        <Button
+          label="Share invite"
+          // While the squad is too small to rank, inviting is the thing to do here.
+          variant={part === "invite" ? "primary" : "secondary"}
+          onPress={() => Share.share({ message: inviteMessage(squad.name, squad.inviteCode!) })}
+        />
+      )}
       {isCaptain && (
         <Button
           label="Get a new code"
@@ -124,20 +155,19 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
           }
         />
       )}
-    </Card>
+    </LaneBlock>
   ) : null;
 
   if (part === "invite") return inviteCard;
 
-  if (part === "requests") {
-    if (!isCaptain || squad.requests.length === 0) return null;
-    return (
+  const requests =
+    isCaptain && squad.requests.length > 0 ? (
       <View style={styles.section}>
         <SectionHeader
           title="Waiting to join"
           subtitle={full ? "The squad is full. Remove someone to approve a request." : "You decide who joins."}
         />
-        <Card>
+        <LaneBlock>
           {squad.requests.map((r) => (
             <View key={r.id} style={styles.request}>
               <View style={styles.requestInfo}>
@@ -158,26 +188,29 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
                   accessibilityLabel={`Decline ${displayName(r.name)}`}
                   onPress={() => act(() => actions.decide(r.id, false))}
                 />
-                <Button
-                  label="Approve"
-                  disabled={busy || full}
-                  accessibilityLabel={`Approve ${displayName(r.name)}`}
-                  onPress={() => act(() => actions.decide(r.id, true))}
-                />
+                {/* A full squad can't approve anyone: no greyed-out button, the heading says why. */}
+                {!full && (
+                  <Button
+                    label="Approve"
+                    disabled={busy}
+                    accessibilityLabel={`Approve ${displayName(r.name)}`}
+                    onPress={() => act(() => actions.decide(r.id, true))}
+                  />
+                )}
               </ButtonRow>
             </View>
           ))}
-        </Card>
+        </LaneBlock>
       </View>
-    );
-  }
+    ) : null;
 
   return (
     <View style={styles.stack}>
+      {requests}
+      <SquadPhotoHeader squadId={squad.id} name={squad.name} city={squad.city} count={`${squad.members.length} of ${SQUAD_MAX} athletes`} isCaptain={isCaptain} />
       <View style={styles.section}>
-        <SectionHeader title="Members" subtitle={`${squad.members.length} of ${SQUAD_MAX}`} />
         <ListGroup>
-          {squad.members.map((m) => {
+          {roster.map((m, i) => {
             const isMe = m.userId === myUserId;
             const manageable = isCaptain && !isMe;
             return (
@@ -185,6 +218,9 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
                 key={m.userId}
                 title={displayName(m.name)}
                 subtitle={m.city ?? undefined}
+                highlighted={isMe}
+                divider={i < roster.length - 1}
+                leading={<Avatar name={m.name} path={avatars[m.userId] ?? null} size={36} tone={isMe ? "accent" : "raised"} reportable={!isMe} />}
                 accessibilityLabel={[displayName(m.name), m.city, isMe && "you", m.role === "captain" && "captain"].filter(Boolean).join(", ")}
                 trailing={
                   isMe || m.role === "captain" ? (
@@ -212,7 +248,16 @@ export function SquadPanel({ squad, myUserId, busy, act, part, actions }: Props)
   );
 }
 
+/** A block under a lane line instead of a card: the squad's invite, requests and home city. */
+function LaneBlock({ children, ruled = true }: { children: ReactNode; ruled?: boolean }) {
+  const t = useTheme();
+  return <View style={[styles.block, ruled ? { borderTopColor: t.color.borderStrong } : styles.unruled]}>{children}</View>;
+}
+
 const styles = StyleSheet.create({
+  block: { paddingTop: space.sm, gap: layout.stackGap },
+  // Straight after the roster, whose own bottom line already closes it off.
+  unruled: { borderTopWidth: 0, paddingTop: 0 },
   stack: { gap: space.xl },
   section: { gap: layout.headingGap },
   request: { gap: space.sm },
@@ -244,15 +289,15 @@ function HomeCityCard({
   const nextSeason = home?.next?.fromSeason ?? new Date().getFullYear() + 1;
 
   return (
-    <Card>
+    <LaneBlock ruled={false}>
       <View style={styles.code}>
-        <T variant="label" tone="textMuted">
+        <T variant="heading" tone="textMuted">
           Home city
         </T>
-        <T variant="headline">{home?.city ?? squad.city}</T>
+        <T variant="metric">{home?.city ?? squad.city}</T>
       </View>
       <T variant="small" tone="textMuted">
-        Your squad ranks here this season. Members can live anywhere.
+        Your squad ranks here this season. Its athletes can live anywhere.
       </T>
       {home?.next ? <T variant="label">{`From ${home.next.fromSeason}: ${home.next.city}`}</T> : null}
 
@@ -289,6 +334,6 @@ function HomeCityCard({
           <Button label="Cancel" variant="ghost" onPress={() => setChoosing(false)} />
         </View>
       )}
-    </Card>
+    </LaneBlock>
   );
 }

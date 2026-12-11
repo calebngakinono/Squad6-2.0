@@ -24,7 +24,7 @@ export function ShowMoreRow({ expanded, total, noun, onToggle, inset, divider }:
       divider={divider}
       title={expanded ? "Show fewer" : `Show all ${total} ${noun}`}
       chevron={false}
-      trailing={<Icon name={expanded ? "chevron.up" : "chevron.down"} size={14} color={t.color.accentText} />}
+      trailing={<Icon name={expanded ? "chevron.up" : "chevron.down"} size={14} color={t.color.textMuted} />}
       accessibilityLabel={expanded ? `Show fewer ${noun}` : `Show all ${total} ${noun}`}
       onPress={onToggle}
     />

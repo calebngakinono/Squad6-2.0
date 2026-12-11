@@ -1,8 +1,7 @@
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
-import { Card } from "@/components/card";
 import { EmptyState } from "@/components/empty-state";
 import { HERO_PHOTOS } from "@/theme/photos";
 import { Icon } from "@/components/icon";
@@ -14,6 +13,7 @@ import { useAvatarPaths } from "@/features/photos/avatars";
 import { loadSettings } from "@/features/settings/api";
 import { FeedList } from "@/features/social/feed-list";
 import { useFeed } from "@/features/social/use-feed";
+import { useDmUnread } from "@/features/messages/use-dm";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, space, state } from "@/theme/tokens";
 
@@ -29,13 +29,20 @@ export default function SocialScreen() {
   // Your city loads the first time it's opened, not with the tab.
   const [cityOpened, setCityOpened] = useState(false);
   const [city, setCity] = useState<string | null | undefined>(undefined);
+  const [myName, setMyName] = useState<string | null>(null);
   const forYou = useFeed({ kind: "foryou" });
   const nearby = useFeed({ kind: "city" }, cityOpened);
   const feed = tab === "foryou" ? forYou : nearby;
 
   useFocusEffect(
     useCallback(() => {
-      loadSettings(userId).then((s) => setCity(s.city), () => setCity(null));
+      loadSettings(userId).then(
+        (s) => {
+          setCity(s.city);
+          setMyName(s.displayName || null);
+        },
+        () => setCity(null),
+      );
     }, [userId]),
   );
 
@@ -53,24 +60,21 @@ export default function SocialScreen() {
           setTab(next);
         }}
       />
-      <ComposePrompt userId={userId} />
+      <ComposePrompt userId={userId} name={myName} />
     </>
   );
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: "Social", headerRight: () => <NewPostButton /> }} />
+      <Stack.Screen options={{ headerShown: true, title: "Social", headerRight: () => <HeaderButtons /> }} />
       <FeedList
         key={tab}
         feed={feed}
         header={header}
         trendingIntro={
-          <Card variant="sunken">
-            <T variant="label">Follow people and squads you like</T>
-            <T variant="small" tone="textMuted">
-              Tap a name to follow. Their posts come first.
-            </T>
-          </Card>
+          <T variant="small" tone="textMuted">
+            Follow athletes and squads you like: tap a name to follow, and their posts come first.
+          </T>
         }
         empty={
           tab === "city" && city === null ? (
@@ -93,8 +97,8 @@ export default function SocialScreen() {
   );
 }
 
-/** "Share something…" with my avatar, at the top of the feed: the quickest way in. */
-function ComposePrompt({ userId }: { userId: string }) {
+/** "Share a win…" with my avatar, as a soft field at the top of the feed: the quickest way in. */
+function ComposePrompt({ userId, name }: { userId: string; name: string | null }) {
   const t = useTheme();
   const path = useAvatarPaths([userId])[userId] ?? null;
   return (
@@ -105,12 +109,45 @@ function ComposePrompt({ userId }: { userId: string }) {
       onPress={() => router.push("/social-new")}
       style={[styles.prompt, { backgroundColor: t.color.surface }]}
     >
-      <Avatar name={null} path={path} size={36} tone="accent" />
-      <T tone="textMuted" style={styles.promptText}>
+      <Avatar name={name} path={path} size={36} tone="accent" />
+      <T tone="textMuted" numberOfLines={1} style={styles.promptText}>
         Share a win, a photo or a video
       </T>
-      <Icon name="photo.on.rectangle" size={20} color={t.color.accentText} />
+      <Icon name="photo.on.rectangle" size={22} color={t.color.accentText} />
     </PressScale>
+  );
+}
+
+function HeaderButtons() {
+  return (
+    <View style={styles.headerButtons}>
+      <MessagesButton />
+      <NewPostButton />
+    </View>
+  );
+}
+
+/** Private messages, with a teal count of unread ones. */
+function MessagesButton() {
+  const t = useTheme();
+  const unread = useDmUnread();
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={unread > 0 ? `Messages, ${unread} unread` : "Messages"}
+      onPress={() => router.push("/messages")}
+      hitSlop={space.sm}
+      style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
+    >
+      <Icon name="paperplane" size={20} color={t.color.text} />
+      {unread > 0 ? (
+        <View style={[styles.unread, { backgroundColor: t.color.accent, borderColor: t.color.background }]}>
+          <T variant="caption" numeric style={[styles.unreadText, { color: t.color.onAccent }]}>
+            {unread > 9 ? "9+" : String(unread)}
+          </T>
+        </View>
+      ) : null}
+    </Pressable>
   );
 }
 
@@ -124,13 +161,16 @@ function NewPostButton() {
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <Icon name="square.and.pencil" size={20} color={t.color.accentText} />
+      <Icon name="square.and.pencil" size={20} color={t.color.text} />
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  prompt: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: minTouch + 8, paddingHorizontal: space.md, borderRadius: radius.pill, borderCurve: "continuous" },
+  prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingHorizontal: space.sm, paddingRight: space.md, borderRadius: radius.pill },
   promptText: { flex: 1 },
+  headerButtons: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  unread: { position: "absolute", top: 4, right: 0, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, paddingHorizontal: 3, alignItems: "center", justifyContent: "center" },
+  unreadText: { fontSize: 11, lineHeight: 13 },
   headerButton: { minHeight: minTouch, minWidth: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });

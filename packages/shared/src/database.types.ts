@@ -143,6 +143,116 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"dm_messages": {
+                  Row: {
+                    "body": string | null,"created_at": string,"deleted_at": string | null,"id": string,"sender_id": string,"thread_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"sender_id": string,"thread_id": string
+                  }
+                  Update: {
+                    "body"?: string | null,"created_at"?: string,"deleted_at"?: string | null,"id"?: string,"sender_id"?: string,"thread_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dm_messages_sender_id_fkey"
+      columns: ["sender_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dm_messages_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "dm_threads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dm_reads": {
+                  Row: {
+                    "last_read_at": string,"thread_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "last_read_at"?: string,"thread_id": string,"user_id": string
+                  }
+                  Update: {
+                    "last_read_at"?: string,"thread_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dm_reads_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "dm_threads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dm_reads_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dm_reports": {
+                  Row: {
+                    "created_at": string,"id": string,"message_id": string,"reason": string | null,"reporter_id": string,"resolved_at": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"message_id": string,"reason"?: string | null,"reporter_id": string,"resolved_at"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"message_id"?: string,"reason"?: string | null,"reporter_id"?: string,"resolved_at"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dm_reports_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "dm_messages"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dm_reports_message_id_fkey"
+      columns: ["message_id"]
+isOneToOne: false
+      referencedRelation: "dm_reports_awaiting_review"
+      referencedColumns: ["message_id"]
+    },{
+      foreignKeyName: "dm_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"dm_threads": {
+                  Row: {
+                    "created_at": string,"id": string,"last_message_at": string | null,"user_a": string,"user_b": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"last_message_at"?: string | null,"user_a": string,"user_b": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"last_message_at"?: string | null,"user_a"?: string,"user_b"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "dm_threads_user_a_fkey"
+      columns: ["user_a"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dm_threads_user_b_fkey"
+      columns: ["user_b"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"foods": {
                   Row: {
                     "carbs_100g": number,"category": string | null,"fat_100g": number,"fiber_100g": number | null,"id": number,"kcal_100g": number,"name": string,"portions": NonNullable<Json>,"protein_100g": number,"source": string,"source_id": string
@@ -225,14 +335,14 @@ isOneToOne: false
                   ]
                 },"notification_preferences": {
                   Row: {
-                    "auto_import": boolean,"challenges": boolean,"goal_progress": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
+                    "auto_import": boolean,"challenges": boolean,"direct_messages": boolean,"goal_progress": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
                   }
                   Update: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
                   }
                   Relationships: [
                     {
@@ -383,14 +493,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
+                    "avatar_path": string | null,"certified_at": string | null,"city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
+                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -861,16 +971,42 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"squads": {
+                },"squad_photo_reports": {
                   Row: {
-                    "archived_at": string | null,"city": string,"city_id": number | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string
+                    "created_at": string,"id": string,"photo_path": string,"reason": string | null,"reporter_id": string,"resolved_at": string | null,"squad_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "archived_at"?: string | null,"city": string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string
+                    "created_at"?: string,"id"?: string,"photo_path": string,"reason"?: string | null,"reporter_id": string,"resolved_at"?: string | null,"squad_id": string
                   }
                   Update: {
-                    "archived_at"?: string | null,"city"?: string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string
+                    "created_at"?: string,"id"?: string,"photo_path"?: string,"reason"?: string | null,"reporter_id"?: string,"resolved_at"?: string | null,"squad_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_photo_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_photo_reports_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squads": {
+                  Row: {
+                    "archived_at": string | null,"city": string,"city_id": number | null,"created_at": string,"created_by": string | null,"description": string | null,"id": string,"name": string,"photo_path": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "archived_at"?: string | null,"city": string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name": string,"photo_path"?: string | null
+                  }
+                  Update: {
+                    "archived_at"?: string | null,"city"?: string,"city_id"?: number | null,"created_at"?: string,"created_by"?: string | null,"description"?: string | null,"id"?: string,"name"?: string,"photo_path"?: string | null
                   }
                   Relationships: [
                     {
@@ -1220,6 +1356,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"dm_reports_awaiting_review": {
+                  Row: {
+                    "author_id": string,"body": string | null,"deleted_at": string | null,"message_id": string,"reason": string | null,"report_id": string,"reported_at": string,"thread_id": string
+                  }
+                  ComputedFields: never
+                  Relationships: [
+                    {
+      foreignKeyName: "dm_messages_sender_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "dm_messages_thread_id_fkey"
+      columns: ["thread_id"]
+isOneToOne: false
+      referencedRelation: "dm_threads"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"photo_reports_awaiting_review": {
                   Row: {
                     "photo_path": string,"reason": string | null,"report_id": string,"reported_at": string,"still_current": boolean | null,"user_id": string
@@ -1347,6 +1503,14 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"captains_squad_folder":
+{ Args: { "folder": string }; Returns: boolean
+                           },
+"certified_athletes":
+{ Args: { "ids": (string)[] }; Returns: {
+              "user_id": string
+            }[]
+                           },
 "challenge_active_rule":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
@@ -1414,6 +1578,9 @@ isOneToOne: true
 "decide_join_request":
 { Args: { "approve": boolean,"request_id": string }; Returns: undefined
                            },
+"delete_dm":
+{ Args: { "target": string }; Returns: undefined
+                           },
 "delete_meal":
 { Args: { "meal_id": string }; Returns: undefined
                            },
@@ -1431,6 +1598,20 @@ isOneToOne: true
                            },
 "delete_strength_set":
 { Args: { "session_id": string,"set_id": string }; Returns: undefined
+                           },
+"dm_can_message":
+{ Args: { "target": string }; Returns: boolean
+                           },
+"dm_is_participant":
+{ Args: { "target_thread": string,"target_user": string }; Returns: boolean
+                           },
+"dm_mutual":
+{ Args: { "a": string,"b": string }; Returns: boolean
+                           },
+"dm_thread_info":
+{ Args: { "thread": string }; Returns: {
+              "can_send": boolean,"other_avatar": string,"other_id": string,"other_name": string
+            }[]
                            },
 "end_membership":
 { Args: { "member_user": string,"reason": string }; Returns: undefined
@@ -1517,6 +1698,9 @@ isOneToOne: true
 "is_current_member":
 { Args: { "target_squad": string,"target_user": string }; Returns: boolean
                            },
+"is_current_squad_photo":
+{ Args: { "path": string }; Returns: boolean
+                           },
 "is_squad_captain":
 { Args: { "target_squad": string }; Returns: boolean
                            },
@@ -1570,6 +1754,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"mark_dm_read":
+{ Args: { "thread": string }; Returns: undefined
+                           },
 "mark_squad_chat_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
                            },
@@ -1590,6 +1777,14 @@ isOneToOne: true
                            },
 "my_current_squad":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_dm_inbox":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "can_send": boolean,"last_at": string,"last_body": string,"last_from_me": boolean,"other_avatar": string,"other_id": string,"other_name": string,"thread_id": string,"unread": number
+            }[]
+                           },
+"my_dm_unread":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "my_fuel":
 { Args: { "season": number }; Returns: {
@@ -1622,6 +1817,9 @@ isOneToOne: true
                            },
 "notification_send_time":
 { Args: { "at"?: string,"target": string }; Returns: string
+                           },
+"open_dm":
+{ Args: { "target": string }; Returns: string
                            },
 "pause_workout":
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
@@ -1679,6 +1877,9 @@ isOneToOne: true
 "remove_squad_member":
 { Args: { "member_user": string }; Returns: undefined
                            },
+"report_dm":
+{ Args: { "reason"?: string,"target": string }; Returns: undefined
+                           },
 "report_profile_photo":
 { Args: { "path": string,"reason"?: string }; Returns: undefined
                            },
@@ -1687,6 +1888,9 @@ isOneToOne: true
                            },
 "report_squad_message":
 { Args: { "reason"?: string,"target": string }; Returns: undefined
+                           },
+"report_squad_photo":
+{ Args: { "path": string,"reason"?: string }; Returns: undefined
                            },
 "request_to_join":
 { Args: { "invite_code": string,"note"?: string }; Returns: string
@@ -1795,6 +1999,21 @@ isOneToOne: true
 "season_now":
 { Args: { "target_user": string }; Returns: number
                            },
+"send_dm":
+{ Args: { "body": string,"thread": string }; Returns: {
+              "body": string | null,
+"created_at": string,
+"deleted_at": string | null,
+"id": string,
+"sender_id": string,
+"thread_id": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "dm_messages"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "send_due_notifications":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
@@ -1855,6 +2074,9 @@ isOneToOne: true
 { Args: { "new_city": number }; Returns: {
               "city": string,"from_season": number
             }[]
+                           },
+"set_squad_photo":
+{ Args: { "path": string }; Returns: string
                            },
 "share_award_to_social":
 { Args: { "body"?: string,"target": string,"visibility"?: string }; Returns: string
@@ -1938,6 +2160,11 @@ isOneToOne: true
 "squad_join_request_details":
 { Args: { "target_squad": string }; Returns: {
               "city": string,"country": string,"display_name": string,"member_since": string,"note": string,"request_id": string,"requested_at": string,"season": number,"season_points": number,"season_workouts": number,"user_id": string
+            }[]
+                           },
+"squad_photos":
+{ Args: { "ids": (string)[] }; Returns: {
+              "photo_path": string,"squad_id": string
             }[]
                            },
 "squad_standings":

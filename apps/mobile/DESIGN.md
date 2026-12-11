@@ -1,74 +1,66 @@
 ---
 name: Squad Six
-description: Squad Night. Near-black ground, raised rounded cards, one volt accent, big bold numbers and quick physical motion.
+description: The Track, floodlit. Graphite night ground, a floodlit black field for identity moments, chalk lane lines, condensed caps, brand teal for the action and for "you".
 colors:
-  night: "#0A0C0F"
-  graphite: "#15191E"
-  graphite-raised: "#1D2228"
-  mist: "#98A3AE"
-  accent: "#2EE6C5"
-  accent-light-fill: "#14D1AF"
-  accent-text-light: "#00766A"
-  accent-ink: "#03201B"
-  board: "#0F2422"
-  cool-grey: "#F2F5F6"
-  white: "#FFFFFF"
-  danger: "#C8102E"
-  success: "#007D48"
+  night: "#111112"
+  surface: "#1A1A1C"
+  surface-raised: "#222225"
+  chalk: "#ECEAE6"
+  stone: "#A9A7A2"
+  paper: "#F3F0EB"
+  ink: "#28241F"
+  ink-bar: "#1A1917"
+  floodlit: "#08080A"
+  floodlit-well: "#141417"
+  chalk-on-floodlit: "#E6E4E0"
+  floodlit-muted: "#A7A5A0"
+  teal: "#2EE6C5"
+  teal-deep: "#00715E"
 typography:
   timer:
     fontFamily: "Barlow Condensed"
     fontSize: "80px"
     fontWeight: 700
     lineHeight: "84px"
-    letterSpacing: "-0.5px"
   display:
     fontFamily: "Barlow Condensed"
-    fontSize: "44px"
-    fontWeight: 700
-    lineHeight: "48px"
-    letterSpacing: "-0.3px"
+    fontSize: "48px"
+    fontWeight: 800
+    lineHeight: "50px"
   sign:
     fontFamily: "Barlow Condensed"
-    fontSize: "32px"
-    fontWeight: 700
+    fontSize: "34px"
+    fontWeight: 800
     lineHeight: "36px"
-    letterSpacing: "-0.2px"
-  metric:
-    fontFamily: "Barlow Condensed"
-    fontSize: "26px"
-    fontWeight: 700
-    lineHeight: "30px"
+    textTransform: "uppercase"
   title:
     fontFamily: "Barlow Condensed"
-    fontSize: "28px"
-    fontWeight: 700
-    lineHeight: "32px"
-    letterSpacing: "-0.1px"
-  headline:
-    fontFamily: "Figtree"
-    fontSize: "17px"
+    fontSize: "32px"
+    fontWeight: 800
+    lineHeight: "34px"
+  heading:
+    fontFamily: "Barlow Condensed"
+    fontSize: "19px"
     fontWeight: 700
     lineHeight: "22px"
+    letterSpacing: "0.8px"
+    textTransform: "uppercase"
+  action:
+    fontFamily: "Barlow Condensed"
+    fontSize: "20px"
+    fontWeight: 800
+    lineHeight: "24px"
+    textTransform: "uppercase"
   body:
     fontFamily: "Figtree"
-    fontSize: "16px"
+    fontSize: "17px"
     fontWeight: 400
-    lineHeight: "22px"
-  label:
-    fontFamily: "Figtree"
-    fontSize: "15px"
-    fontWeight: 600
-    lineHeight: "20px"
-  caption:
-    fontFamily: "Figtree"
-    fontSize: "12px"
-    fontWeight: 600
-    lineHeight: "16px"
+    lineHeight: "24px"
 rounded:
-  field: "14px"
-  tile: "20px"
-  card: "24px"
+  field: "12px"
+  bar: "12px"
+  tile: "14px"
+  card: "16px"
   sheet: "28px"
   pill: "999px"
 spacing:
@@ -79,102 +71,104 @@ spacing:
   xl: "32px"
 components:
   button-primary:
-    backgroundColor: "{colors.accent}"
-    textColor: "{colors.accent-ink}"
-    rounded: "{rounded.pill}"
+    backgroundColor: "{colors.chalk}"
+    textColor: "{colors.night}"
+    rounded: "{rounded.bar}"
     height: "56px"
   button-secondary:
-    backgroundColor: "{colors.graphite-raised}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.pill}"
+    backgroundColor: "{colors.accentSoft}"
+    textColor: "{colors.accentText}"
+    rounded: "{rounded.bar}"
     height: "56px"
-  week-board:
-    backgroundColor: "{colors.board}"
-    textColor: "{colors.white}"
+  list-group:
+    backgroundColor: "{colors.surface}"
     rounded: "{rounded.card}"
-    padding: "20px"
-  card:
-    backgroundColor: "{colors.graphite}"
-    textColor: "{colors.white}"
-    rounded: "{rounded.card}"
+    border: "hairlines between rows (ruled lanes only for the live workout's steps)"
 ---
 
-# Squad Six mobile design system: Squad Night
+# Squad Six mobile design system: The Track
 
 ## Overview
 
-**North star: your squad's week, lit up in volt on carbon.** A warm carbon ground, raised graphite cards,
-one volt accent for the thing to press and for your own progress, and big ExtraBold numbers. Things you touch
-squeeze on a spring, numbers count up, your week's marks rise into place, and finishing something is
-celebrated.
+**North star: Squad Six is a running track.** Your season is a lap of the oval, your squad's week is six
+numbered lanes racing to a goal line, and the one thing to press is a chalk-white bar like the line paint on a
+track. Lane lines, condensed capitals and big figures do the work that rounded cards used to.
 
-Layout and motion chosen by Caleb on 2026-11-30, from screen recordings of Strava, Apple Fitness and the
-Stackr onboarding (nothing copied: no colours, logos, artwork or reviews). **Colours: "Carbon & Volt",
-2026-12-08** (Caleb gave free choice "to look premium"), replacing Squad Night's blue-black and volt.
-Why: warm near-blacks read as material (carbon, rubber, matte kit) rather than as a generic tech dark mode;
-volt is the most visible colour at a glance outdoors and mid-workout, has the energy of sport without the
-alarm of red; and with only one bright colour on screen, the podium's gold, silver and bronze stay the most
-precious thing in the app. A Figma designer may replace it later: every value lives in `src/theme/tokens.ts`,
-so keep role names and change values.
+Chosen on 2026-12-09 (Caleb asked for an ambitious redesign "with premium athletic-brand confidence" and
+delegated the choice of direction). Three directions were sketched: a games identity programme (light ground,
+colour bands), a race bib (the season as your number), and the track. The track won because it is the only one
+where the product's own structure (six people, a weekly goal, a season) *is* the picture: lanes are squad
+members, the goal line is the weekly goal, the oval is the season. It replaced "Carbon & Volt" (2026-12-08). Home v2 (2026-12-09) dropped the
+oval from Home: a lap nobody could read is not a quantity, so Home shows points and the gap to the next athlete.
+Every value lives in `src/theme/tokens.ts`, so a Figma designer can keep role names and change values.
+
+**Floodlit, not tartan (2026-12-09).** The first version put identity moments on the red of a running track's
+surface (tartan). Caleb found the red cheap rather than premium, so the same day it became a floodlit stadium
+at night: deeper black than the everyday dark ground, chalk lines, one accent only for you. Big moments now stand out
+by scale, light and motion, not by colour. There is no red anywhere in the system except errors.
+
+**Brand teal replaces volt (2026-12-09, Home v2).** Caleb set the brand accent to #2EE6C5. It takes volt's
+job unchanged: it marks **you** (your points, your week, your teammates' "trained" rings) and nothing else.
+In light mode text and fills use the deeper #00715E so they pass contrast on paper. Success moved to a
+plain green so teal never means "OK".
+
+**Where the floodlit field goes.** It is for identity moments only: onboarding, sign-in, Home's header (the
+today's workout panel), a
+finished workout's result and the standings podium. Profile headers (athlete, squad, your own) left the field on
+2026-12-10: in light mode a black block on paper read as a mistake, so they sit on the screen's own ground. A screen opts in by wrapping in `<Field>` (from
+`src/theme/theme.tsx`); every themed component inside switches to the `field` palette on its own. Dense reading
+(chat, food logging, settings, long lists) stays on the everyday ground, because a tester found strong colour and
+glare tiring (2026-12-08).
 
 ## Colors
 
-Dark is the reference. Lime can't be read on white, so **light mode does not reuse the volt fills**: its
-action fills are ink (#141412) with volt lettering, like black-and-volt sportswear, on warm paper with white
-cards; volt stays on the carbon board, which is the same in both appearances. The app follows the phone
-setting unless the person picks Light or Dark in Settings > Appearance. Read colours with `useTheme().color`;
-never hard-code one outside `tokens.ts`.
+Three palettes with the same roles: `dark` (default), `light`, and `field` (floodlit black, the same in both
+appearances). The app follows the phone unless the person picks Light or Dark in Settings > Appearance. Read
+colours with `useTheme().color`; never hard-code one outside `tokens.ts` (Home's track pieces read them through
+`useInk()` in `features/home/track.tsx`, so they draw right on the floodlit header and on the ground below).
 
-| Role | Light | Dark | Use |
-|---|---|---|---|
-| `background` | warm paper #F3F2EE | carbon #0C0C0B | Screen ground. |
-| `surface` / `surfaceRaised` | white / white | graphite #171715 / #21201D | Cards, list groups, inputs / secondary buttons, sheets. |
-| `accent` / `onAccent` | ink #141412 / volt #D2F55C | volt #CDF24E / volt ink #161A05 | **Fills only**: the primary button, selected pills, segments and answer marks, ring arcs and bars, the progress bar. Never put `accent` on the board (in light it's ink on carbon): use `boardFill`. |
-| `accentText` | olive #4A6300 | volt #CDF24E | Accent **text**: links, ghost buttons, "You" badges, my rank, tab and header tint. (`T tone="accent"` maps here.) |
-| `accentSoft` | #EEF5D3 | #1F2511 | Highlighted things: a chosen answer row, my row, my chat bubble. |
-| `glow` | ink 22% (a soft shadow) | volt 24% | Soft light under the primary button, the week board and the celebration ring. |
-| `board` / `onBoard` / `onBoardMuted` / `boardTrack` / `boardFill` | the same in both | #171715 / #F5F4F0 / #A6A39C / #302F2B / volt | The week board, totals and the scan card: carbon in both appearances; volt only on rings, bars and marks. My marks are `boardFill`, teammates' `onBoardMuted`. Icons on a `boardFill` disc use `board`. |
-| `text` / `textMuted` | #141412 / #5C5952 | #F5F4F0 / stone #A6A39C | Reading text / secondary text. Warm greys, never blue-grey. |
-| `border` / `borderStrong` | #E0DDD6 / #7A766E | #2B2A27 / #77746C | Dividers / control outlines (3:1). |
-| `track` | #E0DDD6 | #2B2A27 | Progress track, ring tracks and empty bars off the board. |
-| `success`, `warning`, `danger` (+ `…Soft`) | #00785A, #8A5A00, #C8102E | #34D3A0, #F5B94A, #FF6B6B | Status only, never decoration. Success is a cool emerald so "done" never reads as the accent. |
+| Role | Light | Dark | Field (floodlit) | Use |
+|---|---|---|---|---|
+| `background` | paper #F3F0EB | graphite #111112 | floodlit #08080A | Screen ground. The field is a step deeper than the dark ground, so a big moment sits further back under the lights. |
+| `surface` / `surfaceRaised` | white / white | #1A1A1C / #222225 | #141417 / #1C1C20 | Inputs, wells, the occasional block / sheets. |
+| `text` / `textMuted` | ink #28241F / #4A443E | chalk #ECEAE6 / #C2BFB9 | #E6E4E0 / #C0BDB7 | Reading / secondary text. Chalk, never pure white: reading text stays at or under 16:1. |
+| `accent` / `onAccent` | teal #2EE6C5 / ink #0B1A17 | teal #2EE6C5 / #07140F | teal / #07140F | **The action fill**: primary buttons and bars, checkmarks, switches. Progress fills, the segment underline and thin lines use `accentText` (deep teal on paper) so they show on the pale track. Brand teal with ink lettering in every appearance (2026-12-10, Caleb: one brand colour on every screen, Social included; it was a black or chalk bar). |
+| `accentText` / `accentSoft` | teal #00715E / #DDF5EF | teal #2EE6C5 / #0F2420 | teal #2EE6C5 / #0A1E1A | **You**: your lane, your rows, your numbers, your name on your posts; season points; avatars (soft teal disc, teal initials, never the solid action teal). |
+| `board` / `onBoard` / `boardTrack` / `boardFill` | #121214, #ECEAE6, #3A3A3F, teal | #1E1E21, the same | #141417, chalk, #2B2B30, teal | The board (week board, totals, the oval's infield): a floodlit black block in every appearance. |
+| `border` / `borderStrong` | #DDD6CD / #7C7269 | #2A2A2E / #7A7880 | #2B2B30 / #8C8A92 | Hairline lanes between rows / the 2pt lane lines that open and close a list, and control outlines. On the field Home's lane lines are chalk paint. |
+| `success`, `warning`, `danger` | #00785A, #8A5A00, #B3261E | #34D3A0, #F5B94A, #FF7A6E | #7FE3B8, #F5C96A, #FF8A7A | Status only, always with words. |
 
-`src/theme/tokens.test.ts` checks every text pairing at 4.5:1, every control outline, filled-vs-empty week
-mark and accent-vs-track fill at 3:1, so a palette change that breaks contrast fails `pnpm test`.
+**Links** are text you tap that goes somewhere: `T tone="link"` and the `ghost` button, in body colour,
+underlined. Header buttons ("Finish", "Cancel", "Settings") are plain `text`. Teal is never a link colour.
 
-**App icon and splash** (`assets/images`, redrawn 2026-12-08): "S6" in Barlow Condensed ExtraBold, off-white,
-inside a five-sixths volt ring (the open sixth is the seat waiting for you), on carbon with a faint warm centre.
-Android: the same mark in the adaptive foreground's safe zone, carbon background, white monochrome layer.
-Notification accent #CDF24E.
+`src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control and fill at 3:1 in all three
+palettes, and caps reading text at 16:1 (no glare), so a palette change that breaks either fails `pnpm test`.
+
+**App icon and splash**: S6 in a five-sixths ring on carbon. The ring (and the staging banner, Android foreground
+and notification colour) turned teal #2EE6C5 on 2026-12-10, matching the action colour; it was volt before.
 
 ## Typography
 
-Two families (2026-12-01, replacing Inter, which read as generic), loaded at runtime in `app/_layout.tsx` (no
-native rebuild):
-
-- **Barlow Condensed** (`display`), a condensed sports face like a scoreboard: the timer, hero numbers, the
-  squad's name, stat numbers, screen titles and the words on photo tiles. Condensed, so numbers stand out
-  without being huge.
-- **Figtree** (`text`), friendly and rounded: everything people read.
-
-Sizes are deliberately modest: hierarchy comes from the two faces and weight, not from size. Always go through `T`
-or `useTheme().text(variant)`. Numbers use tabular figures. Everything follows the iOS text size; the large variants
-stop growing at a cap set in `T` (`timer` 1.3x, `display` 1.4x, `sign` 1.3x, `title` and `metric` 1.5x). Reading text
-is never capped.
+Two families, loaded at runtime in `app/_layout.tsx`: **Barlow Condensed** (`display`) for figures, titles,
+headings and actions, and **Figtree** (`text`) for everything people read. Hierarchy comes from scale contrast:
+one big figure per screen beats several medium ones. Always go through `T` or `useTheme().text(variant)`.
+Numbers use tabular figures. Everything follows the iOS text size (big figures stop growing at a cap) and the
+phone's **Bold Text** setting.
 
 | Variant | Face | Size / line | Weight | Use |
 |---|---|---|---|---|
-| `timer` | Barlow Condensed | 80 / 84 | 700 | The live workout timer only. |
-| `display` | Barlow Condensed | 44 / 48 | 700 | One hero number per screen. |
-| `sign` | Barlow Condensed | 32 / 36 | 700 | The squad's name on Home. |
-| `title` | Barlow Condensed | 28 / 32 | 700 | Screen title; onboarding questions; words on photos. |
-| `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats; the week board's goal line. |
-| `headline` | Figtree | 17 / 22 | 700 | Section heading; figures on list rows. |
-| `body` | Figtree | 16 / 22 | 400 | Reading text, row titles. |
-| `label` | Figtree | 15 / 20 | 600 | Field labels, card titles, answer rows, segment labels. |
-| `button` | Figtree | 16 / 20 | 700 | Button text. |
-| `small` | Figtree | 14 / 19 | 400 | Secondary lines, helper text. |
-| `caption` | Figtree | 12 / 16 | 600 | Data sources, badges, initials. The smallest size. No uppercase eyebrows over headings. |
+| `timer` | Barlow Condensed | 80 / 84 | 700 | The live workout timer (screens may scale it up). |
+| `display` | Barlow Condensed | 48 / 50 | 800 | One hero figure per screen. |
+| `sign` | Barlow Condensed | 34 / 36 | 800, caps | A squad's or athlete's name in a header. |
+| `title` | Barlow Condensed | 32 / 34 | 800 | Screen titles and onboarding questions (sentence case, so questions stay readable). |
+| `heading` | Barlow Condensed | 22 / 26 | 800, sentence case | Section headings (`SectionHeader`), native header titles, segment labels. (Spaced caps until 2026-12-10.) |
+| `action` | Barlow Condensed | 20 / 24 | 800, caps | Text in action bars (primary and destructive buttons). Secondary buttons use `button`, sentence case. |
+| `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats, figures on rows. |
+| `headline` | Figtree | 17 / 22 | 700 | Card and row titles that hold content (names, foods): not caps. |
+| `body`, `label`, `button`, `small`, `caption` | Figtree | 17, 15, 16, 15, 13 | 400–700 | Reading text, labels, text links, helper lines, sources. 13pt is the smallest size. |
+
+Content people wrote (squad names in lists, foods, posts) is never forced into capitals except in `sign`
+headers. No eyebrow labels above headings.
 
 **Words.** Say it once, short. No intro sentence that repeats what the screen shows; one line of help at most
 where a choice has a real consequence (points, privacy). Facts about where numbers come from always stay.
@@ -200,9 +194,10 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
 
 - **Screen layout:** every screen is a `Screen` → optional title → blocks separated by `layout.sectionGap`
   → main action in `footer`. A section is a `SectionHeader` plus its content, `layout.headingGap` apart.
-- **Lists:** wrap `ListRow`s in a `ListGroup` (a rounded card). A row wrapper component must pass ListGroup's
+- **Lists:** wrap `ListRow`s in a `ListGroup`: no box, a 2pt lane line above and below, hairline lanes
+  between rows, rows reaching a little past the gutter so a pressed or "you" row has room. A row wrapper component must pass ListGroup's
   `inset` and `divider` props through to `ListRow`. Point totals pass `figure`; text values stay `label`.
-- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), accent tint, Figtree labels, SF Symbols: Home ·
+- **Tab bar:** the native iOS tab bar (Liquid Glass, floating), chalk/ink tint (teal is for "you"), Figtree labels, SF Symbols: Home ·
   Squad · Standings · Nutrition · Social (2026-12-08: Nutrition replaced Challenges, which moved into Squad;
   2026-12-01: Social replaced Me). My profile opens from my avatar on
   Home, over the tabs with a back button. Full-screen tasks and short detours open over the tabs from the root Stack.
@@ -213,20 +208,34 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   then), dashed rings for open seats, and how many teammates trained; it opens the Squad tab. Rings sweep
   in, mine first. `ringShare` (days over goal, or over 7 without one) sets how full a ring is. No warning
   colours.
-- **Home** is today and this week (Apple Fitness Summary layout): the squad name in `sign`, today's date
-  and the squad's city under it, my accent avatar (opens Me) → the week rings → captain's Waiting to join → a
-  "Fill your squad" card with an Invite button while there are open seats → my season as one row (points,
-  workouts, my place on the People board in my city, the squad's place; opens Profile) → with a squad, Squad
-  lately (teammates' last workouts as a sideways row of activity cards); without one, a "Train with a squad"
-  card (points count either way) and Your recent workouts in the same cards. Everything works without a squad
-  (2026-12-02: individual-first; squads stay the invitation). Blocks rise in on first show (`Enter`). Footer:
-  "<last activity> again" beside "Other workout", clear of the floating tab bar (`Screen aboveTabBar`).
-- **Squad tab** (2026-12-08): a `Segmented` row under the title switches **Activity · Challenges · Members**;
-  the squad chat is the header's right button (bubble icon, accent unread count on it), one tap from any
-  segment. Activity: invite while short of members → This week as a sideways carousel of member cards (ring
-  with initials, name, days) → Recent workouts as one `ListGroup` of rows (avatar, "name · activity", "day ·
-  minutes", points or outcome). Challenges: the medal ladder below, with its one Join pinned in the footer
-  only on this segment. Members: the squad itself (members, invite code, leave). **Without a squad** the
+- **Home** (v2, 2026-12-09; contract in `.impeccable/surfaces/src-app-tabs-index-tsx.md`) is ordered by what
+  matters, and sizes follow that order. A top line: a short athlete line that changes daily (`features/home/daily-line.ts`, written for
+  Squad Six, never credited to a real person; Caleb, 2026-12-10, after "Two down." read as unclear), "Week 49 · Wed, Dec 9" under it, my avatar (opens Profile). → **Today** (`TodayPanel` in
+  `features/home/home-parts.tsx`, the only floodlit block): the workout to do now as a 40pt title ("PULL
+  DAY"), where it comes from ("Session 2 of 6 · Build muscle", from `useGymToday` in
+  `features/strength/today.ts`, the same source as the Gym screen), the first four exercises with their targets,
+  "and N more · sets · min", the white action bar ("START PULL DAY →"), and one row of links (Change · Gym
+  options · Other workout). An open workout shows "Back to workout"; a finished one "View finished workout";
+  without a gym plan it repeats the last activity. → workouts to import, if any → **This week** (`MyWeek`:
+  one teal segment per goal day, "2 of 4 days", the streak) → **2026 season** (`SeasonPoints`: my points large
+  in teal, and the gap to the next athlete above me, "117 points to pass Demo, #6"; opens Standings) → a ruled
+  row of three centred figures (`Figures`: Your rank / Squad rank / Workouts, each with its place or context;
+  a dash and a reason when there is none) → **the squad, compact** (`SquadGlance`: name, avatars ringed in teal
+  if they trained this week, "4 of 6 trained", the latest teammate workout with its points, and a one-line
+  join request with Review). Detail (lanes, the full feed, requests) lives on the Squad tab. Without a squad:
+  the "Train with a squad" photo card and my recent workouts. At accessibility text sizes the figures,
+  exercise rows, links and squad glance stack instead of truncating (`fontScale >= 1.35`).
+- **Squad tab** (2026-12-08; v2 2026-12-10): a `Segmented` row under the title switches **Activity · Challenges ·
+  Athletes**; the squad chat is the header's right button (bubble icon, accent unread count on it), one tap
+  from any segment. Activity is about training: a join request is one teal row for the captain
+  (`RequestsRow`, "Rafa M. wants to join", opens Athletes) → invite while short of members → This week as
+  compact lanes (`SquadLanes`: avatar, name with "2 of 4 days" beside it, one segment per goal day filling
+  in, dashed open seats; mine in teal; **no lane numbers**, which read as places: Standings ranks) → Recent
+  workouts as one `ListGroup` of rows (avatar, "name · activity", "day · minutes", points or outcome).
+  Challenges: the medal ladder below, with a pinned Join only while there's one to join this week. Athletes:
+  join requests in full (no Approve while the squad is full) → the squad photo in one row with its home city
+  and "6 of 6 athletes" (the name is the screen title) → the roster with avatars, captain first → home city
+  and invite code at row size (no Share while full) → leave. **Without a squad** the
   segments are **Challenges · Find a squad** and it opens on Challenges, so the weekly Bronze, Silver and Gold
   tiers stay one tap from the tab bar for solo athletes; Squad week explains it needs a squad.
   `/squad?view=challenges` opens a segment directly.
@@ -289,22 +298,33 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   points in `metric` accent); a challenge tier gets the podium's metal disc for its tier. Under it, Like (the
   heart pops and turns accent) and Comment counts. The post screen adds comments as bubbles beside small
   avatars and a comment box pinned at the bottom. Profiles and squad pages: avatar or name in `title`, city
-  and joined date, the squad as an accent `Badge` (only when they appear in the rankings), a `StatRow` (posts,
-  followers, following or members, season points), Follow / Following, then their posts. Standings rows open
+  and joined date, the squad as an accent `Badge` (only when they appear in the rankings), season points as
+  one large figure between lane lines with "points this 2026 season" beside it (`SeasonFigure`; only when
+  ranked), then the social counts as one line of text, "1,284 posts · 23.4K followers · 987 following" or
+  "6 of 6 athletes · 12 followers" (`SocialCounts`: each count bold, its word muted, each wraps whole, so no
+  label ever breaks; 2026-12-10, replacing four squeezed columns), Follow / Following, then their posts. Standings rows open
   these pages. The composer: a caption field, Photo or video / Camera tiles, Everyone / My squad when in one,
   and a line saying what others will see; workout shares show the board preview and "Include the distance".
-- **Standings:** the top three stand on a `Podium` (second, first, third) whose steps are brushed gold, silver
+- **Standings** (v2, 2026-12-10): first a **your place** card (`accentSoft`, mint on paper and deep teal on
+  dark): my rank in big teal `display`, my squad (or me) and the area, my points, and one line to chase, "N pts
+  to pass X for #2", or "Leading X by N pts" when first. Then the top three stand on a `Podium` on the
+  screen's own ground (no black panel in light mode; names in plain `label` over up to two lines, never cut
+  to "DEMO · RED R…") whose steps are brushed gold, silver
   and bronze (`medal` tokens: a muted vertical gradient, a faint diagonal sheen, a light top edge, a soft glow
   in the metal's colour, dark ink for the rank; avatars ringed in the same metal)
-  once there are three to show; the list carries on below.
-- **Challenges** (medal ladder, 2026-12-02): the week on top, not in a card ("4 days left" in `title`, this
-  week's challenge points in `metric` accent against the 250 cap, a bar). Weekly tiers: Bronze, Silver and Gold
-  as medals in the podium's metals on one track that fills accent up to the level reached (empty discs before),
-  each with its short goal and points; once joined, a bar toward the next workout level and one per distance
-  goal, with their sources. Squad week: one seat per member when the week started, accent with a tick once
-  they've done their part (counts only; the server doesn't say who), "2 of 3 needed". One primary Join in
-  the footer (this week's before next week's); any other Join is a secondary button in its card. "How it
-  works" shows the description once joined.
+  once there are three to show; the list carries on below ("The rest"). Rows keep one line under the name: the
+  size ("6 athletes"), plus the city only when the board spans more than one city. Unranked squads show how
+  close they are ("3/4") where the rank would be, and "1 more athlete to be ranked".
+- **Challenges** (medal ladder, 2026-12-02; refined 2026-12-10): the week on top, not in a card ("4 days left"
+  in `title`, this week's challenge points in `metric` against the 250 cap, a bar). Weekly tiers: Bronze, Silver
+  and Gold as medals in the podium's metals on one track that fills teal up to the level reached; before a
+  medal is won it is an empty disc outlined in its own metal, so the three can be told apart. Each has its
+  short goal and points; once joined, a teal bar (my progress) toward the next workout level and one per
+  distance goal. Squad week: one seat per member when the week started, teal with a tick once they've done
+  their part (counts only; the server doesn't say who), "2 of 3 needed". The footer carries one primary Join,
+  and **only to join this week**; signing up for next week is a small underlined "Sign up for next week" link
+  inside its challenge, next to "How it works" (a pinned "Join … next week" outshouted a week already under
+  way). One source note at the bottom: scoring counts workouts, distance from phone GPS or Apple Health.
 - **Gym** (2026-12-02; renamed from Strength and refined 2026-12-07; the activity value stays `strength`): the
   first time, the Gym tile opens a short setup in the onboarding's style (`OnboardingHeader` back + progress,
   `StepHeading`, one `Choice` per answer, Continue pinned): What can you train with? · How much have you lifted? ·
@@ -394,15 +414,42 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   arrives while the app is open shows as a small raised card at the top (title, two lines, slides down, gone
   after 4.5 s, tap to open), unless you're already on that screen. Every notification opens what it's about.
   Settings → Notifications lists each kind with what it says and how often (switches), and quiet hours.
-- **Start a workout:** a tile per activity with a small figure doing it (SF Symbols' fitness figures in an accent
-  disc, `features/workout/activity-symbol.ts`; photos removed 2026-12-02), each captioned with what lets it earn points ("GPS records your
-  distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
-  never a surprise; below the tiles, a Connect Apple Health card while it is off.
-- **Workout:** while recording, the timer is `T variant="timer"` under a state `Badge`; distance, pace and
-  steps are `Stat`s each with its `source`; the footer is Pause/Resume and Finish only, and Discard sits at the
-  end of the page. Once finished, the result leads: the `CelebrationRing` (and a success haptic), the active
-  time as one line, the outcome and points, then `FinishTrail` (one row: my ring with today's day landing
-  last, the goal line, whether the squad sees it), then the measurements and Apple Health.
+- **Start a workout** (v2, 2026-12-10): two columns of rounded `surface` tiles, one per activity: the activity's
+  figure (SF Symbols' fitness figures, `features/workout/activity-symbol.ts`) in a teal disc, the name in
+  `headline`, and what lets it earn points in `caption` ("GPS records your distance", "Log 6 sets to earn
+  points", "Earns points only with Apple Health"), so a 0-point workout is never a surprise. Below them, a
+  mint "Train with a watch?" card while Apple Health is off. Replaced ten full-width numbered lanes.
+- **Workout, recording** (v2): the timer sits in the middle of the screen (`T variant="timer"`, centred), a
+  teal dot and "Recording" above it (grey "Paused"), "Active time" and the minute line under it, the save
+  state below. Distance, pace and steps follow with their sources. Footer: Pause/Resume and Finish. Discard
+  is a trash icon in the header (asks first); the gym keeps its own dock, Finish up top and Discard at the end.
+- **Workout, finished** and **past workout** (v2): one ground, no black "floodlit" screen. The shared
+  `ResultCard` (`features/workout/result-card.tsx`, the same card Social posts show) leads with the time,
+  a confirmed GPS distance and the teal "+N pts" pill or why there are none, with "Share as image" under it.
+  Then the outcome's explanation ("How your points add up" for counted ones: the total is on the card, not
+  repeated as a giant figure), `FinishTrail`, the measurements with their sources (the time row only when
+  there's no card, or for imported workouts where it names the app), sharing and Apple Health.
+- **Gym session** (v2, 2026-12-10): each exercise is a rounded `surface` card (name in `headline`, not caps),
+  the one the next set belongs to outlined in teal; a done set sits on an `accentSoft` row, so progress shows
+  at a glance; a finished exercise folds to a slim card with a teal check. Empty: one mint prompt ("Add your
+  first exercise", how sets log and earn points) and Add exercise only in the dock. The dock's rest controls
+  (−15, +15, Skip) are filled pills. The same card shows in the plan preview.
+- **Plan a workout** (v2, 2026-12-10): choices (Outdoor/Treadmill, goal, yoga focus, length, pace) are all
+  pills; sessions to follow are `SessionCard`s (rounded `surface`, `headline` name, one line on what it is,
+  length/distance/steps as mint chips; "1 step" is left out). The plan preview's settings sit on one card
+  with mint round −/+ buttons, and its steps and moves use `ListGroup card` (rows on one rounded card rather
+  than ruled lanes; the live workout keeps lanes).
+- **Settings** (v2, 2026-12-10): every list is a `ListGroup card`; a setting that isn't a list row (Apple
+  Health, the rankings switch) sits on its own `surface` card; Notifications and Blocked people share one
+  "Notifications and privacy" card; Appearance is pills. Apple Health not connected shows no grey tag, just
+  the teal Connect button. On Notifications, "notifications are off" is a `Notice tone="accent"` (mint, teal
+  Turn on), not a red error, and the switches sit on one card.
+- **Sections and lists** (2026-12-10): section headings (`heading`) are condensed sentence case, 22pt, no
+  longer spaced caps. `ListGroup` is a rounded `surface` card by default (`card={false}` keeps lanes, used only
+  by the live workout's step list). The thick 2pt rules that opened sections (season card, squad blocks,
+  challenges, nutrition, weight, quick add, read label) are gone; groups that were boxed by two rules (squad
+  week, profile season line, meal items, nutrition suggestion, week stats, onboarding plan) are cards. Kept on
+  purpose: Home's track, the workout figure lanes, input underlines, chart baselines, and the reorder screen.
 - **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
   on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with an accent outline, a
   accent-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and accent;
@@ -427,6 +474,9 @@ Quick and physical. Tokens in `motion` (`tokens.ts`): `spring.press` (snappy, no
 | `Progress` | Glides to the new step on a spring. |
 | `Segmented` | The accent underline slides between options. |
 | `Ring` / `WeekStrip` | Rings sweep to their value, mine first then teammates one after another; after a workout my ring fills last. |
+| Home | Season points count up; this week's segments fill in one after another. |
+| Onboarding welcome | Six lane lines draw themselves round the track from the outside in, the inside lane (you) last, in teal. "How it works" lanes slide in one after another. |
+| Finished workout | On the floodlit field, the points count up while a lap line draws beneath them (`LapLine`). |
 | `CelebrationRing` | The ring springs in, the check pops, two soft pulses go out, success haptic. |
 
 Everything honours Reduce Motion (Reanimated's `useReducedMotion` and layout animations): no movement, final
@@ -436,16 +486,16 @@ saving fails. Haptics never carry meaning on their own and stay quiet on builds 
 
 ## Elevation & Depth
 
-Dark mode separates layers by surface colour (graphite on night). Light mode gives white cards a soft, wide
-shadow (`raised`). The `glow` level is accent light under the primary button, the week board and the welcome
-board. Overlays use `overlay`. Apply elevation with `elevationStyle(level, color)` from `src/theme/theme.tsx`.
+Flat by default. Layers separate by lane lines and surface colour, not shadows; light mode keeps a soft
+`raised` shadow for the rare raised block, and `overlay` for sheets. The floodlit field has no shadows at all.
+Apply elevation with `elevationStyle(level, color)` from `src/theme/theme.tsx`.
 
 ## Shapes
 
-Soft and rounded, with continuous corners: cards, list groups and the week board `radius.card` (24); tiles,
-answer rows, notices and keypad keys `radius.tile` (20); text fields and the city picker `radius.field` (14);
-sheets `radius.sheet` (28). Buttons, chips, badges, segments and progress bars are pills. Circles are for people
-(initials), the back button and the celebration ring.
+Firm, with continuous corners: blocks `radius.card` (16), tiles and answer rows `radius.tile` (14), text fields
+and action bars `radius.field`/`radius.bar` (12), sheets 28. Pills only for small chips, badges and text-link
+pressed areas; circles for people. The shape language is the lane line: 2pt to open and close a group,
+hairline between rows.
 
 ## Components
 
@@ -453,7 +503,8 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 
 | Component | When to use | Key props |
 |---|---|---|
-| `Screen` (`screen.tsx`) | The frame of every screen: background, safe areas, scroll, keyboard, bottom action area. | `footer`, `header`, `scroll`, `refreshControl`, `contentStyle` |
+| `Field` (`theme/theme.tsx`) | Puts everything inside on the floodlit field (`field` palette). Identity moments only. | `on` |
+| `Screen` (`screen.tsx`) | The frame of every screen: background, safe areas, scroll, keyboard, bottom action area. On the floodlit field it turns the status bar white (tab screens do this on focus). | `footer`, `header`, `scroll`, `refreshControl`, `contentStyle` |
 | `T` (`screen-text.tsx`) | All text. | `variant`, `tone` (`text`, `textMuted`, `accent`, `success`, `warning`, `danger`, `onAccent`, `onBoard`, `onBoardMuted`), `numeric`, `align` |
 | `Button` | Any action. One `primary` per screen, ideally in the footer. | `label`, `onPress`, `variant`, `busy`, `disabled` |
 | `ButtonRow` | Two (at most three) related buttons sharing one row. | children |
@@ -470,27 +521,27 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `FeedList` (`features/social`) | A paged list of posts (FlatList) with pull to refresh, the Trending heading and empty states. | `feed`, `header`, `empty`, `trendingIntro` |
 | `StatRow` (`features/social`) | Two to four numbers in equal-width cells, number and label centered; a 2×2 grid at the largest text sizes. Big numbers use `compactNumber` ("12.4K", never rounded up) with the exact number for VoiceOver (`spoken`). | `items` |
 | `ShowMoreRow` | The last row of a long list shown collapsed: "Show all 23 workouts ⌄" / "Show fewer ⌃". | `expanded`, `total`, `noun`, `onToggle` |
-| `Card` | A group of related content: a rounded card. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
+| `Card` | A contained block, used sparingly: prefer lane lines. Never nest cards. | `variant` (`raised` default, `outlined`, `sunken`) |
 | `TextField` | Text input with a visible label. | `label`, `helper`, `error`, plus all `TextInput` props |
 | `Segmented` | 2–4 options that switch a whole view, drawn as text tabs on a hairline with a sliding accent underline (no pill track). | `label`, `options`, `value`, `onChange` |
 | `FilterChip` | A secondary filter (place, season): a small pill with the current choice and a chevron that opens the system sheet. Put several on one line. | `label`, `options`, `value`, `onChange` |
 | `Pill` (`badge.tsx`) | Selectable chips from a short set. Selected is accent. | `label`, `selected`, `onPress` |
 | `Badge` (`badge.tsx`) | One- or two-word status ("You", "Captain", "Verified"). | `label`, `tone` |
-| `ListRow` / `ListGroup` | Lines in a list; a rounded group with dividers that start at the text. | see the files |
+| `ListRow` / `ListGroup` | Lines in a list, ruled as lanes (see Patterns). | see the files |
 | `Stat` | A number (ExtraBold, counts up) with its label and source. | `value`, `label`, `unit`, `source`, `size`, `align` |
 | `Tile` | A large tappable card in a grid (activity picker). | `title`, `caption`, `onPress` |
-| `Choice` | A full-width answer row; lights up accent when chosen. | `label`, `selected`, `onPress`, `radio` |
+| `Choice` | A full-width answer row: a plain well, and once chosen it is yours (teal outline, label and mark). | `label`, `selected`, `onPress`, `radio` |
 | `SectionHeader` | Heading for a group; `level="screen"` for a screen title without a native header. | `title`, `subtitle`, `action`, `level` |
 | `Notice` | An inline message next to what it is about. | `message`, `tone`, `action` |
 | `Loading`, `Progress`, `EmptyState`, `CityPicker` | As named. | see the files |
 
-Button looks: `primary` is an accent pill with accent-ink text and an accent glow; `secondary` is a raised graphite
-(white in light mode) pill with a hairline; `ghost` and `destructiveGhost` are plain accent or red text.
+Button looks: `primary` is the action bar (brand teal with ink caps, in every appearance); `secondary` (2026-12-10) is a mint (`accentSoft`) bar with `accentText` lettering in sentence case, no outline; `ghost` is an
+underlined text link in body colour and `destructiveGhost` the same in the danger colour.
 
 ## Do's and Don'ts
 
-- **Do** keep accent for the one action, selections and your own progress; status colours only for status.
-- **Do** use accent `accent` as a fill and `accentText` for accent words (never `accent` as text in light mode).
+- **Do** keep `accent` for the one action and `accentText`/`accentSoft` (teal) for "you"; status colours only for status.
+- **Do** contain with lane lines and type before reaching for a box; keep the floodlit field for identity moments and never put long reading on it.
 - **Do** build anything pressable on `PressScale`, and give real moments a haptic.
 - **Do** show where every fitness number came from (`Stat` `source`); missing data shows as not recorded.
 - **Do** keep counting-up and celebration to real, server-confirmed values and events.
@@ -527,3 +578,37 @@ Button looks: `primary` is an accent pill with accent-ink text and an accent glo
   drawn from code (no stock or third-party artwork); a designer may refine them later.
 - Haptics, rings (`react-native-svg`) and icons (`expo-symbols`) need a native build that includes them.
 - Ideas from the references not built yet: a drag ruler for number answers, a floating hero on the welcome.
+
+## Nutrition tab (v2, 2026-12-10)
+
+Studied against Cal AI: the day at a glance, then the meals.
+
+- **Week strip:** the selected day is a teal letter, number and short underline (no filled block); a dot marks days with something logged.
+- **Calorie card** (`surface`): calories left as the big figure, "eaten of target" under it, and a ring of the day eaten. Over the target the ring is full and the word says "over", never red.
+- **Macro cards:** three small cards, each a ring holding a food that stands for it (🍗 protein, 🌾 carbs, 🥑 fat) and the grams *left* (or "over").
+- **Meal cards:** title on one line, slot and time, `P · C · F` grams, kcal on the right in teal; the photo shows only when there is one. Estimates keep their "≈".
+- **Ruler** (weight, height, age): swipe it, tap a mark to jump there, or tap the number to type it. Feet and inches accept `6'1`, `6 1` or `73`.
+- **Units:** automatic from the profile city's country (a US city shows lb, ft/in, miles; anywhere else kg, cm, km; no city yet falls back to the phone's region). The override is one quiet row in Settings > Training ("Units · Automatic · US") that opens a system sheet, not a big toggle. Body weight, gym weights, height and distances all follow it; data is stored in metric.
+
+## Social tab (v2, 2026-12-10)
+
+- **Composer:** a soft rounded field on `surface` (my avatar, muted "Share a win, a photo or a video", teal photo icon), not a caps headline between lane lines.
+- **Posts:** separated by space and a hairline, not 2px lane lines. Names in plain semibold (`label`; teal when it's me), not condensed caps.
+- **Photo and video posts** read like a photo feed: header, the picture full-bleed, then likes and comments, then the caption (3 lines, "More"). A picture that fails to load is left out, never shown as an empty box.
+- **Likes and comments:** compact icons on the left with their counts (no "Like"/"Comment" words, no split bar).
+- **Workout posts:** the athlete's words, then a result card made to be shared: `accentSoft` (mint on paper, deep teal on dark), the activity's figure in a teal disc with its name and day, the time (and distance when included) as big `display` figures, points as a solid teal "+N pts" pill, a large faded figure behind and a small SQUAD SIX mark. A workout that didn't count shows its note instead of the pill.
+- **Share (my own workout posts only):** a share icon at the right of the likes row turns the result card into a PNG (react-native-view-shot) and opens the system share sheet (expo-sharing): Save Image, Messages, Instagram Stories. Someone else's workout can't be exported.
+
+## Direct messages (2026-12-10)
+
+- **Who:** only two people who follow each other (and neither blocked). The server decides; the app only
+  shows the **Message** button on a profile when `dm_can_message` says yes. It sits beside Follow, secondary.
+- **Entry:** a paper-plane button left of New post in the Social header, with a teal unread count (9+ cap).
+- **Inbox** (`/messages`): avatar 52, name, one-line preview ("You: ..." for mine), time. Unread rows use the
+  headline weight, a teal time and a teal count pill. Empty state says how messaging is unlocked.
+- **Conversation** (`/messages/[id]`): newest at the bottom by the thumb. Mine: teal fill, `onAccent` text,
+  right. Theirs: `surface`, left. Tail corner 6, others 20. Time under the last bubble of a run; a day line
+  above each day's first message. Hold a bubble: Delete (mine) or Report (theirs). Deleted messages show an
+  outlined "Message deleted".
+- **Composer:** rounded `surface` field with a teal round send button (dimmed until there is text). When the
+  mutual follow ends, the conversation stays readable and the composer is replaced by one line explaining why.

@@ -24,14 +24,15 @@ type Props = {
   testID?: string;
 };
 
-type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; glow?: boolean };
+type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; glow?: boolean; line?: ColorRole };
 
 const looks: Record<ButtonVariant, Look> = {
-  // Electric accent with a soft accent light under it: the one thing on the screen to press.
+  // The action bar: brand teal with ink lettering, in every appearance. The one thing to press.
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
-  // A filled graphite (or white-on-grey) pill: the quiet alternative beside a primary.
-  secondary: { bg: "surfaceRaised", pressedBg: "surfacePressed", fg: "text" },
-  ghost: { bg: null, pressedBg: "surfacePressed", fg: "accentText" },
+  // A mint-filled bar in plain sentence case (2026-12-10, was outlined caps): clearly something to tap,
+  // in the action colour family, yet quieter than the teal primary beside it.
+  secondary: { bg: "accentSoft", pressedBg: "accentSoft", fg: "accentText" },
+  ghost: { bg: null, pressedBg: "surfacePressed", fg: "text" },
   destructive: { bg: "danger", pressedBg: "dangerPressed", fg: "onDanger" },
   destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger" },
 };
@@ -50,8 +51,10 @@ export function Button({
   const look = looks[variant];
   const inactive = disabled || busy;
   const fg = t.color[look.fg];
-  // Secondary sits on the ground in dark mode, where graphite needs a hairline to read as a button.
-  const outlined = variant === "secondary";
+  // Bars (primary, secondary, destructive) are full-size buttons; ghost links stay in the reading face,
+  // in body colour and underlined. Only primary and destructive speak in condensed caps.
+  const bar = variant !== "ghost" && variant !== "destructiveGhost";
+  const caps = variant === "primary" || variant === "destructive";
   return (
     <PressScale
       accessibilityRole="button"
@@ -70,13 +73,13 @@ export function Button({
           backgroundColor: pressed && look.pressedBg ? t.color[look.pressedBg] : look.bg ? t.color[look.bg] : "transparent",
           opacity: disabled && !busy ? state.disabledOpacity : 1,
         },
-        outlined && { borderWidth: StyleSheet.hairlineWidth, borderColor: t.color.border },
-        outlined && elevationStyle(t.elevation.raised, t.color),
+        look.line && { borderWidth: 2, borderColor: t.color[look.line] },
+        !bar && styles.link,
         look.glow && !inactive && elevationStyle(t.elevation.glow, t.color),
       ]}
     >
       {/* The label stays in the layout while busy so the button does not change size. */}
-      <Text style={[t.text("button"), styles.label, { color: fg }, busy && styles.hidden]}>{label}</Text>
+      <Text maxFontSizeMultiplier={bar ? 1.6 : undefined} style={[t.text(caps ? "action" : "button"), styles.label, { color: fg }, variant === "ghost" && { textDecorationLine: "underline", textDecorationColor: t.color.textMuted }, busy && styles.hidden]}>{label}</Text>
       {busy && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <View style={styles.spinner}>
@@ -91,7 +94,7 @@ export function Button({
 const styles = StyleSheet.create({
   base: {
     minHeight: size.control,
-    borderRadius: radius.pill,
+    borderRadius: radius.bar,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: space.lg,
@@ -99,6 +102,8 @@ const styles = StyleSheet.create({
     borderCurve: "continuous",
   },
   label: { textAlign: "center" },
+  // A text action: a pill-shaped pressed area that hugs the words.
+  link: { borderRadius: radius.pill },
   hidden: { opacity: 0 },
   spinner: { flex: 1, alignItems: "center", justifyContent: "center" },
 });

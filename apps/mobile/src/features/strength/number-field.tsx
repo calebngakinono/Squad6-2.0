@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { StyleSheet, TextInput } from "react-native";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, radius, space } from "@/theme/tokens";
+import { borderWidth, space } from "@/theme/tokens";
 import { parseNumber, trim } from "./units";
 
 type Props = {
@@ -14,8 +14,10 @@ type Props = {
   editable?: boolean;
 };
 
-// A compact number box for a set's weight, reps or seconds: big enough to hit mid-workout, saved when
-// you leave it (the return key, tapping elsewhere). Shows the saved value whenever it isn't being edited.
+// A compact number for a set's weight, reps or seconds, set as a figure on a ruled line (no box): big
+// enough to hit mid-workout, saved when you leave it (the return key, tapping elsewhere). The line
+// shows where to type and turns to the focus colour while editing; a read-only figure has no line.
+// Shows the saved value whenever it isn't being edited.
 export function NumberField({ value, onCommit, accessibilityLabel, placeholder, decimal = false, editable = true }: Props) {
   const t = useTheme();
   const [text, setText] = useState<string | null>(null); // null: not editing
@@ -44,16 +46,17 @@ export function NumberField({ value, onCommit, accessibilityLabel, placeholder, 
       placeholderTextColor={t.color.textMuted}
       selectionColor={t.color.accent}
       cursorColor={t.color.accent}
+      maxFontSizeMultiplier={1.5}
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ disabled: !editable }}
       style={[
-        t.text("label"),
-        { lineHeight: undefined, fontVariant: ["tabular-nums"] },
+        t.text("metric"),
+        // No fixed line height: a text input clips tall digits otherwise.
+        { lineHeight: undefined },
         styles.box,
         {
           color: t.color.text,
-          backgroundColor: editable ? t.color.surfaceSunken : "transparent",
-          borderColor: text !== null ? t.color.focus : "transparent",
+          borderBottomColor: text !== null ? t.color.focus : editable ? t.color.borderStrong : "transparent",
         },
       ]}
     />
@@ -62,11 +65,9 @@ export function NumberField({ value, onCommit, accessibilityLabel, placeholder, 
 
 const styles = StyleSheet.create({
   box: {
-    minHeight: 44,
-    borderRadius: radius.field - 4,
-    borderCurve: "continuous",
-    borderWidth: borderWidth.thick,
-    paddingHorizontal: space.sm,
+    minHeight: 48,
+    borderBottomWidth: borderWidth.thick,
+    paddingHorizontal: space.xs,
     textAlign: "center",
   },
 });

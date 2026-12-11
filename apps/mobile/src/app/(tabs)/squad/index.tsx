@@ -2,16 +2,14 @@ import { SEP } from "@squad-six/shared";
 import type { SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, Pressable, RefreshControl, ScrollView, StyleSheet, View } from "react-native";
+import { Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { HERO_PHOTOS } from "@/theme/photos";
-import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ShowMoreRow } from "@/components/show-more-row";
 import { needsToggle, previewRows } from "@/lib/preview";
-import { Ring } from "@/components/ring";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
@@ -23,16 +21,15 @@ import { loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
 import { FeedRow } from "@/features/history/feed-row";
 import { loadWeekGoals } from "@/features/goals/api";
-import { goalLabel } from "@/features/goals/view";
-import { ringShare } from "@/features/goals/week-strip";
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
-import { inviteFirst, SquadPanel } from "@/features/squads/squad-panel";
+import { SquadLanes } from "@/features/squads/squad-lanes";
+import { inviteFirst, RequestsRow, SquadPanel } from "@/features/squads/squad-panel";
 import { useUnread } from "@/features/chat/unread";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { useSession } from "@/lib/session";
-import { elevationStyle, useTheme } from "@/theme/theme";
-import { layout, minTouch, motion, radius, space, state } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { layout, minTouch, radius, space, state } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
 
 // The Squad tab, in segments under the title (2026-12-08, when Challenges left the tab bar for
@@ -61,6 +58,12 @@ export default function SquadScreen() {
   const challenges = useChallenges();
   const { view: asked } = useLocalSearchParams<{ view?: string }>();
   const [picked, setPicked] = useState<View_ | null>(null);
+  // A link that names a section (Home's "Review" opens Athletes) wins over the last one picked here.
+  const [seenAsk, setSeenAsk] = useState(asked);
+  if (seenAsk !== asked) {
+    setSeenAsk(asked);
+    setPicked(null);
+  }
 
   const load = useCallback(async () => {
     try {
@@ -108,7 +111,7 @@ export default function SquadScreen() {
     ? [
         { value: "activity", label: "Activity" },
         { value: "challenges", label: "Challenges" },
-        { value: "members", label: "Members" },
+        { value: "members", label: "Athletes" },
       ]
     : [
         { value: "challenges", label: "Challenges" },
@@ -147,12 +150,15 @@ export default function SquadScreen() {
           <EmptyState
             title="Not in a squad yet"
             image={HERO_PHOTOS.squad}
-            message="Train with up to five people counting on you. Your weekly challenges carry on either way."
+            message="Train with up to five athletes counting on you. Your weekly challenges carry on either way."
             action={{ label: "Join with an invite code", onPress: () => router.push("/join") }}
           />
           <Button label="Start a squad" variant="ghost" onPress={() => router.push("/create-squad")} />
         </View>
       )}
+
+      {/* Join requests wait on the captain: one row here, decided in Athletes. */}
+      {view === "activity" && squad && <RequestsRow squad={squad} onPress={() => setPicked("members")} />}
 
       {/* Too few members to be ranked: getting people in comes before everything else here. */}
       {view === "activity" && squad && inviteFirst(squad) && (
@@ -162,12 +168,7 @@ export default function SquadScreen() {
       {view === "activity" && week && (
         <View style={styles.section}>
           <SectionHeader title="This week" subtitle={`${trained} of ${week.length} have trained${SEP}weeks start Monday`} />
-          {/* One card per member, side by side like a row of profiles: swipe for the rest. */}
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.carousel} style={styles.bleed}>
-            {week.map((m, i) => (
-              <MemberCard key={m.user_id} row={m} order={i} avatarPath={avatars[m.user_id] ?? null} />
-            ))}
-          </ScrollView>
+          <SquadLanes week={week} avatars={avatars} />
         </View>
       )}
 
@@ -218,7 +219,7 @@ function ChatButton({ unread }: { unread: number }) {
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <Icon name={unread > 0 ? "bubble.left.and.bubble.right.fill" : "bubble.left.and.bubble.right"} size={22} color={t.color.accentText} />
+      <Icon name={unread > 0 ? "bubble.left.and.bubble.right.fill" : "bubble.left.and.bubble.right"} size={22} color={t.color.text} />
       {unread > 0 ? (
         <View style={[styles.unread, { backgroundColor: t.color.accent, borderColor: t.color.background }]}>
           <T variant="caption" tone="onAccent" numeric>
@@ -230,46 +231,8 @@ function ChatButton({ unread }: { unread: number }) {
   );
 }
 
-/** One member's week: their ring with initials, name and days. */
-function MemberCard({ row: m, order, avatarPath }: { row: WeekGoalRow; order: number; avatarPath: string | null }) {
-  const t = useTheme();
-  const name = m.is_me ? "You" : (m.display_name ?? "Teammate");
-  const reached = m.weekly_goal !== null && m.days_this_week >= m.weekly_goal;
-  const label = goalLabel(m.days_this_week, m.weekly_goal);
-  return (
-    <View
-      style={[styles.member, { backgroundColor: m.is_me ? t.color.accentSoft : t.color.surface }, elevationStyle(t.elevation.raised, t.color)]}
-      accessible
-      accessibilityLabel={`${name}, ${label} this week${reached ? ", goal reached" : ""}${m.weekly_goal === null ? ", no goal set" : ""}`}
-    >
-      <Ring
-        size={68}
-        stroke={7}
-        progress={ringShare(m.days_this_week, m.weekly_goal)}
-        color={reached || m.is_me ? t.color.accent : t.color.accentText}
-        track={t.color.track}
-        delay={motion.duration.base + order * motion.stagger}
-      >
-        <Avatar name={m.display_name} path={avatarPath} size={52} tone={m.is_me ? "accent" : "raised"} reportable={!m.is_me} />
-      </Ring>
-      <T variant="label" numberOfLines={1} align="center">
-        {name}
-      </T>
-      <T variant="caption" tone={reached ? "accent" : "textMuted"} numberOfLines={1} align="center">
-        {reached ? "Goal reached" : m.weekly_goal === null ? label : `${m.days_this_week}/${m.weekly_goal} days`}
-      </T>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   section: { gap: layout.headingGap },
-  grow: { flex: 1, gap: space.xxs },
-  // The carousel runs edge to edge while its first card lines up with the screen's content.
-  bleed: { marginHorizontal: -layout.gutter },
-  carousel: { gap: space.sm + space.xs, paddingHorizontal: layout.gutter, paddingVertical: space.xs },
-  member: { width: 116, alignItems: "center", gap: space.xs + 2, padding: space.md, borderRadius: radius.tile, borderCurve: "continuous" },
   headerButton: { minHeight: minTouch, minWidth: minTouch, alignItems: "center", justifyContent: "center" },
   unread: { position: "absolute", top: 2, right: -6, minWidth: 20, height: 20, borderRadius: radius.pill, borderWidth: 2, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
-  avatar: { width: 36, height: 36, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
 });

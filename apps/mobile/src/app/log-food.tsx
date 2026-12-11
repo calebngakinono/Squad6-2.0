@@ -3,11 +3,11 @@ import * as ImagePicker from "expo-image-picker";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Button } from "@/components/button";
 import { Icon, type SFSymbol } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
-import { PressScale } from "@/components/press-scale";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
@@ -20,7 +20,7 @@ import { displayName, itemFromFood, kcalText, portionLabel } from "@/features/nu
 import { addToPlate, newKey, replaceItem, startPlate, type PlateItem } from "@/features/nutrition/plate";
 import { startPhotoScan } from "@/features/nutrition/scans";
 import { useTheme } from "@/theme/theme";
-import { layout, radius, space } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 
 // Log food: every way in, on one sheet. Search is at the top (USDA reference foods, offline-free), then
 // the other ways (photo, barcode, a few words, the numbers off a label), then saved meals and foods
@@ -135,7 +135,14 @@ export default function LogFoodScreen() {
   const recents = recentItems(diary, 8);
 
   return (
-    <Screen header>
+    <Screen
+      header
+      footer={
+        !intoMeal && !searching ? (
+          <Button label="Scan a meal" onPress={() => void photo("camera")} accessibilityHint="Take a photo for an estimate you check before saving" />
+        ) : undefined
+      }
+    >
       <Stack.Screen
         options={{
           headerShown: true,
@@ -143,7 +150,7 @@ export default function LogFoodScreen() {
           presentation: "modal",
           headerLeft: () => (
             <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={styles.headerButton}>
-              <T variant="label" tone="accent">
+              <T variant="label" tone="text">
                 Cancel
               </T>
             </Pressable>
@@ -191,28 +198,7 @@ export default function LogFoodScreen() {
         </View>
       ) : (
         <>
-          {!intoMeal ? (
-            <PressScale
-              accessibilityRole="button"
-              accessibilityLabel="Scan a meal"
-              accessibilityHint="Take a photo for an estimate you check before saving"
-              onPress={() => void photo("camera")}
-              style={[styles.scan, { backgroundColor: t.color.board }]}
-            >
-              <View style={[styles.scanIcon, { backgroundColor: t.color.boardFill }]}>
-                <Icon name="camera.fill" size={26} color={t.color.board} />
-              </View>
-              <View style={styles.scanText}>
-                <T variant="headline" tone="onBoard">
-                  Scan a meal
-                </T>
-                <T variant="small" tone="onBoardMuted">
-                  An estimate from a photo. You check every food before it’s saved.
-                </T>
-              </View>
-            </PressScale>
-          ) : null}
-
+          <SectionHeader title={intoMeal ? "Ways to add it" : "Or log it another way"} subtitle={intoMeal ? undefined : "Scanning a meal is an estimate from a photo. You check every food before it’s saved."} />
           <ListGroup>
             {methods
               .filter((m) => m.key !== "camera")
@@ -221,7 +207,7 @@ export default function LogFoodScreen() {
                   key={m.key}
                   title={m.title}
                   subtitle={m.detail}
-                  leading={<Icon name={m.symbol} size={20} color={t.color.accentText} />}
+                  leading={<Icon name={m.symbol} size={20} color={t.color.text} />}
                   onPress={m.onPress}
                   chevron
                   divider={i > 0}
@@ -278,7 +264,4 @@ export default function LogFoodScreen() {
 const styles = StyleSheet.create({
   headerButton: { minHeight: 44, justifyContent: "center" },
   section: { gap: layout.headingGap },
-  scan: { flexDirection: "row", alignItems: "center", gap: space.md, padding: layout.cardPadding, borderRadius: radius.card, borderCurve: "continuous" },
-  scanIcon: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
-  scanText: { flex: 1, gap: space.xxs },
 });

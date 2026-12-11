@@ -40,7 +40,9 @@ type Props = {
 
 const PREVIEW = 8;
 
-// The steps of a guided plan as a list: label, length (editable ahead of time), and a menu per step.
+// The steps of a guided plan as ruled lanes: a lane number (condensed, quiet), the label, the length
+// (editable ahead of time) and a menu per step. The step you're on is set in heavier type on a sunken
+// lane; steps already done carry a volt checkmark (your progress), the numbers never do.
 // Long plans (a Tabata, a yoga flow) show the first eight, or the ones around where you are.
 export function StepList({ steps, miles, mode, current = 0, onTarget, onMenu }: Props) {
   const t = useTheme();
@@ -49,7 +51,7 @@ export function StepList({ steps, miles, mode, current = 0, onTarget, onMenu }: 
   const shown = expanded || steps.length <= PREVIEW ? steps.map((s, i) => ({ s, i })) : steps.map((s, i) => ({ s, i })).slice(from, from + PREVIEW);
 
   return (
-    <ListGroup>
+    <ListGroup card={mode !== "live"}>
       {shown.map(({ s, i }, k) => {
         const done = mode !== "plan" && i < current;
         const now = mode === "live" && i === current;
@@ -61,20 +63,20 @@ export function StepList({ steps, miles, mode, current = 0, onTarget, onMenu }: 
             style={[
               styles.row,
               { borderBottomColor: t.color.border, borderBottomWidth: k < shown.length - 1 || steps.length > PREVIEW ? StyleSheet.hairlineWidth : 0 },
-              now && { backgroundColor: t.color.accentSoft },
+              now && { backgroundColor: t.color.surface },
             ]}
           >
             <View style={styles.lead}>
               {done ? (
                 <Icon name="checkmark" size={16} color={t.color.accentText} />
               ) : (
-                <T variant="caption" tone={now ? "accent" : "textMuted"} numeric>
+                <T variant="metric" tone={now ? "text" : "textMuted"} numeric>
                   {i + 1}
                 </T>
               )}
             </View>
             <View style={styles.text}>
-              <T variant={now ? "button" : "body"} tone={done ? "textMuted" : now ? "accent" : "text"}>
+              <T variant={now ? "button" : "body"} tone={done ? "textMuted" : "text"}>
                 {s.label}
               </T>
               {!editable ? (
@@ -97,7 +99,7 @@ export function StepList({ steps, miles, mode, current = 0, onTarget, onMenu }: 
                   }}
                 />
                 </View>
-                <T variant="caption" tone="textMuted">
+                <T variant="label" tone="textMuted">
                   {unit.label}
                 </T>
               </View>
@@ -127,9 +129,9 @@ export function StepList({ steps, miles, mode, current = 0, onTarget, onMenu }: 
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: minTouch + 8, paddingHorizontal: space.md, paddingVertical: space.xs },
-  lead: { width: 22, alignItems: "center" },
+  lead: { minWidth: 32, alignItems: "center" },
   text: { flex: 1, gap: 2 },
   grow: { flex: 1 },
-  field: { width: 104, flexDirection: "row", alignItems: "center", gap: space.xs },
-  menu: { width: 36, height: 36, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  field: { width: 112, flexDirection: "row", alignItems: "center", gap: space.xs },
+  menu: { width: minTouch - 8, height: minTouch - 8, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
 });

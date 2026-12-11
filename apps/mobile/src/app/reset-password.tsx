@@ -8,12 +8,13 @@ import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
 import { passwordProblem, recoveryErrorMessage } from "@/features/auth/recovery";
 import { supabase } from "@/lib/supabase";
-import { space } from "@/theme/tokens";
+import { Field } from "@/theme/theme";
+import { palette, space } from "@/theme/tokens";
 
 // Forgot password, without leaving the app: an emailed 6-digit code, then a new password. Supabase's
 // recovery code signs the person in; the new password is saved straight after. Reachable signed out
 // (from Sign in) and kept outside the signed-in/out route groups, so the screen survives the moment the
-// code signs the person in.
+// code signs the person in. On the floodlit field like Sign in: it is part of the same door.
 export default function ResetPasswordScreen() {
   const params = useLocalSearchParams<{ email?: string }>();
   const [email, setEmail] = useState(params.email ?? "");
@@ -66,6 +67,7 @@ export default function ResetPasswordScreen() {
   }
 
   return (
+    <Field>
     <Screen
       header
       footer={
@@ -81,9 +83,17 @@ export default function ResetPasswordScreen() {
         )
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: "" }} />
+      <Stack.Screen
+        options={{
+          headerShown: true,
+          title: "",
+          headerStyle: { backgroundColor: palette.field.background },
+          headerTintColor: palette.field.text,
+          contentStyle: { backgroundColor: palette.field.background },
+        }}
+      />
       <View style={styles.header}>
-        <T variant="title" accessibilityRole="header">
+        <T variant="sign" accessibilityRole="header">
           Reset your password
         </T>
         <T tone="textMuted">
@@ -141,6 +151,7 @@ export default function ResetPasswordScreen() {
 
       {error && <Notice message={error} />}
     </Screen>
+    </Field>
   );
 }
 

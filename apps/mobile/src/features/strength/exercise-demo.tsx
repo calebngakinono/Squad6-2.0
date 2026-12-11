@@ -6,14 +6,14 @@ import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { getSupabaseConfig } from "@/lib/env";
 import { useTheme } from "@/theme/theme";
-import { radius, space } from "@/theme/tokens";
+import { minTouch, radius, space } from "@/theme/tokens";
 import { MUSCLE_LABEL, type Exercise } from "./library";
 import { videoFor, videoSources } from "./videos";
 
 // The demonstration at the top of an exercise: a silent clip that loops (it never stops the person's
 // music), streamed from our small copy first and the original second. Tap to pause. When there is no
-// clip, or it can't load, a calm panel takes its place (the figure and the muscles it works) so the
-// screen never shows a broken player. Swapping the clip source later (a licensed library) only changes
+// clip, or it can't load, a calm panel takes its place, ruled top and bottom like a lane (the figure and
+// the muscles it works) so the screen never shows a broken player. Swapping the clip source later (a licensed library) only changes
 // videos.ts; this component stays.
 export function ExerciseDemo({ exercise, onSearch }: { exercise: Pick<Exercise, "id" | "name" | "muscles"> | null; onSearch: () => void }) {
   const video = videoFor(exercise?.id);
@@ -82,10 +82,8 @@ function Clip({ sources, name, muscles, onSearch }: { sources: { url: string; mb
 function Fallback({ muscles, onSearch, failed = false }: { muscles: readonly Exercise["muscles"][number][]; onSearch: () => void; failed?: boolean }) {
   const t = useTheme();
   return (
-    <View style={[styles.frame, styles.fallback, { backgroundColor: t.color.surfaceSunken }]}>
-      <View style={[styles.disc, { backgroundColor: t.color.accentSoft }]}>
-        <Icon name="figure.strengthtraining.traditional" size={30} color={t.color.accentText} />
-      </View>
+    <View style={[styles.fallback, { borderColor: t.color.borderStrong }]}>
+      <Icon name="figure.strengthtraining.traditional" size={30} color={t.color.text} />
       {muscles.length > 0 ? (
         <T variant="label" align="center">
           {muscles.map((m) => MUSCLE_LABEL[m]).join(" · ")}
@@ -94,8 +92,8 @@ function Fallback({ muscles, onSearch, failed = false }: { muscles: readonly Exe
       <T variant="small" tone="textMuted" align="center">
         {failed ? "The video couldn't load." : "No demo video for this one yet."}
       </T>
-      <Pressable accessibilityRole="link" onPress={onSearch} hitSlop={space.sm}>
-        <T variant="label" tone="accent">
+      <Pressable accessibilityRole="link" onPress={onSearch} style={styles.search}>
+        <T variant="label" tone="link">
           Search for a video
         </T>
       </Pressable>
@@ -104,9 +102,10 @@ function Fallback({ muscles, onSearch, failed = false }: { muscles: readonly Exe
 }
 
 const styles = StyleSheet.create({
-  frame: { aspectRatio: 16 / 9, borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
-  fallback: { alignItems: "center", justifyContent: "center", gap: space.xs, padding: space.md },
-  disc: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  frame: { aspectRatio: 16 / 9, borderRadius: radius.tile, borderCurve: "continuous", overflow: "hidden" },
+  // About as tall as the clip would be, so the screen doesn't jump; grows with larger text.
+  fallback: { minHeight: 200, borderTopWidth: 2, borderBottomWidth: 2, alignItems: "center", justifyContent: "center", gap: space.xs, paddingVertical: space.md },
+  search: { minHeight: minTouch, justifyContent: "center", paddingHorizontal: space.sm },
   center: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0, alignItems: "center", justifyContent: "center" },
   play: { width: 56, height: 56, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
 });

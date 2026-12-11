@@ -50,7 +50,7 @@ export function Segmented<V extends string | number>({ label, options, value, on
             }}
             style={styles.option}
           >
-            <T variant="label" tone={selected ? "text" : "textMuted"} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
+            <T variant="heading" tone={selected ? "text" : "textMuted"} style={styles.tab} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8}>
               {o.label}
             </T>
           </Pressable>
@@ -58,7 +58,7 @@ export function Segmented<V extends string | number>({ label, options, value, on
       })}
       {segment > 0 && (
         <Animated.View pointerEvents="none" style={[styles.barSlot, { width: segment }, bar]}>
-          <View style={[styles.bar, { backgroundColor: t.color.accent }]} />
+          <View style={[styles.bar, { backgroundColor: t.color.accentText }]} />
         </Animated.View>
       )}
     </View>
@@ -77,6 +77,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.sm,
   },
   // The underline sits on the hairline, centred under the chosen option and narrower than it.
+  // Condensed caps, a size down from section headings so four tabs fit at large text.
+  tab: { fontSize: 16, lineHeight: 20 },
   barSlot: { position: "absolute", left: 0, bottom: -StyleSheet.hairlineWidth, alignItems: "center" },
   bar: { width: "56%", height: BAR, borderRadius: BAR },
 });

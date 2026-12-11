@@ -28,8 +28,9 @@ import { useTheme } from "@/theme/theme";
 import { activityLabel, dayLabel, outcomeWord } from "@/features/history/view";
 import { fetchScoringStart } from "@/features/workout/transport";
 import { formatDuration } from "@/features/workout/machine";
-import { minTouch, radius, space, state } from "@/theme/tokens";
+import { layout, minTouch, radius, space, state } from "@/theme/tokens";
 import { causeMessage, loadErrorMessage } from "@/lib/errors";
+import { AthleteTitle } from "@/components/athlete-title";
 
 // My profile, opened from my avatar on Home (it was the Me tab until Social took its place): profile
 // picture (tap to change), name and city, my season as tiles (points, workouts, goal streak, next
@@ -181,7 +182,7 @@ function ProfileHeader({ userId, name, city }: { userId: string; name: string; c
   }
 
   return (
-    <View style={styles.profile}>
+    <View style={[styles.profile, { backgroundColor: t.color.background }]}>
       <PressScale
         accessibilityRole="button"
         accessibilityLabel={path ? "Your profile photo" : "Add a profile photo"}
@@ -189,17 +190,18 @@ function ProfileHeader({ userId, name, city }: { userId: string; name: string; c
         accessibilityState={{ busy }}
         onPress={() => void change()}
       >
-        <Avatar name={name || null} path={path} size={76} tone="accent" />
+        <Avatar name={name || null} path={path} size={84} tone="accent" />
         <View style={[styles.badge, { backgroundColor: t.color.surfaceRaised, borderColor: t.color.background }]}>
           {busy ? <ActivityIndicator size="small" color={t.color.accentText} /> : <Icon name="camera.fill" size={13} color={t.color.accentText} />}
         </View>
       </PressScale>
       <View style={styles.profileText}>
-        <T variant="title" accessibilityRole="header" numberOfLines={2}>
+        <T variant="sign" accessibilityRole="header" numberOfLines={2}>
           {name || "You"}
         </T>
+        <AthleteTitle userId={userId} />
         {city ? (
-          <T variant="small" tone="textMuted">
+          <T variant="label" tone="textMuted">
             {city}
           </T>
         ) : null}
@@ -217,7 +219,7 @@ function SettingsButton() {
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >
-      <T variant="label" tone="accent">
+      <T variant="label" tone="text">
         Settings
       </T>
     </Pressable>
@@ -225,7 +227,8 @@ function SettingsButton() {
 }
 
 const styles = StyleSheet.create({
-  profile: { flexDirection: "row", alignItems: "center", gap: space.md },
+  // The header sits edge to edge, on the screen's own ground: the screen's gutter is undone, then put back inside.
+  profile: { flexDirection: "row", alignItems: "center", gap: space.md, marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter, paddingVertical: space.lg },
   badge: {
     position: "absolute",
     right: -2,

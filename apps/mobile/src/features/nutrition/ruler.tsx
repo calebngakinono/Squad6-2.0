@@ -1,5 +1,5 @@
 import { useRef, useState, type ComponentRef } from "react";
-import { ScrollView, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { Pressable, ScrollView, StyleSheet, TextInput, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import Animated, { ZoomIn } from "react-native-reanimated";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
@@ -20,13 +20,18 @@ type Props = {
   label: string;
   /** Every how many marks a long, labelled mark goes. */
   major?: number;
+  /** Reads a typed value back (default: a plain number). Return null when it can't be read. */
+  parse?: (text: string) => number | null;
+  /** A typed value goes here instead of onChange (the weight screen re-centres its ruler on it). */
+  onType?: (v: number) => void;
 };
 
 const TICK = 12;
 
-// A ruler to swipe for a number (height, weight): the value large above, an accent needle in the middle and
-// marks that snap under it with a light tick each step. Adjustable for VoiceOver (swipe up or down).
-export function Ruler({ min, max, step, value, onChange, format, unit, label, major = 10 }: Props) {
+// A ruler for a number (height, weight): the value large above, a teal needle in the middle and marks that
+// snap under it with a light tick each step. Swipe it, tap a mark to jump there, or tap the number to type it
+// (2026-12-10: taps did nothing, so a 24 kg change meant a long swipe). Adjustable for VoiceOver.
+export function Ruler({ min, max, step, value, onChange, format, unit, label, major = 10, parse = defaultParse, onType }: Props) {
   const t = useTheme();
   const count = Math.round((max - min) / step) + 1;
   const [width, setWidth] = useState(0);
@@ -34,6 +39,7 @@ export function Ruler({ min, max, step, value, onChange, format, unit, label, ma
   const last = useRef(value);
   const placed = useRef(false);
   const index = Math.round((value - min) / step);
+  const [typing, setTyping] = useState<string | null>(null);
 
   function fromOffset(e: NativeSyntheticEvent<NativeScrollEvent>) {
     const i = Math.max(0, Math.min(count - 1, Math.round(e.nativeEvent.contentOffset.x / TICK)));
@@ -45,11 +51,24 @@ export function Ruler({ min, max, step, value, onChange, format, unit, label, ma
     }
   }
 
-  function nudge(by: number) {
-    const v = Math.max(min, Math.min(max, Math.round((value + by * step) * 100) / 100));
+  function go(raw: number) {
+    const snapped = min + Math.round((raw - min) / step) * step;
+    const v = Math.max(min, Math.min(max, Math.round(snapped * 100) / 100));
     last.current = v;
     onChange(v);
     scroller.current?.scrollTo({ x: Math.round((v - min) / step) * TICK, animated: true });
+  }
+
+  const nudge = (by: number) => go(value + by * step);
+
+  function commit() {
+    const v = typing === null ? null : parse(typing);
+    setTyping(null);
+    if (v !== null && Number.isFinite(v)) {
+      haptic.select();
+      if (onType) onType(v);
+      else go(v);
+    }
   }
 
   return (
@@ -63,11 +82,30 @@ export function Ruler({ min, max, step, value, onChange, format, unit, label, ma
       onAccessibilityAction={(e) => nudge(e.nativeEvent.actionName === "increment" ? 1 : -1)}
     >
       <View style={styles.readout}>
-        <Animated.View key={format(value)} entering={ZoomIn.duration(motion.duration.fast)}>
-          <T variant="display" numeric align="center" tone="accent" style={styles.big}>
-            {format(value)}
-          </T>
-        </Animated.View>
+        {typing !== null ? (
+          <TextInput
+            autoFocus
+            value={typing}
+            onChangeText={setTyping}
+            onBlur={commit}
+            onSubmitEditing={commit}
+            keyboardType="decimal-pad"
+            returnKeyType="done"
+            selectTextOnFocus
+            maxLength={6}
+            accessibilityLabel={`${label}${unit ? ` in ${unit}` : ""}`}
+            selectionColor={t.color.accentText}
+            style={[t.text("display"), styles.big, styles.input, { color: t.color.accentText, borderBottomColor: t.color.accentText }]}
+          />
+        ) : (
+          <Pressable accessibilityRole="button" accessibilityLabel={`Type ${label.toLowerCase()}`} onPress={() => setTyping(format(value))} hitSlop={space.sm}>
+            <Animated.View key={format(value)} entering={ZoomIn.duration(motion.duration.fast)}>
+              <T variant="display" numeric align="center" tone="accent" style={styles.big}>
+                {format(value)}
+              </T>
+            </Animated.View>
+          </Pressable>
+        )}
         {unit ? (
           <T variant="headline" tone="textMuted">
             {unit}
@@ -94,6 +132,14 @@ export function Ruler({ min, max, step, value, onChange, format, unit, label, ma
           onScroll={fromOffset}
           contentContainerStyle={{ paddingHorizontal: Math.max(0, width / 2 - TICK / 2) }}
         >
+          <Pressable
+            accessible={false}
+            style={styles.marks}
+            onPress={(e) => {
+              haptic.select();
+              go(min + Math.round(e.nativeEvent.locationX / TICK - 0.5) * step);
+            }}
+          >
           {Array.from({ length: count }, (_, i) => {
             const long = i % major === 0;
             return (
@@ -107,14 +153,25 @@ export function Ruler({ min, max, step, value, onChange, format, unit, label, ma
               </View>
             );
           })}
+          </Pressable>
         </ScrollView>
-        <View pointerEvents="none" style={[styles.needle, { left: width / 2 - 2, backgroundColor: t.color.accent }]} />
+        <View pointerEvents="none" style={[styles.needle, { left: width / 2 - 2, backgroundColor: t.color.accentText }]} />
       </View>
+      <T variant="caption" tone="textMuted" align="center" importantForAccessibility="no">
+        Swipe or tap the ruler, or tap the number to type it
+      </T>
     </View>
   );
 }
 
+function defaultParse(text: string): number | null {
+  const n = Number(text.replace(",", ".").replace(/[^0-9.]/g, ""));
+  return text.trim() && Number.isFinite(n) ? n : null;
+}
+
 const styles = StyleSheet.create({
+  marks: { flexDirection: "row" },
+  input: { minWidth: 160, textAlign: "center", borderBottomWidth: 3, paddingVertical: 0 },
   wrap: { gap: space.lg },
   readout: { flexDirection: "row", alignItems: "baseline", justifyContent: "center", gap: space.sm },
   big: { fontSize: 80, lineHeight: 86, letterSpacing: -0.5 },

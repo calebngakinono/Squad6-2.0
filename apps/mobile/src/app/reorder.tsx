@@ -13,17 +13,18 @@ import { doneCount, moveTo, reorderItems, type PlanItem } from "@/features/stren
 import { currentPlan } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { motion, radius, space, state } from "@/theme/tokens";
+import { motion, space, state } from "@/theme/tokens";
 
 const ROW = 68; // every row is the same height, so a drag maps straight to a place in the list
-const GAP = space.sm;
-const SLOT = ROW + GAP;
+const SLOT = ROW; // lanes sit edge to edge, divided by hairlines
 
-// Reorder the exercises by dragging the handle on the right. Every other row slides out of the way as
+// Reorder the exercises by dragging the handle on the right. They are numbered lanes between two lane
+// lines; the dragged one lifts onto a raised surface. Every other row slides out of the way as
 // you go, and the new order is saved the moment you let go (to the plan before starting, or to the open
 // workout, where sets already done stay with their exercise). VoiceOver users get Move up / Move down
 // actions on each row instead.
 export default function ReorderScreen() {
+  const t = useTheme();
   const { target: raw } = useLocalSearchParams<{ target?: string }>();
   const target: Target = raw === "live" ? "live" : "draft";
   const draft = useDraft();
@@ -59,7 +60,7 @@ export default function ReorderScreen() {
           gestureEnabled: false,
           headerRight: () => (
             <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={({ pressed }) => [styles.done, pressed && { opacity: state.pressedOpacity }]}>
-              <T variant="label" tone="accent">
+              <T variant="label" tone="text">
                 Done
               </T>
             </Pressable>
@@ -69,7 +70,7 @@ export default function ReorderScreen() {
       <T variant="small" tone="textMuted">
         Drag the handle to move an exercise.
       </T>
-      <View style={{ height: rows.length * SLOT }}>
+      <View style={[styles.lanes, { height: rows.length * SLOT + 4, borderColor: t.color.borderStrong }]}>
         {rows.map((item, index) => (
           <Row
             key={item.id}
@@ -157,13 +158,17 @@ function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, o
   const done = doneCount(item);
   return (
     <Animated.View
-      style={[styles.row, { backgroundColor: dragging ? t.color.surfaceRaised : t.color.surface, borderColor: dragging ? t.color.accent : "transparent" }, style]}
+      style={[
+        styles.row,
+        dragging ? { backgroundColor: t.color.surfaceRaised, borderColor: t.color.borderStrong, borderWidth: 2 } : { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth },
+        style,
+      ]}
       accessible
       accessibilityLabel={`${item.name}, ${index + 1} of ${count}`}
       accessibilityActions={[...(index > 0 ? [{ name: "up", label: "Move up" }] : []), ...(index < count - 1 ? [{ name: "down", label: "Move down" }] : [])]}
       onAccessibilityAction={(e) => onMove(e.nativeEvent.actionName === "up" ? -1 : 1)}
     >
-      <T variant="label" tone="textMuted" numeric style={styles.number}>
+      <T variant="metric" tone="textMuted" numeric style={styles.number}>
         {index + 1}
       </T>
       <View style={styles.text}>
@@ -193,12 +198,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
-    paddingLeft: space.md,
-    borderRadius: radius.tile,
-    borderCurve: "continuous",
-    borderWidth: 2,
+    paddingLeft: space.sm,
   },
-  number: { width: 20, textAlign: "center" },
+  // Rows reach a little past the gutter (like a ListGroup) so the lifted row has room.
+  lanes: { borderTopWidth: 2, borderBottomWidth: 2, marginHorizontal: -space.sm },
+  number: { minWidth: 32 },
   text: { flex: 1, gap: space.xxs },
   handle: { width: 56, height: ROW, alignItems: "center", justifyContent: "center" },
   done: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" },

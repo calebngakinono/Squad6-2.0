@@ -2,12 +2,15 @@ import { Text, type TextProps } from "react-native";
 import { useTheme } from "@/theme/theme";
 import type { ColorRole, TypeVariant } from "@/theme/tokens";
 
-export type TextTone = "text" | "textMuted" | "accent" | "success" | "warning" | "danger" | "onAccent" | "onBoard" | "onBoardMuted";
+export type TextTone = "text" | "textMuted" | "accent" | "link" | "success" | "warning" | "danger" | "onAccent" | "onBoard" | "onBoardMuted";
 
 type Props = TextProps & {
   /** Size and weight from the type scale. Default `body`. */
   variant?: TypeVariant;
-  /** Color role. Default `text`. */
+  /**
+   * Color role. Default `text`. `accent` is brand teal ("you": your name, your marks, your numbers);
+   * `link` is for text you tap that goes somewhere or does something: body colour, underlined.
+   */
   tone?: TextTone;
   /** Tabular figures, so changing digits keep their width (timers, scores, ranks). */
   numeric?: boolean;
@@ -18,6 +21,7 @@ const toneRole: Record<TextTone, ColorRole> = {
   text: "text",
   textMuted: "textMuted",
   accent: "accentText",
+  link: "text",
   success: "success",
   warning: "warning",
   danger: "danger",
@@ -42,6 +46,7 @@ export function T({ variant = "body", tone = "text", numeric = false, align, sty
       style={[
         t.text(variant),
         { color: t.color[toneRole[tone]] },
+        tone === "link" && { textDecorationLine: "underline", textDecorationColor: t.color.textMuted },
         numeric && { fontVariant: ["tabular-nums"] },
         align && { textAlign: align },
         style,

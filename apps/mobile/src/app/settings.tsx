@@ -5,7 +5,6 @@ import { useCallback, useEffect, useState } from "react";
 import { Alert, Linking, Platform, StyleSheet, Switch, View } from "react-native";
 import { Badge, Pill } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { CityPicker } from "@/components/city-picker";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -14,12 +13,13 @@ import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
-import { Segmented } from "@/components/segmented";
 import { TextField } from "@/components/text-field";
 import { deviceTimeZone } from "@/features/onboarding/api";
 import { ChangePassword } from "@/features/auth/change-password";
 import { loadSettings, settingsApi, settingsErrorMessage, type AccountSettings } from "@/features/settings/api";
 import { loadAppearance, setAppearance } from "@/features/settings/appearance";
+import { refreshUnitCountry, setUnitChoice, UNIT_LABEL, useUnitChoice, useUnitSystem, type UnitChoice } from "@/features/settings/units";
+import { chooseAction } from "@/lib/action-sheet";
 import { APPEARANCE_CHOICES, type AppearanceChoice } from "@/features/settings/appearance-choice";
 import { connectAppleHealth } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -28,7 +28,7 @@ import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 import { unregisterPush } from "@/lib/push";
 import { useTheme } from "@/theme/theme";
-import { layout, minTouch, space } from "@/theme/tokens";
+import { layout, minTouch, radius, space } from "@/theme/tokens";
 
 const GOAL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
@@ -48,6 +48,17 @@ export default function SettingsScreen() {
   const [message, setMessage] = useState<{ key: SaveKey; text: string; error: boolean } | null>(null);
   // Light or dark for this phone; null until the saved choice is read.
   const [appearance, setAppearanceChoice] = useState<AppearanceChoice | null>(null);
+  const units = useUnitSystem();
+  const unitPick = useUnitChoice();
+  // Units follow the city automatically; the override is one quiet row, opened as a system sheet.
+  const pickUnits = async () => {
+    const next = await chooseAction<UnitChoice>("Units", [
+      { label: "Automatic (from your city)", value: "auto" },
+      { label: UNIT_LABEL.us, value: "us" },
+      { label: UNIT_LABEL.metric, value: "metric" },
+    ]);
+    if (next) setUnitChoice(next);
+  };
   useEffect(() => {
     loadAppearance().then(setAppearanceChoice);
   }, []);
@@ -139,7 +150,7 @@ export default function SettingsScreen() {
               label="City"
               value={settings.cityId}
               onChange={(id) => {
-                if (id !== null && id !== settings.cityId) void save("city", () => settingsApi.setCity(userId, id), "City saved.");
+                if (id !== null && id !== settings.cityId) void save("city", () => settingsApi.setCity(userId, id).then(() => refreshUnitCountry(userId)), "City saved.");
               }}
             />
             {feedback("name", "city")}
@@ -166,11 +177,17 @@ export default function SettingsScreen() {
               ))}
             </View>
             {feedback("goal")}
-            <ListGroup>
+            <ListGroup card>
               <ListRow
                 title="Home time zone"
                 subtitle="Decides which day a workout counts for. It can change once a week."
                 value={settings.homeTimezone ?? "Not set"}
+              />
+              <ListRow
+                title="Units"
+                value={unitPick === "auto" ? `Automatic · ${units === "us" ? "US" : "Metric"}` : units === "us" ? "US" : "Metric"}
+                onPress={() => void pickUnits()}
+                accessibilityLabel={`Units, ${unitPick === "auto" ? "automatic, " : ""}${units === "us" ? "pounds, feet and miles" : "kilograms, centimetres and kilometres"}`}
               />
             </ListGroup>
             {phoneZone && phoneZone !== settings.homeTimezone && (
@@ -187,55 +204,50 @@ export default function SettingsScreen() {
           {Platform.OS === "ios" && health.available && (
             <View style={styles.section}>
               <SectionHeader title="Apple Health" />
-              <Card>
-                <Badge label={health.connected ? "Connected" : "Not connected"} tone={health.connected ? "success" : "neutral"} />
+              <View style={[styles.card, { backgroundColor: t.color.surface }]}>
+                {health.connected ? <Badge label="Connected" tone="success" /> : null}
                 <T variant="small" tone="textMuted">
                   {health.connected
                     ? "Watch workouts are attached as evidence. Reads workouts and heart rate only; never writes anything. To stop, turn off access in the Health app → Sharing → Apps → Squad Six."
                     : "Use your watch or other apps as evidence. Reads workouts and heart rate only; never writes anything."}
                 </T>
-                {!health.connected && <Button label="Connect Apple Health" variant="secondary" onPress={() => void connectAppleHealth()} />}
-              </Card>
+                {!health.connected && <Button label="Connect Apple Health" onPress={() => void connectAppleHealth()} />}
+              </View>
             </View>
           )}
 
           <View style={styles.section}>
             <SectionHeader title="Rankings" />
-            <View style={styles.switchRow}>
+            <View style={[styles.switchRow, styles.card, { backgroundColor: t.color.surface }]}>
               <View style={styles.switchText}>
                 <T variant="label" nativeID="rankings-label">
-                  Show me on the People rankings
+                  Show me in the athlete rankings
                 </T>
                 <T variant="small" tone="textMuted">
                   {settings.hideFromRankings
-                    ? "Hidden from the People board. Your points still count."
+                    ? "Hidden from the athlete rankings. Your points still count."
                     : "Others see your name, city and points."}
                 </T>
               </View>
               <Switch
                 accessibilityLabelledBy="rankings-label"
-                accessibilityLabel="Show me on the People rankings"
+                accessibilityLabel="Show me in the athlete rankings"
                 value={!settings.hideFromRankings}
                 disabled={saving === "rankings"}
                 trackColor={{ true: t.color.accent, false: t.color.track }}
                 onValueChange={(show) =>
-                  save("rankings", () => settingsApi.setHideFromRankings(userId, !show), show ? "You're back on the People rankings." : "You're hidden from the People rankings.")
+                  save("rankings", () => settingsApi.setHideFromRankings(userId, !show), show ? "You're back in the athlete rankings." : "You're hidden from the athlete rankings.")
                 }
               />
             </View>
             {feedback("rankings")}
           </View>
 
+          {/* Two one-row sections became one card (2026-12-10). */}
           <View style={styles.section}>
-            <SectionHeader title="Notifications" />
-            <ListGroup>
+            <SectionHeader title="Notifications and privacy" />
+            <ListGroup card>
               <ListRow title="Notifications" chevron onPress={() => router.push("/notification-settings")} />
-            </ListGroup>
-          </View>
-
-          <View style={styles.section}>
-            <SectionHeader title="Social" />
-            <ListGroup>
               <ListRow title="Blocked people" chevron onPress={() => router.push("/blocked-people")} />
             </ListGroup>
           </View>
@@ -243,15 +255,19 @@ export default function SettingsScreen() {
           {appearance && (
             <View style={styles.section}>
               <SectionHeader title="Appearance" />
-              <Segmented
-                label="Appearance"
-                options={APPEARANCE_CHOICES}
-                value={appearance}
-                onChange={(choice) => {
-                  setAppearanceChoice(choice);
-                  void setAppearance(choice);
-                }}
-              />
+              <View style={styles.pills} accessibilityRole="radiogroup" accessibilityLabel="Appearance">
+                {APPEARANCE_CHOICES.map((c) => (
+                  <Pill
+                    key={c.value}
+                    label={c.label}
+                    selected={appearance === c.value}
+                    onPress={() => {
+                      setAppearanceChoice(c.value);
+                      void setAppearance(c.value);
+                    }}
+                  />
+                ))}
+              </View>
             </View>
           )}
 
@@ -262,7 +278,7 @@ export default function SettingsScreen() {
           nobody should be stuck signed in. */}
       <View style={styles.section}>
         <SectionHeader title="Account" />
-        <ListGroup>
+        <ListGroup card>
           <ListRow title="Email" subtitle={session?.user.email ?? settings?.email ?? "–"} />
         </ListGroup>
         {/* Only accounts that sign in with email have a password to change. */}
@@ -281,7 +297,7 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <SectionHeader title="About" />
         {website && (
-          <ListGroup>
+          <ListGroup card>
             <ListRow title="Privacy policy" chevron onPress={() => Linking.openURL(`${website}/privacy`)} />
             <ListRow title="Terms of use" chevron onPress={() => Linking.openURL(`${website}/terms`)} />
             <ListRow title="Help and support" chevron onPress={() => Linking.openURL(`${website}/support`)} />
@@ -300,5 +316,8 @@ const styles = StyleSheet.create({
   switchText: { flex: 1, gap: space.xxs },
   section: { gap: layout.stackGap },
   field: { gap: space.xs },
+  block: { gap: space.sm },
+  // A setting that isn't a list row sits on its own rounded card, like the lists (2026-12-10).
+  card: { borderRadius: radius.card, borderCurve: "continuous", padding: space.md, gap: space.sm },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
 });

@@ -2,10 +2,10 @@ import { useEffect, useState } from "react";
 import { Alert, Linking, Platform, StyleSheet, View } from "react-native";
 import { Notice } from "@/components/notice";
 import { Button } from "@/components/button";
-import { Card } from "@/components/card";
 import { Progress } from "@/components/progress";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
+import { Block } from "@/features/workout/lanes";
 import { nextGuideStep, syncGuide, type LocalWorkout } from "@/features/workout/store";
 import { space } from "@/theme/tokens";
 import { addStepFlow, applyGuide, stepMenu } from "./actions";
@@ -53,8 +53,8 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
     const reached = Math.min(plan.steps.length, marks[marks.length - 1].index);
     return (
       <View style={styles.wrap}>
-        <Card>
-          <T variant="headline">{plan.title}</T>
+        <Block gap={space.md}>
+          <T variant="heading">{plan.title}</T>
           <T tone="textMuted">{reached >= plan.steps.length ? `You followed all ${plan.steps.length} steps.` : `You followed ${reached} of ${plan.steps.length} steps.`}</T>
           <Button
             label="Save this plan"
@@ -68,7 +68,7 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
               else store(plan.title);
             }}
           />
-        </Card>
+        </Block>
         <StepList steps={plan.steps} miles={miles} mode="review" current={reached} />
       </View>
     );
@@ -85,20 +85,20 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
 
   return (
     <View style={styles.wrap}>
-      <Card>
+      <Block gap={space.md}>
         {pos.complete ? (
           <>
-            <T variant="headline">Plan complete</T>
+            <T variant="title">Plan complete</T>
             <T tone="textMuted">Keep going as long as you like, or finish.</T>
           </>
         ) : (
           <>
-            <T variant="headline" accessibilityLiveRegion="polite">
+            <T variant="title" accessibilityLiveRegion="polite">
               {step.label}
             </T>
             {cue ? <T variant="small" tone="textMuted">{cue}</T> : null}
             {/* Circuits and flows follow the step clock, so its countdown is the number to glance at. */}
-            <T variant={timedSession && pos.left.kind === "time" ? "display" : "metric"} numeric tone={step.kind === "rest" ? "text" : "accent"}>
+            <T variant={timedSession && pos.left.kind === "time" ? "display" : "metric"} numeric>
               {left}
             </T>
             {(pos.left.kind === "time" || pos.left.kind === "distance") && <Progress value={Math.round(pos.fraction * 1000)} total={1000} label={`${step.label} progress`} />}
@@ -108,7 +108,7 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
             <Button label={next ? "Next step" : "Finish the plan"} variant="secondary" onPress={() => nextGuideStep(seconds, distM)} />
           </>
         )}
-      </Card>
+      </Block>
       {cues === false && !pos.complete && (
         <Notice
           message="Turn on notifications to feel each step with your phone locked."
@@ -129,5 +129,5 @@ export function GuideLive({ workout, open, seconds, distM, miles }: Props) {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.md },
+  wrap: { gap: space.lg },
 });

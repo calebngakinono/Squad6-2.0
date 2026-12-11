@@ -1,5 +1,6 @@
-// Single source of visual tokens for the app ("Carbon & Volt": a warm carbon ground, raised rounded cards,
-// one volt accent and scoreboard numbers; dark by default, with a matching light look in Settings).
+// Single source of visual tokens for the app ("The Track": a night ground, a floodlit black field for identity
+// moments, chalk lane lines and actions, condensed caps, brand teal only for "you"; dark by default, with a
+// matching light look in Settings).
 // Screens and components read these instead of one-off colors and sizes, so a designer can replace the
 // look by editing this file. See apps/mobile/DESIGN.md for what each token is for.
 //
@@ -8,115 +9,175 @@
 import type { TextStyle } from "react-native";
 
 // ---------------------------------------------------------------------------------------------------
-// Color: "Carbon & Volt" (2026-12-08, replacing Squad Night's blue-black and teal). Semantic roles, one set
-// per appearance. Dark by default; Light or System in Settings > Appearance.
-// Dark is the reference: warm carbon ground (not blue-black: warm neutrals read as material, not tech),
-// raised graphite cards, and one volt-lime accent on the primary action, selections and your own progress.
-// Lime is the most visible colour at a glance outdoors and lets the podium's metals stay the most precious
-// thing on screen. Light can't carry lime on white, so its action fills are ink with volt lettering
-// (premium sportswear: black and volt), on warm paper with white cards; lime stays on the graphite board.
-// `accent` is a fill (buttons, selected pills, filled marks) with `onAccent` text on it; text and links
-// that must read in the accent use `accentText` (lime in dark, deep olive in light). Success is a cool
-// emerald so "done" never reads as the accent.
-// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1).
+// Color: "The Track", floodlit (2026-12-09; the tartan red was dropped the same day, Caleb found it cheap).
+// Three palettes with the same roles:
+// - dark (default) and light, for everyday screens: a neutral night ground (graphite near-black) or warm
+//   paper, chalk-white actions, flat surfaces separated by lane lines.
+// - field: a floodlit stadium at night, deeper black with chalk lines, for identity moments (onboarding, Home, a finished workout, the podium). A
+//   screen opts in with <Field> (theme.tsx); everything inside reads these roles and adapts.
+// The brand teal (#2EE6C5, Caleb 2026-12-09, replacing volt) is reserved for "you" (your points, your lane,
+// your marks, your rows): `accentText` and `accentSoft`. The action fill (`accent`) is chalk on dark and on the
+// field, ink on paper. Success is a plain green, never teal.
+// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1) and capped
+// (reading text at or under 16:1, after a tester said the writing hurt her eyes on 2026-12-08).
 // ---------------------------------------------------------------------------------------------------
 export const palette = {
   light: {
-    /** Screen background: warm paper, so white cards stand off it. */
-    background: "#F3F2EE",
-    /** Cards, inputs, list groups. */
+    /** Screen background: warm paper. */
+    background: "#F3F0EB",
+    /** Inputs, sheets, the occasional contained block. */
     surface: "#FFFFFF",
-    /** Things that sit above a surface: sheets, a raised tile inside a card. */
+    /** Things that sit above a surface: sheets, a raised tile inside a block. */
     surfaceRaised: "#FFFFFF",
     /** Recessed wells: notes, sources. */
-    surfaceSunken: "#E9E7E1",
+    surfaceSunken: "#E8E3DC",
     /** Pressed state for rows and quiet buttons. */
-    surfacePressed: "#ECEAE4",
-    text: "#141412",
-    /** Secondary text, captions, placeholders. Still meets 4.5:1 on every surface. */
-    textMuted: "#5C5952",
-    /** Hairlines and dividers (decorative, not a control boundary). */
-    border: "#E0DDD6",
-    /** Control boundaries such as text-field outlines (3:1 against the surface). */
-    borderStrong: "#7A766E",
-    /** The one action fill: primary buttons, selected pills and segments, filled marks. Ink in light. */
-    accent: "#141412",
-    accentPressed: "#2B2A27",
-    /** Text and marks on an accent fill: volt on ink. */
-    onAccent: "#D2F55C",
-    /** Accent text and links on the ground or a card: deep olive, the volt's dark side. */
-    accentText: "#4A6300",
-    /** Background for highlighted things ("you", "your squad"); put `accentText` or `text` on it. */
-    accentSoft: "#EEF5D3",
-    /** Pressed state of something on accentSoft. */
-    accentSoftPressed: "#E3EEC0",
-    /** Soft shadow-light behind the primary button and the week board. */
-    glow: "rgba(20, 20, 18, 0.22)",
-    /** The week board on Home and the workout summary: a carbon card in both appearances. */
-    board: "#171715",
-    /** Pressed state of the week board. */
-    boardPressed: "#21201D",
-    /** Text on the board. */
-    onBoard: "#F5F4F0",
-    /** Secondary text and teammates' filled marks on the board. */
-    onBoardMuted: "#A6A39C",
-    /** Unfilled week marks and the hairline on the board. */
-    boardTrack: "#302F2B",
-    /** My own filled marks on the board: volt. */
-    boardFill: "#CDF24E",
-    /** Unfilled part of a progress track: visible against the background and a card. */
-    track: "#E0DDD6",
-    success: "#00785A",
+    surfacePressed: "#EAE5DE",
+    /** Body text: soft ink, not black (about 15:1, not 18:1). */
+    text: "#28241F",
+    /** Secondary text, captions, placeholders. */
+    textMuted: "#4A443E",
+    /** Lane lines between rows (decorative). */
+    border: "#DDD6CD",
+    /** Control boundaries and the strong lane lines that open and close a list (3:1). */
+    borderStrong: "#7C7269",
+    /** The one action fill: brand teal with ink lettering (2026-12-10, Caleb: one colour per screen, on the action). */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
+    /** Text on the action fill. */
+    onAccent: "#0B1A17",
+    /** "You": your name, your rows, your numbers. Deep teal, the brand teal's dark side, readable on paper. */
+    accentText: "#00715E",
+    /** Background for "you" rows; put `accentText` or `text` on it. */
+    accentSoft: "#DDF5EF",
+    accentSoftPressed: "#CBEEE6",
+    /** Soft shadow-light under raised things. */
+    glow: "rgba(36, 32, 29, 0.18)",
+    /** The board (week board, workout summary): a floodlit black block in both appearances. */
+    board: "#121214",
+    boardPressed: "#1E1E21",
+    onBoard: "#ECEAE6",
+    onBoardMuted: "#B3B0AB",
+    /** Unfilled marks on the board. */
+    boardTrack: "#3A3A3F",
+    /** My own filled marks on the board: brand teal. */
+    boardFill: "#2EE6C5",
+    /** Unfilled part of a progress track. */
+    track: "#DDD6CD",
+    success: "#1E7A3C",
     successSoft: "#E0F3EC",
     warning: "#8A5A00",
     warningSoft: "#FBF1DC",
-    danger: "#C8102E",
-    dangerPressed: "#A30D25",
+    danger: "#B3261E",
+    dangerPressed: "#8F1E18",
     onDanger: "#FFFFFF",
-    dangerSoft: "#FCE8EA",
-    /** Focus ring for the active text field. */
-    focus: "#4A6300",
-    /** Dims content behind a sheet or dialog. */
-    scrim: "rgba(12, 12, 11, 0.45)",
+    dangerSoft: "#FBE6E3",
+    focus: "#00715E",
+    scrim: "rgba(20, 14, 12, 0.45)",
   },
   dark: {
-    background: "#0C0C0B",
-    surface: "#171715",
-    surfaceRaised: "#21201D",
-    surfaceSunken: "#080807",
-    surfacePressed: "#292825",
-    text: "#F5F4F0",
-    textMuted: "#A6A39C",
-    border: "#2B2A27",
-    borderStrong: "#77746C",
-    accent: "#CDF24E",
-    accentPressed: "#B8DC3C",
-    onAccent: "#161A05",
-    accentText: "#CDF24E",
-    accentSoft: "#1F2511",
-    accentSoftPressed: "#283016",
-    glow: "rgba(205, 242, 78, 0.24)",
-    board: "#171715",
-    boardPressed: "#21201D",
-    onBoard: "#F5F4F0",
-    onBoardMuted: "#A6A39C",
-    boardTrack: "#302F2B",
-    boardFill: "#CDF24E",
-    track: "#2B2A27",
-    success: "#34D3A0",
+    /** Night ground: graphite near-black, a step lighter than the floodlit field so the big moments sit deeper. */
+    background: "#111112",
+    surface: "#1A1A1C",
+    surfaceRaised: "#222225",
+    surfaceSunken: "#0A0A0B",
+    surfacePressed: "#28282B",
+    /** Chalk, not white: about 15:1 on the ground. */
+    text: "#ECEAE6",
+    textMuted: "#C2BFB9",
+    border: "#2A2A2E",
+    borderStrong: "#7A7880",
+    /** The action fill: brand teal with ink lettering (was chalk white until 2026-12-10). */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
+    /** Ink lettering on the teal. */
+    onAccent: "#07140F",
+    /** "You": the brand teal. */
+    accentText: "#2EE6C5",
+    accentSoft: "#0F2420",
+    accentSoftPressed: "#14302A",
+    glow: "rgba(0, 0, 0, 0.5)",
+    board: "#1E1E21",
+    boardPressed: "#26262A",
+    onBoard: "#ECEAE6",
+    onBoardMuted: "#B3B0AB",
+    boardTrack: "#3A3A3F",
+    boardFill: "#2EE6C5",
+    track: "#2A2A2E",
+    success: "#6BD88A",
     successSoft: "#0E2620",
     warning: "#F5B94A",
     warningSoft: "#2E2412",
-    danger: "#FF6B6B",
-    dangerPressed: "#FF8A8A",
+    danger: "#FF7A6E",
+    dangerPressed: "#FF968C",
     onDanger: "#1A0606",
-    dangerSoft: "#2E1515",
-    focus: "#CDF24E",
+    dangerSoft: "#2E1513",
+    focus: "#2EE6C5",
+    scrim: "rgba(0, 0, 0, 0.6)",
+  },
+  field: {
+    /** The floodlit field: deeper than the everyday dark ground. */
+    background: "#08080A",
+    /** A recessed well on the field (inputs, choices). */
+    surface: "#141417",
+    surfaceRaised: "#1C1C20",
+    surfaceSunken: "#040405",
+    surfacePressed: "#202024",
+    /** Chalk. */
+    text: "#E6E4E0",
+    /** Secondary chalk, warm and light enough not to read as grey. */
+    textMuted: "#C0BDB7",
+    /** Lane lines. */
+    border: "#2B2B30",
+    borderStrong: "#8C8A92",
+    /** The action bar: brand teal under the floodlights. */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
+    onAccent: "#07140F",
+    /** You: the brand teal under the floodlights. */
+    accentText: "#2EE6C5",
+    accentSoft: "#0A1E1A",
+    accentSoftPressed: "#0F2A25",
+    glow: "rgba(0, 0, 0, 0.5)",
+    /** The infield: a raised black inside the oval. */
+    board: "#141417",
+    boardPressed: "#1C1C20",
+    onBoard: "#E6E4E0",
+    onBoardMuted: "#A7A5A0",
+    boardTrack: "#2B2B30",
+    boardFill: "#2EE6C5",
+    track: "#2B2B30",
+    success: "#8FE3A3",
+    successSoft: "#0E1A15",
+    warning: "#F5C96A",
+    warningSoft: "#1C170A",
+    /** Errors: a light coral that reads on black, always with words. */
+    danger: "#FF8A7A",
+    dangerPressed: "#FFA092",
+    onDanger: "#08080A",
+    dangerSoft: "#24110E",
+    focus: "#2EE6C5",
     scrim: "rgba(0, 0, 0, 0.6)",
   },
 } as const;
 
+/** The floodlit field, for code that draws the track directly (Home's oval and lanes). Same values as `palette.field`. */
+export const track = {
+  ground: palette.field.background,
+  groundDeep: palette.field.surface,
+  /** Lane lines, rules and the oval's run. */
+  line: "rgba(255, 255, 255, 0.82)",
+  /** The untravelled part of the oval and empty goal segments. */
+  lineFaint: "rgba(255, 255, 255, 0.2)",
+  chalk: palette.field.text,
+  chalkMuted: palette.field.textMuted,
+  infield: palette.field.board,
+  you: palette.field.accentText,
+  onChalk: palette.field.onAccent,
+} as const;
+
 export type ColorRole = keyof (typeof palette)["light"];
+export type PaletteName = keyof typeof palette;
 export type Palette = { [K in ColorRole]: string };
 
 // ---------------------------------------------------------------------------------------------------
@@ -145,25 +206,29 @@ export const type = {
   /** The live workout timer only: readable at arm's length, mid-run. */
   timer: { family: "display", fontSize: 80, lineHeight: 84, fontWeight: "700", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
   /** Hero numbers: a season total, a finished workout's points. */
-  display: { family: "display", fontSize: 44, lineHeight: 48, fontWeight: "700", letterSpacing: -0.3, fontVariant: ["tabular-nums"] },
-  /** The squad's name on Home: the one big headline. */
-  sign: { family: "display", fontSize: 32, lineHeight: 36, fontWeight: "700", letterSpacing: -0.2 },
-  /** Screen title. One per screen. */
-  title: { family: "display", fontSize: 28, lineHeight: 32, fontWeight: "700", letterSpacing: -0.1 },
+  display: { family: "display", fontSize: 48, lineHeight: 50, fontWeight: "800", letterSpacing: -0.4, fontVariant: ["tabular-nums"] },
+  /** The squad's name: big condensed caps, like a club's name on a kit. */
+  sign: { family: "display", fontSize: 34, lineHeight: 36, fontWeight: "800", letterSpacing: 0, textTransform: "uppercase" },
+  /** Screen title. One per screen. ExtraBold condensed, sentence case so questions stay readable. */
+  title: { family: "display", fontSize: 32, lineHeight: 34, fontWeight: "800", letterSpacing: -0.2 },
+  /** Section headings: condensed, sentence case (2026-12-10; was spaced caps like a heat sheet). */
+  heading: { family: "display", fontSize: 22, lineHeight: 26, fontWeight: "800", letterSpacing: -0.1 },
+  /** Text in action bars (primary and secondary buttons): condensed caps. */
+  action: { family: "display", fontSize: 20, lineHeight: 24, fontWeight: "800", letterSpacing: 0.4, textTransform: "uppercase" },
   /** Section heading inside a screen. */
   headline: { family: "text", fontSize: 17, lineHeight: 22, fontWeight: "700", letterSpacing: -0.2 },
   /** A number in a row of stats: distance, pace, points, rank. */
   metric: { family: "display", fontSize: 26, lineHeight: 30, fontWeight: "700", letterSpacing: 0, fontVariant: ["tabular-nums"] },
-  /** Default reading text. */
-  body: { family: "text", fontSize: 16, lineHeight: 22, fontWeight: "400" },
+  /** Default reading text. 17pt with roomy lines, iOS's own body size (2026-12-08, was 16/22). */
+  body: { family: "text", fontSize: 17, lineHeight: 24, fontWeight: "400" },
   /** Field labels, card titles, row titles. */
   label: { family: "text", fontSize: 15, lineHeight: 20, fontWeight: "600" },
   /** Text inside buttons. */
   button: { family: "text", fontSize: 16, lineHeight: 20, fontWeight: "700" },
-  /** Secondary lines, helper text. */
-  small: { family: "text", fontSize: 14, lineHeight: 19, fontWeight: "400" },
-  /** Footnotes, data sources, badges. The smallest size (12pt) in the app. */
-  caption: { family: "text", fontSize: 12, lineHeight: 16, fontWeight: "600", letterSpacing: 0.1 },
+  /** Secondary lines, helper text. (Was 14/19.) */
+  small: { family: "text", fontSize: 15, lineHeight: 21, fontWeight: "400" },
+  /** Footnotes, data sources, badges. The smallest size (13pt) in the app. (Was 12/16.) */
+  caption: { family: "text", fontSize: 13, lineHeight: 18, fontWeight: "600", letterSpacing: 0.1 },
 } satisfies Record<string, TypeToken>;
 
 export type TypeVariant = keyof typeof type;
@@ -171,14 +236,22 @@ export type TypeVariant = keyof typeof type;
 /** Monospace face for raw diagnostic output only (the dev device-check report), never for UI text. */
 export const monoFamily = { ios: "Menlo", default: "monospace" } as const;
 
-/** Turns a type token into a style that uses the loaded font face (or the system font). */
-export function resolveTextStyle(token: TypeToken, fontsLoaded: boolean): TextStyle {
+/** One step heavier, for iOS's Bold Text setting: regular reads as semibold, the rest one cut up. */
+const BOLDER: Record<FontWeightToken, FontWeightToken> = { "400": "600", "500": "600", "600": "700", "700": "800", "800": "800" };
+
+/**
+ * Turns a type token into a style that uses the loaded font face (or the system font). `bold` is the phone's
+ * Bold Text setting: the system font follows it on its own, but a custom face doesn't, so it's applied here.
+ */
+export function resolveTextStyle(token: TypeToken, fontsLoaded: boolean, bold = false): TextStyle {
   const { family, ...style } = token;
   if (!fontsLoaded) return style;
   // A custom face already carries its weight. Also passing fontWeight makes Android fake a bolder cut.
   const { fontWeight, ...rest } = style;
   const faces: Partial<Record<FontWeightToken, string>> = fontFaces[family];
-  return { ...rest, fontFamily: faces[fontWeight] };
+  const weight = bold ? BOLDER[fontWeight] : fontWeight;
+  // Figtree has no 800: the boldest loaded cut stands in.
+  return { ...rest, fontFamily: faces[weight] ?? faces[fontWeight] };
 }
 
 // ---------------------------------------------------------------------------------------------------
@@ -202,10 +275,10 @@ export const layout = {
 } as const;
 
 /**
- * Soft and rounded throughout: containers have generous continuous corners (cards and the week board
- * 24, tiles 20, fields 14), and everything you tap that is not a tile is a pill.
+ * Firm, not soft: containers have modest continuous corners (blocks 16, tiles 14, fields and action bars
+ * 12), so the lane lines and type carry the shape. Pills only for small chips and avatars.
  */
-export const radius = { none: 0, field: 14, tile: 20, card: 24, sheet: 28, pill: 999 } as const;
+export const radius = { none: 0, field: 12, bar: 12, tile: 14, card: 16, sheet: 28, pill: 999 } as const;
 
 export const borderWidth = { thin: 1, thick: 2 } as const;
 
@@ -213,7 +286,7 @@ export const borderWidth = { thin: 1, thick: 2 } as const;
  * The podium's metals: brushed gold, silver and bronze for 1st, 2nd and 3rd. Each is a vertical
  * gradient (`top` → `mid` → `deep`) with a light top edge (`edge`), a dark ink for the rank number on the
  * metal, and a soft glow in the metal's own colour. Muted rather than saturated, so they sit with the
- * volt and carbon instead of shouting over them; gold leans warm so it never reads as the lime. The same in light and dark mode.
+ * teal and carbon instead of shouting over them; gold leans warm so it never reads as the brand teal. The same in light and dark mode.
  */
 export const medal = {
   1: { name: "Gold", top: "#F7E7B0", mid: "#D9B458", deep: "#9E7A2B", edge: "rgba(255, 249, 225, 0.85)", ink: "#3A2A08", glow: "0px 10px 26px rgba(217, 180, 88, 0.34)" },
@@ -248,11 +321,18 @@ export const size = {
 // wide shadow. The `glow` level is accent light (a soft shadow in light mode) under the primary button and the week board.
 // ---------------------------------------------------------------------------------------------------
 export const elevation = {
+  field: {
+    flat: { shadow: undefined, outline: false },
+    raised: { shadow: undefined, outline: false },
+    overlay: { shadow: "0px 16px 40px rgba(0, 0, 0, 0.6)", outline: false },
+    glow: { shadow: undefined, outline: false },
+    thumb: { shadow: undefined, outline: false },
+  },
   light: {
     flat: { shadow: undefined, outline: false },
     raised: { shadow: "0px 6px 20px rgba(16, 36, 44, 0.07)", outline: false },
     overlay: { shadow: "0px 12px 36px rgba(16, 36, 44, 0.18)", outline: false },
-    glow: { shadow: "0px 10px 28px rgba(20, 209, 175, 0.34)", outline: false },
+    glow: { shadow: "0px 8px 20px rgba(36, 32, 29, 0.16)", outline: false },
     /** The selected thumb of a segmented control. */
     thumb: { shadow: "0px 2px 8px rgba(16, 36, 44, 0.12)", outline: false },
   },
@@ -260,7 +340,7 @@ export const elevation = {
     flat: { shadow: undefined, outline: false },
     raised: { shadow: undefined, outline: false },
     overlay: { shadow: "0px 16px 40px rgba(0, 0, 0, 0.55)", outline: true },
-    glow: { shadow: "0px 10px 32px rgba(46, 230, 197, 0.30)", outline: false },
+    glow: { shadow: undefined, outline: false },
     thumb: { shadow: undefined, outline: false },
   },
 } as const;
