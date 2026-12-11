@@ -48,6 +48,7 @@ const ICONS = {
   "minus.circle": "do_not_disturb_on",
   number: "dialpad",
   paperplane: "send",
+  trash: "delete",
   "photo.on.rectangle": "photo_library",
   "play.circle": "play_circle",
   "play.fill": "play_arrow",

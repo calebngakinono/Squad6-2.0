@@ -412,15 +412,21 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   arrives while the app is open shows as a small raised card at the top (title, two lines, slides down, gone
   after 4.5 s, tap to open), unless you're already on that screen. Every notification opens what it's about.
   Settings → Notifications lists each kind with what it says and how often (switches), and quiet hours.
-- **Start a workout:** a tile per activity with a small figure doing it (SF Symbols' fitness figures in an accent
-  disc, `features/workout/activity-symbol.ts`; photos removed 2026-12-02), each captioned with what lets it earn points ("GPS records your
-  distance", "Log 6 sets to earn points", "Earns points only with Apple Health"), so a 0-point workout is
-  never a surprise; below the tiles, a Connect Apple Health card while it is off.
-- **Workout:** while recording, the timer is `T variant="timer"` under a state `Badge`; distance, pace and
-  steps are `Stat`s each with its `source`; the footer is Pause/Resume and Finish only, and Discard sits at the
-  end of the page. Once finished, the result leads: the `CelebrationRing` (and a success haptic), the active
-  time as one line, the outcome and points, then `FinishTrail` (one row: my ring with today's day landing
-  last, the goal line, whether the squad sees it), then the measurements and Apple Health.
+- **Start a workout** (v2, 2026-12-10): two columns of rounded `surface` tiles, one per activity: the activity's
+  figure (SF Symbols' fitness figures, `features/workout/activity-symbol.ts`) in a teal disc, the name in
+  `headline`, and what lets it earn points in `caption` ("GPS records your distance", "Log 6 sets to earn
+  points", "Earns points only with Apple Health"), so a 0-point workout is never a surprise. Below them, a
+  mint "Train with a watch?" card while Apple Health is off. Replaced ten full-width numbered lanes.
+- **Workout, recording** (v2): the timer sits in the middle of the screen (`T variant="timer"`, centred), a
+  teal dot and "Recording" above it (grey "Paused"), "Active time" and the minute line under it, the save
+  state below. Distance, pace and steps follow with their sources. Footer: Pause/Resume and Finish. Discard
+  is a trash icon in the header (asks first); the gym keeps its own dock, Finish up top and Discard at the end.
+- **Workout, finished** and **past workout** (v2): one ground, no black "floodlit" screen. The shared
+  `ResultCard` (`features/workout/result-card.tsx`, the same card Social posts show) leads with the time,
+  a confirmed GPS distance and the teal "+N pts" pill or why there are none, with "Share as image" under it.
+  Then the outcome's explanation ("How your points add up" for counted ones: the total is on the card, not
+  repeated as a giant figure), `FinishTrail`, the measurements with their sources (the time row only when
+  there's no card, or for imported workouts where it names the app), sharing and Apple Health.
 - **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
   on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with an accent outline, a
   accent-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and accent;
