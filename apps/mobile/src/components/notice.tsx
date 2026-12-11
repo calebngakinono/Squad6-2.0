@@ -4,19 +4,21 @@ import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
 import { radius, space, type ColorRole } from "@/theme/tokens";
 
-export type NoticeTone = "danger" | "success" | "warning" | "info";
+export type NoticeTone = "danger" | "success" | "warning" | "info" | "accent";
 
 const tones: Record<NoticeTone, { bg: ColorRole; fg: "danger" | "success" | "warning" | "text" }> = {
   danger: { bg: "dangerSoft", fg: "danger" },
   success: { bg: "successSoft", fg: "success" },
   warning: { bg: "warningSoft", fg: "warning" },
   info: { bg: "surfaceSunken", fg: "text" },
+  accent: { bg: "accentSoft", fg: "text" },
 };
 
 type Props = {
   /** What happened and, for a problem, how to fix it. */
   message: string;
-  /** danger: something failed. success: a change was saved. warning: works, with a caveat. info: neutral. */
+  /** danger: something failed. success: a change was saved. warning: works, with a caveat. info: neutral.
+   * accent: an invitation to turn something on (mint, with the action as a teal button). */
   tone?: NoticeTone;
   /** One way to recover ("Try again", "Open Settings"). */
   action?: { label: string; onPress: () => void };
@@ -32,7 +34,7 @@ export function Notice({ message, tone = "danger", action }: Props) {
       <T variant="small" tone={look.fg} accessibilityLiveRegion="polite" accessibilityRole={tone === "danger" ? "alert" : undefined}>
         {message}
       </T>
-      {action ? <Button label={action.label} variant="secondary" onPress={action.onPress} /> : null}
+      {action ? <Button label={action.label} variant={tone === "accent" ? "primary" : "secondary"} onPress={action.onPress} /> : null}
     </View>
   );
 }

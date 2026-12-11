@@ -437,6 +437,11 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   length/distance/steps as mint chips; "1 step" is left out). The plan preview's settings sit on one card
   with mint round −/+ buttons, and its steps and moves use `ListGroup card` (rows on one rounded card rather
   than ruled lanes; the live workout keeps lanes).
+- **Settings** (v2, 2026-12-10): every list is a `ListGroup card`; a setting that isn't a list row (Apple
+  Health, the rankings switch) sits on its own `surface` card; Notifications and Blocked people share one
+  "Notifications and privacy" card; Appearance is pills. Apple Health not connected shows no grey tag, just
+  the teal Connect button. On Notifications, "notifications are off" is a `Notice tone="accent"` (mint, teal
+  Turn on), not a red error, and the switches sit on one card.
 - **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
   on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with an accent outline, a
   accent-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and accent;
