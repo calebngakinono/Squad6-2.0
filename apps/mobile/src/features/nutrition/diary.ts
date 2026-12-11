@@ -52,17 +52,41 @@ let state: State = EMPTY;
 const listeners = new Set<() => void>();
 const key = (userId: string) => `squadsix.nutrition.${userId}`;
 
-function emit(next: Partial<State>, persist = true) {
+// Saving to the phone. Writing the whole diary on every change blocked the app once per change, and a
+// screen opening could make several in a row. Changes made in the same moment are now written once, just
+// after. A change to what's waiting to be sent (meals, water) is written at once: it has to survive the
+// app closing straight after.
+let dirty = false;
+let soon = false;
+
+function saveDiaryNow() {
+  if (!dirty || !state.userId) return;
+  dirty = false;
+  const { days, queue, goals, setupSkipped, prefs, water, waterQueue } = state;
+  Storage.setItemSync(key(state.userId), JSON.stringify({ days, queue, goals, setupSkipped, prefs, water, waterQueue }));
+}
+
+function persist(now: boolean) {
+  dirty = true;
+  if (now) return saveDiaryNow();
+  if (soon) return;
+  soon = true;
+  queueMicrotask(() => {
+    soon = false;
+    saveDiaryNow();
+  });
+}
+
+function emit(next: Partial<State>, save = true) {
+  const prev = state;
   state = { ...state, ...next };
-  if (persist && state.userId) {
-    const { days, queue, goals, setupSkipped, prefs, water, waterQueue } = state;
-    Storage.setItemSync(key(state.userId), JSON.stringify({ days, queue, goals, setupSkipped, prefs, water, waterQueue }));
-  }
+  if (save && state.userId) persist(state.queue !== prev.queue || state.waterQueue !== prev.waterQueue);
   listeners.forEach((l) => l());
 }
 
 function load(userId: string) {
   if (state.userId === userId) return;
+  saveDiaryNow(); // the previous person's pending changes go to their own key first
   let saved: Partial<State> = {};
   try {
     saved = JSON.parse(Storage.getItemSync(key(userId)) ?? "{}") as Partial<State>;
@@ -130,8 +154,21 @@ function findMeal(clientId: string): LocalMeal | undefined {
 const MEAL_COLUMNS =
   "id, client_meal_id, eaten_at, local_date, slot, title, method, photo_path, note, kcal, protein_g, carbs_g, fat_g, estimated, created_at, meal_items(position, name, amount, grams, kcal, protein_g, carbs_g, fat_g, source, source_ref, confidence, estimated)";
 
+const reading = new Map<string, Promise<void>>();
+
 /** Reads the server's meals for a range of days and merges them under anything still waiting to send. */
-export async function refreshDays(from: string, to: string): Promise<void> {
+export function refreshDays(from: string, to: string): Promise<void> {
+  // Screens opening together ask for the same days: one request answers them all.
+  const k = `${state.userId}|${from}|${to}`;
+  let p = reading.get(k);
+  if (!p) {
+    p = readDays(from, to).finally(() => reading.delete(k));
+    reading.set(k, p);
+  }
+  return p;
+}
+
+async function readDays(from: string, to: string): Promise<void> {
   const userId = state.userId;
   if (!userId) return;
   const { data, error } = await supabase
@@ -247,7 +284,16 @@ export function mealByClientId(clientId: string): LocalMeal | undefined {
 
 // Targets -----------------------------------------------------------------------------------------
 
-export async function refreshGoals(): Promise<void> {
+let readingGoals: Promise<void> | null = null;
+
+export function refreshGoals(): Promise<void> {
+  readingGoals ??= readGoals().finally(() => {
+    readingGoals = null;
+  });
+  return readingGoals;
+}
+
+async function readGoals(): Promise<void> {
   const userId = state.userId;
   if (!userId) return;
   const { data, error } = await supabase
@@ -331,16 +377,31 @@ const store = {
   get: () => state,
 };
 
+// Each Nutrition screen opening used to read the diary again, so moving between them sent the same
+// requests three or four times. Now opening a screen reads it only if it hasn't been read in the last
+// minute; pull to refresh (refreshAll) always reads.
+const FRESH_MS = 60_000;
+let lastSync: { userId: string; at: number } | null = null;
+
+/** Opens the diary for a user: reads two weeks and the targets unless that was done a moment ago, and sends anything waiting. */
+export function openDiary(userId: string) {
+  load(userId);
+  void flushDiary();
+  const now = Date.now();
+  if (lastSync?.userId === userId && now - lastSync.at < FRESH_MS) return;
+  lastSync = { userId, at: now };
+  const today = dayKey(new Date(now));
+  void refreshDays(addDays(today, -13), today);
+  void refreshGoals();
+  void flushWater().then(() => refreshWater(addDays(today, -13), today));
+}
+
 /** The diary for a user. Reads the last two weeks and the targets when first used, then sends anything waiting. */
 export function useDiary(userId: string) {
   load(userId);
   const s = useSyncExternalStore(store.subscribe, store.get);
   useEffect(() => {
-    const today = dayKey(new Date());
-    void refreshDays(addDays(today, -13), today);
-    void refreshGoals();
-    void flushDiary();
-    void flushWater().then(() => refreshWater(addDays(today, -13), today));
+    openDiary(userId);
   }, [userId]);
   return s;
 }
