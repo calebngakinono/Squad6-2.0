@@ -23,7 +23,8 @@
 --     and carry weights that climb a little over the 8 weeks, so exercise history and progress charts have
 --     something to show (weight is never used for points). With a presenter: two direct-message
 --     conversations with squadmates the presenter follows back (one unread), plus two more mutual follows.
---     Seeding queues no push notifications for those old messages.
+--     The run leaves no push notifications to send (scoring, challenges, chat and messages all queue them
+--     for this backdated activity; the script marks its own as sent).
 --   * Points are NOT inserted: the real scoring engine scores the workouts (and challenges) when this script
 --     runs, exactly as it scores real ones, so every point traces to a workout and rule v1. Workout shares in
 --     chat copy the server's own score, like the app's Share button.
@@ -492,13 +493,14 @@ begin
   union all
   select x.id, x.presenter, case when x.thread = 1 then now() - interval '47 hours' else now() end from demo_dm_pairs x
   on conflict (thread_id, user_id) do nothing;
-
-  -- These messages are backdated demo data: never push them to anyone's phone.
-  update public.notification_outbox o set sent_at = now()
-  where o.sent_at is null and o.dedupe_key like 'dm:%'
-    and exists (select 1 from demo_dm_pairs x where o.dedupe_key like 'dm:%:' || x.id || ':%');
 end;
 $$;
+
+-- 10. No pushes for any of this (version 4) ---------------------------------------------------------
+-- Scoring, challenges, chat and messages above queued notifications through the usual triggers, all for
+-- backdated demo activity (on staging that was hundreds, a few of them to the presenter's phone). Everything
+-- this script queued carries this transaction's timestamp, so mark exactly those as already sent.
+update public.notification_outbox set sent_at = now() where sent_at is null and created_at = now();
 
 commit;
 

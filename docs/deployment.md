@@ -294,7 +294,9 @@ production. To use it after a promotion:
    engine. Run it again any day to top the workouts up to today.
    Version 4 (2026-12-10) also gives the demo gym sets the app's exercise names and weights (exercise history and
    progress charts), and, with a presenter, two direct-message conversations with squadmates (one unread). The
-   messages part needs the direct-messages migration, so promote it first; without it that part is skipped.
+   messages part needs the direct-messages migration, so promote it first; without it that part is skipped. A run
+   leaves no push notifications behind: the backdated scoring, challenge, chat and message activity would
+   otherwise queue hundreds, a few of them to the presenter's phone.
 
    **Presenter account** (for presenting the app): in the app pointed at staging, sign up with an email you
    control (name it so it reads as demo, e.g. "Caleb (demo)"), finish onboarding, and do not join a squad. Put
