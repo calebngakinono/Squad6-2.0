@@ -292,6 +292,9 @@ production. To use it after a promotion:
    and reactions, a planned home-city move and one athlete hidden from rankings (details at the top of the file).
    Everything is labelled "Demo", the demo accounts cannot sign in, and every point comes from the real scoring
    engine. Run it again any day to top the workouts up to today.
+   Version 4 (2026-12-10) also gives the demo gym sets the app's exercise names and weights (exercise history and
+   progress charts), and, with a presenter, two direct-message conversations with squadmates (one unread). The
+   messages part needs the direct-messages migration, so promote it first; without it that part is skipped.
 
    **Presenter account** (for presenting the app): in the app pointed at staging, sign up with an email you
    control (name it so it reads as demo, e.g. "Caleb (demo)"), finish onboarding, and do not join a squad. Put
