@@ -427,6 +427,11 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   Then the outcome's explanation ("How your points add up" for counted ones: the total is on the card, not
   repeated as a giant figure), `FinishTrail`, the measurements with their sources (the time row only when
   there's no card, or for imported workouts where it names the app), sharing and Apple Health.
+- **Gym session** (v2, 2026-12-10): each exercise is a rounded `surface` card (name in `headline`, not caps),
+  the one the next set belongs to outlined in teal; a done set sits on an `accentSoft` row, so progress shows
+  at a glance; a finished exercise folds to a slim card with a teal check. Empty: one mint prompt ("Add your
+  first exercise", how sets log and earn points) and Add exercise only in the dock. The dock's rest controls
+  (−15, +15, Skip) are filled pills. The same card shows in the plan preview.
 - **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
   on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with an accent outline, a
   accent-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and accent;
