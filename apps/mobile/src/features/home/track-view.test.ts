@@ -1,6 +1,6 @@
 import type { WeekGoalRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { headline, lanes, seasonWeek } from "./track-view";
+import { lanes, seasonWeek } from "./track-view";
 
 const row = (id: string, days: number, goal: number | null, me = false, name = id): WeekGoalRow => ({
   user_id: id,
@@ -20,15 +20,6 @@ describe("seasonWeek", () => {
   });
 });
 
-describe("headline", () => {
-  it("reads my week in a few words, never as a warning", () => {
-    expect(headline(49, { days: 3, goal: 4 })).toEqual(["Week 49.", "Three down."]);
-    expect(headline(49, { days: 0, goal: 4 })).toEqual(["Week 49.", "Your move."]);
-    expect(headline(49, { days: 4, goal: 4 })).toEqual(["Week 49.", "Goal done."]);
-    expect(headline(49, { days: 2, goal: null })).toEqual(["Week 49.", "Two down."]);
-    expect(headline(49, null)).toEqual(["Week 49.", "Let's go."]);
-  });
-});
 
 describe("lanes", () => {
   it("puts me in lane 1, teammates by days, then open lanes for the seats left", () => {

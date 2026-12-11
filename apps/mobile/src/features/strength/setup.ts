@@ -60,14 +60,34 @@ export function planSessions(goal: Goal, days: number): Focus[] {
 }
 
 /**
- * Which plan session is next. After someone starts a session, the next one comes up once a strength
- * workout has been logged since (`lastWorkoutAt`, from their history). A session started and then
- * discarded, with nothing logged, stays next.
+ * Which plan session is next. `progress` is where the plan stood at a moment: the session started then,
+ * or the first one when the plan was set up. Every gym workout finished since moves it on by one, however
+ * it was recorded (live with sets, live without ticking sets, or from Apple Health, e.g. another app), so
+ * training elsewhere doesn't leave the plan stuck on day 1. A session started and then discarded, with
+ * nothing finished, stays next.
  */
-export function nextSessionIndex(count: number, progress: PlanProgress | null, lastWorkoutAt: number | null): number {
+export function nextSessionIndex(count: number, progress: PlanProgress | null, finishes: readonly number[]): number {
   if (count <= 0 || !progress) return 0;
-  const done = lastWorkoutAt != null && lastWorkoutAt >= progress.at;
-  return (((progress.index + (done ? 1 : 0)) % count) + count) % count;
+  const done = finishes.filter((at) => at >= progress.at).length;
+  return (((progress.index + done) % count) + count) % count;
+}
+
+/** A gym workout this short without a logged set was a mis-tap or a test, not a session of the plan. */
+export const PLAN_SESSION_MIN_SECONDS = 10 * 60;
+
+/**
+ * When each finished gym workout ended (ms), newest first: every one with a logged set, and the others
+ * (no sets ticked, or from Apple Health) once they ran 10 minutes or more.
+ */
+export function planFinishes(
+  sessions: readonly { id: string; ended_at: string | null; active_seconds: number | null }[],
+  withSets: ReadonlySet<string>,
+): number[] {
+  return sessions
+    .filter((s) => s.ended_at !== null && (withSets.has(s.id) || (s.active_seconds ?? 0) >= PLAN_SESSION_MIN_SECONDS))
+    .map((s) => Date.parse(s.ended_at!))
+    .filter(Number.isFinite)
+    .sort((a, b) => b - a);
 }
 
 // The questionnaire ------------------------------------------------------------------------------------

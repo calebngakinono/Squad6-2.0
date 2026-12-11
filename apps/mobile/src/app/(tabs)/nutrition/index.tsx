@@ -1,10 +1,11 @@
 import { router, Stack } from "expo-router";
 import { FUEL, type FuelWeek } from "@squad-six/shared";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useCountUp } from "@/components/count-up";
 import { Enter } from "@/components/enter";
 import { Loading } from "@/components/loading";
+import { Ring } from "@/components/ring";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
@@ -16,16 +17,16 @@ import { useSession } from "@/lib/session";
 import { dayTotals, refreshAll, setWater, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
 import { loadFuel } from "@/features/nutrition/fuel";
 import { MealThumb } from "@/features/nutrition/meal-photo";
-import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart } from "@/features/nutrition/model";
+import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart, type Totals } from "@/features/nutrition/model";
 import { editMeal } from "@/features/nutrition/plate";
 import { dismissScan, openScan, retryScan, useScans, type Scan } from "@/features/nutrition/scans";
-import { Bar, Figure, LaneBlock, MacroRow, Stepper } from "@/features/nutrition/ui";
+import { Bar, Figure, LaneBlock, Stepper } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
 import { layout, motion, radius, space, state } from "@/theme/tokens";
 
-// The Nutrition tab: the day as one lane. Calories left is the one big figure, with the day's line under it
-// (a fixed-length track that ends at the target), then protein, carbs and fat in ruled columns, the meals
-// logged as lanes, and one obvious way to log more. Private: nothing here is shown to the squad or on Social. When any of the
+// The Nutrition tab (v2, 2026-12-10, after a study of Cal AI): the day at a glance. A card with calories
+// left and a ring of the day eaten, three small cards for protein, carbs and fat left, each with its ring,
+// then the meals as cards with their macros, and one obvious way to log more. Private: nothing here is shown to the squad or on Social. When any of the
 // day's numbers are estimates they carry "≈", and a line says how rough they can be.
 
 const WEEKDAY = ["S", "M", "T", "W", "T", "F", "S"];
@@ -93,8 +94,8 @@ export default function NutritionScreen() {
       </Enter>
 
       <Enter index={1} style={styles.summary}>
-        <CalorieBoard eaten={totals.kcal} target={target?.kcal ?? null} estimated={totals.estimated} isToday={day === today} />
-        <MacroRow eaten={totals} target={target} estimated={totals.estimated} />
+        <CalorieCard eaten={totals.kcal} target={target?.kcal ?? null} estimated={totals.estimated} isToday={day === today} />
+        <MacroCards eaten={totals} target={target} estimated={totals.estimated} />
         {totals.estimated ? (
           <T variant="caption" tone="textMuted">
             ≈ includes estimates from a photo or description. They can be off by a third or more, so check the portions.
@@ -123,22 +124,11 @@ export default function NutritionScreen() {
             {day === today ? "Nothing logged yet. Log food takes a photo, a barcode, a search or a few words." : "Nothing logged this day."}
           </T>
         ) : (
-          <ListGroup>
-            {meals.map((m, i) => (
-              <ListRow
-                key={m.client_meal_id}
-                title={m.title}
-                subtitle={mealSubtitle(m)}
-                leading={<MealThumb path={m.photo_path} />}
-                value={`${kcalText(m.kcal, m.estimated)} kcal`}
-                figure
-                onPress={() => open(m)}
-                divider={i > 0}
-                inset
-                accessibilityHint="Opens the meal to check or change it"
-              />
+          <View style={styles.stack}>
+            {meals.map((m) => (
+              <MealCard key={m.client_meal_id} meal={m} onPress={() => open(m)} />
             ))}
-          </ListGroup>
+          </View>
         )}
       </Enter>
 
@@ -201,8 +191,8 @@ function GetStarted() {
         </Enter>
         <Enter index={1}>
           <ListGroup>
-            {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line, i) => (
-              <ListRow key={line} title={line} leading={<Icon name="checkmark.circle.fill" size={20} color={t.color.text} />} divider={i > 0} inset />
+            {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line) => (
+              <ListRow key={line} title={line} leading={<Icon name="checkmark.circle.fill" size={22} color={t.color.accent} />} inset />
             ))}
           </ListGroup>
         </Enter>
@@ -324,15 +314,16 @@ function DayStrip({ today, selected, onSelect, logged }: { today: string; select
             accessibilityState={{ selected: on }}
             accessibilityLabel={d === today ? "Today" : date.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}
             onPress={() => onSelect(d)}
-            style={({ pressed }) => [styles.day, on && { backgroundColor: t.color.accent }, pressed && !on && { backgroundColor: t.color.surfacePressed }]}
+            style={({ pressed }) => [styles.day, pressed && !on && { backgroundColor: t.color.surfacePressed }]}
           >
-            <T variant="heading" tone={on ? "onAccent" : "textMuted"} style={styles.dayName}>
+            <T variant="heading" tone={on ? "accent" : "textMuted"} style={styles.dayName}>
               {WEEKDAY[date.getDay()]}
             </T>
-            <T variant="metric" tone={on ? "onAccent" : "text"} numeric maxFontSizeMultiplier={1.2}>
+            <T variant="metric" tone={on ? "accent" : "text"} numeric maxFontSizeMultiplier={1.2}>
               {n}
             </T>
-            <View style={[styles.dot, { backgroundColor: logged(d) ? (on ? t.color.onAccent : t.color.accentText) : "transparent" }]} />
+            <View style={[styles.dot, { backgroundColor: logged(d) ? t.color.accentText : "transparent" }]} />
+            <View style={[styles.dayBar, { backgroundColor: on ? t.color.accentText : "transparent" }]} />
           </Pressable>
         );
       })}
@@ -341,15 +332,17 @@ function DayStrip({ today, selected, onSelect, logged }: { today: string; select
 }
 
 /**
- * Calories left (or eaten, with no target yet) as the screen's one big figure, with the day's line under
- * it: a fixed-length track that ends at the target. Over the target it fills completely, never red.
+ * Calories left (or eaten, with no target yet) as the screen's one big figure, on a card with a ring of the
+ * day eaten so far. Over the target the ring is full and the figure says "over", never red.
  */
-function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; target: number | null; estimated: boolean; isToday: boolean }) {
+function CalorieCard({ eaten, target, estimated, isToday }: { eaten: number; target: number | null; estimated: boolean; isToday: boolean }) {
+  const t = useTheme();
   const approx = estimated ? "≈ " : "";
+  const card = [styles.card, { backgroundColor: t.color.surface, borderColor: t.color.border }];
   if (target === null) {
     return (
-      <View style={styles.board}>
-        <Figure>{kcalText(eaten, estimated)}</Figure>
+      <View style={[card, styles.board]}>
+        <Figure size={72}>{kcalText(eaten, estimated)}</Figure>
         <T variant="heading" tone="textMuted">
           calories eaten{isToday ? " today" : ""}
         </T>
@@ -363,23 +356,104 @@ function CalorieBoard({ eaten, target, estimated, isToday }: { eaten: number; ta
   }
   const { left, over } = remaining(target, eaten);
   return (
-    <View style={styles.board} accessible accessibilityLabel={`${approx}${over > 0 ? `${over} calories over` : `${left} calories left`} of ${target}`}>
-      <BigCount text={(over > 0 ? over : left).toLocaleString()} prefix={approx} />
-      <T variant="heading" tone="textMuted">
-        {over > 0 ? "calories over the target" : "calories left"}
-      </T>
-      <View style={styles.dayLine}>
-        <Bar value={eaten} total={target} height={14} />
-        <View style={styles.lineNumbers}>
-          <T variant="small" tone="textMuted" numeric>
-            {`${kcalText(eaten, estimated)} eaten`}
-          </T>
-          <T variant="small" tone="textMuted" numeric>
-            {`${target.toLocaleString()} target`}
-          </T>
-        </View>
+    <View style={[card, styles.calorie]} accessible accessibilityLabel={`${approx}${over > 0 ? `${over} calories over` : `${left} calories left`}. ${kcalText(eaten, estimated)} eaten of ${target}`}>
+      <View style={styles.calorieText}>
+        <BigCount text={(over > 0 ? over : left).toLocaleString()} prefix={approx} />
+        <T variant="heading" tone="textMuted">
+          {over > 0 ? "calories over" : "calories left"}
+        </T>
+        <T variant="small" tone="textMuted" numeric>
+          {`${kcalText(eaten, estimated)} eaten of ${target.toLocaleString()}`}
+        </T>
       </View>
+      <Ring size={104} stroke={10} progress={target > 0 ? eaten / target : 0} color={t.color.accentText} track={t.color.track}>
+        <Icon name="flame.fill" size={26} color={t.color.accentText} />
+      </Ring>
     </View>
+  );
+}
+
+// Each macro's ring holds a food that stands for it (Caleb, 2026-12-10: clearer than its first letter).
+const MACROS = [
+  { key: "protein_g", label: "Protein", emoji: "🍗" },
+  { key: "carbs_g", label: "Carbs", emoji: "🌾" },
+  { key: "fat_g", label: "Fat", emoji: "🥑" },
+] as const;
+
+/** Protein, carbs and fat as three small cards: grams left (or eaten, with no targets) over a ring. */
+function MacroCards({ eaten, target, estimated }: { eaten: Totals; target: Totals | null; estimated: boolean }) {
+  const t = useTheme();
+  const approx = estimated ? "≈ " : "";
+  return (
+    <View style={styles.macroCards}>
+      {MACROS.map((m, i) => {
+        const e = Math.round(eaten[m.key]);
+        const goal = target ? Math.round(target[m.key]) : null;
+        const { left, over } = goal === null ? { left: e, over: 0 } : remaining(goal, e);
+        const word = goal === null ? "eaten" : over > 0 ? "over" : "left";
+        return (
+          <View
+            key={m.key}
+            style={[styles.card, styles.macroCard, { backgroundColor: t.color.surface, borderColor: t.color.border }]}
+            accessible
+            accessibilityLabel={`${m.label}: ${approx}${over > 0 ? over : left} grams ${word}${goal !== null ? `, ${e} of ${goal} eaten` : ""}`}
+          >
+            <Ring size={56} stroke={6} progress={goal ? e / goal : 0} color={t.color.accentText} track={t.color.track} delay={120 + i * motion.stagger}>
+              <Text style={styles.emoji} maxFontSizeMultiplier={1.2} importantForAccessibility="no" accessibilityElementsHidden>
+                {m.emoji}
+              </Text>
+            </Ring>
+            <T variant="metric" numeric maxFontSizeMultiplier={1.3} numberOfLines={1} adjustsFontSizeToFit>
+              {approx}
+              {(over > 0 ? over : left).toLocaleString()}
+              <T variant="small" tone="textMuted">
+                {" g"}
+              </T>
+            </T>
+            <T variant="small" tone="textMuted" numberOfLines={1} adjustsFontSizeToFit>
+              {`${m.label.toLowerCase()} ${word}`}
+            </T>
+          </View>
+        );
+      })}
+    </View>
+  );
+}
+
+/** A logged meal as a card: its photo when there is one, the title on one line, when, its macros, kcal. */
+function MealCard({ meal: m, onPress }: { meal: LocalMeal; onPress: () => void }) {
+  const t = useTheme();
+  const approx = m.estimated ? "≈" : "";
+  const macros = `P ${approx}${Math.round(m.protein_g)} · C ${approx}${Math.round(m.carbs_g)} · F ${approx}${Math.round(m.fat_g)} g`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={`${m.title}, ${kcalText(m.kcal, m.estimated)} calories. ${mealSubtitle(m)}. Protein ${Math.round(m.protein_g)}, carbs ${Math.round(m.carbs_g)}, fat ${Math.round(m.fat_g)} grams`}
+      accessibilityHint="Opens the meal to check or change it"
+      onPress={onPress}
+      style={({ pressed }) => [styles.card, styles.meal, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface, borderColor: t.color.border }]}
+    >
+      {m.photo_path ? <MealThumb path={m.photo_path} size={56} /> : null}
+      <View style={styles.mealText}>
+        <T variant="label" numberOfLines={1}>
+          {m.title}
+        </T>
+        <T variant="small" tone={m.state === "failed" ? "danger" : "textMuted"} numberOfLines={1}>
+          {mealSubtitle(m)}
+        </T>
+        <T variant="small" tone="textMuted" numeric numberOfLines={1}>
+          {macros}
+        </T>
+      </View>
+      <View style={styles.mealKcal}>
+        <T variant="metric" tone="accent" numeric maxFontSizeMultiplier={1.3}>
+          {kcalText(m.kcal, m.estimated)}
+        </T>
+        <T variant="caption" tone="textMuted">
+          kcal
+        </T>
+      </View>
+    </Pressable>
   );
 }
 
@@ -435,10 +509,20 @@ function ScanCard({ scan }: { scan: Scan }) {
 
 const styles = StyleSheet.create({
   headerButton: { minWidth: 44, minHeight: 44, alignItems: "center", justifyContent: "center" },
-  days: { flexDirection: "row", justifyContent: "space-between", borderTopWidth: 2, borderBottomWidth: 2, paddingVertical: space.xs },
-  day: { flex: 1, maxWidth: 52, alignItems: "center", gap: space.xxs, paddingVertical: space.sm, borderRadius: radius.field, borderCurve: "continuous" },
+  days: { flexDirection: "row", justifyContent: "space-between", borderBottomWidth: StyleSheet.hairlineWidth, paddingTop: space.xs },
+  day: { flex: 1, maxWidth: 52, alignItems: "center", gap: space.xxs, paddingTop: space.sm, borderRadius: radius.field, borderCurve: "continuous" },
   dayName: { fontSize: 14, lineHeight: 16 },
   dot: { width: 5, height: 5, borderRadius: 3 },
+  dayBar: { alignSelf: "stretch", height: 3, borderRadius: radius.pill, marginTop: space.xxs },
+  card: { borderRadius: radius.card, borderCurve: "continuous", borderWidth: StyleSheet.hairlineWidth, padding: space.lg },
+  calorie: { flexDirection: "row", alignItems: "center", gap: space.md },
+  calorieText: { flex: 1, gap: space.xxs },
+  macroCards: { flexDirection: "row", gap: space.sm },
+  emoji: { fontSize: 22, lineHeight: 28 },
+  macroCard: { flex: 1, alignItems: "center", gap: space.xs, paddingHorizontal: space.sm, paddingVertical: space.md },
+  meal: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md },
+  mealText: { flex: 1, gap: space.xxs },
+  mealKcal: { alignItems: "flex-end" },
   summary: { gap: layout.stackGap },
   board: { gap: space.xs },
   dayLine: { gap: space.sm, paddingTop: space.md },

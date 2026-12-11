@@ -1,21 +1,20 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useUnitSystem } from "@/features/settings/units";
 import { useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
 import { EmptyState } from "@/components/empty-state";
-import { ListGroup } from "@/components/list-group";
-import { ListRow } from "@/components/list-row";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
-import { Segmented } from "@/components/segmented";
 import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
 import { enableCues } from "@/features/guide/cues";
 import { formatParam, planSummary } from "@/features/guide/format";
 import type { GuidePlan } from "@/features/guide/model";
 import { SettingsCard } from "@/features/guide/settings-card";
+import { SessionCard } from "@/features/guide/session-card";
 import { newGuideId, rememberStarted, rememberYoga, setGuideDraft, useGuideMemory } from "@/features/guide/store";
 import { buildFlow, YOGA_FOCUS, YOGA_LENGTHS, YOGA_LEVELS, type YogaFocus, type YogaLevel } from "@/features/guide/yoga";
 import { canPlan, emptyPlan, fromTemplate, templatesFor } from "@/features/guide/templates";
@@ -24,7 +23,6 @@ import { ACTIVITIES, activityInfo, type Activity } from "@/features/workout/mach
 import { GOAL_LABEL, goalParam, goalsFor, PLACES, QUICK_START, type GoalKind } from "@/features/workout/session-setup";
 import { startQuick } from "@/features/workout/quick-start";
 import { refreshGuideCues, startWorkout } from "@/features/workout/store";
-import { usesMiles } from "@/features/workout/tracking/track";
 import { useWorkout } from "@/features/workout/use-workout";
 import { space } from "@/theme/tokens";
 
@@ -54,7 +52,7 @@ export default function PlanWorkoutScreen() {
   const { session } = useSession();
   const { memory } = useGuideMemory(session!.user.id);
   const { health } = useWorkout();
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = useUnitSystem() === "us";
   const remembered = activity ? memory.quick[activity] : undefined;
   const [indoor, setIndoor] = useState(remembered?.indoor ?? false);
   const [goal, setGoal] = useState<GoalKind>(remembered?.goal ?? "open");
@@ -89,39 +87,30 @@ export default function PlanWorkoutScreen() {
   const goalText = stepper ? formatParam(stepper.param, goalValue, miles) : null;
   const startLabel = shownGoal === "distance" || shownGoal === "time" ? `Start ${goalText} ${noun}` : `Start ${noun}`;
 
+  // A plan's length, distance and step count as chips; a single step isn't worth saying.
+  const facts = (plan: GuidePlan) => planSummary(plan, miles).split(" · ").filter((f) => f !== "1 step");
+
   const yourPlans = (last || saved.length > 0) && (
     <View style={styles.section}>
       <SectionHeader title="Your plans" />
-      <ListGroup>
-        {last ? <ListRow inset title={`Repeat: ${last.title}`} subtitle={planSummary(last, miles)} divider={saved.length > 0} onPress={() => open(fresh(last))} /> : null}
-        {saved.map((s, k) => (
-          <ListRow key={s.id} inset title={s.name} subtitle={`Saved · ${planSummary(s.plan, miles)}`} divider={k < saved.length - 1} onPress={() => open(fresh(s.plan), s.id)} />
-        ))}
-      </ListGroup>
+      {last ? <SessionCard tag="Last time" title={last.title} facts={facts(last)} onPress={() => open(fresh(last))} /> : null}
+      {saved.map((s) => (
+        <SessionCard key={s.id} tag="Saved" title={s.name} facts={facts(s.plan)} onPress={() => open(fresh(s.plan), s.id)} />
+      ))}
     </View>
   );
 
   const suggested = (
     <View style={styles.section}>
       <SectionHeader title={quick ? "Or follow a session" : "Suggested"} />
-      <ListGroup>
-        {templatesFor(activity).map((t, k, all) => {
-          const r = memory.settings[t.id];
-          const plan = fromTemplate(t, activity, newGuideId, r?.values, r?.moves);
-          return (
-            <ListRow
-              key={t.id}
-              inset
-              title={t.label}
-              subtitle={`${t.about}. ${planSummary(plan, miles)}`}
-              divider={quick ? true : k < all.length - 1}
-              accessibilityHint="Shows the plan, which you can change before starting"
-              onPress={() => open(plan)}
-            />
-          );
-        })}
-        {quick ? <ListRow inset title="Build my own" subtitle="Your own steps: warm-ups, repeats, anything" divider={false} onPress={() => open(emptyPlan(activity, `My ${noun}`))} /> : null}
-      </ListGroup>
+      {templatesFor(activity).map((t) => {
+        const r = memory.settings[t.id];
+        const plan = fromTemplate(t, activity, newGuideId, r?.values, r?.moves);
+        return <SessionCard key={t.id} title={t.label} about={t.about} facts={facts(plan)} onPress={() => open(plan)} />;
+      })}
+      {quick ? (
+        <SessionCard title="Build my own" about="Your own steps: warm-ups, repeats, anything" facts={[]} hint="Opens an empty plan to add steps to" onPress={() => open(emptyPlan(activity, `My ${noun}`))} />
+      ) : null}
     </View>
   );
 
@@ -150,21 +139,28 @@ export default function PlanWorkoutScreen() {
               <Pill key={f.value} label={f.label} selected={yoga.focus === f.value} onPress={() => pick({ focus: f.value })} />
             ))}
           </View>
-          <Segmented label="Length" options={YOGA_LENGTHS.map((m) => ({ value: m, label: `${m} min` }))} value={yoga.minutes} onChange={(m) => pick({ minutes: m })} />
-          <Segmented label="Level" options={YOGA_LEVELS} value={yoga.level} onChange={(l) => pick({ level: l })} />
-          <ListGroup>
-            <ListRow
-              inset
-              divider={false}
-              title={flow.title}
-              subtitle={`${flow.steps.length} poses · ${planSummary(flow, miles).split(" · ")[0]} · ${flow.steps
-                .slice(0, 3)
-                .map((st) => st.label.replace(/ \(each side\)$/, ""))
-                .join(", ")}…`}
-              accessibilityHint="Shows every pose, which you can change before starting"
-              onPress={() => open(flow)}
-            />
-          </ListGroup>
+          {/* Length and pace as pill choices like the focus, not as page-style tabs. */}
+          <View style={styles.pills} accessibilityRole="radiogroup" accessibilityLabel="Length">
+            {YOGA_LENGTHS.map((m) => (
+              <Pill key={m} label={`${m} min`} selected={yoga.minutes === m} onPress={() => pick({ minutes: m })} />
+            ))}
+          </View>
+          <View style={styles.pills} accessibilityRole="radiogroup" accessibilityLabel="Level">
+            {YOGA_LEVELS.map((l) => (
+              <Pill key={l.value} label={l.label} selected={yoga.level === l.value} onPress={() => pick({ level: l.value })} />
+            ))}
+          </View>
+          <SessionCard
+            tag="Your flow"
+            title={flow.title}
+            about={flow.steps
+              .slice(0, 3)
+              .map((st) => st.label.replace(/ \(each side\)$/, ""))
+              .join(", ") + "…"}
+            facts={[`${flow.steps.length} poses`, planSummary(flow, miles).split(" · ")[0]]}
+            hint="Shows every pose, which you can change before starting"
+            onPress={() => open(flow)}
+          />
         </View>
         {yourPlans}
         {suggested}
@@ -190,15 +186,10 @@ export default function PlanWorkoutScreen() {
         <Stack.Screen options={{ headerShown: true, title: label }} />
         {places && (
           <View style={styles.block}>
-            <Segmented
-              label="Where"
-              options={[
-                { value: "out", label: places.outdoor },
-                { value: "in", label: places.indoor },
-              ]}
-              value={indoor ? "in" : "out"}
-              onChange={(v) => setIndoor(v === "in")}
-            />
+            <View style={styles.pills} accessibilityRole="radiogroup" accessibilityLabel="Where">
+              <Pill label={places.outdoor} selected={!indoor} onPress={() => setIndoor(false)} />
+              <Pill label={places.indoor} selected={indoor} onPress={() => setIndoor(true)} />
+            </View>
             <T variant="small" tone="textMuted">
               {placeHint(activity, indoor, health.connected)}
             </T>

@@ -3,7 +3,7 @@ import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, minTouch, radius, space } from "@/theme/tokens";
+import { minTouch, radius, space } from "@/theme/tokens";
 import { showHowTo } from "./actions";
 import { exerciseById } from "./library";
 import { videoFor } from "./videos";
@@ -70,10 +70,11 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
   const record = records ? [...records.values()][0] : undefined;
 
   return (
-    <View style={[styles.block, { borderTopColor: current ? t.color.text : t.color.borderStrong, borderTopWidth: current ? borderWidth.thick * 2 : borderWidth.thick }]}>
+    // A rounded card per exercise (2026-12-10, replacing ruled lanes); the one the next set belongs to has a teal outline.
+    <View style={[styles.block, { backgroundColor: t.color.surface, borderColor: current ? t.color.accent : "transparent" }]}>
       <View style={styles.head}>
         <View style={styles.headText}>
-          <T variant="heading" accessibilityRole="header">
+          <T variant="headline" accessibilityRole="header">
             {item.name}
           </T>
           {subtitle ? (
@@ -148,7 +149,8 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
           return (
             <View
               key={s.id}
-              style={[styles.row, styles.setRow, { borderTopColor: t.color.border, borderTopWidth: StyleSheet.hairlineWidth }]}
+              // A done set sits on mint, so how far along the exercise is shows at a glance.
+              style={[styles.row, styles.setRow, isDoneSet ? { backgroundColor: t.color.accentSoft } : { borderTopColor: t.color.border, borderTopWidth: StyleSheet.hairlineWidth }]}
             >
               {/* The set number is a lane number, quiet; only a personal best (PB) is volt. A done set shows in its checkmark. */}
               <T variant="metric" tone={records?.has(s.id) ? "accent" : "textMuted"} numeric style={styles.colSet} accessibilityLabel={records?.has(s.id) ? `Set ${n}, ${RECORD_LABEL[records.get(s.id)!]}` : undefined}>
@@ -258,13 +260,13 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
 }
 
 const styles = StyleSheet.create({
-  block: { paddingTop: space.md, gap: space.sm },
+  block: { borderRadius: radius.card, borderCurve: "continuous", borderWidth: 2, padding: space.md, gap: space.sm },
   head: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   headText: { flex: 1, gap: space.xxs },
   menu: { width: minTouch - 8, height: minTouch - 8, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginTop: -space.xs, marginRight: -space.sm },
   notes: { gap: space.xxs },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  setRow: { minHeight: minTouch + 8 },
+  setRow: { minHeight: minTouch + 8, borderRadius: radius.field, paddingHorizontal: space.xs, marginHorizontal: -space.xs },
   colSet: { width: 40, textAlign: "left" },
   colField: { flex: 1 },
   colAction: { width: minTouch, alignItems: "center", justifyContent: "center" },

@@ -28,7 +28,7 @@ export function Bar({ value, total, onBoard = false, height = 6, delay = 0 }: { 
   const fill = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
   return (
     <View style={[styles.track, { height, backgroundColor: onBoard ? t.color.boardTrack : t.color.track }]}>
-      <Animated.View style={[styles.fill, { backgroundColor: onBoard ? t.color.boardFill : t.color.accent }, fill]} />
+      <Animated.View style={[styles.fill, { backgroundColor: onBoard ? t.color.boardFill : t.color.accentText }, fill]} />
     </View>
   );
 }
@@ -157,8 +157,8 @@ const styles = StyleSheet.create({
   cancel: { minHeight: 44, justifyContent: "center" },
   track: { borderRadius: radius.pill, overflow: "hidden" },
   fill: { height: "100%", borderRadius: radius.pill },
-  lane: { borderTopWidth: 2, paddingTop: space.md, gap: space.md },
-  macros: { flexDirection: "row", borderTopWidth: 2, paddingTop: space.md },
+  lane: { paddingTop: space.sm, gap: space.md },
+  macros: { flexDirection: "row", borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.md },
   macro: { flex: 1, gap: space.xs },
   macroLabel: { fontSize: 14, lineHeight: 18 },
   stepper: { flexDirection: "row", alignItems: "center", gap: space.sm },

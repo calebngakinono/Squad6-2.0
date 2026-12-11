@@ -77,6 +77,6 @@ export function SeasonCard({ progress: p, season }: Props) {
 }
 
 const styles = StyleSheet.create({
-  points: { borderTopWidth: 2, paddingTop: space.md, paddingBottom: space.sm, gap: space.xxs },
+  points: { paddingTop: space.xs, paddingBottom: space.sm, gap: space.xxs },
   weeks: { gap: space.sm },
 });

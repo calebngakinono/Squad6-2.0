@@ -1,7 +1,6 @@
 import type { WeekGoalRow } from "@squad-six/shared";
 
-// What Home's track says, worked out from real data only: the season's week, a one-sentence read of my
-// week, and the squad's lanes. Pure, so it is unit-tested.
+// What Home's track says, worked out from real data only: the season's week and the squad's lanes. Pure, so it is unit-tested.
 
 /** Weeks in a season as Home counts them (the last days of December belong to week 52). */
 export const SEASON_WEEKS = 52;
@@ -11,20 +10,6 @@ export function seasonWeek(date: Date): number {
   const start = new Date(date.getFullYear(), 0, 1);
   const day = Math.floor((new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - start.getTime()) / 86_400_000);
   return Math.min(SEASON_WEEKS, Math.floor(day / 7) + 1);
-}
-
-const WORDS = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven"];
-
-/**
- * Home's headline, two short lines: the week, then my week in two or three words. Encouraging, never
- * shaming: no days yet is "Your move.", not a warning.
- */
-export function headline(week: number, me: { days: number; goal: number | null } | null): [string, string] {
-  const first = `Week ${week}.`;
-  if (!me) return [first, "Let's go."];
-  if (me.goal !== null && me.days >= me.goal) return [first, "Goal done."];
-  if (me.days === 0) return [first, "Your move."];
-  return [first, `${WORDS[Math.min(me.days, 7)]} down.`];
 }
 
 export type Lane =

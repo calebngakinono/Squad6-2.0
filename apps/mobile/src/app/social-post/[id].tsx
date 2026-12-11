@@ -171,7 +171,7 @@ function CommentRow({ comment, onChanged }: { comment: SocialComment; onChanged:
 }
 
 const styles = StyleSheet.create({
-  composer: { flexDirection: "row", alignItems: "flex-end", gap: space.sm, borderTopWidth: 2, paddingTop: space.xs },
+  composer: { flexDirection: "row", alignItems: "flex-end", gap: space.sm, borderTopWidth: StyleSheet.hairlineWidth, paddingTop: space.xs },
   input: { flex: 1, maxHeight: 120, paddingVertical: space.sm },
   send: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   comment: { flexDirection: "row", alignItems: "flex-start", gap: space.sm, paddingBottom: space.md, borderBottomWidth: StyleSheet.hairlineWidth },

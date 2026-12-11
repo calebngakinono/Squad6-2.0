@@ -124,9 +124,9 @@ function RestButton({ label, spoken, onPress }: { label: string; spoken: string;
         haptic.select();
         onPress();
       }}
-      style={({ pressed }) => [styles.restButton, { borderColor: t.color.borderStrong }, pressed && { opacity: state.pressedOpacity }]}
+      style={({ pressed }) => [styles.restButton, { backgroundColor: t.color.surface }, pressed && { opacity: state.pressedOpacity }]}
     >
-      <T variant="action" tone="text">
+      <T variant="label" tone="text" numeric>
         {label}
       </T>
     </Pressable>
@@ -138,8 +138,8 @@ const styles = StyleSheet.create({
   rest: { gap: space.xs },
   restTop: { flexDirection: "row", alignItems: "center", gap: space.sm },
   restTime: { flex: 1 },
-  // Outlined like the secondary action bar, in the same condensed caps, just smaller.
-  restButton: { minHeight: minTouch, minWidth: minTouch + 4, paddingHorizontal: space.sm, borderRadius: radius.field, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  // Small filled pills (2026-12-10): quieter than outlined caps, still a full thumb target.
+  restButton: { minHeight: minTouch, minWidth: minTouch + 4, paddingHorizontal: space.md, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   next: { flexDirection: "row", alignItems: "center", gap: space.md, paddingHorizontal: space.xs },
   nextText: { flex: 1, gap: space.xxs },
 });

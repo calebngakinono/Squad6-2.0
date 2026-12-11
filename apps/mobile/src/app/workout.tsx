@@ -1,5 +1,6 @@
 import { router, Stack } from "expo-router";
-import { useEffect } from "react";
+import { useUnitSystem } from "@/features/settings/units";
+import { useEffect, useRef } from "react";
 import { Alert, Linking, Pressable, StyleSheet, View } from "react-native";
 import { Badge, type BadgeTone } from "@/components/badge";
 import { Button } from "@/components/button";
@@ -12,7 +13,7 @@ import { splitUnit } from "@/components/stat";
 import { FinishTrail } from "@/features/goals/finish-trail";
 import { activityInfo, formatDuration, stateOf } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
-import { Block, fieldHeader, Lane, LaneGroup, MinuteLine } from "@/features/workout/lanes";
+import { Block, Lane, LaneGroup, MinuteLine } from "@/features/workout/lanes";
 import { OutcomeCard } from "@/features/workout/outcome-card";
 import { GymDock } from "@/features/strength/gym-dock";
 import { StrengthSession } from "@/features/strength/strength-session";
@@ -20,13 +21,16 @@ import { useStrength } from "@/features/strength/store";
 import { useSession } from "@/lib/session";
 import { GuideLive } from "@/features/guide/guide-live";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
-import { formatDistance, formatPace, formatSpeed, usesMiles } from "@/features/workout/tracking/track";
+import { formatDistance, formatPace, formatSpeed } from "@/features/workout/tracking/track";
 import { PLACES, paceStatus, usesGps } from "@/features/workout/session-setup";
 import { formatPaceGoal } from "@/features/guide/format";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useNow, useWorkout } from "@/features/workout/use-workout";
 import { haptic } from "@/lib/haptics";
-import { Field, useTheme } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
+import { Icon } from "@/components/icon";
+import { ResultCard, shareCardImage, type CardHandle } from "@/features/workout/result-card";
+import type { SocialWorkoutCard } from "@squad-six/shared";
 import { minTouch, radius, space, state as pressState } from "@/theme/tokens";
 
 const STATE_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
@@ -48,6 +52,8 @@ export default function WorkoutScreen() {
   const { session } = useSession();
   const { unit } = useStrength(session!.user.id);
   const t = useTheme();
+  const units = useUnitSystem();
+  const cardRef = useRef<CardHandle>(null);
 
   // The "you did it" buzz, once, when a finished workout is safely on the server.
   const landed = state === "finished" && pending === 0 && !tracking.pending;
@@ -96,7 +102,7 @@ export default function WorkoutScreen() {
   const confirmed = tracking.metrics !== null;
   const distance = official.distance_m ?? tracking.distanceM;
   const steps = official.steps ?? tracking.steps;
-  const miles = usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+  const miles = units === "us";
   const rate = distance == null ? null : workout.activity === "cycle" ? formatSpeed(distance, seconds, miles) : formatPace(distance, seconds, miles);
   // After the workout, no distance at all means GPS didn't record one (no usable signal, location off, or
   // not moving), not that the person covered zero: say so instead of showing "0.00 mi".
@@ -131,7 +137,25 @@ export default function WorkoutScreen() {
     const { value, unit } = "plain" in s ? { value: s.text, unit: undefined } : splitUnit(s.text);
     return { key: s.label, label: s.label, value, unit, source: confirmed ? s.source : `${s.source}, live`, big: open && i === 0 };
   });
-  const showTime = !open;
+  // The result card at the top of a finished workout: the same card a Social post shows, built only from
+  // what the server decided (its active time, its outcome and points; distance only once the server has
+  // confirmed the phone's GPS figure).
+  const outcome = result.outcome;
+  const card: SocialWorkoutCard | null =
+    finished && synced && server && outcome && outcome.kind !== "scoring" && outcome.kind !== "stuck"
+      ? {
+          activity: workout.activity,
+          active_minutes: seconds / 60,
+          local_date: localDate(server.started_at),
+          outcome: outcome.kind === "counted" ? "counted" : outcome.kind === "unverified" ? "unverified" : "other",
+          points: outcome.kind === "counted" ? outcome.points : 0,
+          distance_m: confirmed && official.distance_m ? official.distance_m : undefined,
+        }
+      : null;
+  const cardNote = outcome?.kind === "in_review" ? "In review, no points yet" : outcome?.kind === "unverified" ? undefined : "No points this time";
+
+  // The card already leads with the time, so the time row only shows when there is no card.
+  const showTime = !open && !card;
   const measurements =
     (laneFigures.length > 0 || showTime) && (
       <LaneGroup>
@@ -150,6 +174,12 @@ export default function WorkoutScreen() {
         ))}
       </LaneGroup>
     );
+
+  const confirmDiscard = () =>
+    Alert.alert("Discard this workout?", "It won't count. This can't be undone.", [
+      { text: "Keep", style: "cancel" },
+      { text: "Discard", style: "destructive", onPress: () => transitionWorkout("cancel") },
+    ]);
 
   const confirmFinish = () =>
     Alert.alert("Finish this workout?", `Active time ${formatDuration(seconds)}.`, [
@@ -189,15 +219,13 @@ export default function WorkoutScreen() {
   );
 
   return (
-    // A finished workout is an identity moment: it moves onto the floodlit field. Recording stays on the everyday
-    // ground, which is easier on the eyes over a long session.
-    <Field on={finished}>
-    <Screen header footer={footer}>
+    // One ground throughout (2026-12-10: the black "floodlit" result screen went; no black blocks in light).
+    // While recording, the content stretches so the timer can sit in the middle of the screen.
+    <Screen header footer={footer} contentStyle={open && !gym ? styles.stretch : undefined}>
       <Stack.Screen
         options={{
           headerShown: true,
           title,
-          ...(finished ? fieldHeader(t.text) : null),
           headerBackVisible: !open,
           gestureEnabled: !open,
           headerRight: gym
@@ -208,7 +236,14 @@ export default function WorkoutScreen() {
                   </T>
                 </Pressable>
               )
-            : undefined,
+            : open
+              ? () => (
+                  // Rare and destructive: a small icon up top, away from Pause and Finish, and it asks first.
+                  <Pressable accessibilityRole="button" accessibilityLabel="Discard workout" onPress={confirmDiscard} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: pressState.pressedOpacity }]}>
+                    <Icon name="trash" size={20} color={t.color.text} />
+                  </Pressable>
+                )
+              : undefined,
         }}
       />
 
@@ -234,12 +269,16 @@ export default function WorkoutScreen() {
           )}
         </View>
       ) : open ? (
-        <View style={styles.timer}>
-          <View style={styles.status}>
-            <Badge label={badge.label} tone={badge.tone} />
+        <View style={styles.live}>
+          <View style={styles.status} accessible accessibilityLabel={state === "paused" ? "Paused" : "Recording"}>
+            <View style={[styles.dot, { backgroundColor: state === "paused" ? t.color.textMuted : t.color.accent }]} />
+            <T variant="label" tone={state === "paused" ? "textMuted" : "accent"}>
+              {state === "paused" ? "Paused" : "Recording"}
+            </T>
           </View>
           <T
             variant="timer"
+            align="center"
             // Always one line ("1:02:33"), shrinking to fit at the largest text sizes rather than wrapping.
             numberOfLines={1}
             adjustsFontSizeToFit
@@ -250,15 +289,15 @@ export default function WorkoutScreen() {
           >
             {formatDuration(seconds)}
           </T>
-          <MinuteLine seconds={seconds} paused={state === "paused"} />
-          <View style={styles.timerFoot}>
-            <T variant="heading" tone="textMuted">
-              Active time
-            </T>
-            <T variant="caption" tone={synced ? "textMuted" : "warning"} accessibilityLiveRegion="polite" style={styles.syncLabel}>
-              {syncLabel}
-            </T>
+          <T variant="heading" tone="textMuted" align="center">
+            Active time
+          </T>
+          <View style={styles.minute}>
+            <MinuteLine seconds={seconds} paused={state === "paused"} />
           </View>
+          <T variant="caption" tone={synced ? "textMuted" : "warning"} align="center" accessibilityLiveRegion="polite">
+            {syncLabel}
+          </T>
         </View>
       ) : !finished ? (
         <View style={styles.done}>
@@ -279,6 +318,12 @@ export default function WorkoutScreen() {
       {/* A guided plan leads while recording: the step you're on is the thing to glance at. */}
       {open && workout.guide && <GuideLive workout={workout} open seconds={seconds} distM={gpsOn ? tracking.distanceM : null} miles={miles} />}
 
+      {card && (
+        <View style={styles.resultTop}>
+          <ResultCard card={card} cardRef={cardRef} note={cardNote} />
+          <Button label="Share as image" variant="ghost" onPress={() => void shareCardImage(cardRef)} accessibilityHint="Opens the share sheet with this card as a picture" />
+        </View>
+      )}
       {finished && synced && result.outcome && (
         <OutcomeCard
           outcome={result.outcome}
@@ -332,18 +377,7 @@ export default function WorkoutScreen() {
       {info.sets &&<StrengthSession workout={workout} open={open} running={state === "active"} />}
 
       {/* Rare and destructive, so it sits at the end of the page, away from Pause and Finish. */}
-      {open && (
-        <Button
-          label="Discard workout"
-          variant="destructiveGhost"
-          onPress={() =>
-            Alert.alert("Discard this workout?", "It won't count. This can't be undone.", [
-              { text: "Keep", style: "cancel" },
-              { text: "Discard", style: "destructive", onPress: () => transitionWorkout("cancel") },
-            ])
-          }
-        />
-      )}
+      {gym && <Button label="Discard workout" variant="destructiveGhost" onPress={confirmDiscard} />}
 
       {finished && synced && health.available && (
         <Block gap={space.md}>
@@ -379,7 +413,6 @@ export default function WorkoutScreen() {
         </Block>
       )}
     </Screen>
-    </Field>
   );
 }
 
@@ -412,12 +445,15 @@ function PaceGoal({ goal, distanceM, seconds, miles }: { goal: number; distanceM
 
 const styles = StyleSheet.create({
   paceRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: space.sm, flexWrap: "wrap" },
-  timer: { gap: space.sm, paddingTop: space.xs },
-  status: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  stretch: { flexGrow: 1 },
+  // The timer in the middle of the screen, readable at arm's length mid-run.
+  live: { flexGrow: 1, minHeight: 360, justifyContent: "center", alignItems: "stretch", gap: space.sm },
+  status: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs },
+  dot: { width: 10, height: 10, borderRadius: 5 },
+  minute: { alignSelf: "center", width: "40%" },
+  resultTop: { gap: space.xxs },
   // The one huge figure, readable at arm's length mid-run.
   timerFigure: { fontSize: 120, lineHeight: 120, letterSpacing: -1 },
-  timerFoot: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md, flexWrap: "wrap" },
-  syncLabel: { flexShrink: 1, textAlign: "right" },
   gymBar: { flexDirection: "row", alignItems: "center", gap: space.md },
   gymTime: { flex: 1, gap: space.xxs },
   gymTimer: { fontSize: 64, lineHeight: 64 },
@@ -425,3 +461,9 @@ const styles = StyleSheet.create({
   headerButton: { minHeight: minTouch, minWidth: minTouch, alignItems: "center", justifyContent: "center" },
   done: { alignItems: "flex-start", gap: space.xs },
 });
+
+/** The workout's day on this phone's calendar, "2026-12-10", from when it started. */
+function localDate(iso: string): string {
+  const d = new Date(iso);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+}

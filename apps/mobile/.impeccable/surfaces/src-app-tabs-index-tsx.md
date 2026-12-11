@@ -25,3 +25,6 @@ FINISH: unreviewed and undocumented is unfinished; this build ends with the fini
 
 
 REVISION 2026-12-09: the tartan red was replaced by floodlit black the same day (Caleb: the red looked cheap, not premium), and Home's results lists moved off the field onto the ground (eye strain, 2026-12-08). The direction (track, lanes, oval, volt = you) is unchanged.
+
+
+REVISION 2026-12-09 (Home v2, Caleb's brief): the oval, the giant two-line headline and the squad lanes left Home. Caleb found the oval meaningless (the white run was season weeks, not anything earned), the headline too big, and Home repeating the Squad tab. New order, sized by priority: (1) Today: the workout to do now and its one action, the only floodlit block; (2) this week against my goal; (3) my season points, the gap to the next athlete, my rank, my squad's rank, workouts; (4) a compact squad glance that opens the Squad tab. Brand teal #2EE6C5 replaces volt as the "you" colour. Mode, audience and constraints unchanged; at accessibility text sizes rows stack instead of truncating.

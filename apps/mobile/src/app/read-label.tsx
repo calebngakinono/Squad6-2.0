@@ -93,6 +93,6 @@ export default function ReadLabelScreen() {
 }
 
 const styles = StyleSheet.create({
-  art: { gap: space.md, paddingTop: space.lg, borderTopWidth: 2 },
+  art: { gap: space.md, paddingTop: space.md },
   headline: { fontSize: 44, lineHeight: 44, textTransform: "uppercase", letterSpacing: -0.3 },
 });
