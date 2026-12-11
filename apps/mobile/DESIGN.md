@@ -432,6 +432,11 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   at a glance; a finished exercise folds to a slim card with a teal check. Empty: one mint prompt ("Add your
   first exercise", how sets log and earn points) and Add exercise only in the dock. The dock's rest controls
   (−15, +15, Skip) are filled pills. The same card shows in the plan preview.
+- **Plan a workout** (v2, 2026-12-10): choices (Outdoor/Treadmill, goal, yoga focus, length, pace) are all
+  pills; sessions to follow are `SessionCard`s (rounded `surface`, `headline` name, one line on what it is,
+  length/distance/steps as mint chips; "1 step" is left out). The plan preview's settings sit on one card
+  with mint round −/+ buttons, and its steps and moves use `ListGroup card` (rows on one rounded card rather
+  than ruled lanes; the live workout keeps lanes).
 - **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
   on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with an accent outline, a
   accent-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and accent;

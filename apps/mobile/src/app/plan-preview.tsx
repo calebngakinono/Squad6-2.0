@@ -106,7 +106,7 @@ export default function PlanPreviewScreen() {
       {template && plan.moves && (
         <View style={styles.section}>
           <SectionHeader title={plan.activity === "yoga" ? "Poses" : "Moves"} action={{ label: "Add", onPress: () => router.push({ pathname: "/guide-moves", params: { target: "draft" } }) }} />
-          <ListGroup>
+          <ListGroup card>
             {plan.moves.map((m, i) => (
               <ListRow
                 key={`${m}-${i}`}

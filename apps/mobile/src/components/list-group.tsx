@@ -1,7 +1,7 @@
 import { Children, cloneElement, isValidElement, type ReactElement, type ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useTheme } from "@/theme/theme";
-import { space } from "@/theme/tokens";
+import { radius, space } from "@/theme/tokens";
 
 type RowProps = { divider?: boolean; inset?: boolean };
 
@@ -9,11 +9,12 @@ type RowProps = { divider?: boolean; inset?: boolean };
 // rows, no box around it. Rows reach a little past the gutter so a pressed or highlighted row has room,
 // while its text lines up with the screen's content. The last row's divider is removed automatically, so
 // rows can be added or hidden conditionally without touching their neighbours.
-export function ListGroup({ children }: { children: ReactNode }) {
+// `card` (2026-12-10) puts the rows on one rounded surface card instead, for screens redesigned to cards.
+export function ListGroup({ children, card = false }: { children: ReactNode; card?: boolean }) {
   const t = useTheme();
   const rows = Children.toArray(children).filter(isValidElement) as ReactElement<RowProps>[];
   return (
-    <View style={[styles.lanes, { borderColor: t.color.borderStrong }]}>
+    <View style={card ? [styles.card, { backgroundColor: t.color.surface }] : [styles.lanes, { borderColor: t.color.borderStrong }]}>
       {rows.map((row, i) => cloneElement(row, { inset: true, divider: i < rows.length - 1 && row.props.divider !== false }))}
     </View>
   );
@@ -21,4 +22,5 @@ export function ListGroup({ children }: { children: ReactNode }) {
 
 const styles = StyleSheet.create({
   lanes: { borderTopWidth: 2, borderBottomWidth: 2, marginHorizontal: -space.sm },
+  card: { borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
 });
