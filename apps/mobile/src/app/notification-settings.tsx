@@ -15,7 +15,7 @@ import { appleHealthOn, syncImports } from "@/features/workout/import/store";
 import { connectAppleHealth } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { minTouch, space } from "@/theme/tokens";
+import { minTouch, radius, space } from "@/theme/tokens";
 
 const QUIET: readonly { label: string; start: string; end: string }[] = [
   { label: "9:30 PM to 7:30 AM", start: "21:30", end: "07:30" },
@@ -54,6 +54,7 @@ export default function NotificationSettingsScreen() {
 
       {allowed === false && (
         <Notice
+          tone="accent"
           message="Notifications are off for Squad Six, so these choices only show inside the app."
           action={{
             label: "Turn on",
@@ -130,11 +131,11 @@ export default function NotificationSettingsScreen() {
   );
 }
 
-/** A run of switches between two lane lines, hairlines between them: the same ruling as a ListGroup. */
+/** A run of switches on one rounded card, hairlines between them: the same as a ListGroup card. */
 function Lanes({ children }: { children: ReactNode }) {
   const t = useTheme();
   return (
-    <View style={[styles.lanes, { borderColor: t.color.borderStrong }]}>
+    <View style={[styles.card, { backgroundColor: t.color.surface }]}>
       {Children.toArray(children).map((c, i) => (
         <View key={i} style={i > 0 && { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: t.color.border }}>
           {c}
@@ -163,6 +164,6 @@ const styles = StyleSheet.create({
   section: { gap: space.sm },
   block: { gap: space.sm },
   toggle: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 8, paddingVertical: space.xs },
-  lanes: { borderTopWidth: 2, borderBottomWidth: 2 },
+  card: { borderRadius: radius.card, borderCurve: "continuous", paddingHorizontal: space.md },
   toggleText: { flex: 1, gap: 2 },
 });
