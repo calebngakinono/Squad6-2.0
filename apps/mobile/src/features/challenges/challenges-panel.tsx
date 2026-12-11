@@ -294,7 +294,7 @@ const styles = StyleSheet.create({
   underline: { textDecorationLine: "underline" },
   week: { gap: space.sm },
   weekTop: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
-  lane: { borderTopWidth: 2, gap: layout.stackGap, paddingTop: space.md },
+  lane: { gap: layout.stackGap, paddingTop: space.sm },
   heading: { flexDirection: "row", alignItems: "center", gap: space.sm },
   grow: { flex: 1 },
   body: { gap: layout.stackGap + space.xs },

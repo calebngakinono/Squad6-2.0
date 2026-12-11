@@ -81,7 +81,9 @@ components:
     rounded: "{rounded.bar}"
     height: "56px"
   list-group:
-    border: "2px lane lines top and bottom, hairlines between rows"
+    backgroundColor: "{colors.surface}"
+    rounded: "{rounded.card}"
+    border: "hairlines between rows (ruled lanes only for the live workout's steps)"
 ---
 
 # Squad Six mobile design system: The Track
@@ -159,7 +161,7 @@ phone's **Bold Text** setting.
 | `display` | Barlow Condensed | 48 / 50 | 800 | One hero figure per screen. |
 | `sign` | Barlow Condensed | 34 / 36 | 800, caps | A squad's or athlete's name in a header. |
 | `title` | Barlow Condensed | 32 / 34 | 800 | Screen titles and onboarding questions (sentence case, so questions stay readable). |
-| `heading` | Barlow Condensed | 19 / 22 | 700, caps, 0.8 tracking | Section headings (`SectionHeader`), native header titles, segment labels. Like a heat sheet. |
+| `heading` | Barlow Condensed | 22 / 26 | 800, sentence case | Section headings (`SectionHeader`), native header titles, segment labels. (Spaced caps until 2026-12-10.) |
 | `action` | Barlow Condensed | 20 / 24 | 800, caps | Text in action bars (primary and destructive buttons). Secondary buttons use `button`, sentence case. |
 | `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats, figures on rows. |
 | `headline` | Figtree | 17 / 22 | 700 | Card and row titles that hold content (names, foods): not caps. |
@@ -442,6 +444,12 @@ both appearances. Never put photos behind numbers, in lists, or as decoration in
   "Notifications and privacy" card; Appearance is pills. Apple Health not connected shows no grey tag, just
   the teal Connect button. On Notifications, "notifications are off" is a `Notice tone="accent"` (mint, teal
   Turn on), not a red error, and the switches sit on one card.
+- **Sections and lists** (2026-12-10): section headings (`heading`) are condensed sentence case, 22pt, no
+  longer spaced caps. `ListGroup` is a rounded `surface` card by default (`card={false}` keeps lanes, used only
+  by the live workout's step list). The thick 2pt rules that opened sections (season card, squad blocks,
+  challenges, nutrition, weight, quick add, read label) are gone; groups that were boxed by two rules (squad
+  week, profile season line, meal items, nutrition suggestion, week stats, onboarding plan) are cards. Kept on
+  purpose: Home's track, the workout figure lanes, input underlines, chart baselines, and the reorder screen.
 - **Onboarding** (modelled on the Stackr recording): back button and a progress bar that glides to each step
   on a spring; one question per screen in `title`; answer rows (`Choice`) that light up with an accent outline, a
   accent-tinted fill and a check that pops in; days-a-week keys with the chosen number popping in big and accent;

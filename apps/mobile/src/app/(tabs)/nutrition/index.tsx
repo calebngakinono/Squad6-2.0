@@ -191,8 +191,8 @@ function GetStarted() {
         </Enter>
         <Enter index={1}>
           <ListGroup>
-            {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line, i) => (
-              <ListRow key={line} title={line} leading={<Icon name="checkmark.circle.fill" size={20} color={t.color.text} />} divider={i > 0} inset />
+            {["Log meals by photo, barcode, search or a few words", "Estimates are marked and easy to correct", "Private: never shared with your squad"].map((line) => (
+              <ListRow key={line} title={line} leading={<Icon name="checkmark.circle.fill" size={22} color={t.color.accent} />} inset />
             ))}
           </ListGroup>
         </Enter>

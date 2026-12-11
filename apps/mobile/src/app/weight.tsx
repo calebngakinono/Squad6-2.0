@@ -201,7 +201,7 @@ function Trend({ entries, format }: { entries: WeightEntry[]; format: (kg: numbe
 }
 
 const styles = StyleSheet.create({
-  card: { borderTopWidth: 2, paddingTop: space.md, gap: space.md },
+  card: { paddingTop: space.sm, gap: space.md },
   big: { fontSize: 44, lineHeight: 46 },
   stats: { flexDirection: "row", gap: layout.stackGap },
   stat: { flex: 1, gap: space.xxs },

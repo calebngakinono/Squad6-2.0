@@ -255,7 +255,7 @@ function LaneBlock({ children, ruled = true }: { children: ReactNode; ruled?: bo
 }
 
 const styles = StyleSheet.create({
-  block: { borderTopWidth: 2, paddingTop: space.md, gap: layout.stackGap },
+  block: { paddingTop: space.sm, gap: layout.stackGap },
   // Straight after the roster, whose own bottom line already closes it off.
   unruled: { borderTopWidth: 0, paddingTop: 0 },
   stack: { gap: space.xl },
