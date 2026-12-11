@@ -2,18 +2,17 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
-import { LaneGroup } from "@/features/workout/lanes";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, minTouch, radius, space } from "@/theme/tokens";
+import { minTouch, radius, space } from "@/theme/tokens";
 import { formatParam, stepParam } from "./format";
 import type { Param } from "./templates";
 
-// A suggested session's settings (repeats, how long, how far), each a lane: its name, then − and +
+// A suggested session's settings (repeats, how long, how far), on one rounded card (2026-12-10), each a row: its name, then − and +
 // buttons around the current value set as a figure. Changing one rebuilds the steps below.
 export function SettingsCard({ params, values, miles, onChange }: { params: readonly Param[]; values: Record<string, number>; miles: boolean; onChange: (key: string, value: number) => void }) {
   const t = useTheme();
   return (
-    <LaneGroup>
+    <View style={[styles.card, { backgroundColor: t.color.surface }]}>
       {params.map((p, k) => {
         const v = values[p.key];
         const button = (dir: 1 | -1) => {
@@ -29,9 +28,9 @@ export function SettingsCard({ params, values, miles, onChange }: { params: read
                 haptic.select();
                 onChange(p.key, next);
               }}
-              style={({ pressed }) => [styles.step, { borderColor: t.color.borderStrong, backgroundColor: pressed ? t.color.surfacePressed : "transparent", opacity: disabled ? 0.4 : 1 }]}
+              style={({ pressed }) => [styles.step, { backgroundColor: t.color.accentSoft, opacity: disabled ? 0.4 : pressed ? 0.7 : 1 }]}
             >
-              <Icon name={dir > 0 ? "plus" : "minus"} size={16} color={t.color.text} />
+              <Icon name={dir > 0 ? "plus" : "minus"} size={18} color={t.color.accentText} />
             </Pressable>
           );
         };
@@ -50,13 +49,14 @@ export function SettingsCard({ params, values, miles, onChange }: { params: read
           </View>
         );
       })}
-    </LaneGroup>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  card: { borderRadius: radius.card, borderCurve: "continuous", paddingHorizontal: space.md },
   row: { flexDirection: "row", alignItems: "center", gap: space.sm, minHeight: 64, paddingVertical: space.xs },
   label: { flex: 1 },
   value: { minWidth: 80, flexShrink: 1 },
-  step: { width: minTouch, height: minTouch, borderRadius: radius.field, borderWidth: borderWidth.thick, alignItems: "center", justifyContent: "center" },
+  step: { width: minTouch, height: minTouch, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
 });

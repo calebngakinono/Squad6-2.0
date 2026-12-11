@@ -51,7 +51,7 @@ export function StepList({ steps, miles, mode, current = 0, onTarget, onMenu }: 
   const shown = expanded || steps.length <= PREVIEW ? steps.map((s, i) => ({ s, i })) : steps.map((s, i) => ({ s, i })).slice(from, from + PREVIEW);
 
   return (
-    <ListGroup>
+    <ListGroup card={mode === "plan"}>
       {shown.map(({ s, i }, k) => {
         const done = mode !== "plan" && i < current;
         const now = mode === "live" && i === current;
