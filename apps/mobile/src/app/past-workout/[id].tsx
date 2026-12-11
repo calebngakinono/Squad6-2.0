@@ -1,18 +1,21 @@
 import { loadErrorMessage } from "@/lib/errors";
 import { useUnitSystem } from "@/features/settings/units";
-import type { WorkoutMetric, WorkoutScore } from "@squad-six/shared";
+import type { SocialWorkoutCard, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { View } from "react-native";
+import { Button } from "@/components/button";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { splitUnit } from "@/components/stat";
 import { loadMyWorkout } from "@/features/history/api";
-import { activityLabel, dayLabel } from "@/features/history/view";
+import { activityLabel } from "@/features/history/view";
 import { formatDuration } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
-import { fieldHeader, Lane, LaneGroup } from "@/features/workout/lanes";
+import { Lane, LaneGroup } from "@/features/workout/lanes";
+import { ResultCard, shareCardImage, type CardHandle } from "@/features/workout/result-card";
 import { OutcomeCard } from "@/features/workout/outcome-card";
 import { formatDistance } from "@/features/workout/tracking/track";
 import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
@@ -20,7 +23,7 @@ import type { LoggedRow } from "@/features/strength/history";
 import { PastSets } from "@/features/strength/past-sets";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useWorkout } from "@/features/workout/use-workout";
-import { Field, useTheme } from "@/theme/theme";
+import { space } from "@/theme/tokens";
 
 type Loaded = {
   workout: NonNullable<Awaited<ReturnType<typeof loadMyWorkout>>>;
@@ -39,7 +42,7 @@ export default function PastWorkoutScreen() {
   const [error, setError] = useState<string | null>(null);
   const { health } = useWorkout();
   const result = useOutcome(loaded?.workout ?? null, loaded?.score ?? null);
-  const t = useTheme();
+  const cardRef = useRef<CardHandle>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -85,18 +88,36 @@ export default function PastWorkoutScreen() {
           ? { value: "Not recorded", unit: undefined, source: "Phone GPS" }
           : null;
 
-  // Once loaded, a past workout's result sits on the floodlit field, like the moment it was finished.
+  // The result card leads, the same one a Social post shows, from what the server stored and decided.
+  // Distance only from the phone's GPS as the server kept it (a watch's distance stays in its own row).
+  const outcome = result.outcome;
+  const card: SocialWorkoutCard | null =
+    loaded && outcome && outcome.kind !== "scoring" && outcome.kind !== "stuck"
+      ? {
+          activity: loaded.workout.activity,
+          active_minutes: (loaded.workout.active_seconds ?? 0) / 60,
+          local_date: loaded.workout.local_date,
+          outcome: outcome.kind === "counted" ? "counted" : outcome.kind === "unverified" ? "unverified" : "other",
+          points: outcome.kind === "counted" ? outcome.points : 0,
+          distance_m: distance && distance.value > 0 ? distance.value : undefined,
+        }
+      : null;
+  const cardNote = outcome?.kind === "in_review" ? "In review, no points yet" : outcome?.kind === "unverified" ? undefined : "No points";
+
+  // One ground throughout (2026-12-10: no black "floodlit" screen in light mode).
   return (
-    <Field on={!!loaded}>
     <Screen header>
-      <Stack.Screen options={{ headerShown: true, title: loaded ? activityLabel(loaded.workout.activity) : "Workout", ...(loaded ? fieldHeader(t.text) : null) }} />
+      <Stack.Screen options={{ headerShown: true, title: loaded ? activityLabel(loaded.workout.activity) : "Workout" }} />
       {error && <Notice message={error} action={{ label: "Back", onPress: () => router.back() }} />}
       {!loaded && !error && <Loading label="Loading workout" />}
       {loaded && (
         <>
-          <T variant="title" accessibilityRole="header">
-            {dayLabel(loaded.workout.local_date, new Date())}
-          </T>
+          {card && (
+            <View style={{ gap: space.xxs }}>
+              <ResultCard card={card} cardRef={cardRef} note={cardNote} />
+              <Button label="Share as image" variant="ghost" onPress={() => void shareCardImage(cardRef)} accessibilityHint="Opens the share sheet with this card as a picture" />
+            </View>
+          )}
           {imported && (
             <T tone="textMuted">{`Imported from ${recordedBy} via Apple Health.`}</T>
           )}
@@ -116,13 +137,18 @@ export default function PastWorkoutScreen() {
             <ShareWorkoutButton sessionId={loaded.workout.id} />
           )}
 
+          {/* Nothing to list (a timer-only workout, its time on the card): no empty ruled box. */}
+          {(imported || !card || shownDistance || steps || heartRate || energy) && (
           <LaneGroup>
-            <Lane
-              value={formatDuration(loaded.workout.active_seconds ?? 0)}
-              label={imported ? "Duration" : "Active time"}
-              source={imported ? `Recorded by ${recordedBy}` : "Squad Six timer"}
-              last={!shownDistance && !steps && !heartRate && !energy}
-            />
+            {/* The card shows the time; the row stays where it needs its source (imported) or there's no card. */}
+            {(imported || !card) && (
+              <Lane
+                value={formatDuration(loaded.workout.active_seconds ?? 0)}
+                label={imported ? "Duration" : "Active time"}
+                source={imported ? `Recorded by ${recordedBy}` : "Squad Six timer"}
+                last={!shownDistance && !steps && !heartRate && !energy}
+              />
+            )}
             {shownDistance && (
               <Lane value={shownDistance.value} unit={shownDistance.unit} label="Distance" source={shownDistance.source} last={!steps && !heartRate && !energy} />
             )}
@@ -133,11 +159,11 @@ export default function PastWorkoutScreen() {
             {/* Calories are always someone's estimate: say whose. */}
             {energy && <Lane value={`${Math.round(energy.value)}`} unit="kcal" label="Active energy" source={`Estimated by ${recordedBy}, synced from Apple Health`} last />}
           </LaneGroup>
+          )}
 
           {loaded.sets.length > 0 && <PastSets rows={loaded.sets} />}
         </>
       )}
     </Screen>
-    </Field>
   );
 }

@@ -1,7 +1,6 @@
-import { countLabel, timeAgo, type SocialAchievementCard, type SocialPost, type SocialWorkoutCard } from "@squad-six/shared";
-import { useUnitSystem } from "@/features/settings/units";
+import { countLabel, timeAgo, type SocialAchievementCard, type SocialPost } from "@squad-six/shared";
 import { router } from "expo-router";
-import { memo, useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
+import { memo, useEffect, useRef, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, View } from "react-native";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { Avatar } from "@/components/avatar";
@@ -10,10 +9,7 @@ import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
-import { activityLabel, dayLabel } from "@/features/history/view";
-import { formatDistance } from "@/features/workout/tracking/track";
-import { ACTIVITY_SYMBOL } from "@/features/workout/activity-symbol";
-import type { Activity } from "@/features/workout/machine";
+import { ResultCard, shareCardImage, type CardHandle } from "@/features/workout/result-card";
 import { useCertified, usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
 import { layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
@@ -28,7 +24,6 @@ type Props = {
   onDeleted?: () => void;
 };
 
-type CardHandle = ComponentRef<typeof View>;
 
 const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
 const MAX_RATIO = 16 / 9; // widest
@@ -103,36 +98,15 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       {hasMedia ? null : body}
 
       {hasMedia ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
-      {workout ? <WorkoutCard card={workout} cardRef={cardRef} /> : null}
+      {workout ? <View style={styles.inset}><ResultCard card={workout} cardRef={cardRef} /></View> : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
-      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => void shareCard(cardRef) : undefined} />
+      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => void shareCardImage(cardRef) : undefined} />
       {/* On a photo the words are its caption, under the likes, like any photo feed. */}
       {hasMedia ? body : null}
     </View>
   );
 });
-
-/**
- * My workout's result card as a picture, out through the system share sheet (Instagram Stories,
- * Messages, Photos…). Only my own posts: someone else's workout isn't mine to export. The modules are
- * loaded on tap so an older development build without them still opens; it just says sharing isn't there.
- */
-async function shareCard(ref: RefObject<CardHandle | null>) {
-  if (!ref.current) return;
-  haptic.tap();
-  try {
-    const [{ captureRef }, Sharing] = await Promise.all([import("react-native-view-shot"), import("expo-sharing")]);
-    if (!(await Sharing.isAvailableAsync())) {
-      Alert.alert("Sharing isn't available", "This phone can't open the share sheet right now.");
-      return;
-    }
-    const uri = await captureRef(ref, { format: "png", quality: 1, result: "tmpfile" });
-    await Sharing.shareAsync(uri, { mimeType: "image/png", UTI: "public.png" });
-  } catch {
-    Alert.alert("Couldn't share", "Update the app and try again.");
-  }
-}
 
 async function postMenu(post: SocialPost, onDeleted?: () => void) {
   const name = post.author_name || "this athlete";
@@ -252,91 +226,6 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
-/** "Today", "Yesterday" or "Thu, Nov 27": the day the workout was done (the athlete's own calendar). */
-function workoutDay(localDate: string): string {
-  return dayLabel(localDate, new Date());
-}
-
-/**
- * A finished workout as a result card worth sharing (2026-12-10): mint on paper, deep teal on dark, the
- * activity's figure in a teal disc, the time as the big number, distance beside it when the athlete
- * included it, points as a solid teal pill, a large faded figure behind and a small Squad Six mark.
- * Every number comes from the server's card; a workout that didn't count says so instead of a pill.
- */
-function WorkoutCard({ card, cardRef }: { card: SocialWorkoutCard; cardRef?: RefObject<CardHandle | null> }) {
-  const t = useTheme();
-  const miles = useUnitSystem() === "us";
-  const counted = card.outcome === "counted";
-  const symbol = ACTIVITY_SYMBOL[card.activity as Activity] ?? ACTIVITY_SYMBOL.other;
-  const name = activityLabel(card.activity);
-  const time = duration(card.active_minutes);
-  const distance = card.distance_m ? formatDistance(card.distance_m, miles) : null;
-  const note = counted ? null : card.outcome === "unverified" ? "Timer only, no points" : "Points pending";
-  return (
-    <View
-      ref={cardRef}
-      collapsable={false}
-      style={[styles.inset, styles.result, { backgroundColor: t.color.accentSoft }]}
-      accessible
-      accessibilityLabel={`${name}, ${workoutDay(card.local_date)}. Time ${time}${distance ? `, distance ${distance}` : ""}. ${counted ? `${card.points} points` : note}`}
-    >
-      <View pointerEvents="none" style={styles.watermark}>
-        <Icon name={symbol} size={150} color={t.color.accentText} />
-      </View>
-      <View style={styles.resultHead}>
-        <View style={[styles.disc, { backgroundColor: t.color.accent }]}>
-          <Icon name={symbol} size={22} color={t.color.onAccent} />
-        </View>
-        <View style={styles.resultTitle}>
-          <T variant="heading" numberOfLines={1}>
-            {name}
-          </T>
-          <T variant="caption" tone="textMuted" numberOfLines={1}>
-            {workoutDay(card.local_date)}
-          </T>
-        </View>
-      </View>
-      <View style={styles.figures}>
-        <Figure value={time} label="Time" />
-        {distance ? <Figure value={distance} label="Distance" /> : null}
-      </View>
-      <View style={styles.resultFoot}>
-        {counted ? (
-          <View style={[styles.pointsPill, { backgroundColor: t.color.accent }]}>
-            <T variant="label" numeric style={{ color: t.color.onAccent }}>{`+${card.points} pts`}</T>
-          </View>
-        ) : (
-          <T variant="caption" tone="textMuted">
-            {note}
-          </T>
-        )}
-        <T variant="caption" tone="accent" style={styles.brand}>
-          SQUAD SIX
-        </T>
-      </View>
-    </View>
-  );
-}
-
-function Figure({ value, label }: { value: string; label: string }) {
-  return (
-    <View style={styles.figure}>
-      <T variant="display" numeric numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={1.2}>
-        {value}
-      </T>
-      <T variant="caption" tone="textMuted">
-        {label}
-      </T>
-    </View>
-  );
-}
-
-/** 42 → "42m", 95 → "1h 35m". */
-const duration = (minutes: number) => {
-  const m = Math.round(minutes);
-  return m < 60 ? `${m}m` : `${Math.floor(m / 60)}h ${m % 60}m`;
-};
-
 const TIER_METAL: Record<string, (typeof medal)[1 | 2 | 3]> = { gold: medal[1], silver: medal[2], bronze: medal[3] };
 
 /** A challenge tier reached, in the podium's metal for that tier. */
@@ -429,16 +318,6 @@ const styles = StyleSheet.create({
   bigHeart: { position: "absolute" },
   board: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, paddingHorizontal: layout.gutter },
   boardText: { flex: 1, gap: 2 },
-  result: { borderRadius: radius.card, padding: space.md, gap: space.md, overflow: "hidden" },
-  watermark: { position: "absolute", right: -space.lg, bottom: -space.lg, opacity: 0.12 },
-  resultHead: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  disc: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
-  resultTitle: { flex: 1, gap: 2 },
-  figures: { flexDirection: "row", gap: space.xl },
-  figure: { flexShrink: 1 },
-  resultFoot: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  pointsPill: { borderRadius: radius.pill, paddingHorizontal: space.md, paddingVertical: space.xs },
-  brand: { letterSpacing: 1.5 },
   medal: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", gap: space.sm, marginLeft: layout.gutter - space.xs, marginVertical: -space.xs },
   share: { marginLeft: "auto", marginRight: layout.gutter - space.xs },
