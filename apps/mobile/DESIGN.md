@@ -144,8 +144,8 @@ underlined. Header buttons ("Finish", "Cancel", "Settings") are plain `text`. Te
 `src/theme/tokens.test.ts` checks every text pairing at 4.5:1 and every control and fill at 3:1 in all three
 palettes, and caps reading text at 16:1 (no glare), so a palette change that breaks either fails `pnpm test`.
 
-**App icon and splash** are unchanged from 2026-12-08 (S6 in a five-sixths volt ring on carbon), which already
-matches the floodlit black.
+**App icon and splash**: S6 in a five-sixths ring on carbon. The ring (and the staging banner, Android foreground
+and notification colour) turned teal #2EE6C5 on 2026-12-10, matching the action colour; it was volt before.
 
 ## Typography
 
