@@ -76,8 +76,8 @@ components:
     rounded: "{rounded.bar}"
     height: "56px"
   button-secondary:
-    backgroundColor: "transparent"
-    border: "2px {colors.stone}"
+    backgroundColor: "{colors.accentSoft}"
+    textColor: "{colors.accentText}"
     rounded: "{rounded.bar}"
     height: "56px"
   list-group:
@@ -162,7 +162,7 @@ phone's **Bold Text** setting.
 | `sign` | Barlow Condensed | 34 / 36 | 800, caps | A squad's or athlete's name in a header. |
 | `title` | Barlow Condensed | 32 / 34 | 800 | Screen titles and onboarding questions (sentence case, so questions stay readable). |
 | `heading` | Barlow Condensed | 22 / 26 | 800, sentence case | Section headings (`SectionHeader`), native header titles, segment labels. (Spaced caps until 2026-12-10.) |
-| `action` | Barlow Condensed | 20 / 24 | 800, caps | Text in action bars (primary, secondary and destructive buttons). |
+| `action` | Barlow Condensed | 20 / 24 | 800, caps | Text in action bars (primary and destructive buttons). Secondary buttons use `button`, sentence case. |
 | `metric` | Barlow Condensed | 26 / 30 | 700 | Numbers in a row of stats, figures on rows. |
 | `headline` | Figtree | 17 / 22 | 700 | Card and row titles that hold content (names, foods): not caps. |
 | `body`, `label`, `button`, `small`, `caption` | Figtree | 17, 15, 16, 15, 13 | 400–700 | Reading text, labels, text links, helper lines, sources. 13pt is the smallest size. |
@@ -535,7 +535,7 @@ Import each from its own file, e.g. `import { Button } from "@/components/button
 | `Notice` | An inline message next to what it is about. | `message`, `tone`, `action` |
 | `Loading`, `Progress`, `EmptyState`, `CityPicker` | As named. | see the files |
 
-Button looks: `primary` is the action bar (brand teal with ink caps, in every appearance); `secondary` is an outlined bar with a 2pt line, like a painted lane; `ghost` is an
+Button looks: `primary` is the action bar (brand teal with ink caps, in every appearance); `secondary` (2026-12-10) is a mint (`accentSoft`) bar with `accentText` lettering in sentence case, no outline; `ghost` is an
 underlined text link in body colour and `destructiveGhost` the same in the danger colour.
 
 ## Do's and Don'ts

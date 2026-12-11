@@ -58,7 +58,7 @@ export default function StartWorkoutScreen() {
             Connect Apple Health and a workout your watch or another app records is matched to yours as proof, so
             swims, yoga and gym sessions can earn points. Squad Six reads workouts and heart rate only.
           </T>
-          <Button label="Connect Apple Health" variant="secondary" onPress={() => void connectAppleHealth()} />
+          <Button label="Connect Apple Health" onPress={() => void connectAppleHealth()} />
         </View>
       )}
     </Screen>

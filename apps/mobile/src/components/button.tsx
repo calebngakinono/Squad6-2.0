@@ -29,8 +29,9 @@ type Look = { bg: ColorRole | null; pressedBg: ColorRole | null; fg: ColorRole; 
 const looks: Record<ButtonVariant, Look> = {
   // The action bar: brand teal with ink lettering, in every appearance. The one thing to press.
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
-  // An outlined bar, like a painted lane: the quiet alternative beside a primary.
-  secondary: { bg: null, pressedBg: "surfacePressed", fg: "text", line: "borderStrong" },
+  // A mint-filled bar in plain sentence case (2026-12-10, was outlined caps): clearly something to tap,
+  // in the action colour family, yet quieter than the teal primary beside it.
+  secondary: { bg: "accentSoft", pressedBg: "accentSoft", fg: "accentText" },
   ghost: { bg: null, pressedBg: "surfacePressed", fg: "text" },
   destructive: { bg: "danger", pressedBg: "dangerPressed", fg: "onDanger" },
   destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger" },
@@ -50,9 +51,10 @@ export function Button({
   const look = looks[variant];
   const inactive = disabled || busy;
   const fg = t.color[look.fg];
-  // Bars (primary, secondary, destructive) speak in condensed caps; ghost links stay in the reading face,
-  // in body colour and underlined (volt is for "you", not for things to tap).
+  // Bars (primary, secondary, destructive) are full-size buttons; ghost links stay in the reading face,
+  // in body colour and underlined. Only primary and destructive speak in condensed caps.
   const bar = variant !== "ghost" && variant !== "destructiveGhost";
+  const caps = variant === "primary" || variant === "destructive";
   return (
     <PressScale
       accessibilityRole="button"
@@ -77,7 +79,7 @@ export function Button({
       ]}
     >
       {/* The label stays in the layout while busy so the button does not change size. */}
-      <Text maxFontSizeMultiplier={bar ? 1.6 : undefined} style={[t.text(bar ? "action" : "button"), styles.label, { color: fg }, variant === "ghost" && { textDecorationLine: "underline", textDecorationColor: t.color.textMuted }, busy && styles.hidden]}>{label}</Text>
+      <Text maxFontSizeMultiplier={bar ? 1.6 : undefined} style={[t.text(caps ? "action" : "button"), styles.label, { color: fg }, variant === "ghost" && { textDecorationLine: "underline", textDecorationColor: t.color.textMuted }, busy && styles.hidden]}>{label}</Text>
       {busy && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <View style={styles.spinner}>
