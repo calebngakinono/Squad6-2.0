@@ -8,7 +8,7 @@ import { useSession } from "@/lib/session";
 import { completeSet, currentPlan, editSet, undoSet, updatePlan, type LocalWorkout } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, minTouch, radius, space } from "@/theme/tokens";
+import { minTouch, radius, space } from "@/theme/tokens";
 import { itemMenu, openPicker, openReorder } from "./actions";
 import { ExerciseCard } from "./exercise-card";
 import { addSet, asRoutine, isDone, removeSet, type Plan, type PlanItem } from "./plan";
@@ -38,6 +38,7 @@ export const donePart = (plan: Plan): Plan => ({
 // you're on stays near the top. Personal bests are marked on the set that beat them. After the finish,
 // only what was done is shown, with an offer to save it as a routine.
 export function StrengthSession({ workout, open }: { workout: LocalWorkout; open: boolean; running: boolean }) {
+  const t = useTheme();
   const { session } = useSession();
   const strength = useStrength(session!.user.id);
   const { unit } = strength;
@@ -85,17 +86,25 @@ export function StrengthSession({ workout, open }: { workout: LocalWorkout; open
         );
       })}
 
-      {open && plan.items.length === 0 && <T tone="textMuted">Add your first exercise. Tick each set as you finish it: that logs it.</T>}
-      {open && (
+      {/* Empty: one prompt; Add exercise is the big button at the bottom, so it isn't repeated here. */}
+      {open && plan.items.length === 0 ? (
+        <View style={[styles.empty, { backgroundColor: t.color.accentSoft }]}>
+          <T variant="headline">Add your first exercise</T>
+          <T variant="small">Tick each set as you finish it: that logs it. Six or more logged sets earn points.</T>
+        </View>
+      ) : null}
+      {open && plan.items.length > 0 && (
         <ButtonRow>
           <Button label="Add exercise" variant="secondary" onPress={() => openPicker("live")} />
           {plan.items.length > 1 ? <Button label="Reorder" variant="secondary" onPress={() => openReorder("live")} /> : null}
         </ButtonRow>
       )}
 
-      <T variant="caption" tone="textMuted">
-        {open ? "Each set is logged when you tick it or tap Log set. Six or more live sets earn points." : "Entered by you (manual). Weight is never used for points."}
-      </T>
+      {(!open || plan.items.length > 0) && (
+        <T variant="caption" tone="textMuted">
+          {open ? "Each set is logged when you tick it or tap Log set. Six or more live sets earn points." : "Entered by you (manual). Weight is never used for points."}
+        </T>
+      )}
 
       {!open && shown.items.length > 0 && <Button label="Save as routine" variant="ghost" onPress={saveAsRoutine} />}
     </View>
@@ -112,7 +121,7 @@ function DoneRow({ item, unit, record, onPress }: { item: PlanItem; unit: Weight
       accessibilityLabel={`${item.name}, done, ${item.sets.length} sets${top ? `, top set ${top}` : ""}${record ? `, ${RECORD_LABEL[record]}` : ""}`}
       accessibilityHint="Shows the sets"
       onPress={onPress}
-      style={({ pressed }) => [styles.doneRow, { borderTopColor: t.color.borderStrong }, pressed && { backgroundColor: t.color.surfacePressed }]}
+      style={({ pressed }) => [styles.doneRow, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface }]}
     >
       <View style={[styles.doneMark, { backgroundColor: t.color.accent }]}>
         <Icon name="checkmark" size={14} color={t.color.onAccent} />
@@ -144,9 +153,10 @@ export function topSetLine(item: PlanItem, unit: WeightUnit): string | null {
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.lg },
-  // A folded exercise keeps the lane line that opens an open one, so the list reads as one set of lanes.
-  doneRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingVertical: space.sm, borderTopWidth: borderWidth.thick },
+  wrap: { gap: space.sm },
+  // A finished exercise folds to a slim card like the open ones, with a teal check.
+  doneRow: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, padding: space.md, paddingVertical: space.sm, borderRadius: radius.card, borderCurve: "continuous" },
+  empty: { borderRadius: radius.card, borderCurve: "continuous", padding: space.md, gap: space.xs },
   doneMark: { width: 24, height: 24, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   doneText: { flex: 1, gap: space.xxs },
 });

@@ -15,13 +15,14 @@ import { chooseAction } from "@/lib/action-sheet";
 import { loadErrorMessage } from "@/lib/errors";
 import { reportProfilePhoto } from "@/features/photos/api";
 import { compactNumber, formatPoints } from "@/features/standings/view";
-import { LaneStats } from "@/features/squads/lane-stats";
+import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { blockUser, loadProfile, socialErrorMessage, unblockUser } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
+import { MessageButton } from "@/features/messages/message-button";
 import { confirm } from "@/features/social/post-card";
 import { patchFeeds, refreshFeeds, useFeed } from "@/features/social/use-feed";
-import { Field, useTheme } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
 import { AthleteTitle } from "@/components/athlete-title";
 
@@ -112,7 +113,6 @@ export default function AthleteScreen() {
 function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name: string; onChange: (p: Partial<SocialProfile>) => void }) {
   const joined = new Date(profile.joined_at).toLocaleDateString("en-US", { month: "long", year: "numeric" });
   return (
-    <Field>
     <HeadField>
       <View style={styles.identity}>
         <Avatar name={name} path={profile.avatar_path} size={84} tone="accent" />
@@ -133,34 +133,49 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           onPress={() => router.push({ pathname: "/squad-page/[id]", params: { id: profile.squad_id! } })}
           style={styles.squad}
         >
-          <Badge label={profile.squad_name} />
+          <Badge label={profile.squad_name} tone="accent" />
         </Pressable>
       ) : null}
-      <LaneStats
+      {/* Only when they appear in the rankings (or it's me): the server sends null otherwise. */}
+      {profile.season_points != null ? (
+        <SeasonFigure points={formatPoints(profile.season_points)} spoken={formatPoints(profile.season_points)} label={`points this ${new Date().getFullYear()} season`} />
+      ) : null}
+      <SocialCounts
         items={[
-          { label: profile.posts === 1 ? "Post" : "Posts", value: compactNumber(profile.posts) },
-          { label: profile.followers === 1 ? "Follower" : "Followers", value: compactNumber(profile.followers), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "followers", name } }) },
-          { label: "Following", value: compactNumber(profile.following), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "following", name } }) },
-          ...(profile.season_points != null ? [{ label: "Season pts", value: compactNumber(profile.season_points), spoken: formatPoints(profile.season_points) }] : []),
+          { label: profile.posts === 1 ? "post" : "posts", value: compactNumber(profile.posts) },
+          { label: profile.followers === 1 ? "follower" : "followers", value: compactNumber(profile.followers), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "followers", name } }) },
+          { label: "following", value: compactNumber(profile.following), onPress: () => router.push({ pathname: "/follow-list", params: { id: profile.id, which: "following", name } }) },
         ]}
       />
       {profile.is_me ? (
         <Button label="Edit profile" variant="secondary" onPress={() => router.push("/profile")} />
       ) : (
-        <FollowButton
-          kind="person"
-          id={profile.id}
-          following={profile.i_follow}
-          onChange={(now) => onChange({ i_follow: now, followers: Math.max(0, profile.followers + (now ? 1 : -1)) })}
-        />
+        <View style={styles.actions}>
+          <View style={styles.action}>
+            <FollowButton
+              kind="person"
+              id={profile.id}
+              following={profile.i_follow}
+              onChange={(now) => onChange({ i_follow: now, followers: Math.max(0, profile.followers + (now ? 1 : -1)) })}
+            />
+          </View>
+          {/* Only when we follow each other: the server decides. */}
+          <MessageSlot userId={profile.id} following={profile.i_follow} />
+        </View>
       )}
     </HeadField>
-    </Field>
   );
 }
 
-// The profile's header on the floodlit field, edge to edge (the list's gutter is undone, then put back inside).
-// Must be inside <Field>.
+function MessageSlot({ userId, following }: { userId: string; following: boolean }) {
+  return (
+    <View style={styles.actionMessage}>
+      <MessageButton userId={userId} following={following} />
+    </View>
+  );
+}
+
+// The profile's header edge to edge, on the screen's own ground (the list's gutter is undone, then put back inside).
 function HeadField({ children }: { children: ReactNode }) {
   const t = useTheme();
   return <View style={[styles.head, { backgroundColor: t.color.background }]}>{children}</View>;
@@ -203,5 +218,8 @@ const styles = StyleSheet.create({
   identity: { flexDirection: "row", alignItems: "center", gap: space.md },
   identityText: { flex: 1, gap: space.xxs },
   squad: { alignSelf: "flex-start", minHeight: minTouch - 16, justifyContent: "center" },
+  actions: { flexDirection: "row", gap: space.sm },
+  action: { flex: 1 },
+  actionMessage: { flexShrink: 0 },
   headerButton: { minHeight: minTouch, minWidth: minTouch - 8, alignItems: "center", justifyContent: "center" },
 });

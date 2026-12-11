@@ -1,10 +1,9 @@
 import type { WorkoutScore } from "@squad-six/shared";
 import { StyleSheet, View } from "react-native";
-import { useCountUp } from "@/components/count-up";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
 import { space } from "@/theme/tokens";
-import { Block, LapLine } from "./lanes";
+import { Block } from "./lanes";
 import { summarizeScore } from "./score-summary";
 
 type Props = {
@@ -13,28 +12,20 @@ type Props = {
   footnote?: string;
 };
 
-// How the server scored one workout: the total as one huge figure that counts up while a line draws
-// across beneath it, then the lines that add up to it and plain-language notes. Display only: every
+// How the server scored one workout: the lines that add up to the total (the total itself is on the
+// result card above it) and plain-language notes. Display only: every
 // number is the server's (summarizeScore formats, never calculates).
 export function ScoreCard({ score, footnote }: Props) {
   const t = useTheme();
   const summary = summarizeScore(score);
   const earned = score.status === "accepted";
-  const shown = useCountUp(String(score.total));
   return (
     <View style={styles.wrap}>
       {earned ? (
-        <View style={styles.hero}>
-          <View style={styles.figure} accessible accessibilityRole="header" accessibilityLabel={summary.headline}>
-            <T variant="display" numeric numberOfLines={1} adjustsFontSizeToFit style={styles.big}>
-              {shown}
-            </T>
-            <T variant="heading" tone="textMuted">
-              Points
-            </T>
-          </View>
-          <LapLine />
-        </View>
+        // The total is on the result card just above (2026-12-10), so this only explains it.
+        <T variant="heading" accessibilityRole="header" accessibilityLabel={summary.headline}>
+          How your points add up
+        </T>
       ) : (
         <Block>
           <T variant="title" accessibilityRole="header">
@@ -77,10 +68,6 @@ export function ScoreCard({ score, footnote }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { gap: space.md },
-  hero: { gap: space.md },
-  figure: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
-  // One huge figure; shrinks to fit rather than wrapping at the largest text sizes.
-  big: { fontSize: 112, lineHeight: 112, letterSpacing: -1, flexShrink: 1 },
   line: { flexDirection: "row", alignItems: "baseline", justifyContent: "space-between", gap: space.md, minHeight: 48, paddingVertical: space.sm },
   grow: { flexShrink: 1 },
 });

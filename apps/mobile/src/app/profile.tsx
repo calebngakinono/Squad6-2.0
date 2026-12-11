@@ -24,7 +24,7 @@ import { SeasonCard } from "@/features/progress/season-card";
 import { loadSettings } from "@/features/settings/api";
 import { seasonYears } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
-import { Field, useTheme } from "@/theme/theme";
+import { useTheme } from "@/theme/theme";
 import { activityLabel, dayLabel, outcomeWord } from "@/features/history/view";
 import { fetchScoringStart } from "@/features/workout/transport";
 import { formatDuration } from "@/features/workout/machine";
@@ -182,7 +182,6 @@ function ProfileHeader({ userId, name, city }: { userId: string; name: string; c
   }
 
   return (
-    <Field>
     <View style={[styles.profile, { backgroundColor: t.color.background }]}>
       <PressScale
         accessibilityRole="button"
@@ -208,7 +207,6 @@ function ProfileHeader({ userId, name, city }: { userId: string; name: string; c
         ) : null}
       </View>
     </View>
-    </Field>
   );
 }
 
@@ -229,7 +227,7 @@ function SettingsButton() {
 }
 
 const styles = StyleSheet.create({
-  // The header sits on the floodlit field, edge to edge: the screen's gutter is undone, then put back inside.
+  // The header sits edge to edge, on the screen's own ground: the screen's gutter is undone, then put back inside.
   profile: { flexDirection: "row", alignItems: "center", gap: space.md, marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter, paddingVertical: space.lg },
   badge: {
     position: "absolute",

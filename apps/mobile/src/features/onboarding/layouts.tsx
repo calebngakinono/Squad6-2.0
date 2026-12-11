@@ -208,8 +208,8 @@ export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers
       {/* The plan is the payoff of the questions: celebrate it. */}
       <CelebrationRing size={112} />
       <StepHeading title={v.title} body={step.body} />
-      {/* The plan as lanes: a strong line opens and closes it, hairlines between, like every list. */}
-      <View style={[styles.planLanes, { borderColor: t.color.borderStrong }]}>
+      {/* The plan on one card, hairlines between rows, like every list (2026-12-10). */}
+      <View style={[styles.planLanes, { backgroundColor: t.color.surface }]}>
         {v.rows.map((row, i) => (
           <View
             key={row.label}
@@ -235,7 +235,7 @@ export function ProItems({ items }: { items: Item[] }) {
     <View style={styles.items}>
       {items.map((item) => (
         <View key={item.title} style={styles.item}>
-          <View style={[styles.dot, { backgroundColor: t.color.accent }]} />
+          <View style={[styles.dot, { backgroundColor: t.color.accentText }]} />
           <View style={styles.itemText}>
             <T variant="label">{item.title}</T>
             <T variant="small" tone="textMuted">
@@ -269,10 +269,10 @@ const styles = StyleSheet.create({
   figure: { gap: space.xxs },
   items: { gap: space.lg },
   item: { flexDirection: "row", gap: space.md, alignItems: "flex-start" },
-  lane: { flexDirection: "row", gap: space.md, alignItems: "flex-start", borderTopWidth: 2, paddingVertical: space.md },
+  lane: { flexDirection: "row", gap: space.md, alignItems: "flex-start", borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: space.md },
   laneNumber: { width: 36, fontSize: 40, lineHeight: 42 },
   dot: { width: space.sm, height: space.sm, borderRadius: radius.pill, marginTop: space.sm, marginHorizontal: space.sm + space.xs },
   itemText: { flex: 1, gap: space.xxs },
-  planLanes: { borderTopWidth: 2, borderBottomWidth: 2 },
+  planLanes: { borderRadius: radius.card, borderCurve: "continuous", paddingHorizontal: space.md },
   planRow: { gap: space.xxs, paddingVertical: space.sm + space.xs },
 });

@@ -52,7 +52,7 @@ export function CelebrationRing({ size = 132, buzz = true }: Props) {
   const stroke = Math.round(size * 0.09);
   return (
     <View style={[styles.wrap, { width: size, height: size }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Animated.View style={[StyleSheet.absoluteFill, styles.round, { borderWidth: stroke, borderColor: t.color.accent }, halo]} />
+      <Animated.View style={[StyleSheet.absoluteFill, styles.round, { borderWidth: stroke, borderColor: t.color.accentText }, halo]} />
       <Animated.View
         style={[
           StyleSheet.absoluteFill,

@@ -58,7 +58,7 @@ export function Segmented<V extends string | number>({ label, options, value, on
       })}
       {segment > 0 && (
         <Animated.View pointerEvents="none" style={[styles.barSlot, { width: segment }, bar]}>
-          <View style={[styles.bar, { backgroundColor: t.color.accent }]} />
+          <View style={[styles.bar, { backgroundColor: t.color.accentText }]} />
         </Animated.View>
       )}
     </View>

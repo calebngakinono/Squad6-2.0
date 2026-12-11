@@ -17,10 +17,11 @@ export function SquadAvatar({ squadId, name, size, reportable = false }: { squad
 }
 
 /**
- * The squad's picture at the top of Members: the captain taps it to take, choose or remove one; everyone
- * else just sees it. Every athlete signed in to Squad Six can see a squad's picture (standings, Social).
+ * The squad's picture at the top of Athletes, in one row with its city and size (the name is the screen
+ * title): the captain taps the picture to take, choose or remove one; everyone else just sees it. Every
+ * athlete signed in to Squad Six can see a squad's picture (standings, Social).
  */
-export function SquadPhotoHeader({ squadId, name, city, isCaptain }: { squadId: string; name: string; city: string; isCaptain: boolean }) {
+export function SquadPhotoHeader({ squadId, name, city, count, isCaptain }: { squadId: string; name: string; city: string; count: string; isCaptain: boolean }) {
   const t = useTheme();
   const path = useSquadPhotoPaths([squadId])[squadId] ?? null;
   const [busy, setBusy] = useState(false);
@@ -44,7 +45,7 @@ export function SquadPhotoHeader({ squadId, name, city, isCaptain }: { squadId: 
     }
   }
 
-  const picture = <Avatar kind="squad" name={name} path={path} size={88} tone="accent" />;
+  const picture = <Avatar kind="squad" name={name} path={path} size={64} tone="accent" />;
   return (
     <View style={styles.wrap}>
       {isCaptain ? (
@@ -64,26 +65,31 @@ export function SquadPhotoHeader({ squadId, name, city, isCaptain }: { squadId: 
         picture
       )}
       <View style={styles.text}>
-        <T variant="sign" numberOfLines={2} align="center">
-          {name}
+        <T variant="headline" numberOfLines={2}>
+          {city}
         </T>
-        <T variant="small" tone="textMuted" align="center">
-          {isCaptain && !path ? "Tap the circle to add a squad photo" : city}
+        <T variant="small" tone="textMuted">
+          {count}
         </T>
+        {isCaptain && !path ? (
+          <T variant="small" tone="textMuted">
+            Tap the circle to add a squad photo
+          </T>
+        ) : null}
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { alignItems: "center", gap: space.sm },
-  text: { alignItems: "center", gap: space.xxs },
+  wrap: { flexDirection: "row", alignItems: "center", gap: space.md },
+  text: { flex: 1, gap: space.xxs },
   badge: {
     position: "absolute",
-    right: -2,
-    bottom: -2,
-    width: 30,
-    height: 30,
+    right: -4,
+    bottom: -4,
+    width: 26,
+    height: 26,
     borderRadius: radius.pill,
     borderWidth: 2,
     alignItems: "center",

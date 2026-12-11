@@ -8,7 +8,7 @@ type Props = TextProps & {
   /** Size and weight from the type scale. Default `body`. */
   variant?: TypeVariant;
   /**
-   * Color role. Default `text`. `accent` is volt and means "you" only (your name, your marks, your numbers);
+   * Color role. Default `text`. `accent` is brand teal ("you": your name, your marks, your numbers);
    * `link` is for text you tap that goes somewhere or does something: body colour, underlined.
    */
   tone?: TextTone;

@@ -1,4 +1,5 @@
 import * as Crypto from "expo-crypto";
+import { prefersMiles } from "@/features/settings/units";
 import Storage from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
@@ -25,7 +26,7 @@ import {
   trackingStore,
   type SensorStatus,
 } from "./tracking/device";
-import { activeIntervals, addPoint, emptyTotals, maxSpeedFor, summarizeTrack, usesMiles, type TrackTotals } from "./tracking/track";
+import { activeIntervals, addPoint, emptyTotals, maxSpeedFor, summarizeTrack, type TrackTotals } from "./tracking/track";
 import { hasPendingTracking, uploadTracking } from "./tracking/upload";
 import {
   attachEvidence,
@@ -514,7 +515,7 @@ export function updateGuide(fn: (plan: GuidePlan, reached: number) => GuidePlan)
   refreshGuideCues();
 }
 
-const miles = () => usesMiles(Intl.DateTimeFormat().resolvedOptions().locale);
+const miles = () => prefersMiles();
 
 /** GPS distance for moving through steps: only when this phone's GPS is measuring this workout. */
 function guideDistance(w: LocalWorkout): number | null {

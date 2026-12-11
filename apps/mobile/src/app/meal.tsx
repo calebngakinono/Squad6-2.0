@@ -204,7 +204,7 @@ export default function MealScreen() {
 
       <View style={styles.items}>
         {plate.items.length > 0 ? (
-          <View style={[styles.lanes, { borderColor: t.color.borderStrong }]}>
+          <View style={[styles.lanes, { backgroundColor: t.color.surface }]}>
             {plate.items.map((item, i) => (
               <ItemCard key={item.key} item={item} last={i === plate.items.length - 1} />
             ))}
@@ -352,7 +352,7 @@ const styles = StyleSheet.create({
   photo: { width: "100%", aspectRatio: 4 / 3, borderRadius: radius.card, borderCurve: "continuous" },
   questions: { borderRadius: radius.tile, borderCurve: "continuous", padding: space.md, gap: space.xs },
   items: { gap: space.sm },
-  lanes: { borderTopWidth: 2, borderBottomWidth: 2 },
+  lanes: { borderRadius: radius.card, borderCurve: "continuous", paddingHorizontal: space.md, overflow: "hidden" },
   item: { paddingVertical: space.md, gap: space.sm },
   itemHead: { flexDirection: "row", alignItems: "flex-start", gap: space.sm },
   itemMeta: { flexDirection: "row", alignItems: "center", gap: space.sm },

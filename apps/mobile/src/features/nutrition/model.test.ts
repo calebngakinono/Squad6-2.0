@@ -1,6 +1,6 @@
 import type { FoodRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { addDays, cmToIn, dayKey, displayName, explainTargets, feetText, inToCm, kgToLb, lbToKg, fuelToday, weekStart, gramStep, itemFromEstimate, itemFromFood, itemFromProduct, maintenanceCalories, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
+import { addDays, cmToIn, dayKey, displayName, explainTargets, feetText, inToCm, kgToLb, lbToKg, fuelToday, weekStart, gramStep, itemFromEstimate, itemFromFood, itemFromProduct, maintenanceCalories, parseFeet, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
 
 const rice: FoodRow = {
   id: 1, source: "usda_fndds", source_id: "2708408", name: "Rice, white, cooked, no added fat", category: "Rice",
@@ -36,12 +36,15 @@ describe("itemFromProduct", () => {
 describe("targets", () => {
   const body = { sex: "male" as const, age: 30, heightCm: 180, weightKg: 80, activity: "moderate" as const };
   it("estimates maintenance with Mifflin-St Jeor", () => {
-    expect(Math.round(maintenanceCalories(body))).toBe(2759); // (800 + 1125 - 150 + 5) × 1.55
+    expect(Math.round(maintenanceCalories(body))).toBe(2608); // (800 + 1125 - 150 + 5) × 1.465
   });
   it("keeps deficits and surpluses moderate and never goes below 1,200", () => {
-    expect(suggestTargets("lose_fat", body).calories).toBe(2350); // 15% capped by 500 → 2759 − 414
-    expect(suggestTargets("build_muscle", body).calories).toBe(3030); // +10% = 276
-    expect(suggestTargets("maintain", body).calories).toBe(2760);
+    expect(suggestTargets("lose_fat", body).calories).toBe(2220); // 15% capped by 500 → 2608 − 391
+    expect(suggestTargets("build_muscle", body).calories).toBe(2870); // +10% = 261
+    expect(suggestTargets("maintain", body).calories).toBe(2610);
+    // Caleb's numbers (2026-12-10 audit): 6+ sessions a week, losing fat. Was 3,290 with the old ×1.9.
+    const caleb = { sex: "male" as const, age: 23, heightCm: 185, weightKg: 94, activity: "very_active" as const };
+    expect(suggestTargets("lose_fat", caleb)).toEqual({ calories: 2930, protein_g: 188, carbs_g: 340, fat_g: 91 });
     const small = { sex: "female" as const, age: 60, heightCm: 150, weightKg: 45, activity: "light" as const };
     expect(suggestTargets("lose_fat", small).calories).toBeGreaterThanOrEqual(1200);
   });
@@ -49,6 +52,12 @@ describe("targets", () => {
     const t = suggestTargets("build_muscle", body);
     expect(t.protein_g).toBe(144);
     expect(Math.abs(t.protein_g * 4 + t.carbs_g * 4 + t.fat_g * 9 - t.calories)).toBeLessThan(10);
+  });
+});
+
+describe("typed height", () => {
+  it("reads feet and inches however they're typed", () => {
+    expect([parseFeet("6'1"), parseFeet("6 1"), parseFeet("6ft 1in"), parseFeet("6"), parseFeet("73"), parseFeet("")]).toEqual([73, 73, 73, 72, 73, null]);
   });
 });
 

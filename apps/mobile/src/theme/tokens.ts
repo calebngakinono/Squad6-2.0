@@ -1,5 +1,5 @@
 // Single source of visual tokens for the app ("The Track": a night ground, a floodlit black field for identity
-// moments, chalk lane lines and actions, condensed caps, volt only for "you"; dark by default, with a
+// moments, chalk lane lines and actions, condensed caps, brand teal only for "you"; dark by default, with a
 // matching light look in Settings).
 // Screens and components read these instead of one-off colors and sizes, so a designer can replace the
 // look by editing this file. See apps/mobile/DESIGN.md for what each token is for.
@@ -15,8 +15,9 @@ import type { TextStyle } from "react-native";
 //   paper, chalk-white actions, flat surfaces separated by lane lines.
 // - field: a floodlit stadium at night, deeper black with chalk lines, for identity moments (onboarding, Home, a finished workout, the podium). A
 //   screen opts in with <Field> (theme.tsx); everything inside reads these roles and adapts.
-// Volt is reserved for "you" (your lane, your marks, your rows): `accentText` and `accentSoft`. The action
-// fill (`accent`) is chalk on dark and on the field, ink on paper. Success is emerald, never volt.
+// The brand teal (#2EE6C5, Caleb 2026-12-09, replacing volt) is reserved for "you" (your points, your lane,
+// your marks, your rows): `accentText` and `accentSoft`. The action fill (`accent`) is chalk on dark and on the
+// field, ink on paper. Success is a plain green, never teal.
 // Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1) and capped
 // (reading text at or under 16:1, after a tester said the writing hurt her eyes on 2026-12-08).
 // ---------------------------------------------------------------------------------------------------
@@ -35,21 +36,21 @@ export const palette = {
     /** Body text: soft ink, not black (about 15:1, not 18:1). */
     text: "#28241F",
     /** Secondary text, captions, placeholders. */
-    textMuted: "#5E5750",
+    textMuted: "#4A443E",
     /** Lane lines between rows (decorative). */
     border: "#DDD6CD",
     /** Control boundaries and the strong lane lines that open and close a list (3:1). */
     borderStrong: "#7C7269",
-    /** The one action fill: ink on paper (a black bar, white lettering). */
-    accent: "#1A1917",
-    accentPressed: "#34312D",
+    /** The one action fill: brand teal with ink lettering (2026-12-10, Caleb: one colour per screen, on the action). */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
     /** Text on the action fill. */
-    onAccent: "#F7F5F1",
-    /** "You": your name, your rows, your links. Deep olive, the volt's dark side. */
-    accentText: "#4A6300",
+    onAccent: "#0B1A17",
+    /** "You": your name, your rows, your numbers. Deep teal, the brand teal's dark side, readable on paper. */
+    accentText: "#00715E",
     /** Background for "you" rows; put `accentText` or `text` on it. */
-    accentSoft: "#EEF5D3",
-    accentSoftPressed: "#E3EEC0",
+    accentSoft: "#DDF5EF",
+    accentSoftPressed: "#CBEEE6",
     /** Soft shadow-light under raised things. */
     glow: "rgba(36, 32, 29, 0.18)",
     /** The board (week board, workout summary): a floodlit black block in both appearances. */
@@ -59,11 +60,11 @@ export const palette = {
     onBoardMuted: "#B3B0AB",
     /** Unfilled marks on the board. */
     boardTrack: "#3A3A3F",
-    /** My own filled marks on the board: volt. */
-    boardFill: "#D7F25C",
+    /** My own filled marks on the board: brand teal. */
+    boardFill: "#2EE6C5",
     /** Unfilled part of a progress track. */
     track: "#DDD6CD",
-    success: "#00785A",
+    success: "#1E7A3C",
     successSoft: "#E0F3EC",
     warning: "#8A5A00",
     warningSoft: "#FBF1DC",
@@ -71,7 +72,7 @@ export const palette = {
     dangerPressed: "#8F1E18",
     onDanger: "#FFFFFF",
     dangerSoft: "#FBE6E3",
-    focus: "#4A6300",
+    focus: "#00715E",
     scrim: "rgba(20, 14, 12, 0.45)",
   },
   dark: {
@@ -83,27 +84,27 @@ export const palette = {
     surfacePressed: "#28282B",
     /** Chalk, not white: about 15:1 on the ground. */
     text: "#ECEAE6",
-    textMuted: "#A9A7A2",
+    textMuted: "#C2BFB9",
     border: "#2A2A2E",
     borderStrong: "#7A7880",
-    /** The action fill is chalk: a white bar, like the line paint on a track. */
-    accent: "#F0EEEA",
-    accentPressed: "#D6D3CE",
-    /** Ink lettering on the chalk. */
-    onAccent: "#111112",
-    /** "You", calmed a step from the volt fill so it doesn't vibrate as text on black. */
-    accentText: "#C2DA72",
-    accentSoft: "#1F2511",
-    accentSoftPressed: "#283016",
+    /** The action fill: brand teal with ink lettering (was chalk white until 2026-12-10). */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
+    /** Ink lettering on the teal. */
+    onAccent: "#07140F",
+    /** "You": the brand teal. */
+    accentText: "#2EE6C5",
+    accentSoft: "#0F2420",
+    accentSoftPressed: "#14302A",
     glow: "rgba(0, 0, 0, 0.5)",
     board: "#1E1E21",
     boardPressed: "#26262A",
     onBoard: "#ECEAE6",
     onBoardMuted: "#B3B0AB",
     boardTrack: "#3A3A3F",
-    boardFill: "#D7F25C",
+    boardFill: "#2EE6C5",
     track: "#2A2A2E",
-    success: "#34D3A0",
+    success: "#6BD88A",
     successSoft: "#0E2620",
     warning: "#F5B94A",
     warningSoft: "#2E2412",
@@ -111,7 +112,7 @@ export const palette = {
     dangerPressed: "#FF968C",
     onDanger: "#1A0606",
     dangerSoft: "#2E1513",
-    focus: "#D7F25C",
+    focus: "#2EE6C5",
     scrim: "rgba(0, 0, 0, 0.6)",
   },
   field: {
@@ -124,19 +125,19 @@ export const palette = {
     surfacePressed: "#202024",
     /** Chalk. */
     text: "#E6E4E0",
-    /** Secondary chalk, warm grey. */
-    textMuted: "#A7A5A0",
+    /** Secondary chalk, warm and light enough not to read as grey. */
+    textMuted: "#C0BDB7",
     /** Lane lines. */
     border: "#2B2B30",
     borderStrong: "#8C8A92",
-    /** The white action bar. */
-    accent: "#E6E4E0",
-    accentPressed: "#CFCCC7",
-    onAccent: "#08080A",
-    /** You: volt under the floodlights. */
-    accentText: "#D7F25C",
-    accentSoft: "#171C08",
-    accentSoftPressed: "#20270B",
+    /** The action bar: brand teal under the floodlights. */
+    accent: "#2EE6C5",
+    accentPressed: "#25CCAF",
+    onAccent: "#07140F",
+    /** You: the brand teal under the floodlights. */
+    accentText: "#2EE6C5",
+    accentSoft: "#0A1E1A",
+    accentSoftPressed: "#0F2A25",
     glow: "rgba(0, 0, 0, 0.5)",
     /** The infield: a raised black inside the oval. */
     board: "#141417",
@@ -144,9 +145,9 @@ export const palette = {
     onBoard: "#E6E4E0",
     onBoardMuted: "#A7A5A0",
     boardTrack: "#2B2B30",
-    boardFill: "#D7F25C",
+    boardFill: "#2EE6C5",
     track: "#2B2B30",
-    success: "#7FE3B8",
+    success: "#8FE3A3",
     successSoft: "#0E1A15",
     warning: "#F5C96A",
     warningSoft: "#1C170A",
@@ -155,7 +156,7 @@ export const palette = {
     dangerPressed: "#FFA092",
     onDanger: "#08080A",
     dangerSoft: "#24110E",
-    focus: "#D7F25C",
+    focus: "#2EE6C5",
     scrim: "rgba(0, 0, 0, 0.6)",
   },
 } as const;
@@ -210,8 +211,8 @@ export const type = {
   sign: { family: "display", fontSize: 34, lineHeight: 36, fontWeight: "800", letterSpacing: 0, textTransform: "uppercase" },
   /** Screen title. One per screen. ExtraBold condensed, sentence case so questions stay readable. */
   title: { family: "display", fontSize: 32, lineHeight: 34, fontWeight: "800", letterSpacing: -0.2 },
-  /** Section headings: condensed caps with air between the letters, like a heat sheet. */
-  heading: { family: "display", fontSize: 19, lineHeight: 22, fontWeight: "700", letterSpacing: 0.8, textTransform: "uppercase" },
+  /** Section headings: condensed, sentence case (2026-12-10; was spaced caps like a heat sheet). */
+  heading: { family: "display", fontSize: 22, lineHeight: 26, fontWeight: "800", letterSpacing: -0.1 },
   /** Text in action bars (primary and secondary buttons): condensed caps. */
   action: { family: "display", fontSize: 20, lineHeight: 24, fontWeight: "800", letterSpacing: 0.4, textTransform: "uppercase" },
   /** Section heading inside a screen. */
@@ -285,7 +286,7 @@ export const borderWidth = { thin: 1, thick: 2 } as const;
  * The podium's metals: brushed gold, silver and bronze for 1st, 2nd and 3rd. Each is a vertical
  * gradient (`top` → `mid` → `deep`) with a light top edge (`edge`), a dark ink for the rank number on the
  * metal, and a soft glow in the metal's own colour. Muted rather than saturated, so they sit with the
- * volt and carbon instead of shouting over them; gold leans warm so it never reads as the lime. The same in light and dark mode.
+ * teal and carbon instead of shouting over them; gold leans warm so it never reads as the brand teal. The same in light and dark mode.
  */
 export const medal = {
   1: { name: "Gold", top: "#F7E7B0", mid: "#D9B458", deep: "#9E7A2B", edge: "rgba(255, 249, 225, 0.85)", ink: "#3A2A08", glow: "0px 10px 26px rgba(217, 180, 88, 0.34)" },

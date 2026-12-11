@@ -16,15 +16,16 @@ const METAL: Record<string, keyof typeof medal> = { gold: 1, silver: 2, bronze: 
 const MEDAL_SIZE = 56;
 const LINE = 3;
 
-/** One medal: brushed metal once reached, an empty disc before that. */
+/** One medal: brushed metal once reached; before that an empty disc outlined in its own metal, so
+ * bronze, silver and gold can be told apart before any is won. */
 export function Medal({ tier, reached, size = MEDAL_SIZE }: { tier: string; reached: boolean; size?: number }) {
   const t = useTheme();
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const m = medal[METAL[tier] ?? 1];
   if (!reached) {
     return (
-      <View style={[styles.disc, { width: size, height: size, backgroundColor: t.color.surface, borderColor: t.color.track }]}>
-        <Icon name="medal.fill" size={size * 0.42} color={t.color.textMuted} />
+      <View style={[styles.disc, { width: size, height: size, backgroundColor: t.color.surface, borderColor: m.mid }]}>
+        <Icon name="medal.fill" size={size * 0.42} color={m.mid} />
       </View>
     );
   }
@@ -58,7 +59,7 @@ export function MedalLadder({ tiers, reported, goals }: { tiers: ChallengeTier[]
     <View style={styles.ladder}>
       {n > 1 && (
         <View style={[styles.track, { left: edge, right: edge, backgroundColor: t.color.track }]}>
-          {top > 0 && <View style={[styles.trackFill, { width: `${(top / (n - 1)) * 100}%`, backgroundColor: t.color.accent }]} />}
+          {top > 0 && <View style={[styles.trackFill, { width: `${(top / (n - 1)) * 100}%`, backgroundColor: t.color.accentText }]} />}
         </View>
       )}
       {tiers.map((tier, i) => {
@@ -105,7 +106,8 @@ export function Bar({ share, label, delay = 0 }: { share: number; label: string;
       accessibilityValue={{ min: 0, max: 100, now: Math.round(target * 100) }}
       style={[styles.bar, { backgroundColor: t.color.track }]}
     >
-      <Animated.View style={[styles.barFill, { backgroundColor: t.color.accent }, fill]} />
+      {/* Teal: this is my progress (teal is "you"). */}
+      <Animated.View style={[styles.barFill, { backgroundColor: t.color.accentText }, fill]} />
     </View>
   );
 }
@@ -137,10 +139,10 @@ export function SquadSeats({ seats }: { seats: boolean[] }) {
           key={i}
           style={[
             styles.seat,
-            done ? { backgroundColor: t.color.accent, borderColor: t.color.accent } : { borderColor: t.color.track },
+            done ? { backgroundColor: t.color.accentText, borderColor: t.color.accentText } : { borderColor: t.color.borderStrong },
           ]}
         >
-          {done && <Icon name="checkmark" size={18} color={t.color.onAccent} />}
+          {done && <Icon name="checkmark" size={16} color={t.color.background} />}
         </View>
       ))}
     </View>
@@ -160,5 +162,5 @@ const styles = StyleSheet.create({
   goalText: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
   grow: { flex: 1 },
   seats: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  seat: { width: 44, height: 44, borderRadius: radius.pill, borderWidth: 2, alignItems: "center", justifyContent: "center" },
+  seat: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 2, alignItems: "center", justifyContent: "center" },
 });

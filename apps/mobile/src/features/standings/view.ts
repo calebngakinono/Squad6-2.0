@@ -31,3 +31,38 @@ export function squadSubtitle(squad: Pick<SquadStanding, "city" | "members" | "i
   const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - squad.members);
   return `${squad.city}${SEP}${size}${SEP}${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
 }
+
+/** What a row needs for the "your place" card. */
+export type PlaceRow = { rank: number | null; name: string; points: number; mine: boolean };
+
+/**
+ * Where I stand on a board, from the server's ranked rows: my rank and points and either my lead over
+ * second place or the gap to the one just above me. Null when I'm not ranked on it.
+ */
+export type MyPlace =
+  | { rank: number; points: number; kind: "lead"; by: number; over: string | null }
+  | { rank: number; points: number; kind: "chase"; gap: number; ahead: string; aheadRank: number };
+
+export function myPlace(rows: PlaceRow[]): MyPlace | null {
+  const ranked = rows.filter((r): r is PlaceRow & { rank: number } => r.rank !== null).sort((a, b) => a.rank - b.rank);
+  const i = ranked.findIndex((r) => r.mine);
+  if (i < 0) return null;
+  const me = ranked[i];
+  if (i === 0) {
+    const next = ranked[1];
+    return { rank: me.rank, points: me.points, kind: "lead", by: next ? me.points - next.points : 0, over: next?.name ?? null };
+  }
+  const above = ranked[i - 1];
+  // Tied places share a rank; one point more passes them.
+  return { rank: me.rank, points: me.points, kind: "chase", gap: Math.max(0, above.points - me.points) + 1, ahead: above.name, aheadRank: above.rank };
+}
+
+/** A squad's short line under its name: its size, plus the city when the board spans more than one. */
+export function squadLine(squad: Pick<SquadStanding, "city" | "members" | "is_ranked">, showCity: boolean): string {
+  const size = `${squad.members} athlete${squad.members === 1 ? "" : "s"}`;
+  if (!squad.is_ranked) {
+    const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - squad.members);
+    return `${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
+  }
+  return showCity ? `${squad.city}${SEP}${size}` : size;
+}

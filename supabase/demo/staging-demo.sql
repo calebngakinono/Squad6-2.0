@@ -1,4 +1,4 @@
--- STAGING DEMO DATA (version 3). Never run on production.
+-- STAGING DEMO DATA (version 4). Never run on production.
 --
 -- Fills staging with clearly fake squads, athletes, workouts, challenges and chat so every screen has
 -- something to show, plus an optional PRESENTER account: a real login you create in the app, placed as
@@ -19,6 +19,12 @@
 --   * Profile pictures on 9 demo athletes and a Social feed: photo, text and workout posts with likes,
 --     comments and follows (version 3). Photos are CC0 stock (supabase/demo/media), uploaded with
 --     scripts/demo-media/upload.mjs.
+--   * Version 4 (2026-12-10): gym sets use the app's exercise names (Back squat, Barbell row, Walking lunge)
+--     and carry weights that climb a little over the 8 weeks, so exercise history and progress charts have
+--     something to show (weight is never used for points). With a presenter: two direct-message
+--     conversations with squadmates the presenter follows back (one unread), plus two more mutual follows.
+--     The run leaves no push notifications to send (scoring, challenges, chat and messages all queue them
+--     for this backdated activity; the script marks its own as sent).
 --   * Points are NOT inserted: the real scoring engine scores the workouts (and challenges) when this script
 --     runs, exactly as it scores real ones, so every point traces to a workout and rule v1. Workout shares in
 --     chat copy the server's own score, like the app's Share button.
@@ -207,15 +213,37 @@ from demo_workouts w,
      lateral (values ('start', w.started_at), ('finish', w.started_at + make_interval(mins => w.minutes))) e (kind, at)
 on conflict (session_id, client_event_id) do nothing;
 
--- Strength: sets logged live, evenly spread through the workout.
+-- Strength: sets logged live, evenly spread through the workout, named as in the app's exercise library.
+-- The weight (version 4) is pg_temp.demo_kg below: never used for points.
+create function pg_temp.demo_kg(exercise text, user_id uuid, local_date date) returns numeric language sql stable as $$
+  select round(
+    (case exercise when 'Back squat' then 80 when 'Bench press' then 60 when 'Deadlift' then 100
+                   when 'Barbell row' then 55 when 'Overhead press' then 40 else 16 end)
+    * (0.75 + pg_temp.h('strong' || user_id) % 50 / 100.0)            -- each athlete's own strength
+    * (1 + 0.02 * greatest(0, 8 - (current_date - local_date) / 7))    -- a little heavier each week
+    / 2.5) * 2.5;
+$$;
+
 insert into public.strength_sets (session_id, client_set_id, exercise, reps, weight_kg, server_at, client_at, effective_at)
-select w.id, pg_temp.id('set-' || w.id || '-' || i),
-       (array['Squat', 'Bench press', 'Deadlift', 'Row', 'Overhead press', 'Lunge'])[1 + i % 6], 6 + (w.r2 + i) % 7, null, t, t, t
+select w.id, pg_temp.id('set-' || w.id || '-' || i), x.exercise, 6 + (w.r2 + i) % 7,
+       pg_temp.demo_kg(x.exercise, w.user_id, w.local_date), t, t, t
 from demo_workouts w,
      generate_series(0, 7 + w.r2 % 11) i,
+     lateral (select (array['Back squat', 'Bench press', 'Deadlift', 'Barbell row', 'Overhead press', 'Walking lunge'])[1 + i % 6] as exercise) x,
      lateral (select w.started_at + make_interval(secs => 60 + i * ((w.minutes * 60 - 120.0) / (7 + w.r2 % 11)))) s (t)
 where w.activity = 'strength'
 on conflict (session_id, client_set_id) do nothing;
+
+-- Sets loaded by versions 1 to 3: the library's names and the same weights.
+update public.strength_sets ss
+set exercise = case ss.exercise when 'Squat' then 'Back squat' when 'Row' then 'Barbell row'
+                                when 'Lunge' then 'Walking lunge' else ss.exercise end
+from public.workout_sessions ws
+where ws.id = ss.session_id and ws.device_id = 'demo-seed' and ss.exercise in ('Squat', 'Row', 'Lunge');
+update public.strength_sets ss
+set weight_kg = pg_temp.demo_kg(ss.exercise, ws.user_id, ws.local_date)
+from public.workout_sessions ws
+where ws.id = ss.session_id and ws.device_id = 'demo-seed' and ss.weight_kg is null;
 
 -- Measurements a phone would have recorded. Distance from a plausible pace for each activity.
 insert into public.workout_metrics (session_id, metric, value, source, provenance)
@@ -411,6 +439,68 @@ on conflict do nothing;
 insert into public.squad_follows (follower_id, squad_id, created_at)
 select p.user_id, pg_temp.id('squad-1'), now() - interval '1 day' from demo_presenter p
 on conflict do nothing;
+
+-- 9. Direct messages (version 4) -------------------------------------------------------------------
+-- The presenter and four squadmates follow each other (so they can message); two of them already talk.
+-- One message is unread. Skipped without a presenter, or before the direct-messages migration is applied.
+insert into public.user_follows (follower_id, followed_id, created_at)
+select f.a, f.b, now() - interval '30 days'
+from demo_presenter p
+join demo_people d on d.squad = 8 and d.p between 1 and 4
+cross join lateral (values (p.user_id, d.user_id), (d.user_id, p.user_id)) f (a, b)
+on conflict do nothing;
+
+create temp table demo_dms (thread int, n int, from_presenter boolean, body text, minutes_ago int) on commit drop;
+insert into demo_dms values
+  (1, 1, false, 'Saturday long run still on? Thinking 7am from the park.', 2900),
+  (1, 2, true, 'Yes. 7am works. Easy pace?', 2860),
+  (1, 3, false, 'Easy pace, coffee after.', 2850),
+  (1, 4, false, 'Saw your streak. Don''t break it tomorrow!', 40),
+  (2, 1, true, 'How was the swim?', 1500),
+  (2, 2, false, 'Rusty but good. Going again Thursday if you want to join.', 1440),
+  (2, 3, true, 'Count me in.', 1430);
+
+do $$
+begin
+  if to_regclass('public.dm_threads') is null or not exists (select 1 from demo_presenter) then
+    return;
+  end if;
+  -- Thread 1 with squadmate 1, thread 2 with squadmate 2 (smaller id first, as the app stores them).
+  create temp table demo_dm_pairs on commit drop as
+  select t.thread, pg_temp.id('dm-thread-' || t.thread || '-' || p.user_id) as id, p.user_id as presenter, d.user_id as mate
+  from demo_presenter p join (values (1), (2)) t (thread) on true
+  join demo_people d on d.squad = 8 and d.p = t.thread;
+
+  insert into public.dm_threads (id, user_a, user_b, created_at)
+  select id, least(presenter, mate), greatest(presenter, mate), now() - interval '3 days' from demo_dm_pairs
+  on conflict do nothing;
+  -- A pair that already talks keeps its one conversation: use that one.
+  update demo_dm_pairs x set id = t.id
+  from public.dm_threads t where t.user_a = least(x.presenter, x.mate) and t.user_b = greatest(x.presenter, x.mate);
+
+  insert into public.dm_messages (id, thread_id, sender_id, body, created_at)
+  select pg_temp.id('dm-' || x.id || '-' || m.n), x.id, case when m.from_presenter then x.presenter else x.mate end, m.body,
+         now() - make_interval(mins => m.minutes_ago)
+  from demo_dm_pairs x join demo_dms m on m.thread = x.thread
+  on conflict (id) do nothing;
+
+  update public.dm_threads t set last_message_at = (select max(created_at) from public.dm_messages m where m.thread_id = t.id)
+  where t.id in (select id from demo_dm_pairs);
+
+  -- Read: the squadmates have read everything; the presenter all but the newest message in thread 1.
+  insert into public.dm_reads (thread_id, user_id, last_read_at)
+  select x.id, x.mate, now() from demo_dm_pairs x
+  union all
+  select x.id, x.presenter, case when x.thread = 1 then now() - interval '47 hours' else now() end from demo_dm_pairs x
+  on conflict (thread_id, user_id) do nothing;
+end;
+$$;
+
+-- 10. No pushes for any of this (version 4) ---------------------------------------------------------
+-- Scoring, challenges, chat and messages above queued notifications through the usual triggers, all for
+-- backdated demo activity (on staging that was hundreds, a few of them to the presenter's phone). Everything
+-- this script queued carries this transaction's timestamp, so mark exactly those as already sent.
+update public.notification_outbox set sent_at = now() where sent_at is null and created_at = now();
 
 commit;
 

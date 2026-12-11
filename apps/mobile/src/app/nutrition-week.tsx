@@ -11,7 +11,7 @@ import { useSession } from "@/lib/session";
 import { dayTotals, useDiary } from "@/features/nutrition/diary";
 import { addDays, dayKey, kcalText } from "@/features/nutrition/model";
 import { useTheme } from "@/theme/theme";
-import { layout, motion, space } from "@/theme/tokens";
+import { layout, motion, radius, space } from "@/theme/tokens";
 
 // The last seven days: calories per day against the target as bars, and averages over the days that have
 // something logged (an empty day isn't a zero, so it doesn't drag the average down). Descriptive only:
@@ -77,7 +77,7 @@ export default function NutritionWeekScreen() {
         </View>
       </View>
 
-      <View style={[styles.stats, { borderTopColor: t.color.borderStrong, borderBottomColor: t.color.borderStrong }]}>
+      <View style={[styles.stats, { backgroundColor: t.color.surface }]}>
         <Stat label="Days logged" value={`${logged.length} of 7`} />
         <Stat first={false} label="Average calories" value={avg("kcal") === null ? "–" : kcalText(avg("kcal")!, estimated)} />
         <Stat first={false} label="Average protein" value={avg("protein_g") === null ? "–" : `${estimated ? "≈ " : ""}${avg("protein_g")} g`} sub={diary.goals ? `target ${diary.goals.protein_g} g` : undefined} />
@@ -133,7 +133,7 @@ const weekday = (day: string) => parse(day).toLocaleDateString([], { weekday: "n
 const longDay = (day: string) => parse(day).toLocaleDateString([], { weekday: "long", month: "short", day: "numeric" });
 
 const styles = StyleSheet.create({
-  card: { borderTopWidth: 2, paddingTop: space.md, gap: space.md },
+  card: { paddingTop: space.sm, gap: space.md },
   target: { position: "absolute", left: 0, right: 0, borderTopWidth: 1, borderStyle: "dashed" },
   targetLabel: { position: "absolute", right: 0, top: -18 },
   bars: { flex: 1, flexDirection: "row", alignItems: "flex-end", justifyContent: "space-between" },
@@ -142,7 +142,7 @@ const styles = StyleSheet.create({
   empty: { height: 4, borderRadius: 2 },
   labels: { flexDirection: "row" },
   label: { flex: 1 },
-  stats: { flexDirection: "row", borderTopWidth: 2, borderBottomWidth: 2, paddingVertical: space.md },
+  stats: { flexDirection: "row", borderRadius: radius.card, borderCurve: "continuous", paddingVertical: space.md, paddingHorizontal: space.md },
   stat: { flex: 1, gap: space.xxs },
   statLabel: { fontSize: 14, lineHeight: 18 },
   section: { gap: layout.headingGap },

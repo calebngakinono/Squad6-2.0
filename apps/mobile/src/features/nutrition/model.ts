@@ -132,7 +132,10 @@ export function remaining(target: number, eaten: number): { left: number; over: 
 export type Body = { sex: "female" | "male"; age: number; heightCm: number; weightKg: number; activity: ActivityLevel };
 export type Targets = { calories: number; protein_g: number; carbs_g: number; fat_g: number };
 
-const ACTIVITY_FACTOR: Record<ActivityLevel, number> = { light: 1.375, moderate: 1.55, active: 1.725, very_active: 1.9 };
+// Multipliers by workouts a week (the standard exercise table). Until 2026-12-10 each level was one step too
+// high: "very active" (6+ sessions) used 1.9, which is for hard daily training plus a physical job, and put a
+// 94 kg, 185 cm 23-year-old on 3,290 kcal to lose fat. Now 2,930.
+const ACTIVITY_FACTOR: Record<ActivityLevel, number> = { light: 1.3, moderate: 1.465, active: 1.55, very_active: 1.725 };
 
 /** Activity from the workouts a week the person told us in onboarding (a starting point they can change). */
 export function activityFromDays(days: number | null): ActivityLevel {
@@ -188,6 +191,14 @@ export const lbToKg = (lb: number) => Math.round((lb / 2.20462) * 10) / 10;
 export const kgToLb = (kg: number) => Math.round(kg * 2.20462);
 export const inToCm = (inches: number) => Math.round(inches * 2.54);
 export const cmToIn = (cm: number) => Math.round(cm / 2.54);
+/** Typed height in feet and inches: "6'1", "6 1", "6ft 1in" → 73; one number is feet up to 8, else inches. */
+export function parseFeet(text: string): number | null {
+  const n = text.match(/\d+(\.\d+)?/g)?.map(Number) ?? [];
+  if (n.length === 0) return null;
+  if (n.length >= 2) return Math.round(n[0] * 12 + n[1]);
+  return Math.round(n[0] <= 8 ? n[0] * 12 : n[0]);
+}
+
 /** 69 → "5′ 9″". */
 export const feetText = (inches: number) => `${Math.floor(inches / 12)}′ ${inches % 12}″`;
 

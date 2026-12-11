@@ -31,7 +31,7 @@ export function Progress({ value, total, label }: Props) {
       accessibilityValue={{ min: 0, max: total, now: value, text: `Step ${value} of ${total}` }}
       style={[styles.track, { backgroundColor: t.color.track }]}
     >
-      <Animated.View style={[styles.fill, { backgroundColor: t.color.accent }, fill]} />
+      <Animated.View style={[styles.fill, { backgroundColor: t.color.accentText }, fill]} />
     </View>
   );
 }
