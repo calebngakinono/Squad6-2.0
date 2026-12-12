@@ -1,5 +1,5 @@
 import type { OffProduct } from "@squad-six/shared";
-import { CameraView, useCameraPermissions, type BarcodeScanningResult } from "expo-camera";
+import { CameraView, useCameraPermissions, type BarcodeScanningResult, type BarcodeSettings } from "expo-camera";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useRef, useState } from "react";
 import { Linking, StyleSheet, View } from "react-native";
@@ -21,6 +21,12 @@ import { radius, space, track } from "@/theme/tokens";
 // search for it or enter the numbers off the pack instead.
 
 type Found = { code: string; product: NonNullable<OffProduct["product"]> };
+
+// Defined once, outside the component. Options rebuilt on every render made the navigator render this
+// screen again, endlessly; each pass handed the camera new settings, and on an iPhone the camera sessions
+// piled up until iOS killed the frozen app (crash reports of 2026-12-11: 512 capture threads).
+const SCREEN_OPTIONS = { headerShown: true, title: "Scan a barcode", headerLeft: () => <SheetCancel /> };
+const SCANNER_SETTINGS = { barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e"] } satisfies BarcodeSettings;
 
 export default function BarcodeScreen() {
   const t = useTheme();
@@ -76,7 +82,7 @@ export default function BarcodeScreen() {
 
   return (
     <Screen header scroll={false} footer={showingResult ? other : undefined}>
-      <Stack.Screen options={{ headerShown: true, title: "Scan a barcode", headerLeft: () => <SheetCancel /> }} />
+      <Stack.Screen options={SCREEN_OPTIONS} />
       {!permission ? (
         <Loading label="Opening the camera" fill />
       ) : !permission.granted ? (
@@ -91,7 +97,7 @@ export default function BarcodeScreen() {
             <CameraView
               style={StyleSheet.absoluteFill}
               facing="back"
-              barcodeScannerSettings={{ barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e"] }}
+              barcodeScannerSettings={SCANNER_SETTINGS}
               onBarcodeScanned={(r) => void onScanned(r)}
             />
             <View pointerEvents="none" style={styles.frame}>
