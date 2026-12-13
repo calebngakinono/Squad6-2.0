@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { firstIncompleteStepId, onboardingFlowSchema, pathFor, profileUpdates, validateAnswer } from "./onboarding";
 
-// Flow v4 (the active one): v3's mechanics with refreshed copy and a privacy screen.
+// Flow v4 (replaced by v5 on 2026-12-13): v3's mechanics with refreshed copy and a privacy screen.
 // 16 screens, sign-up on 15, Pro offer on 16.
 const dir = path.join(import.meta.dirname, "../../../supabase/migrations");
 const file = readdirSync(dir).find((f) => f.endsWith("_onboarding_v4.sql"))!;

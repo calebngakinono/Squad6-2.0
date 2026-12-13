@@ -73,5 +73,5 @@ export function useOutcome(session: Session | null, known: WorkoutScore | null =
     }
   }, [id, refresh]);
 
-  return { outcome, score, retry, retrying, retryFailed };
+  return { outcome, score, retry, retrying, retryFailed, refresh };
 }

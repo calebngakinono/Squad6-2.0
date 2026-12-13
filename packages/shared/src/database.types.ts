@@ -1865,6 +1865,34 @@ isOneToOne: true
 "queue_scheduled_notifications":
 { Args: { "at"?: string }; Returns: number
                            },
+"recheck_workout_heart_rate":
+{ Args: { "heart": Json,"session_id": string }; Returns: {
+              "activity": string | null,
+"device_name": string | null,
+"distance_m": number | null,
+"ended_at": string,
+"energy_kcal": number | null,
+"external_record_id": string,
+"hr_avg": number | null,
+"hr_max": number | null,
+"hr_min": number | null,
+"hr_minutes": number | null,
+"hr_samples": number | null,
+"id": string,
+"overlap": number,
+"provider": string,
+"received_at": string,
+"session_id": string,
+"source_bundle_id": string,
+"source_name": string | null,
+"started_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "workout_evidence"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "refresh_workout_metrics":
 { Args: { "target": string }; Returns: undefined
                            },

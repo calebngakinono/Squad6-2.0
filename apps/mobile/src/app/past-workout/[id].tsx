@@ -1,6 +1,6 @@
 import { loadErrorMessage } from "@/lib/errors";
 import { useUnitSystem } from "@/features/settings/units";
-import type { SocialWorkoutCard, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
+import type { AttachedEvidence, SocialWorkoutCard, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { View } from "react-native";
@@ -23,6 +23,9 @@ import type { LoggedRow } from "@/features/strength/history";
 import { PastSets } from "@/features/strength/past-sets";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useWorkout } from "@/features/workout/use-workout";
+import { canRecheckHeartRate } from "@/features/workout/evidence/heart-rate";
+import { recheckWorkoutHeartRate } from "@/features/workout/evidence/recheck";
+import { HeartRateAccessNotice } from "@/features/workout/heart-rate-access";
 import { space } from "@/theme/tokens";
 
 type Loaded = {
@@ -33,6 +36,8 @@ type Loaded = {
   source: string | null;
   /** Gym sets logged in it. */
   sets: LoggedRow[];
+  /** The Apple Health record behind it, if any. */
+  record: AttachedEvidence | null;
 };
 
 // One past workout: how the server scored it, then what was measured (each with its source).
@@ -43,6 +48,9 @@ export default function PastWorkoutScreen() {
   const { health } = useWorkout();
   const result = useOutcome(loaded?.workout ?? null, loaded?.score ?? null);
   const cardRef = useRef<CardHandle>(null);
+  // Bumped to load the workout again (after its heart rate was added and it was rescored).
+  const [reload, setReload] = useState(0);
+  const [recheck, setRecheck] = useState<"idle" | "busy" | "none" | "failed">("idle");
 
   useEffect(() => {
     let cancelled = false;
@@ -56,8 +64,8 @@ export default function PastWorkoutScreen() {
           fetchEvidence(id).catch(() => []),
           workout.activity === "strength" ? fetchWorkoutSets(id).catch(() => []) : Promise.resolve([]),
         ]);
-        const source = evidence.find((e) => e.provider === "healthkit")?.source_name ?? null;
-        if (!cancelled) setLoaded({ workout, score, metrics, source, sets });
+        const record = evidence.find((e) => e.provider === "healthkit") ?? null;
+        if (!cancelled) setLoaded({ workout, score, metrics, source: record?.source_name ?? null, sets, record });
       } catch (e) {
         if (!cancelled) setError(loadErrorMessage("this workout", e));
       }
@@ -65,7 +73,24 @@ export default function PastWorkoutScreen() {
     return () => {
       cancelled = true;
     };
-  }, [id]);
+  }, [id, reload]);
+
+  // A watch record that came without heart rate (access was off): read it again now.
+  const recheckable = !!loaded?.record && canRecheckHeartRate(loaded.record, loaded.workout.ended_at);
+  async function checkHeartRate() {
+    if (!loaded?.record) return;
+    setRecheck("busy");
+    try {
+      const r = await recheckWorkoutHeartRate(loaded.workout.id, loaded.record);
+      if (r === "added") {
+        setRecheck("idle");
+        setReload((n) => n + 1);
+        void result.refresh();
+      } else setRecheck("none");
+    } catch {
+      setRecheck("failed");
+    }
+  }
 
   const miles = useUnitSystem() === "us";
   const metric = (name: WorkoutMetric["metric"], sources: WorkoutMetric["source"][]) =>
@@ -132,6 +157,21 @@ export default function PastWorkoutScreen() {
               retrying={result.retrying}
               retryFailed={result.retryFailed}
             />
+          )}
+          {recheckable && (
+            <View style={{ gap: space.sm }}>
+              <T variant="label">No heart rate came with this workout</T>
+              <T tone="textMuted">{"Your watch measured it, but Squad Six couldn't read it. Once heart rate is on in Apple Health, check again and this workout is scored with it."}</T>
+              <Button
+                label="Check heart rate again"
+                variant="secondary"
+                busy={recheck === "busy"}
+                onPress={() => void checkHeartRate()}
+                accessibilityHint="Reads this workout's heart rate from Apple Health and rescores it"
+              />
+              {recheck === "none" && <HeartRateAccessNotice />}
+              {recheck === "failed" && <Notice message="Couldn't send it. Check your connection and try again." />}
+            </View>
           )}
           {result.outcome && ["counted", "unverified", "not_counted", "in_review", "not_scored"].includes(result.outcome.kind) && (
             <ShareWorkoutButton sessionId={loaded.workout.id} />
