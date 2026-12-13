@@ -37,9 +37,32 @@ export type PlatformEvidence = z.infer<typeof platformEvidenceSchema>;
 /** What the server stored, as read back for the workout summary. */
 export const attachedEvidenceSchema = z.object({
   provider: z.enum(EVIDENCE_PROVIDERS),
+  /** The record's id in Apple Health (to re-read its heart rate). */
+  external_record_id: z.string(),
   source_name: z.string().nullable(),
   device_name: z.string().nullable(),
+  started_at: z.string(),
+  ended_at: z.string(),
   overlap: z.number(),
+  /** Null when no heart rate came with the record (e.g. Apple Health's heart-rate access was off). */
+  hr_samples: z.number().nullable(),
   hr_avg: z.number().nullable(),
 });
 export type AttachedEvidence = z.infer<typeof attachedEvidenceSchema>;
+
+/**
+ * Heart rate added later to a record that arrived without any (recheck_workout_heart_rate). Summaries
+ * only, the same checks as the server's.
+ */
+export const heartRateRecheckSchema = z
+  .object({
+    provider: z.enum(EVIDENCE_PROVIDERS),
+    id: z.string().min(1).max(100),
+    hr_samples: z.number().int().min(1),
+    hr_minutes: z.number().int().min(0).max(720),
+    hr_min: heartRate,
+    hr_avg: heartRate,
+    hr_max: heartRate,
+  })
+  .refine((h) => h.hr_min <= h.hr_avg && h.hr_avg <= h.hr_max, "min, average and max out of order");
+export type HeartRateRecheck = z.infer<typeof heartRateRecheckSchema>;

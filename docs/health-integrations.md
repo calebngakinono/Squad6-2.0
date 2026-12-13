@@ -151,3 +151,24 @@ People can train with Ladder, Apple Fitness or a watch and still have the workou
   workouts (rescored), within 7 days.
 - **Permissions.** iOS never says whether reading was denied: with no access, nothing is found and nothing is
   offered. Settings → Notifications explains and offers Connect Apple Health.
+
+### Heart rate that never arrived (2026-12-13)
+
+Apple's permission sheet lists each type separately. Caleb allowed Workouts but not Heart Rate, so his
+watch workouts (Ladder gym sessions, a 95-minute Apple Watch soccer game) were imported with **no heart
+rate** and scored 0. iOS reports refused access as "no data", so nothing told him why.
+
+- **Bug fixed:** `import_health_workout` stored heart-rate coverage 1.0 for a record with no heart rate
+  (`least(1, null)` is 1 in Postgres). That invented measurement is removed by migration
+  `20261213120000_heart_rate_recheck`, and the import now stores no coverage without readings.
+- **Warning.** If a record came from a watch (device or source name contains "Watch") and no heart rate is
+  readable, the app says Squad Six can't see heart rate and where to turn it on
+  (`features/workout/heart-rate-access.tsx`), on "Workout detected", after adding, and on the workout.
+  `import-workout` reads again when the person comes back from Settings.
+- **Check heart rate again.** On a past workout whose watch record has no heart rate (within 7 days), the
+  app re-reads Apple Health for that record's time and calls `recheck_workout_heart_rate`. The server
+  accepts it only for the record already attached, only once (never replacing stored heart rate), and
+  rescores by the same rules. No rule changed.
+- **Onboarding v5** asks "Do you wear an Apple Watch?" after the account step. For a yes, a screen says to
+  tap *Turn On All* and opens Apple's sheet ("Allow Apple Health"). It uses the existing `how_it_works`
+  layout so older builds still load the flow.
