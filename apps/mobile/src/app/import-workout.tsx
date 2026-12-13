@@ -1,7 +1,7 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useUnitSystem } from "@/features/settings/units";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { AppState, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
 import { CelebrationRing } from "@/components/celebration-ring";
@@ -15,6 +15,8 @@ import { activityLabel } from "@/features/history/view";
 import { formatDistance } from "@/features/workout/tracking/track";
 import { appleHealth } from "@/features/workout/evidence/healthkit";
 import { summarizeHeartRate } from "@/features/workout/evidence/match";
+import { fromWatch } from "@/features/workout/evidence/heart-rate";
+import { HeartRateAccessNotice } from "@/features/workout/heart-rate-access";
 import { Icon } from "@/components/icon";
 import { sourceLabel } from "@/features/workout/import/candidates";
 import { dismissCandidate, findPending, importCandidate, type ImportResult } from "@/features/workout/import/store";
@@ -47,6 +49,12 @@ export default function ImportWorkoutScreen() {
   // Whether a watch recorded heart rate through it: that decides if it can earn points (70% of it, the
   // same rule as any workout), so say so before the person decides.
   const [heart, setHeart] = useState<{ coverage: number; avg: number } | null | undefined>(undefined);
+  // Read again on coming back to the app (after turning heart rate on in Settings).
+  const [look, setLook] = useState(0);
+  useEffect(() => {
+    const sub = AppState.addEventListener("change", (next) => next === "active" && setLook((n) => n + 1));
+    return () => sub.remove();
+  }, []);
   useEffect(() => {
     if (!candidate) return;
     let live = true;
@@ -61,8 +69,10 @@ export default function ImportWorkoutScreen() {
     return () => {
       live = false;
     };
-  }, [candidate]);
+  }, [candidate, look]);
   const canScore = !!heart && heart.coverage >= 0.7;
+  // A watch measures heart rate through every workout: none readable means access is most likely off.
+  const heartBlocked = heart === null && !!candidate && fromWatch(candidate);
 
   if (!candidate) {
     return (
@@ -134,6 +144,7 @@ export default function ImportWorkoutScreen() {
                 : "Counts toward your weekly goal. No points: it needs heart rate from a watch."}
           </T>
         </View>
+        {!already && result.points === 0 && heartBlocked && <HeartRateAccessNotice />}
       </Screen>
     );
   }
@@ -185,6 +196,7 @@ export default function ImportWorkoutScreen() {
           </T>
         </View>
       </View>
+      {heartBlocked && <HeartRateAccessNotice />}
       <View style={styles.question}>
         <T variant="headline">Did you just complete this workout?</T>
         <T tone="textMuted">
