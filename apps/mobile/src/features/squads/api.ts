@@ -162,6 +162,8 @@ async function call<T>(promise: PromiseLike<{ data: T; error: { message: string 
 export const squadApi = {
   /** Captain: the squad's home city from next season (choosing the current one cancels a plan). */
   setHomeCity: (cityId: number) => call(supabase.rpc("set_squad_home_city", { new_city: cityId })),
+  /** Whether no other active squad has this name (capitals and extra spaces don't count). */
+  nameAvailable: (name: string) => call(supabase.rpc("squad_name_available", { squad_name: name })),
   create: (name: string, cityId: number, description: string) =>
     call(supabase.rpc("create_squad", { squad_name: name, squad_city_id: cityId, squad_description: description })),
   preview: async (code: string) => (await call(supabase.rpc("preview_squad", { invite_code: code })))?.[0] ?? null,

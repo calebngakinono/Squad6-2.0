@@ -11,7 +11,7 @@ import {
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { StyleSheet } from "react-native";
-import Animated, { FadeIn, FadeInLeft, FadeInRight, SlideInDown } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight } from "react-native-reanimated";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
@@ -200,8 +200,8 @@ export default function OnboardingScreen() {
     <Field>
     <Screen footer={<Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} />}>
       {showHeader && <OnboardingHeader value={index + 1} total={path.length} onBack={back} />}
-      {/* Each screen arrives from the side you are moving towards; the Pro offer rises like a sheet.
-          Reanimated follows the system Reduce Motion setting. */}
+      {/* Each screen glides in from the side you are moving towards; the Pro offer simply fades in.
+          No springs, so nothing bounces or wobbles. Reanimated follows the system Reduce Motion setting. */}
       <Animated.View key={step.id} entering={enteringFor(step, direction)} style={[styles.body, isWelcome && styles.grow]}>
         <StepBody step={step} answers={answers} value={value} onChange={setValue} onSubmit={next} />
         {error && <Notice message={error} />}
@@ -211,13 +211,12 @@ export default function OnboardingScreen() {
   );
 }
 
-const spring = motion.spring.settle;
-
+// Calm, eased movement only (Caleb, 2026-12-14: the springy slide-ins and the Pro sheet's bounce read as shaking).
 function enteringFor(step: OnboardingStep, way: "forward" | "back") {
   if (step.type === "info" && step.layout === "welcome") return FadeIn.duration(motion.duration.slow);
-  if (step.type === "paywall") return SlideInDown.springify().damping(spring.damping + 4).stiffness(spring.stiffness);
+  if (step.type === "paywall") return FadeIn.duration(motion.duration.base);
   const from = way === "back" ? FadeInLeft : FadeInRight;
-  return from.springify().damping(spring.damping + 6).stiffness(spring.stiffness + 60);
+  return from.duration(motion.duration.base).easing(Easing.out(Easing.cubic));
 }
 
 type BodyProps = {

@@ -2,9 +2,8 @@ import type { Answers, OnboardingStep } from "@squad-six/shared";
 import { cityLabel } from "@squad-six/shared";
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import Animated, { Easing, FadeInRight, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, useAnimatedProps, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Rect } from "react-native-svg";
-import { CelebrationRing } from "@/components/celebration-ring";
 import { useCountUp } from "@/components/count-up";
 import { PressScale } from "@/components/press-scale";
 import { Progress } from "@/components/progress";
@@ -160,7 +159,7 @@ function GapNumber({ value }: { value: string }) {
 
 /**
  * A short numbered sequence (how it works), drawn as lanes: a lane line above each, the number large like a
- * lane number. The numbers carry the order, so they stay. Each lane slides in after the one before.
+ * lane number. The numbers carry the order, so they stay. Each lane fades in after the one before.
  */
 export function NumberedItems({ items }: { items: Item[] }) {
   const t = useTheme();
@@ -169,7 +168,7 @@ export function NumberedItems({ items }: { items: Item[] }) {
       {items.map((item, i) => (
         <Animated.View
           key={item.title}
-          entering={FadeInRight.delay(motion.duration.base + i * 110).springify().damping(motion.spring.settle.damping + 6)}
+          entering={FadeIn.delay(motion.duration.base + i * motion.stagger).duration(motion.duration.base)}
           style={[styles.lane, { borderTopColor: t.color.border }]}
         >
           <T variant="display" tone="textMuted" numeric style={styles.laneNumber}>
@@ -205,8 +204,6 @@ export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers
   const v = planView(step, answers, cityName, new Date());
   return (
     <View style={styles.block}>
-      {/* The plan is the payoff of the questions: celebrate it. */}
-      <CelebrationRing size={112} />
       <StepHeading title={v.title} body={step.body} />
       {/* The plan on one card, hairlines between rows, like every list (2026-12-10). */}
       <View style={[styles.planLanes, { backgroundColor: t.color.surface }]}>
