@@ -18,7 +18,7 @@ export function DocPage({
     <main className="flex-1">
       <div className="border-b border-border bg-surface">
         <div className="wrap py-16 sm:py-20">
-          <h1 className="enter max-w-3xl text-[2.5rem] leading-[1.05] font-medium tracking-[-0.035em] sm:text-[3.5rem]">
+          <h1 className="enter max-w-3xl font-heading text-[3rem] leading-[1] font-bold uppercase sm:text-[4.5rem]">
             {title}
           </h1>
           <div

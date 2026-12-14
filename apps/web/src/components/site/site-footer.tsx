@@ -23,7 +23,7 @@ export function SiteFooter() {
         <div className="md:col-span-5">
           <Logo />
           <p className="mt-4 max-w-sm text-[0.9375rem] leading-relaxed text-muted-foreground">
-            Fitness accountability in squads of up to six. Coming to iPhone.
+            Fitness accountability in squads of up to six. Coming soon to iPhone and Android.
           </p>
         </div>
         <nav aria-label="Footer" className="md:col-span-3 md:col-start-7">

@@ -57,7 +57,8 @@ const faq: { q: string; a: ReactNode }[] = [
         By the plain total of every point their members earned while in the squad, in your city, your country and
         the world. Nothing is averaged. A squad is ranked once it has {site.rankedFromMembers} members; smaller
         squads are listed with their points but no rank. Points stay with the squad where they were earned. People
-        are not ranked individually; you see your own season total.
+        are ranked too, on the Athletes tab, by their own season points. You can hide yourself from the rankings in
+        Settings.
       </p>
     ),
   },
@@ -76,7 +77,7 @@ const faq: { q: string; a: ReactNode }[] = [
   },
   {
     q: "Is there an Android version?",
-    a: <p>Not yet. The first release is for iPhone.</p>,
+    a: <p>Yes. Squad Six is coming soon to Google Play as well as the App Store.</p>,
   },
 ];
 
@@ -100,7 +101,7 @@ export default function SupportPage() {
       </p>
       <ul>
         <li>the email address you signed up with;</li>
-        <li>your iPhone model and iOS version;</li>
+        <li>your phone model and its system version (for example iPhone 15, iOS 26);</li>
         <li>what you expected to happen and what happened instead, with the date and time of the workout if it is about one.</li>
       </ul>
       <p>Never send us your password. We will never ask for it.</p>
@@ -115,8 +116,7 @@ export default function SupportPage() {
         already counted for your squad stay with the squad, with your name removed. Deletion cannot be undone.
       </p>
       <p>
-        The Delete account option is arriving in an upcoming version of the app. If your version does not have it
-        yet, or you cannot sign in, email <a href={mailto("Delete my account")}>{site.contactEmail}</a> from the
+        If you cannot sign in, email <a href={mailto("Delete my account")}>{site.contactEmail}</a> from the
         address on your account and we will delete it for you. Details are in the{" "}
         <Link href="/privacy#keep">privacy policy</Link>.
       </p>

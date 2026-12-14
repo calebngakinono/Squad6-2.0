@@ -145,8 +145,9 @@ export default function PrivacyPage() {
         </li>
       </ul>
       <p>
-        Standings rank squads only. There is no public ranking of individual people; you see your own season
-        total.
+        Standings rank squads and, separately, people. The people ranking shows your display name, your city and
+        your season points to other signed-in users, and nothing more precise. You can leave it in Settings (turn off Show me in the athlete
+        rankings): your points still count for your squad.
       </p>
 
       <h2 id="health">Apple Health</h2>
