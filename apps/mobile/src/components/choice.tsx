@@ -1,5 +1,5 @@
 import { StyleSheet, View } from "react-native";
-import Animated, { ZoomIn } from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
@@ -61,7 +61,7 @@ export function Choice({ label, selected, onPress, radio = false, disabled = fal
       >
         {selected ? (
           <Animated.View
-            entering={ZoomIn.springify().damping(motion.spring.settle.damping).stiffness(motion.spring.settle.stiffness)}
+            entering={FadeIn.duration(motion.duration.fast)}
             style={[StyleSheet.absoluteFill, styles.filled, radio ? styles.round : styles.square, { backgroundColor: t.color.accentText }]}
           >
             <View style={[styles.tick, { borderColor: t.color.accentSoft }]} />

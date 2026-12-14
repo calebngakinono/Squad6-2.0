@@ -2,15 +2,13 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-/* Dark mode follows the visitor's system setting. */
-@custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
-  --font-heading: var(--font-sans);
+  --font-sans: var(--font-site-text);
+  --font-mono: ui-monospace, "SFMono-Regular", Menlo, monospace;
+  --font-heading: var(--font-site-display);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -45,69 +43,44 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Light: warm neutral paper, deep green accent (#1F6F4A). */
+/* The site is dark, like the app (2026-12-09): ink-black ground, teal (#2EE6C5) as the one action colour. */
+@font-face { font-family: "Barlow Condensed"; src: url(/fonts/BarlowCondensed_700Bold.ttf) format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url(/fonts/Figtree_400Regular.ttf) format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url(/fonts/Figtree_500Medium.ttf) format("truetype"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "Figtree"; src: url(/fonts/Figtree_600SemiBold.ttf) format("truetype"); font-weight: 600; font-display: swap; }
+
 :root {
-  --background: #f7f4ee;
-  --foreground: #1a1d1b;
-  --surface: #efebe3;
-  --surface-2: #e6e1d6;
-  --card: #fcfbf8;
-  --card-foreground: #1a1d1b;
-  --popover: #fcfbf8;
-  --popover-foreground: #1a1d1b;
-  --brand: #1f6f4a;
-  --brand-soft: #dbe9df;
-  --primary: #1f6f4a;
-  --primary-foreground: #ffffff;
-  --secondary: #efebe3;
-  --secondary-foreground: #1a1d1b;
-  --muted: #efebe3;
-  --muted-foreground: #565b57;
-  --accent: #dbe9df;
-  --accent-foreground: #133f2b;
-  --destructive: #b3261e;
-  --border: #ddd7cb;
-  --input: #ddd7cb;
-  --ring: #1f6f4a;
-  --band: #13241b;
-  --band-foreground: #eef1ec;
-  --band-muted: #b5c0b8;
-  --band-accent: #8fd3ae;
+  --font-site-text: "Figtree", ui-sans-serif, system-ui, sans-serif;
+  --font-site-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --background: #111112;
+  --foreground: #eceae6;
+  --surface: #1a1a1c;
+  --surface-2: #232327;
+  --card: #1a1a1c;
+  --card-foreground: #eceae6;
+  --popover: #1a1a1c;
+  --popover-foreground: #eceae6;
+  --brand: #2ee6c5;
+  --brand-soft: #0f2420;
+  --primary: #2ee6c5;
+  --primary-foreground: #111112;
+  --secondary: #232327;
+  --secondary-foreground: #eceae6;
+  --muted: #232327;
+  --muted-foreground: #a3a29e;
+  --accent: #0f2420;
+  --accent-foreground: #2ee6c5;
+  --destructive: #f2948c;
+  --border: #2c2c30;
+  --input: #2c2c30;
+  --ring: #2ee6c5;
+  --band: #0a0a0b;
+  --band-foreground: #eceae6;
+  --band-muted: #a3a29e;
+  --band-accent: #2ee6c5;
   --radius: 0.875rem;
   --nav-h: 72px;
-  color-scheme: light;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #111412;
-    --foreground: #ebe9e3;
-    --surface: #181c19;
-    --surface-2: #20251f;
-    --card: #1a1e1b;
-    --card-foreground: #ebe9e3;
-    --popover: #1a1e1b;
-    --popover-foreground: #ebe9e3;
-    --brand: #6cc497;
-    --brand-soft: #1c3226;
-    --primary: #6cc497;
-    --primary-foreground: #0b1a12;
-    --secondary: #20251f;
-    --secondary-foreground: #ebe9e3;
-    --muted: #20251f;
-    --muted-foreground: #a6aca7;
-    --accent: #1c3226;
-    --accent-foreground: #c6ead6;
-    --destructive: #f2948c;
-    --border: #2b312d;
-    --input: #2b312d;
-    --ring: #6cc497;
-    --band: #0b1d14;
-    --band-foreground: #eef1ec;
-    --band-muted: #a9b8ae;
-    --band-accent: #8fd3ae;
-    color-scheme: dark;
-  }
+  color-scheme: dark;
 }
 
 @layer base {
@@ -227,10 +200,11 @@
   }
   .prose-site h2 {
     margin-top: 3rem;
-    font-size: 1.5rem;
-    line-height: 1.25;
-    font-weight: 500;
-    letter-spacing: -0.015em;
+    font-family: var(--font-site-display);
+    font-size: 2rem;
+    line-height: 1.1;
+    font-weight: 700;
+    text-transform: uppercase;
     scroll-margin-top: calc(var(--nav-h) + 16px);
   }
   .prose-site h3 {

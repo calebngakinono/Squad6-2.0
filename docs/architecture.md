@@ -42,6 +42,19 @@ packages/shared/   Zod schemas, generated DB types, scoring-rule types, design t
 supabase/          migrations, pgTAP tests (unchanged location: the deploy pipeline depends on it)
 ```
 
+### The website (apps/web), since 2026-12-13
+
+- **Homepage (`/`)**: one static HTML page in `src/home/page.ts`, served by `src/app/route.ts`. It is built on
+  the design-taste-frontend kit, copied to `public/assets/` and loaded as plain files. It is not a React page
+  because the kit's scripts change the page as it loads, and React would undo those changes.
+- **Support, privacy, terms**: React pages in the `src/app/(docs)` route group with their own root layout
+  (Tailwind, `globals.css`). Both halves share the app's dark palette, teal action colour and fonts
+  (Barlow Condensed, Figtree in `public/fonts`).
+- App screenshots in `public/screens` come from the app with demo data and are labelled "Demo" in the app.
+  Retake them when a screen changes.
+- The store badges are placeholders, not links. When a store listing goes live, turn its `<li class="badge">`
+  in `src/home/page.ts` into a link to the listing, and update the e2e test that checks there are no store links.
+
 ## Where each kind of logic lives
 
 | Logic | Lives in | Why |

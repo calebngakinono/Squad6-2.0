@@ -43,7 +43,7 @@ export default function TermsPage() {
           You must be at least {site.minimumAge} years old, and old enough where you live to agree to these terms
           yourself or with a parent&rsquo;s or guardian&rsquo;s permission.
         </li>
-        <li>You need a supported iPhone. Other platforms are not available yet.</li>
+        <li>You need a supported iPhone or Android phone. The Android app is coming soon to Google Play.</li>
         <li>One person, one account. Accounts may not be shared, sold or transferred.</li>
       </ul>
 
