@@ -212,7 +212,13 @@ function putIcon(span, spec, color, fallbackText, base, onWide) {
     }
     // the file's own <svg>, cleaned, its ids made unique on the page
     const id = 'dgi' + (++uid);
-    let t = d.svg.replace(/<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->|<title>[\s\S]*?<\/title>|<script[\s\S]*?<\/script>/gi, '')
+    let t = d.svg;
+    let prev;
+    do {
+      prev = t;
+      t = t.replace(/<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->|<title>[\s\S]*?<\/title>|<script[\s\S]*?<\/script>/gi, '');
+    } while (t !== prev);
+    t = t
       .replace(/\son[a-z]+="[^"]*"/gi, '')
       .replace(/\sid="([^"]+)"/g, ` id="$1-${id}"`)
       .replace(/url\(#([^)]+)\)/g, `url(#$1-${id})`)
