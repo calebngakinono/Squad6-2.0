@@ -3,11 +3,11 @@
  */
 export const site = {
   name: "Squad Six",
-  /** Where people write for help, privacy requests and account questions. NEEDS CONFIRMATION by Caleb. */
-  contactEmail: "support@squadsix.app",
+  /** Where people write for help, privacy requests and account questions (a mailbox on squad6.app, Zoho Mail). */
+  contactEmail: "support@squad6.app",
   /** Effective date of the privacy policy and terms (ISO date and how it is printed). */
-  policyEffectiveDate: "2026-11-17",
-  policyEffectiveDateLabel: "November 17, 2026",
+  policyEffectiveDate: "2026-12-13",
+  policyEffectiveDateLabel: "December 13, 2026",
   /** Minimum age to create an account. NEEDS CONFIRMATION by Caleb (and the legal review). */
   minimumAge: 13,
   maxSquadSize: 6,
