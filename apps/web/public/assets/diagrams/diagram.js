@@ -219,7 +219,7 @@ function putIcon(span, spec, color, fallbackText, base, onWide) {
       t = t.replace(/<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->|<title>[\s\S]*?<\/title>|<script[\s\S]*?<\/script>/gi, '');
     } while (t !== prev);
     t = t
-      .replace(/\son[a-z]+="[^"]*"/gi, '')
+      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
       .replace(/\sid="([^"]+)"/g, ` id="$1-${id}"`)
       .replace(/url\(#([^)]+)\)/g, `url(#$1-${id})`)
       .replace(/href="#([^"]+)"/g, `href="#$1-${id}"`);
