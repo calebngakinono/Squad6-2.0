@@ -195,6 +195,21 @@ function monoMark(body) {
 }
 // what is known of an icon before it is drawn (a wordmark needs a wide slot): base|spec -> { wide }
 const iconMeta = new Map();
+// Parse the icon file as SVG and drop anything that could run: scripts, foreign HTML, event handlers and
+// outside links. Done on the parsed tree, not with regular expressions, so odd spellings can't slip through.
+function cleanSvg(src) {
+  const doc = new DOMParser().parseFromString(src, 'image/svg+xml');
+  const root = doc.documentElement;
+  if (!root || root.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) return '';
+  root.querySelectorAll('script, foreignObject, title, iframe, object, embed').forEach(n => n.remove());
+  for (const el of [root, ...root.querySelectorAll('*')]) {
+    for (const a of [...el.attributes]) {
+      const n = a.name.toLowerCase();
+      if (n.startsWith('on') || ((n === 'href' || n === 'xlink:href') && !a.value.trim().startsWith('#'))) el.removeAttribute(a.name);
+    }
+  }
+  return new XMLSerializer().serializeToString(root);
+}
 const letter = (span, text) => { span.classList.add('dg-ic--text', 'dg-ic--missing'); span.textContent = (text || '?').trim().slice(0, 1).toUpperCase(); };
 function putIcon(span, spec, color, fallbackText, base, onWide) {
   if (!spec) { span.remove(); return; }
@@ -212,14 +227,7 @@ function putIcon(span, spec, color, fallbackText, base, onWide) {
     }
     // the file's own <svg>, cleaned, its ids made unique on the page
     const id = 'dgi' + (++uid);
-    let t = d.svg;
-    let prev;
-    do {
-      prev = t;
-      t = t.replace(/<\?xml[\s\S]*?\?>|<!--[\s\S]*?-->|<title>[\s\S]*?<\/title>|<script[\s\S]*?<\/script>/gi, '');
-    } while (t !== prev);
-    t = t
-      .replace(/\son[a-z]+\s*=\s*(?:"[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    let t = cleanSvg(d.svg)
       .replace(/\sid="([^"]+)"/g, ` id="$1-${id}"`)
       .replace(/url\(#([^)]+)\)/g, `url(#$1-${id})`)
       .replace(/href="#([^"]+)"/g, `href="#$1-${id}"`);
