@@ -60,3 +60,6 @@ playwright/.cache/
 # committed, and kept out of EAS build uploads (EAS skips everything ignored here).
 design videos/
 Onboarding example/
+
+# design-taste-frontend: local deal history and browser profiles
+.taste-skill/

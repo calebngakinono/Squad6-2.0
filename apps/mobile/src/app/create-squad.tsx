@@ -20,6 +20,11 @@ export default function CreateSquadScreen() {
   const [description, setDescription] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // Squad names are unique. Checked shortly after typing stops; the server checks again on create.
+  const [checked, setChecked] = useState<{ name: string; ok: boolean | null } | null>(null);
+  const trimmedName = name.trim();
+  const nameState: "idle" | "checking" | "available" | "taken" =
+    trimmedName.length < 2 ? "idle" : checked?.name !== trimmedName ? "checking" : checked.ok === null ? "idle" : checked.ok ? "available" : "taken";
 
   // Start from the city the person gave in onboarding; they can still pick another.
   useEffect(() => {
@@ -35,7 +40,24 @@ export default function CreateSquadScreen() {
     };
   }, [userId]);
 
-  const valid = name.trim().length >= 2 && cityId !== null;
+  useEffect(() => {
+    if (trimmedName.length < 2) return;
+    let active = true;
+    const timer = setTimeout(() => {
+      squadApi
+        .nameAvailable(trimmedName)
+        .then((ok) => active && setChecked({ name: trimmedName, ok }))
+        .catch(() => active && setChecked({ name: trimmedName, ok: null })); // Couldn't check (offline): the server checks on create.
+    }, 400);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [trimmedName]);
+
+  const valid = name.trim().length >= 2 && cityId !== null && nameState !== "taken";
+  const nameHelper =
+    nameState === "checking" ? "Checking the name…" : nameState === "available" ? `"${name.trim()}" is available.` : "At least 2 characters. Each squad name is unique.";
 
   async function submit() {
     if (cityId === null) return;
@@ -45,7 +67,9 @@ export default function CreateSquadScreen() {
       await squadApi.create(name.trim(), cityId, description.trim());
       router.back();
     } catch (e) {
-      setError(squadErrorMessage(e as { message?: string }));
+      const err = e as { message?: string };
+      if (err.message?.trim() === "squad_name_taken") setChecked({ name: name.trim(), ok: false });
+      setError(squadErrorMessage(err));
     } finally {
       setBusy(false);
     }
@@ -66,7 +90,8 @@ export default function CreateSquadScreen() {
       <View style={styles.form}>
         <TextField
           label="Squad name"
-          helper="At least 2 characters."
+          helper={nameHelper}
+          error={nameState === "taken" ? "Another squad already has that name. Try a different one." : null}
           value={name}
           onChangeText={setName}
           maxLength={40}

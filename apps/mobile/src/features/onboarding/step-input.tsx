@@ -1,6 +1,6 @@
 import type { AnswerValue, OnboardingStep } from "@squad-six/shared";
 import { StyleSheet, View } from "react-native";
-import Animated, { ZoomIn } from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Choice } from "@/components/choice";
@@ -138,8 +138,8 @@ export function NumberKeys({ values, value, onChange }: { values: number[]; valu
   return (
     <View style={styles.keysBlock}>
       <View style={styles.chosen} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {/* The number pops in each time it changes. */}
-        <Animated.View key={String(value)} entering={ZoomIn.springify().damping(motion.spring.settle.damping).stiffness(motion.spring.settle.stiffness)}>
+        {/* The number fades in each time it changes. */}
+        <Animated.View key={String(value)} entering={FadeIn.duration(motion.duration.fast)}>
           <T variant="display" numeric align="center" tone={value === undefined ? "textMuted" : "accent"} style={styles.big}>
             {value ?? "–"}
           </T>

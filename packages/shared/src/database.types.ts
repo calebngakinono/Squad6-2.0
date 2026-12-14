@@ -2190,6 +2190,12 @@ isOneToOne: true
               "city": string,"country": string,"display_name": string,"member_since": string,"note": string,"request_id": string,"requested_at": string,"season": number,"season_points": number,"season_workouts": number,"user_id": string
             }[]
                            },
+"squad_name_available":
+{ Args: { "squad_name": string }; Returns: boolean
+                           },
+"squad_name_key":
+{ Args: { "n": string }; Returns: string
+                           },
 "squad_photos":
 { Args: { "ids": (string)[] }; Returns: {
               "photo_path": string,"squad_id": string

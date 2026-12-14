@@ -14,6 +14,10 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Third-party agent skills (restored from skills-lock.json), not app code.
     ".claude/**",
+    // The design kit the homepage loads as plain files (copied from design-taste-frontend), not app code.
+    "public/assets/**",
+    // The design skill's local history and browser profiles.
+    ".taste-skill/**",
   ]),
 ]);
 

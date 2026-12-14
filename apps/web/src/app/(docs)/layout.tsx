@@ -1,10 +1,7 @@
 import type { Metadata, Viewport } from "next";
-// Self-hosted font files from the `geist` package: the build never fetches Google Fonts.
-import { GeistSans } from "geist/font/sans";
-import { GeistMono } from "geist/font/mono";
 import { SiteFooter } from "@/components/site/site-footer";
 import { SiteHeader } from "@/components/site/site-header";
-import "./globals.css";
+import "../globals.css";
 
 export const metadata: Metadata = {
   title: {
@@ -12,29 +9,26 @@ export const metadata: Metadata = {
     template: "%s · Squad Six",
   },
   description:
-    "Join a squad of up to six, record live workouts on your iPhone and earn points the server calculates from real evidence. Coming to iPhone.",
+    "Join a squad of up to six, record live workouts and earn points the server calculates from real evidence. Coming soon to iPhone and Android.",
   applicationName: "Squad Six",
   openGraph: {
     type: "website",
     siteName: "Squad Six",
     title: "Squad Six: fitness accountability for squads of up to six",
     description:
-      "Join a squad of up to six, record live workouts and earn points the server calculates from real evidence. Coming to iPhone.",
+      "Join a squad of up to six, record live workouts and earn points the server calculates from real evidence. Coming soon to iPhone and Android.",
   },
 };
 
 export const viewport: Viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f4ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#111412" },
-  ],
+  themeColor: "#111112",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
       lang="en"
-      className={`${GeistSans.variable} ${GeistMono.variable} h-full antialiased`}
+      className="h-full antialiased"
     >
       <body className="flex min-h-full flex-col">
         <a
