@@ -1,9 +1,11 @@
 import {
   attachedEvidenceSchema,
+  heartRateRecheckSchema,
   scoringStart,
   workoutMetricSchema,
   workoutScoreSchema,
   type AttachedEvidence,
+  type HeartRateRecheck,
   type PlatformEvidence,
   type WorkoutMetric,
   type WorkoutScore,
@@ -135,10 +137,15 @@ export async function attachEvidence(serverSessionId: string, evidence: Platform
   await rpc("attach_workout_evidence", { session_id: serverSessionId, evidence });
 }
 
+/** Adds heart rate to a record that arrived without any; the server rescores the workout. */
+export async function recheckHeartRate(serverSessionId: string, heart: HeartRateRecheck): Promise<void> {
+  await rpc("recheck_workout_heart_rate", { session_id: serverSessionId, heart: heartRateRecheckSchema.parse(heart) });
+}
+
 export async function fetchEvidence(serverSessionId: string): Promise<AttachedEvidence[]> {
   const { data, error } = await supabase
     .from("workout_evidence")
-    .select("provider, source_name, device_name, overlap, hr_avg")
+    .select("provider, external_record_id, source_name, device_name, started_at, ended_at, overlap, hr_samples, hr_avg")
     .eq("session_id", serverSessionId);
   if (error) throw classify(error);
   return data.flatMap((row) => {

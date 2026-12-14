@@ -33,6 +33,7 @@ import { readPendingInvite } from "@/features/squads/pending-invite";
 import { setRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { useOnboardingStatus } from "@/features/onboarding/status";
 import { StepInput } from "@/features/onboarding/step-input";
+import { WatchSetupAction } from "@/features/onboarding/watch-setup";
 import { routeAfterOnboarding } from "@/features/onboarding/view";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
@@ -242,6 +243,8 @@ function StepBody({ step, answers, value, onChange, onSubmit }: BodyProps) {
             <>
               <StepHeading title={step.title} body={step.body} />
               <NumberedItems items={step.items} />
+              {/* Apple Watch wearers (flow v5): the button that opens Apple's Health permission sheet. */}
+              {step.id === "watch_setup" && <WatchSetupAction />}
             </>
           );
         default:
