@@ -7,8 +7,8 @@ import { mailto, site } from "@/lib/site";
 
   Plan (design-taste-frontend):
   1. kind: software (a phone app).
-  2. deal: hero split · nav-centre · close-type · footer-dark · rhythm dark-band (#points on the light inverse
-     ground) · buttons pill · mark: the app's own icon (replaces the dealt "dots") · moment pinned-chapters (#how).
+  2. deal: hero split · nav-centre · close-type · footer-dark · rhythm dark-band (all dark, the app's ground; #points
+     was on the light inverse ground until 2026-12-15) · buttons pill · mark: the app's own icon (replaces the dealt "dots") · moment pinned-chapters (#how).
      Palette and type are the app's own (dark #111112, teal #2EE6C5, Barlow Condensed and Figtree), not dealt.
   - hero: what it is, the store badges (placeholders: no store links yet), the Home screen in a phone. 1 screen.
   - #how: three steps, squad / score / standings, each with its real app screen (pinned-chapters). 2 screens.
@@ -87,7 +87,7 @@ const pageCss = `
 /* the points rules beside the diagram */
 @media (min-width: 1024px) { #points { display: flex; flex-direction: column; justify-content: center; } }
 #points .rows__name { font-weight: 600; }
-#points .rows > li p { grid-column: 1 / -1; color: #3a3a39; margin: 0; }
+#points .rows > li p { grid-column: 1 / -1; color: var(--muted); margin: 0; }
 #points .points__visual { display: flex; align-self: stretch; }
 #points .points__visual .panel { flex: 1; border-radius: var(--r-lg); display: grid; align-items: center; }
 
@@ -97,7 +97,26 @@ const pageCss = `
   background: radial-gradient(70% 60% at 50% 30%, rgba(46, 230, 197, .12), transparent 70%), var(--surface); }
 #features .panel--screen .phone { width: min(300px, 78%); border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 0; }
 #features .panel--screen .phone > img { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
-@media (max-width: 639px) { #features .panel { --p-h: 220px; } }
+/* a screen whose content sits low (a chat) shows its bottom: the messages and the box to type in */
+#features .panel--screen.panel--end { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; padding: 0 28px 28px; }
+#features .panel--end .phone { flex: none; }
+#features .panel--end .phone { border-radius: 0 0 40px 40px; padding: 0 8px 8px; }
+#features .panel--end .phone > img { border-radius: 0 0 32px 32px; }
+
+/* phones: tighter badges, bigger app screens, no screen-tall empty space */
+@media (max-width: 767px) {
+  .badges { gap: 8px; }
+  .badge, .badges--lg .badge { min-height: 48px; padding: 6px 14px 6px 12px; border-radius: 12px; }
+  .badge__big, .badges--lg .badge__big { font-size: 17px; }
+  .badge__small { font-size: 10px; }
+  .badges--lg .badge__icon { width: 22px; height: 24px; }
+  .hero__media--phone .phone { width: min(240px, 64%); margin-top: 24px; }
+  #how .mo-pc__visual > img { padding: 12px; max-height: 68svh; }
+  #features .panel { --p-h: 340px; }
+  #features .panel--screen { padding: 20px 20px 0; }
+  #features .panel--screen.panel--end { padding: 0 20px 20px; }
+  #features .panel--screen .phone { width: min(260px, 82%); }
+}
 .mini { width: min(360px, 100%); background: #1f1f22; border: 1px solid rgba(255,255,255,.08); border-radius: 18px; padding: 18px; color: var(--ink); }
 .mini__label { font-size: 12px; color: var(--muted); letter-spacing: .02em; }
 .mini__title { font: 700 22px/1.1 var(--font-display); text-transform: uppercase; margin-top: 4px; }
@@ -216,7 +235,7 @@ export function homePage({ year }: { year: number }) {
     </div>
   </section>
 
-  <section class="section ground-inverse" id="points" aria-labelledby="points-h">
+  <section class="section" id="points" aria-labelledby="points-h">
     <div class="wrap grid grid--top">
       <div class="span-5">
         <div class="section-head">
@@ -263,7 +282,7 @@ export function homePage({ year }: { year: number }) {
           <article class="card card--row card--open span-6">
             <h3>Squad chat and messages</h3>
             <p>Talk in your squad's chat, share finished workouts, and message people who follow you back.</p>
-            <div class="panel panel--screen"><figure class="phone"><img src="/screens/dm.webp" alt="A private conversation between two people in the app" width="640" height="1392" loading="lazy" data-source="client" data-subject="the messages screen"></figure></div>
+            <div class="panel panel--screen panel--end"><figure class="phone"><img src="/screens/dm.webp" alt="A private conversation between two people in the app" width="640" height="1392" loading="lazy" data-source="client" data-subject="the messages screen"></figure></div>
           </article>
         </div>
       </div>
