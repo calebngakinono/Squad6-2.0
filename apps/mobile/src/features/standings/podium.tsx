@@ -119,9 +119,12 @@ const styles = StyleSheet.create({
   field: { gap: space.md },
   // Room for two lines on every place, so the names line up across the three.
   // No gap: the steps touch and read as one podium. The names keep their own side padding.
-  row: { flexDirection: "row", alignItems: "flex-end" },
-  place: { flex: 1 },
-  placeInner: { flex: 1, alignItems: "center", gap: space.xs },
+  // Every column is stretched to the row's full height and stacks its contents from the bottom, so the
+  // three steps always stand on one floor and only their tops differ (2026-12-15: before, the columns lined
+  // up at the top and the steps hung down to different depths).
+  row: { flexDirection: "row", alignItems: "stretch" },
+  place: { flex: 1, alignSelf: "stretch" },
+  placeInner: { flex: 1, alignItems: "center", justifyContent: "flex-end", gap: space.xs },
   name: { minHeight: 40, paddingHorizontal: space.xs },
   step: {
     alignSelf: "stretch",
