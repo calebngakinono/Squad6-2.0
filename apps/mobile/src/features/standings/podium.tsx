@@ -7,14 +7,20 @@ import { medal, motion, radius, space } from "@/theme/tokens";
 
 export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null; avatarKind?: "person" | "squad"; onPress?: () => void };
 
-const HEIGHTS: Record<number, number> = { 1: 112, 2: 84, 3: 64 };
+// Front-face heights. The gaps between them are what make it read as a podium (2026-12-15: the old 112/84/64
+// steps, spaced apart, looked like three tiles).
+const HEIGHTS: Record<number, number> = { 1: 132, 2: 92, 3: 64 };
+/** The lit top surface of each step, seen from slightly above. */
+const TREAD = 10;
 
 type Rank = keyof typeof medal;
 
 // The top three of a leaderboard on the screen's own ground (2026-12-10: no black panel in light mode):
 // second, first, third, each with an avatar ringed in its metal, the name in plain type over up to two
 // lines (never cut to "DEMO · RED R…"), the points, and a step in brushed gold, silver or bronze whose
-// height shows the place. The steps rise in, first place last. Ranks and points come from the server.
+// height shows the place. The three steps stand side by side with no gap, as one stepped block with a lit
+// top on each step and only the block's outer corners rounded, like a real podium. The steps rise in,
+// first place last. Ranks and points come from the server.
 export function Podium({ entries, title }: { entries: PodiumEntry[]; title?: string }) {
   const byRank = [2, 1, 3].map((r) => entries.find((e) => e.rank === r)).filter((e): e is PodiumEntry => !!e);
   return (
@@ -57,7 +63,7 @@ export function Podium({ entries, title }: { entries: PodiumEntry[]; title?: str
             <T variant="metric" tone={e.mine ? "accent" : "text"} numeric numberOfLines={1} maxFontSizeMultiplier={1.3}>
               {e.points}
             </T>
-            <MetalStep rank={e.rank as Rank} />
+            <MetalStep rank={e.rank as Rank} side={i === 0 ? "left" : i === byRank.length - 1 ? "right" : "middle"} />
             </Pressable>
           </Animated.View>
         );
@@ -68,11 +74,16 @@ export function Podium({ entries, title }: { entries: PodiumEntry[]; title?: str
 }
 
 /** One podium step in brushed metal: a vertical gradient, a soft diagonal sheen and a light top edge. */
-function MetalStep({ rank }: { rank: Rank }) {
+function MetalStep({ rank, side }: { rank: Rank; side: "left" | "middle" | "right" }) {
   const m = medal[rank];
+  // Only the block's outer corners are rounded: a side step meets the taller middle one square.
+  const corners = {
+    borderTopLeftRadius: side === "right" ? 0 : radius.field,
+    borderTopRightRadius: side === "left" ? 0 : radius.field,
+  };
   return (
-    <View style={[styles.step, { height: HEIGHTS[rank], boxShadow: m.glow }]}>
-      <View style={styles.clip}>
+    <View style={[styles.step, corners, { height: HEIGHTS[rank] + TREAD, boxShadow: m.glow }]}>
+      <View style={[styles.clip, corners]}>
         {/* Wrapped so the gradient fills the whole face: on the padded view itself it stops short of the bottom. */}
         <View style={StyleSheet.absoluteFill}>
         <Svg width="100%" height="100%">
@@ -93,8 +104,10 @@ function MetalStep({ rank }: { rank: Rank }) {
           <Rect width="100%" height="100%" fill={`url(#sheen-${rank})`} />
         </Svg>
         </View>
-        <View style={[styles.edge, { backgroundColor: m.edge }]} />
-        <T variant="display" numeric style={{ color: m.ink }} maxFontSizeMultiplier={1.2}>
+        {/* The step's top surface, lit from above, with a crisp line where it turns into the front face. */}
+        <View style={[styles.tread, { backgroundColor: m.top }]} />
+        <View style={[styles.treadEdge, { backgroundColor: m.deep }]} />
+        <T variant="display" numeric style={[styles.rank, { color: m.ink }]} maxFontSizeMultiplier={1.2}>
           {String(rank)}
         </T>
       </View>
@@ -105,15 +118,14 @@ function MetalStep({ rank }: { rank: Rank }) {
 const styles = StyleSheet.create({
   field: { gap: space.md },
   // Room for two lines on every place, so the names line up across the three.
-  name: { minHeight: 40 },
-  row: { flexDirection: "row", alignItems: "flex-end", gap: space.sm },
+  // No gap: the steps touch and read as one podium. The names keep their own side padding.
+  row: { flexDirection: "row", alignItems: "flex-end" },
   place: { flex: 1 },
   placeInner: { flex: 1, alignItems: "center", gap: space.xs },
+  name: { minHeight: 40, paddingHorizontal: space.xs },
   step: {
     alignSelf: "stretch",
     marginTop: space.xs,
-    borderTopLeftRadius: radius.field,
-    borderTopRightRadius: radius.field,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
     borderCurve: "continuous",
@@ -123,12 +135,12 @@ const styles = StyleSheet.create({
     flex: 1,
     overflow: "hidden",
     alignItems: "center",
-    paddingTop: space.sm,
-    borderTopLeftRadius: radius.field,
-    borderTopRightRadius: radius.field,
+    paddingTop: TREAD + space.sm,
     borderBottomLeftRadius: 0,
     borderBottomRightRadius: 0,
     borderCurve: "continuous",
   },
-  edge: { position: "absolute", top: 0, left: space.md, right: space.md, height: StyleSheet.hairlineWidth * 2, borderRadius: 1 },
+  tread: { position: "absolute", top: 0, left: 0, right: 0, height: TREAD, opacity: 0.95 },
+  treadEdge: { position: "absolute", top: TREAD, left: 0, right: 0, height: StyleSheet.hairlineWidth * 2, opacity: 0.55 },
+  rank: { fontSize: 40, lineHeight: 44 },
 });
