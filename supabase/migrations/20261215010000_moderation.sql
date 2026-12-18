@@ -1,4 +1,6 @@
 -- Moderation (Caleb, 2026-12-15). This migration removes no existing data.
+-- destructive-ok: the only deletes are inside moderator-only functions (likes on a removed post, lifting a
+-- suspension, removing a filter word), each logged in moderation_actions. Applying it deletes nothing.
 --
 -- Everything an operator needs to act on reports without the SQL editor, used by the moderation page on the
 -- website (/admin):
