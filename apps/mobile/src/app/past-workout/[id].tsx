@@ -132,7 +132,7 @@ export default function PastWorkoutScreen() {
   // One ground throughout (2026-12-10: no black "floodlit" screen in light mode).
   return (
     <Screen header>
-      <Stack.Screen options={{ headerShown: true, title: loaded ? activityLabel(loaded.workout.activity) : "Workout" }} />
+      <Stack.Screen options={{ headerShown: true, title: loaded ? activityLabel(loaded.workout.activity, loaded.workout.activity_name) : "Workout" }} />
       {error && <Notice message={error} action={{ label: "Back", onPress: () => router.back() }} />}
       {!loaded && !error && <Loading label="Loading workout" />}
       {loaded && (

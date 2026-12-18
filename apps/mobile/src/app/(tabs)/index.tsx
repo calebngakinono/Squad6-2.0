@@ -341,7 +341,7 @@ export default function HomeScreen() {
                   key={w.id}
                   name="You"
                   you
-                  what={`${activityLabel(w.activity)}${SEP}${Math.round((w.active_seconds ?? 0) / 60)} min${SEP}${dayLabel(w.local_date, new Date())}`}
+                  what={`${activityLabel(w.activity, w.activity_name)}${SEP}${Math.round((w.active_seconds ?? 0) / 60)} min${SEP}${dayLabel(w.local_date, new Date())}`}
                   outcome={earned ? `+${score.total}` : outcomeLabel(score?.status, score?.total ?? 0)}
                   earned={earned}
                 />

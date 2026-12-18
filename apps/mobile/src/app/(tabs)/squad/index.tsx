@@ -185,7 +185,7 @@ export default function SquadScreen() {
                   name={r.is_me ? "You" : (r.display_name ?? "Athlete")}
                   nameForInitials={r.display_name}
                   mine={r.is_me}
-                  activity={activityLabel(r.activity)}
+                  activity={activityLabel(r.activity, r.activity_name)}
                   when={dayLabel(r.local_date, now)}
                   minutes={r.active_minutes}
                   outcome={outcomeLabel(r.status, r.points)}

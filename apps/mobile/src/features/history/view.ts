@@ -3,7 +3,9 @@ import { ACTIVITIES } from "../workout/machine";
 
 // Display helpers for history and squad activity. Pure, so they are unit-tested.
 
-export const activityLabel = (activity: string) => ACTIVITIES.find((a) => a.value === activity)?.label ?? "Workout";
+/** The name to show: the health platform's own name for an imported workout ("Basketball"), else the activity's label. */
+export const activityLabel = (activity: string, platformName?: string | null) =>
+  platformName?.trim() || (ACTIVITIES.find((a) => a.value === activity)?.label ?? "Workout");
 
 /** "Today", "Yesterday", or a short date in the athlete's own calendar ("Mon, Nov 16"). */
 export function dayLabel(localDate: string, today: Date): string {

@@ -407,6 +407,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"platform_activity_types": {
+                  Row: {
+                    "code": string,"name": string,"provider": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "code": string,"name": string,"provider": string
+                  }
+                  Update: {
+                    "code"?: string,"name"?: string,"provider"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"points_ledger": {
                   Row: {
                     "created_at": string,"id": number,"kind": string,"local_date": string,"points": number,"reason": string,"revision": number,"rule_version": string,"season": number,"source_id": string,"source_type": string,"squad_id": string | null,"user_id": string | null
@@ -1309,14 +1323,14 @@ isOneToOne: false
                   ]
                 },"workout_sessions": {
                   Row: {
-                    "active_seconds": number | null,"activity": string,"client_session_id": string,"created_at": string,"device_id": string | null,"ended_at": string | null,"home_timezone": string,"id": string,"local_date": string,"origin": string,"squad_id": string | null,"started_at": string,"started_offline": boolean,"state": string,"user_id": string,"version": number
+                    "active_seconds": number | null,"activity": string,"activity_name": string | null,"client_session_id": string,"created_at": string,"device_id": string | null,"ended_at": string | null,"home_timezone": string,"id": string,"local_date": string,"origin": string,"source_activity": string | null,"squad_id": string | null,"started_at": string,"started_offline": boolean,"state": string,"user_id": string,"version": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "active_seconds"?: number | null,"activity": string,"client_session_id": string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone": string,"id"?: string,"local_date": string,"origin"?: string,"squad_id"?: string | null,"started_at": string,"started_offline"?: boolean,"state"?: string,"user_id": string,"version"?: number
+                    "active_seconds"?: number | null,"activity": string,"activity_name"?: string | null,"client_session_id": string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone": string,"id"?: string,"local_date": string,"origin"?: string,"source_activity"?: string | null,"squad_id"?: string | null,"started_at": string,"started_offline"?: boolean,"state"?: string,"user_id": string,"version"?: number
                   }
                   Update: {
-                    "active_seconds"?: number | null,"activity"?: string,"client_session_id"?: string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone"?: string,"id"?: string,"local_date"?: string,"origin"?: string,"squad_id"?: string | null,"started_at"?: string,"started_offline"?: boolean,"state"?: string,"user_id"?: string,"version"?: number
+                    "active_seconds"?: number | null,"activity"?: string,"activity_name"?: string | null,"client_session_id"?: string,"created_at"?: string,"device_id"?: string | null,"ended_at"?: string | null,"home_timezone"?: string,"id"?: string,"local_date"?: string,"origin"?: string,"source_activity"?: string | null,"squad_id"?: string | null,"started_at"?: string,"started_offline"?: boolean,"state"?: string,"user_id"?: string,"version"?: number
                   }
                   Relationships: [
                     {
@@ -1482,6 +1496,7 @@ isOneToOne: true
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -1490,6 +1505,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1626,6 +1642,7 @@ isOneToOne: true
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -1634,6 +1651,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1663,6 +1681,7 @@ isOneToOne: true
 { Args: Record<PropertyKey, never>; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -1671,6 +1690,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1825,6 +1845,7 @@ isOneToOne: true
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -1833,6 +1854,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -1846,6 +1868,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"platform_activity_name":
+{ Args: { "code": string,"provider": string }; Returns: string
+                           },
 "preview_squad":
 { Args: { "invite_code": string }; Returns: {
               "city": string,"is_full": boolean,"member_count": number,"name": string,"squad_id": string
@@ -1936,6 +1961,7 @@ isOneToOne: true
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -1944,6 +1970,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -2179,7 +2206,7 @@ isOneToOne: true
                            },
 "squad_activity":
 { Args: { "days"?: number,"max_rows"?: number }; Returns: {
-              "active_minutes": number,"activity": string,"display_name": string,"ended_at": string,"is_me": boolean,"local_date": string,"points": number,"session_id": string,"status": string,"user_id": string
+              "active_minutes": number,"activity": string,"activity_name": string,"display_name": string,"ended_at": string,"is_me": boolean,"local_date": string,"points": number,"session_id": string,"status": string,"user_id": string
             }[]
                            },
 "squad_city_for":
@@ -2215,6 +2242,7 @@ isOneToOne: true
 { Args: { "activity": string,"client_session_id": string,"client_started_at"?: string,"device_id"?: string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -2223,6 +2251,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -2294,6 +2323,7 @@ isOneToOne: true
 { Args: { "target": string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -2302,6 +2332,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,
@@ -2328,6 +2359,7 @@ isOneToOne: true
 { Args: { "client_at": string,"client_event_id": string,"device_id": string,"expected_version": number,"kind": string,"session_id": string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
+"activity_name": string | null,
 "client_session_id": string,
 "created_at": string,
 "device_id": string | null,
@@ -2336,6 +2368,7 @@ isOneToOne: true
 "id": string,
 "local_date": string,
 "origin": string,
+"source_activity": string | null,
 "squad_id": string | null,
 "started_at": string,
 "started_offline": boolean,

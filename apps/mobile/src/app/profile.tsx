@@ -113,7 +113,7 @@ export default function ProfileScreen() {
           {previewRows(workouts, ACTIVITY_PREVIEW, allWorkouts).map((w) => (
             <ListRow
               key={w.id}
-              title={activityLabel(w.activity)}
+              title={activityLabel(w.activity, w.activity_name)}
               subtitle={`${dayLabel(w.local_date, today)}${SEP}${formatDuration(w.active_seconds ?? 0)}${w.origin === "imported" ? `${SEP}Imported` : ""}`}
               value={
                 scoringFrom === undefined
