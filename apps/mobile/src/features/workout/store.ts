@@ -63,7 +63,11 @@ export type LocalWorkout = {
   indoor?: boolean;
   /** A pace goal in seconds per km, shown against the average pace. Phone only, never evidence. */
   paceGoalS?: number | null;
+  /** Calisthenics: a strength workout with bodyweight exercises, shown by that name (server: activity_name). */
+  variant?: WorkoutVariant;
 };
+
+export type WorkoutVariant = "calisthenics";
 
 type Persisted = { workout: LocalWorkout | null; queue: Command[]; context: SyncContext };
 
@@ -409,6 +413,7 @@ async function adoptServerWorkout() {
       workout: {
         clientSessionId: session.client_session_id,
         activity: session.activity as Activity,
+        variant: session.activity_name === "Calisthenics" ? "calisthenics" : undefined,
         events: events.map((e) => ({ id: e.client_event_id, kind: e.kind as EventKind, at: Date.parse(e.effective_at) })),
         sets: sets.map((s) => ({
           id: s.client_set_id,
@@ -446,7 +451,7 @@ export function startWorkout(
   activity: Activity,
   plan: Plan | null = null,
   guidePlan: GuidePlan | null = null,
-  options: { indoor?: boolean; paceGoalS?: number | null } = {},
+  options: { indoor?: boolean; paceGoalS?: number | null; variant?: WorkoutVariant } = {},
 ): boolean {
   if (data.workout && !["finished", "cancelled"].includes(stateOf(data.workout.events))) return false;
   const id = Crypto.randomUUID();
@@ -458,9 +463,12 @@ export function startWorkout(
   const indoor = options.indoor && PLACES[activity] ? true : undefined;
   data = {
     ...data,
-    workout: { clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide, indoor, paceGoalS: options.paceGoalS ?? null },
+    workout: {
+      clientSessionId: id, activity, events: [{ id, kind: "start", at }], sets: [], plan: fresh, guide, indoor,
+      paceGoalS: options.paceGoalS ?? null, variant: options.variant,
+    },
   };
-  enqueue({ type: "start", id, clientSessionId: id, activity, at });
+  enqueue({ type: "start", id, clientSessionId: id, activity, at, ...(options.variant ? { variant: options.variant } : {}) });
   void beginTracking();
   refreshGuideCues();
   return true;

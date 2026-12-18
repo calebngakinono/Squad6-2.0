@@ -2439,7 +2439,7 @@ isOneToOne: true
             }[]
                            },
 "start_workout":
-{ Args: { "activity": string,"client_session_id": string,"client_started_at"?: string,"device_id"?: string }; Returns: {
+{ Args: { "activity": string,"client_session_id": string,"client_started_at"?: string,"device_id"?: string,"variant"?: string }; Returns: {
               "active_seconds": number | null,
 "activity": string,
 "activity_name": string | null,

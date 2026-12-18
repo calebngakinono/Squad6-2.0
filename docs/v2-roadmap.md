@@ -114,7 +114,9 @@ Each line is one feature branch → one PR into `dev`.
 - [ ] Operator-only tables, published/confirmed gates, hierarchy allocation separate from rankings, disabled by default
 
 ### 11. Simplified workout picker — `feature/workout-picker`
-- [ ] Strength Training / Calisthenics primary, "Log another activity" secondary; history and old types kept
+- [x] Strength Training / Calisthenics primary, "Log another activity" secondary; history and old types kept
+  (`feature/workout-picker`: replaces the 10-tile grid and `start_workout`; Calisthenics = strength rules + bodyweight
+  exercises, named via `activity_name`. Follow-up: share cards and chat shares still use the activity label.)
 
 ### 12. Imported workout names — `feature/import-names`
 - [ ] Store and show the recognised activity everywhere workouts are listed

@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
 import { pickOwnExercises } from "@/features/strength/actions";
 import { ReadyView } from "@/features/strength/ready-view";
@@ -9,7 +9,7 @@ import {
   type Answers,
 } from "@/features/strength/setup";
 import { SetupFlow } from "@/features/strength/setup-flow";
-import { savePrefs, saveSetup, useStrength } from "@/features/strength/store";
+import { savePrefs, saveSetup, setStrengthStyle, useStrength } from "@/features/strength/store";
 
 // Gym: the first time, a few setup questions (equipment, experience, plan or not, then the goal and days
 // or today's focus). The answers are remembered, so afterwards this opens straight on today's session.
@@ -20,6 +20,8 @@ export default function GymScreen() {
   const { session } = useSession();
   const s = useStrength(session!.user.id);
   const setup = s.prefs.setup;
+  // Calisthenics lasts while these screens are open; Home and everything else see strength training again.
+  useEffect(() => () => setStrengthStyle("strength"), []);
   const [asking, setAsking] = useState<"setup" | "today" | null>(
     setup ? null : "setup",
   );

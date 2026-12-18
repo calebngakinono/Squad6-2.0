@@ -65,7 +65,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
         )
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: "Gym" }} />
+      <Stack.Screen options={{ headerShown: true, title: s.style === "calisthenics" ? "Calisthenics" : "Strength training" }} />
 
       <Enter key={focus?.id ?? "none"}>
         {today && focus ? (

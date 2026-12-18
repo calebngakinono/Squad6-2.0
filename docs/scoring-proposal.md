@@ -408,3 +408,7 @@ standings are frozen and awards are given once.
 a new season starts on its own), `competition_now()` (my current season and month with days left, progress and
 status), and `points_ledger.month_id` / `season_id`, derived from `local_date` and indexed. The legacy
 `points_ledger.season` (calendar year) is kept for history and installed app builds.
+
+**Calisthenics (2026-12-18):** not a scoring activity of its own. A calisthenics workout is a `strength` workout
+(same base, effort and set-count intensity rules) started with `start_workout(..., variant => 'calisthenics')`,
+which only sets `workout_sessions.activity_name = 'Calisthenics'` for display. Scoring rules are unchanged.

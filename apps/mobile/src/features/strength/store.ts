@@ -38,9 +38,22 @@ type State = {
    * ticking sets, or added from Apple Health. Each one moves a weekly plan on (see nextSessionIndex).
    */
   finishes: number[];
+  /**
+   * Strength training or calisthenics, as chosen in the workout picker. Calisthenics uses the same screens
+   * with only bodyweight exercises (the saved equipment is left as it is) and starts a calisthenics workout.
+   */
+  style: StrengthStyle;
 };
 
-let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [], finishes: [] };
+export type StrengthStyle = "strength" | "calisthenics";
+
+let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [], finishes: [], style: "strength" };
+
+/** Set by the workout picker (and Home's gym start) before the strength screens open. */
+export function setStrengthStyle(style: StrengthStyle) {
+  if (state.style !== style) emit({ style });
+}
+export const strengthStyle = () => state.style;
 const listeners = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -70,7 +83,7 @@ function load(userId: string) {
   const rows = read<LoggedRow[]>(k.rows, []);
   // Called while rendering, so it sets the state without notifying (the caller reads it right after).
   const local = readLocalPrefs(read<unknown>(k.prefs, null));
-  state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []), finishes: read<number[]>(k.finishes, []) };
+  state = { userId, style: state.style, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []), finishes: read<number[]>(k.finishes, []) };
 }
 
 // Roughly the last 60–70 gym workouts: "last time", repeat last workout and personal bests (records.ts)
@@ -154,7 +167,9 @@ export function useStrength(userId: string) {
   // The app-wide Units setting (Settings > Units) decides; prefs.unit is kept only for older copies.
   const unit: WeightUnit = weightUnitFor(useUnitSystem());
   const level: Level = s.prefs.level ?? levelFromHistory(s.workouts.length);
-  return { ...s, unit, level };
+  // Calisthenics shows bodyweight exercises everywhere these screens read the equipment.
+  const prefs = s.style === "calisthenics" ? { ...s.prefs, access: "bodyweight" as Access } : s.prefs;
+  return { ...s, prefs, unit, level };
 }
 
 function writePrefs(userId: string, prefs: Prefs, at: number) {

@@ -78,7 +78,8 @@ export default function WorkoutScreen() {
   // Indoors (treadmill, trainer) the phone records no GPS, so nothing here waits for a signal.
   const gpsOn = usesGps(workout.activity, workout.indoor);
   const place = PLACES[workout.activity];
-  const title = workout.indoor && place ? `${place.indoor} ${info.label.toLowerCase()}` : info.label;
+  const label = workout.variant === "calisthenics" ? "Calisthenics" : info.label;
+  const title = workout.indoor && place ? `${place.indoor} ${label.toLowerCase()}` : label;
   const open = state === "active" || state === "paused";
   const synced = pending === 0 && !tracking.pending;
   // After finishing, show the server's official active time once it has it.
