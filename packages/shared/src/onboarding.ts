@@ -63,7 +63,7 @@ export const onboardingStepSchema = z.discriminatedUnion("type", [
   }),
   /** Account creation. Skipped when the person is already signed in. */
   z.object({ ...base, type: z.literal("signup"), required: z.literal(false).default(false) }),
-  /** Squad Six Pro offer. Always skippable; it never blocks finishing onboarding. */
+  /** The closing "free to compete" screen (since v6; was the Pro offer). Never asks for payment and never blocks finishing. */
   z.object({ ...base, type: z.literal("paywall"), required: z.literal(false).default(false), items: z.array(item).max(5).default([]) }),
   z.object({ ...base, type: z.literal("text"), maxLength: z.number().int().min(1).max(280).default(80) }),
   z.object({

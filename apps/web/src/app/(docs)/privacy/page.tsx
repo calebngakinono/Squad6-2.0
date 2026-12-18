@@ -125,6 +125,24 @@ export default function PrivacyPage() {
         </li>
       </ul>
 
+      <h3>Nutrition (only if you use it)</h3>
+      <ul>
+        <li>
+          <strong>Food diary.</strong> The meals and foods you log, their amounts and nutrients, saved meals, your
+          daily targets and the answers you give to set them (such as age, height, weight and activity level), and,
+          if you switch them on, water and body-weight entries.
+        </li>
+        <li>
+          <strong>Meal photos.</strong> Photos you take of a meal or a nutrition label, stored privately so only you
+          can see them.
+        </li>
+        <li>
+          <strong>Estimates.</strong> When you ask for a photo or description estimate, a record that you made the
+          request (used for the daily limit) for 30 days.
+        </li>
+      </ul>
+      <p>Your food diary is private: nobody else can see it, and it never affects points or rankings.</p>
+
       <h2 id="visible">Who can see what</h2>
       <ul>
         <li>
@@ -214,8 +232,18 @@ export default function PrivacyPage() {
           or crash reports through TestFlight, Apple shares them with us under its own terms.
         </li>
         <li>
-          <strong>RevenueCat</strong>: would process purchases if paid subscriptions launch. Subscriptions are not
-          available yet, so no data goes to RevenueCat today. We will update this policy before that changes.
+          <strong>Anthropic</strong>: when you ask for a food estimate, the meal photo, label photo or description
+          you chose is sent to Anthropic&rsquo;s Claude model to recognise the foods. Your name and account details
+          are not sent with it.
+        </li>
+        <li>
+          <strong>Open Food Facts</strong>: when you scan a barcode, the app looks the barcode number up in this
+          public food database. Nothing else is sent.
+        </li>
+        <li>
+          <strong>RevenueCat</strong>: will process purchases of the optional Squad Six Nutrition subscription when
+          it launches. It is not on sale yet, so no data goes to RevenueCat today. We will update this policy
+          before that changes.
         </li>
       </ul>
       <p>
@@ -237,7 +265,10 @@ export default function PrivacyPage() {
         Delete account. Deleting your account:
       </p>
       <ul>
-        <li>removes your sign-in, profile, private settings, workouts, GPS points, step data and Apple Health summaries;</li>
+        <li>
+          removes your sign-in, profile, private settings, workouts, GPS points, step data, Apple Health summaries
+          and your food diary, nutrition targets and meal photos;
+        </li>
         <li>
           keeps the points already counted for squads, because they are part of other people&rsquo;s standings,
           but removes your name from them so they no longer point to you.

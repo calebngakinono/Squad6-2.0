@@ -225,7 +225,7 @@ export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers
   );
 }
 
-/** What Pro adds. A plain list: Pro is optional and the free app is complete without it. */
+/** The closing screen's points (v6: why competing is free and Nutrition is optional). A plain list. */
 export function ProItems({ items }: { items: Item[] }) {
   const t = useTheme();
   return (

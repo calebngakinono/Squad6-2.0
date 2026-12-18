@@ -115,8 +115,10 @@ export default function TermsPage() {
           this website promises one.
         </li>
         <li>
-          Paid subscriptions are not available yet. If they launch, they will never change points, eligibility or
-          rankings.
+          <strong>Competing is free.</strong> Squads, workouts, points, standings, challenges and achievements are
+          free for everyone, and everyone competes under the same rules. The only paid product planned is the
+          optional Squad Six Nutrition subscription (food tracking with AI food recognition). It is not on sale yet,
+          and it never changes points, eligibility, rankings or awards.
         </li>
       </ul>
 
