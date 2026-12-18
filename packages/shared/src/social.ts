@@ -11,6 +11,8 @@ export const SOCIAL_VIDEO_MAX_BYTES = 30 * 1024 * 1024;
 
 export const socialWorkoutCardSchema = z.object({
   activity: z.string(),
+  /** The workout's own name when it has one ("Calisthenics", an import's "Pickleball"); else the activity's. */
+  name: z.string().optional(),
   active_minutes: z.number(),
   local_date: z.string(),
   outcome: z.enum(["counted", "unverified", "other"]),

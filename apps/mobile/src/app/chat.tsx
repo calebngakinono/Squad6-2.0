@@ -325,7 +325,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
         who,
         time(m.created_at),
         share &&
-          `shared a ${activityLabel(share.activity)} workout, ${share.active_minutes} minutes, ${
+          `shared a ${activityLabel(share.activity, share.name)} workout, ${share.active_minutes} minutes, ${
             share.outcome === "counted" ? `${formatPoints(share.points)} points` : share.outcome === "unverified" ? "unverified" : "not scored"
           }`,
         photo && "sent a photo",
@@ -366,7 +366,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
           <>
             {share && (
               <View style={[styles.share, m.body ? { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth } : null]}>
-                <T variant="label">{`${activityLabel(share.activity)} ∙ ${share.active_minutes} min`}</T>
+                <T variant="label">{`${activityLabel(share.activity, share.name)} ∙ ${share.active_minutes} min`}</T>
                 {share.outcome === "counted" ? (
                   <View style={styles.points}>
                     <T variant="headline" tone="text" numeric>{`${formatPoints(share.points)} pts`}</T>

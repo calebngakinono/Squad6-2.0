@@ -120,6 +120,7 @@ export default function PastWorkoutScreen() {
     loaded && outcome && outcome.kind !== "scoring" && outcome.kind !== "stuck"
       ? {
           activity: loaded.workout.activity,
+          name: loaded.workout.activity_name ?? undefined,
           active_minutes: (loaded.workout.active_seconds ?? 0) / 60,
           local_date: loaded.workout.local_date,
           outcome: outcome.kind === "counted" ? "counted" : outcome.kind === "unverified" ? "unverified" : "other",

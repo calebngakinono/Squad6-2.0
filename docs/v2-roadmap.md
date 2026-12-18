@@ -121,7 +121,7 @@ Each line is one feature branch → one PR into `dev`.
 - [x] No manual starts for runs, rides, swims, HIIT, yoga, other (Home, Profile, picker removed)
 - [x] `feature/remove-manual-activities`: delete the now-unreachable plan-workout / quick-start / guided sessions /
   live GPS + step tracking and the background-location permission (imports and history unaffected)
-- [ ] `feature/workout-names`: names on share cards, chat shares, notifications, recaps
+- [x] `feature/workout-names`: names on Social cards, squad chat cards, push notifications and the Home squad glance (existing cards backfilled). No recaps exist yet; when they are built they use `activity_name` too
 - [ ] `feature/exercise-catalog`: catalog audit + coverage report (videos, instructions, difficulty, progressions)
 - [ ] `feature/program-engine`: levels (beginner/intermediate/advanced), goals, minutes, preferred days, priorities,
   limitations; evidence-informed splits and weekly volume; documented sources (docs/training-programming.md)
