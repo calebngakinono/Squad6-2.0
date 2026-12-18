@@ -416,8 +416,8 @@ begin
     when 'chat' then
       select * into m from public.squad_messages where id = target;
       if m.id is null then raise exception 'not_found' using errcode = 'P0001'; end if;
-      update public.squad_messages set body = null, workout = case when kind = 'workout' then '{}'::jsonb end,
-        workout_session_id = null, deleted_at = coalesce(deleted_at, now()) where id = target;
+      update public.squad_messages sm set body = null, workout = case when sm.kind = 'workout' then '{}'::jsonb end,
+        workout_session_id = null, deleted_at = coalesce(sm.deleted_at, now()) where sm.id = target;
       update public.squad_message_reports set resolved_at = now() where message_id = target and resolved_at is null;
       perform public.mod_record('remove', kind, target::text, note, jsonb_build_object('author_id', m.user_id, 'body', m.body));
     when 'dm' then

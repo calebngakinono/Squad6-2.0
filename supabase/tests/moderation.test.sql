@@ -1,5 +1,5 @@
 begin;
-select plan(28);
+select plan(30);
 
 -- M moderates; A, B, C and D are athletes. A posts, B, C and D report.
 insert into auth.users (id, email) values
@@ -81,6 +81,20 @@ select ok((select deleted_at is not null and body is null from public.social_pos
 set local role authenticated;
 select is((select snapshot ->> 'body' from public.mod_log() where action = 'remove' limit 1), 'Second post',
   'the log keeps a copy of what was removed');
+
+-- A squad chat message (squad_messages has its own kind column; this once failed as ambiguous).
+reset role;
+insert into public.squads (id, name, city) values ('0f000000-0000-0000-0000-0000000000c1', 'Mod Chat Squad', 'x');
+insert into public.squad_members (squad_id, user_id, role) values ('0f000000-0000-0000-0000-0000000000c1', pg_temp.uid('a0'), 'captain');
+insert into public.squad_messages (id, squad_id, user_id, body)
+  values ('0f000000-0000-0000-0000-0000000000c2', '0f000000-0000-0000-0000-0000000000c1', pg_temp.uid('a0'), 'Rude chat line');
+set local role authenticated;
+select lives_ok($$select public.mod_remove_content('chat', '0f000000-0000-0000-0000-0000000000c2', 'Abuse')$$,
+  'a moderator can remove a squad chat message');
+reset role;
+select ok((select deleted_at is not null and body is null from public.squad_messages where id = '0f000000-0000-0000-0000-0000000000c2'),
+  'the chat message is gone');
+set local role authenticated;
 
 -- Suspension ------------------------------------------------------------------------------------------
 select public.mod_set_suspended(pg_temp.uid('a0'), true, 'Repeated abuse');
