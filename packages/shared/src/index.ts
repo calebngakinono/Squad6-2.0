@@ -18,3 +18,4 @@ export * from "./social";
 export * from "./strength";
 export * from "./nutrition";
 export * from "./messages";
+export * from "./seasons";

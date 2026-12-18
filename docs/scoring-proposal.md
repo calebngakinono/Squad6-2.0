@@ -383,3 +383,31 @@ streaks) with 0 points, and the app says why. Hand-entered records and Squad Six
 backs one workout ever, and a record overlapping a workout the athlete already has is answered with that
 workout. Deleting the record in Apple Health within 7 days withdraws the import and reverses its points.
 Production scoring still needs Caleb's sign-off at release (decision 10).
+
+## 11. Four seasons a year (Caleb, 2026-12-17)
+
+The January–December season is replaced by four seasons. **Winter** runs December 1 to the end of February
+and is named by the year it ends (Winter 2027 = 2026-12-01 → 2027-02-28); **Spring** March–May, **Summer**
+June–August, **Fall** September–November. Months are competitions too (This Month / Last Month boards and
+monthly awards). Lifetime (All Time) totals never reset.
+
+**Timezone policy.** A point belongs to the month and season that contain its ledger row's `local_date`. For a
+workout that is the athlete's home-time-zone date when the workout *started*, locked at start (the same rule
+as the daily schedule). So:
+
+- a workout that starts at 23:30 on November 30 and ends after midnight counts in Fall;
+- a watch workout that syncs days later still counts in the period it was done in;
+- daylight-saving changes and travel never move a workout (the home time zone can change at most once a week);
+- athletes in different time zones each see "today" in their own home time zone.
+
+**When results are final.** A period is over everywhere once its last day has ended in the latest time zone
+(UTC−12). Late data can still arrive (imports up to 7 days, evidence rescoring for 24 hours, reviews), so
+results are **provisional** until: month end + 8 days, season end + 14 days (`period_final_at`). Then the
+standings are frozen and awards are given once.
+
+**Built (`20261217020000_four_seasons.sql`, mirrored in `packages/shared/src/seasons.ts`):** calendar functions
+(`season_id_of`, `season_start_of`, `season_end_of`, `month_id_of`, `period_bounds`, `period_name`,
+`period_final_at`), the `competition_periods` table (created ahead daily by `ensure_competition_periods()`, so
+a new season starts on its own), `competition_now()` (my current season and month with days left, progress and
+status), and `points_ledger.month_id` / `season_id`, derived from `local_date` and indexed. The legacy
+`points_ledger.season` (calendar year) is kept for history and installed app builds.
