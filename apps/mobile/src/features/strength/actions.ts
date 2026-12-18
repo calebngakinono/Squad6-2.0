@@ -1,7 +1,7 @@
 import { router } from "expo-router";
 import { Alert, Linking } from "react-native";
 import { chooseAction } from "@/lib/action-sheet";
-import { enableCues } from "@/features/guide/cues";
+import { askForNotifications } from "@/lib/notifications";
 import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
 import { setDraft, updateDraft, type Draft } from "./draft";
 import { removeItem, type Plan, type PlanItem } from "./plan";
@@ -22,13 +22,13 @@ export function applyTo(target: Target, fn: (plan: Plan) => Plan) {
 export function startStrength(plan: Plan | null, planDay?: number): boolean {
   // Bodyweight programs start calisthenics workouts: the same strength scoring, shown as Calisthenics.
   const variant = trainingMethod() === "bodyweight" ? "calisthenics" : undefined;
-  if (!startWorkout("strength", plan, null, { variant })) {
+  if (!startWorkout("strength", plan, { variant })) {
     Alert.alert("You already have a workout open", "Finish or discard it first.");
     return false;
   }
   if (planDay !== undefined) markPlanStarted(planDay);
   // Asked once, when a gym workout starts: lets "Rest's up" reach a locked phone.
-  void enableCues().then((ok) => ok && refreshRestCue());
+  void askForNotifications().then((ok) => ok && refreshRestCue());
   router.dismissAll();
   router.push("/workout");
   return true;

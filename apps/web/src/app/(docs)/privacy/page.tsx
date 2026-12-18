@@ -98,18 +98,11 @@ export default function PrivacyPage() {
           reasons for them.
         </li>
         <li>
-          <strong>Precise location (GPS).</strong> During an outdoor workout (run, walk, hike or ride), and only
-          with your permission, the app records GPS points: position, time, accuracy, altitude and speed. Location
-          is collected only while a workout you started is running, including when your screen is locked. It is
-          never collected outside a workout.
-        </li>
-        <li>
-          <strong>Step counts.</strong> Steps per minute from your phone&rsquo;s motion sensors during a workout,
-          with your permission.
-        </li>
-        <li>
-          <strong>Measurements we calculate.</strong> From the GPS points and steps, our server calculates values
-          such as distance, how much of the workout had good GPS coverage, and total steps.
+          <strong>No location or motion tracking.</strong> Since December 18, 2026 the app does not ask for your
+          location or motion data and does not record GPS or steps. Runs, rides and other sports come in from
+          Apple Health instead (see below). Workouts recorded with earlier versions of the app may include GPS
+          points and step counts, with the distance and steps our server calculated from them. They stay visible
+          to you only and are deleted with your account.
         </li>
       </ul>
 
@@ -282,7 +275,7 @@ export default function PrivacyPage() {
 
       <h2 id="rights">Your choices and rights</h2>
       <ul>
-        <li>Location, motion and Apple Health permissions can be turned off in your iPhone settings at any time.</li>
+        <li>Apple Health and notification permissions can be turned off in your iPhone settings at any time.</li>
         <li>You can correct your display name and city in the app&rsquo;s settings or by emailing us.</li>
         <li>
           You can ask us for a copy of your data, to correct it, or to delete it by emailing{" "}

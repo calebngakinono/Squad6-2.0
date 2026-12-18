@@ -58,32 +58,3 @@ export function tooShortTip(reason: string | null): string | null {
   const minutes = reason?.match(/under the (\d+)-minute minimum/i)?.[1];
   return minutes ? `Workouts earn points from ${minutes} minutes of active time. Pausing stops the clock.` : null;
 }
-
-/**
- * The line on an activity's tile in the picker: what will let it earn points, said before the timer
- * starts rather than discovered after the workout. Matches evidenceTips; it never promises points.
- */
-export function pointsHint(activity: string, healthConnected: boolean): string {
-  switch (activity) {
-    case "run":
-    case "walk":
-    case "hike":
-      return "GPS records your distance";
-    case "cycle":
-      return "GPS records your ride";
-    case "strength":
-      return "Log 6 sets to earn points";
-    case "swim":
-    case "yoga":
-      return healthConnected ? "Earns points from a watch workout in Apple Health" : "Earns points only with Apple Health";
-    default:
-      return "Keep your phone on you to earn points";
-  }
-}
-
-/** The points line for where the workout happens (the quick-start screen's Outdoor / Indoor choice). */
-export function placeHint(activity: string, indoor: boolean, healthConnected: boolean): string {
-  if (!indoor) return pointsHint(activity, healthConnected);
-  if (activity === "cycle") return healthConnected ? "Indoors, points come from a watch or bike app workout in Apple Health" : "Indoors, a ride earns points only with Apple Health";
-  return "Indoors, your phone counts your steps: keep it in a pocket or armband";
-}

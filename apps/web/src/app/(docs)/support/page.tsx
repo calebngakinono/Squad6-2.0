@@ -14,9 +14,10 @@ const faq: { q: string; a: ReactNode }[] = [
     q: "Do I need Apple Health or a watch?",
     a: (
       <p>
-        No. Squad Six works with your iPhone alone: GPS on outdoor workouts and your phone&rsquo;s step count give
-        a workout its evidence. Connecting Apple Health is optional. If you do, the app reads workouts and heart
-        rate (for example from an Apple Watch) to add evidence after you finish. It never writes to Apple Health.
+        For Gym and Calisthenics, no: your program and the sets you log in the app are the workout. Runs, rides,
+        swims and other sports are recorded by your watch or another fitness app and come in through Apple
+        Health, so connect it for those. Squad Six reads workouts and heart rate only and never writes to Apple
+        Health.
       </p>
     ),
   },
@@ -32,7 +33,8 @@ const faq: { q: string; a: ReactNode }[] = [
           </li>
           <li>
             <strong>No evidence.</strong> A running timer on its own is recorded in your history but earns no
-            points. Allow location for outdoor workouts and motion access for steps, or connect Apple Health.
+            points. Log your sets as you go in a Gym or Calisthenics workout, or wear a watch and connect Apple
+            Health.
           </li>
           <li>
             <strong>In review.</strong> A workout that looks unusual earns nothing until it has been reviewed.

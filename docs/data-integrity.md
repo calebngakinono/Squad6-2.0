@@ -42,10 +42,6 @@ about their fitness. Squad Six only works if people trust the standings and trus
   the phone and never sent. Personal bests and the estimated 1-rep max (Epley, sets of 1–12 reps) are worked
   out on the phone from the athlete's own logged sets, labelled "Entered by you", and never feed points.
   Nothing is a "best" the first time an exercise is logged.
-- **Guided plans are not evidence either** (runs, rides, swims, HIIT, indoor cardio, yoga). The steps live only
-  on the phone and move on from the workout timer and the phone's own GPS distance; they never add a
-  measurement, never change points, and "followed 12 of 13 steps" is shown only to the athlete. Plan
-  summaries show planned minutes and distance, never an estimated pace or time for a distance.
 - **Exercise videos** come from wger.de (CC BY-SA 4.0). We host copies re-encoded smaller for phones (format only,
   which the license allows) and always show the author, source and license.
 - **Social is opt-in, every time** (2026-12-01). Nothing is posted automatically. A shared workout or

@@ -17,7 +17,7 @@ import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
 import { Lane, LaneGroup } from "@/features/workout/lanes";
 import { ResultCard, shareCardImage, type CardHandle } from "@/features/workout/result-card";
 import { OutcomeCard } from "@/features/workout/outcome-card";
-import { formatDistance } from "@/features/workout/tracking/track";
+import { formatDistance } from "@/features/workout/result-format";
 import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
 import type { LoggedRow } from "@/features/strength/history";
 import { PastSets } from "@/features/strength/past-sets";

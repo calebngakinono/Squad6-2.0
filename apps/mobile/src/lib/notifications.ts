@@ -26,7 +26,9 @@ export const notificationsModule = () => N;
 
 /** Android channels: one per kind, so people can tune them in system settings. */
 export const CHANNELS = {
-  steps: { id: "workout-steps", name: "Workout steps" },
+  // The gym rest timer's "rest's up" cue. Same id as before (it once also carried guided-run cues), so
+  // Android keeps the sound settings people chose for it.
+  steps: { id: "workout-steps", name: "Rest timer" },
   workouts: { id: "workouts", name: "Workouts and points" },
 } as const;
 

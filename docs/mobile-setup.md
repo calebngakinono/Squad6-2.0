@@ -60,10 +60,6 @@ One-time setup:
 token when they delete their account. That call needs Apple's private key on a server, so it is not built yet
 (planned as a server endpoint on the website).
 
-## Device check
-
-Development builds have a **Device check** screen for the phase-1 spike. See [device-spike.md](device-spike.md).
-
 ## Supabase dashboard setup (staging and production)
 
 Your Mac's local database reads its settings from `supabase/config.toml`. The online databases don't: each one

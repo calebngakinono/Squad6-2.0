@@ -8,8 +8,7 @@ anything depends on them.
 | Data | Live during the Squad Six session? | How |
 |---|---|---|
 | Elapsed / active time | ✅ | Our server state machine |
-| Phone GPS, pace, distance | ✅ | `expo-location` in the app |
-| Phone steps, cadence, motion | ✅ (near-live) | Core Motion / Android sensors |
+| Phone GPS, steps | — | Removed 2026-12-18: runs and other sports are imported from the watch or app that recorded them |
 | Bluetooth heart-rate strap | ✅ | Standard BLE Heart Rate profile |
 | Apple Watch HR, energy, distance | ❌ not reliably on the phone **during** the workout without our own watch app | Arrives in HealthKit after the watch syncs |
 | Wear OS / Garmin / Fitbit / Samsung data | ❌ | Arrives in Health Connect when the source app writes it (minutes to hours) |
@@ -103,8 +102,7 @@ Apple Health matching, phone side in `apps/mobile/src/features/workout/evidence/
   matching Apple Health workout found yet" (never "denied": iOS does not tell us).
 - **Known limit.** The phone reports what Apple Health says; the server cannot verify HealthKit itself. A modified
   app could send a made-up summary, which is why evidence is a small bonus with plausibility checks, not proof.
-- **Not verified on a real iPhone yet** (needs the Apple Developer membership and a development build with the
-  HealthKit entitlement): see the checklist in [`device-spike.md`](device-spike.md).
+- Verify on a real iPhone with a development build that has the HealthKit entitlement.
 - Health Connect (Android) is not built; it will be a second provider behind the same interface.
 
 ## Future Apple Watch app (not started)
