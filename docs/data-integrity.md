@@ -10,7 +10,7 @@ about their fitness. Squad Six only works if people trust the standings and trus
 - Every metric carries a **source** (gps, healthkit, health_connect, ble_hr, pedometer, manual) and a
   **provenance**: `live`, `synced` (arrived after the workout), `manual` or `estimated`.
 - Manual and estimated values are labeled in the UI. Estimated calories are never shown as sensor data.
-- Insights, trends and analytics (including Pro) are computed from recorded data only. With too little data,
+- Insights, trends and analytics (including Nutrition insights) are computed from recorded data only. With too little data,
   say so ("Log 3 more workouts to see your weekly trend"). No generic filler insights.
 - Demo, onboarding and marketing content uses obviously fictional people and is labeled "Demo".
 - **Nutrition** (2026-12-08): every food records where its numbers came from (`usda`, `open_food_facts`,
@@ -28,7 +28,8 @@ about their fitness. Squad Six only works if people trust the standings and trus
   never by device brand. Every activity must have a realistic phone-only path to most of that bonus.
 - Performance rewards validated, activity-specific measurements. It never rewards calories, heart rate above
   safe zones, or duration beyond the cap.
-- No pay-to-win: Pro never changes points, eligibility or rankings.
+- No pay-to-win: competing is free for everyone. The Squad Six Nutrition subscription never changes points,
+  multipliers, eligibility, rankings, awards or reward eligibility, and no competitive code reads entitlements.
 - Sponsored challenges, if added later, stay outside competitive points.
 - No uncapped duration rewards and no calorie-based rankings. Caps exist partly to avoid rewarding overtraining.
 - **Strength plans are not evidence** (2026-12-01). A suggested or custom strength workout (exercises, target
@@ -84,7 +85,9 @@ about their fitness. Squad Six only works if people trust the standings and trus
 ## 5. Prizes and rewards
 
 - Physical prizes and drawings are planned, not promised. Copy must not imply they exist at launch.
-- Drawings give Pro members no extra entries and need a free entry method and published official rules.
+- There are no drawings, cash prizes or guaranteed physical rewards. Digital achievements and championship
+  titles are the rewards. Physical rewards may only come from a confirmed sponsor, with published official rules,
+  and subscribers never get extra chances.
 - No prize campaign goes live without funding, eligibility rules and legal review, approved by Caleb.
 
 ## 6. Account deletion

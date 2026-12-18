@@ -180,8 +180,8 @@ the verification bonus once (a separate ledger row). The summary shows "Waiting 
 
 ## 5. Challenges and events
 
-All official challenges that affect rankings are published by Squad Six, open to Free and Pro equally, and
-locked (versioned) once they start. Pro "custom squad challenges" are for fun and never award competitive points.
+All official challenges that affect rankings are published by Squad Six, open to everyone equally (the core
+is free; 2026-12-17), and locked (versioned) once they start. Squad custom rules never award competitive points.
 
 | Type | Example | Award (proposed) |
 |---|---|---|
@@ -230,12 +230,9 @@ Squad score = every point its members earned while in the squad (plain total)
 participates only when it has enough squads (e.g. 10). There is a 14-day review period after December 31 before
 champions are final. Squads with unresolved fraud flags are not eligible. Champions are archived per season.
 
-**B. Monthly drawings (proposal):** one entry per accepted-workout day, up to 12 per month. There is a free
-mail-in entry method worth the same maximum. Pro gets no extra entries. Entrants must be 18+ and in an eligible
-jurisdiction, and official rules are published. **Requires legal review before launch.** US sweepstakes law
-treats "consideration" differently by state, and requiring workouts may count as effort-based consideration,
-which is why the free entry method matters. Some states require registration and bonding above certain prize
-values. Nothing is advertised until a campaign is funded.
+**B. Monthly drawings: dropped (2026-12-17).** There are no drawings or cash prizes. Monthly competitions give
+digital recognition (monthly awards). Physical rewards exist only when a confirmed sponsor funds them, with
+published official rules; see [v2-roadmap.md](v2-roadmap.md), workstream 10.
 
 ## 7. Implementation notes
 
@@ -371,7 +368,7 @@ walking and hiking; the two goals are separate (15 km running plus 24 km walking
   the new squad); what was already completed stays.
 - A squad challenge needs a roster of at least 2 (`min_roster` in the config); a one-person squad can't earn it.
 
-**Deferred:** activity-specific challenges, squad collective km, seasonal/monthly events, ranked city events, Pro
+**Deferred:** activity-specific challenges, squad collective km, seasonal/monthly events, ranked city events,
 custom challenges, leaving a challenge, a past-weeks challenge history screen, notifications.
 
 **Decision of 2026-12-01 (Caleb): imported workouts.** A workout another app saved to Apple Health can be
