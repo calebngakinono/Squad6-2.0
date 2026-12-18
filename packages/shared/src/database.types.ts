@@ -2025,7 +2025,7 @@ isOneToOne: true
             }[]
                            },
 "notification_activity_words":
-{ Args: { "activity": string }; Returns: string
+{ Args: { "activity": string,"name"?: string }; Returns: string
                            },
 "notification_send_time":
 { Args: { "at"?: string,"target": string }; Returns: string

@@ -26,7 +26,7 @@ export function ResultCard({ card, cardRef, note: noteOverride }: { card: Social
   const miles = useUnitSystem() === "us";
   const counted = card.outcome === "counted";
   const symbol = ACTIVITY_SYMBOL[card.activity as Activity] ?? ACTIVITY_SYMBOL.other;
-  const name = activityLabel(card.activity);
+  const name = activityLabel(card.activity, card.name);
   const time = cardDuration(card.active_minutes);
   const distance = card.distance_m ? formatDistance(card.distance_m, miles) : null;
   const day = dayLabel(card.local_date, new Date());

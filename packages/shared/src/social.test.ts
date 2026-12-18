@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countLabel, FEED_START, mergePage, nextCursor, nextTimeCursor, socialPostSchema, timeAgo } from "./social";
+import { countLabel, FEED_START, mergePage, nextCursor, nextTimeCursor, socialPostSchema, socialWorkoutCardSchema, timeAgo } from "./social";
 
 const row = (id: string, at: string) => ({ id, created_at: at });
 
@@ -61,5 +61,15 @@ describe("labels", () => {
   it("counts", () => {
     expect(countLabel(1, "like", "likes")).toBe("1 like");
     expect(countLabel(1234, "like", "likes")).toBe("1.2k likes");
+  });
+});
+
+describe("workout cards", () => {
+  const card = { activity: "strength", active_minutes: 45, local_date: "2026-12-18", outcome: "counted", points: 170 };
+  it("carry the workout's own name when it has one", () => {
+    expect(socialWorkoutCardSchema.parse({ ...card, name: "Calisthenics" }).name).toBe("Calisthenics");
+  });
+  it("still parse without one (Gym workouts, cards posted before names)", () => {
+    expect(socialWorkoutCardSchema.parse(card).name).toBeUndefined();
   });
 });

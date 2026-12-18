@@ -97,6 +97,7 @@ export default function WorkoutScreen() {
     finished && synced && server && outcome && outcome.kind !== "scoring" && outcome.kind !== "stuck"
       ? {
           activity: workout.activity,
+          name: workout.variant === "calisthenics" ? "Calisthenics" : undefined,
           active_minutes: seconds / 60,
           local_date: localDate(server.started_at),
           outcome: outcome.kind === "counted" ? "counted" : outcome.kind === "unverified" ? "unverified" : "other",
@@ -287,6 +288,7 @@ export default function WorkoutScreen() {
                 params: {
                   workout: server.id,
                   activity: workout.activity,
+                  ...(workout.variant === "calisthenics" ? { name: "Calisthenics" } : {}),
                   minutes: String(Math.round(seconds / 60)),
                   points: result.outcome?.kind === "counted" ? String(result.outcome.points) : "0",
                 },

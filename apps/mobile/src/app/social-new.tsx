@@ -23,7 +23,7 @@ import { minTouch, radius, space } from "@/theme/tokens";
 // reached challenge tier (params), whose card the server builds from the record: nothing is shared
 // until the person taps Post, and distance only if they tick it.
 export default function NewPostScreen() {
-  const params = useLocalSearchParams<{ workout?: string; activity?: string; minutes?: string; points?: string; award?: string; awardLabel?: string }>();
+  const params = useLocalSearchParams<{ workout?: string; activity?: string; name?: string; minutes?: string; points?: string; award?: string; awardLabel?: string }>();
   const { session } = useSession();
   const userId = session!.user.id;
   const t = useTheme();
@@ -88,7 +88,7 @@ export default function NewPostScreen() {
       {sharing === "workout" && (
         <View style={[styles.share, { backgroundColor: t.color.board }]}>
           <T variant="headline" tone="onBoard">
-            {activityLabel(params.activity ?? "")}
+            {activityLabel(params.activity ?? "", params.name)}
           </T>
           <T variant="small" tone="onBoardMuted">
             {[params.minutes ? `${params.minutes} min` : null, Number(params.points) > 0 ? `${params.points} points` : null].filter(Boolean).join(" · ")}
