@@ -115,8 +115,7 @@ camera), never device brands, so phone-only users can reach most of it. Details 
 | Source | Live? | MVP |
 |---|---|---|
 | Timer (server start/finish) | yes | ✅ always recorded; weakest evidence |
-| Phone GPS (run, walk, cycle, hike) | yes | ✅ with permission; Android needs a foreground-service notification |
-| Pedometer (steps) | near-live | ✅ steps only; rep counting from motion is not reliable |
+| Phone GPS / pedometer | — | removed 2026-12-18 (see below); kept only for workouts recorded by older builds |
 | Strength set/rep logging | manual | ✅ labeled manual |
 | HealthKit (iPhone) | **no**, after sync | ✅ after finish, look for an overlapping workout recorded by Apple Watch, Garmin, Strava etc. and attach it as evidence |
 | Health Connect (Android) | **no**, after sync | ✅ same matching approach |
@@ -125,25 +124,18 @@ camera), never device brands, so phone-only users can reach most of it. Details 
 | Garmin / Fitbit / Whoop / Oura / Polar cloud APIs | no | ❌ later: partner approval and webhooks |
 | Live camera verification | — | ❌ deferred: privacy cost, weak reliability |
 
-The exact capabilities are confirmed by a device spike in phase 1 before being relied on.
 
-### Phone GPS and steps (built)
+### Native workouts and imports (2026-12-18)
 
-- **Only while the timer runs.** Location and the step counter start with the workout, stop on pause and at
-  the end. Location is requested as "While Using the App" only; because the athlete starts the workout in the
-  foreground it keeps recording with the screen locked (iOS background location mode, Android foreground-service
-  notification). No "Always" permission is requested.
-- **Buffered on the phone, uploaded in batches.** Readings go into a small on-device SQLite file first, then to
-  `add_route_points` / `add_motion_samples` every 30 s and at the finish. No signal means they wait; re-sending is
-  harmless. The buffer is deleted when the workout is closed on the phone.
-- **The server does the maths.** The phone uploads raw fixes and steps per minute, never a distance. The server
-  computes `workout_metrics` (distance, coverage, steps) at finish and again when late readings arrive. The live
-  screen shows the phone's own running number, labeled as live, and switches to the server's once it is in.
-- **Steps:** iPhone reads finished minutes from the phone's step history (covers a locked screen). Android only
-  reports steps while the app is running, which is the case for GPS workouts (foreground service) but not
-  guaranteed for indoor ones. Motion intensity from the accelerometer (yoga, strength) is not built yet.
-- **Not verified on a real device yet**: see [`device-spike.md`](device-spike.md). Accuracy and jitter thresholds
-  are provisional until those results are in.
+Squad Six records two kinds of workout itself, both strength workouts: **Gym** and **Calisthenics** (a bodyweight
+program; `start_workout(variant => 'calisthenics')` names it). Their evidence is the live set log, plus a watch
+record from Apple Health when there is one. Runs, rides, swims and other sports are not started in the app: they
+are recorded by a watch or another app and imported from Apple Health (Health Connect later).
+
+Live phone GPS and step tracking, guided run/ride/yoga plans and their screens were removed, with the location,
+motion and background-task packages and permissions. The server keeps `add_route_points` /
+`add_motion_samples` and the GPS/pedometer metrics so installed older builds keep working and old workouts keep
+their measurements; remove them once no supported build sends them.
 
 ## Scoring engine
 

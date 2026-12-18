@@ -24,9 +24,6 @@ import { NotificationToasts } from "@/features/notifications/toast";
 import { registerPush } from "@/lib/push";
 import { refreshUnitCountry } from "@/features/settings/units";
 import { startImportDetection, stopImportDetection } from "@/features/workout/import/store";
-// Register the background location tasks at startup (required by expo-task-manager).
-import "@/features/workout/tracking/device";
-import "@/spike/location-task";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -122,7 +119,6 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="nutrition-week" />
           <Stack.Screen name="weight" />
           <Stack.Protected guard={__DEV__}>
-            <Stack.Screen name="device-check" />
           </Stack.Protected>
         </Stack.Protected>
         {/* Onboarding comes first for new people and creates the account near its end. */}

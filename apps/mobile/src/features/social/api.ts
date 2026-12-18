@@ -115,8 +115,8 @@ export async function publish(userId: string, draft: Draft): Promise<string> {
   }
 }
 
-export function shareWorkout(sessionId: string, body: string, visibility: Visibility, includeDistance: boolean) {
-  return call<string>("share_workout_to_social", { target: sessionId, body: body.trim() || undefined, visibility, include_distance: includeDistance });
+export function shareWorkout(sessionId: string, body: string, visibility: Visibility) {
+  return call<string>("share_workout_to_social", { target: sessionId, body: body.trim() || undefined, visibility });
 }
 
 export function shareAward(awardId: string, body: string, visibility: Visibility) {

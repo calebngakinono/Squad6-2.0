@@ -1,18 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ASKS_PLACE, evidenceTips, placeHint, pointsHint, tooShortTip } from "./evidence-tips";
-
-describe("pointsHint", () => {
-  it("says before the start what lets each activity earn points", () => {
-    expect(pointsHint("run", false)).toBe("GPS records your distance");
-    expect(pointsHint("strength", false)).toBe("Log 6 sets to earn points");
-    expect(pointsHint("hiit", false)).toBe("Keep your phone on you to earn points");
-  });
-
-  it("is upfront that swims and yoga need Apple Health", () => {
-    expect(pointsHint("yoga", false)).toBe("Earns points only with Apple Health");
-    expect(pointsHint("swim", true)).toBe("Earns points from a watch workout in Apple Health");
-  });
-});
+import { ASKS_PLACE, evidenceTips, tooShortTip } from "./evidence-tips";
 
 describe("evidenceTips", () => {
   it("gives each activity a way to count without a watch where one exists", () => {
@@ -48,14 +35,5 @@ describe("tooShortTip", () => {
   it("has nothing to add for other reasons", () => {
     expect(tooShortTip("Third or later workout of the day: saved, but only the first two earn points.")).toBeNull();
     expect(tooShortTip(null)).toBeNull();
-  });
-});
-
-describe("placeHint", () => {
-  it("says what earns points indoors before the timer starts", () => {
-    expect(placeHint("run", false, false)).toBe(pointsHint("run", false));
-    expect(placeHint("run", true, false)).toMatch(/steps/);
-    expect(placeHint("cycle", true, false)).toMatch(/only with Apple Health/);
-    expect(placeHint("cycle", true, true)).toMatch(/Apple Health/);
   });
 });

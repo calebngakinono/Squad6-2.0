@@ -4,7 +4,6 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Button } from "@/components/button";
-import { Choice } from "@/components/choice";
 import { Icon } from "@/components/icon";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
@@ -24,7 +23,7 @@ import { minTouch, radius, space } from "@/theme/tokens";
 // reached challenge tier (params), whose card the server builds from the record: nothing is shared
 // until the person taps Post, and distance only if they tick it.
 export default function NewPostScreen() {
-  const params = useLocalSearchParams<{ workout?: string; activity?: string; minutes?: string; points?: string; gps?: string; award?: string; awardLabel?: string }>();
+  const params = useLocalSearchParams<{ workout?: string; activity?: string; minutes?: string; points?: string; award?: string; awardLabel?: string }>();
   const { session } = useSession();
   const userId = session!.user.id;
   const t = useTheme();
@@ -32,7 +31,6 @@ export default function NewPostScreen() {
   const [media, setMedia] = useState<MediaChoice | null>(null);
   const [visibility, setVisibility] = useState<Visibility>("everyone");
   const [inSquad, setInSquad] = useState(false);
-  const [includeDistance, setIncludeDistance] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const sharing = params.workout ? "workout" : params.award ? "award" : null;
@@ -58,7 +56,7 @@ export default function NewPostScreen() {
     setBusy(media?.kind === "video" ? "Uploading video…" : media ? "Uploading photo…" : "Posting…");
     setError(null);
     try {
-      if (params.workout) await shareWorkout(params.workout, body, visibility, includeDistance);
+      if (params.workout) await shareWorkout(params.workout, body, visibility);
       else if (params.award) await shareAward(params.award, body, visibility);
       else await publish(userId, { body, visibility, media });
       haptic.success();
@@ -130,10 +128,6 @@ export default function NewPostScreen() {
           <AttachButton icon="camera" label="Camera" onPress={() => void attach("camera")} />
         </View>
       ))}
-
-      {sharing === "workout" && params.gps === "1" && (
-        <Choice label="Include the distance" selected={includeDistance} onPress={() => setIncludeDistance((v) => !v)} />
-      )}
 
       {inSquad && (
         <Segmented<Visibility>

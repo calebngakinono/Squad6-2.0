@@ -119,7 +119,7 @@ Each line is one feature branch → one PR into `dev`.
   prefs (`method`, `equipment`); later visits open on today's session. No category picker.
 - [x] Calisthenics workouts = strength scoring, named via `start_workout(variant)` → `activity_name`
 - [x] No manual starts for runs, rides, swims, HIIT, yoga, other (Home, Profile, picker removed)
-- [ ] `feature/remove-manual-activities`: delete the now-unreachable plan-workout / quick-start / guided sessions /
+- [x] `feature/remove-manual-activities`: delete the now-unreachable plan-workout / quick-start / guided sessions /
   live GPS + step tracking and the background-location permission (imports and history unaffected)
 - [ ] `feature/workout-names`: names on share cards, chat shares, notifications, recaps
 - [ ] `feature/exercise-catalog`: catalog audit + coverage report (videos, instructions, difficulty, progressions)

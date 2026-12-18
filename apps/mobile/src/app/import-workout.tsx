@@ -12,7 +12,7 @@ import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { activityLabel } from "@/features/history/view";
-import { formatDistance } from "@/features/workout/tracking/track";
+import { formatDistance } from "@/features/workout/result-format";
 import { appleHealth } from "@/features/workout/evidence/healthkit";
 import { summarizeHeartRate } from "@/features/workout/evidence/match";
 import { fromWatch } from "@/features/workout/evidence/heart-rate";

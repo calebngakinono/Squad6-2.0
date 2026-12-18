@@ -139,11 +139,6 @@ export default function ProfileScreen() {
           ) : null}
         </ListGroup>
       )}
-      {__DEV__ && (
-        <ListGroup>
-          <ListRow title="Device check" subtitle="Development builds only" onPress={() => router.push("/device-check")} />
-        </ListGroup>
-      )}
       {workouts && workouts.length >= 100 && allWorkouts && (
         <T variant="small" tone="textMuted" align="center">
           Showing your latest 100 workouts.

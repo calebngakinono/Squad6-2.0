@@ -137,8 +137,7 @@ export default function TermsPage() {
           development, and features may change, be added or be removed.
         </li>
         <li>
-          Measurements depend on your phone, its sensors and its settings. GPS, step counts and Apple Health data
-          can be missing or inaccurate, and a workout may earn fewer points than you expect as a result.
+          Measurements depend on your devices and their settings. Apple Health data can be missing or inaccurate, and a workout may earn fewer points than you expect as a result.
         </li>
         <li>We may pause or stop the service, in whole or in part, and will give notice in the app where we can.</li>
         <li>

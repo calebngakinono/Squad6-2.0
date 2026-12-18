@@ -10,8 +10,7 @@ import { useTheme } from "@/theme/theme";
 import { radius, space } from "@/theme/tokens";
 import { ACTIVITY_SYMBOL } from "./activity-symbol";
 import type { Activity } from "./machine";
-import { formatDistance } from "./tracking/track";
-import { cardDuration } from "./result-format";
+import { formatDistance , cardDuration } from "./result-format";
 
 export type CardHandle = ComponentRef<typeof View>;
 

@@ -233,9 +233,6 @@ export const type = {
 
 export type TypeVariant = keyof typeof type;
 
-/** Monospace face for raw diagnostic output only (the dev device-check report), never for UI text. */
-export const monoFamily = { ios: "Menlo", default: "monospace" } as const;
-
 /** One step heavier, for iOS's Bold Text setting: regular reads as semibold, the rest one cut up. */
 const BOLDER: Record<FontWeightToken, FontWeightToken> = { "400": "600", "500": "600", "600": "700", "700": "800", "800": "800" };
 
