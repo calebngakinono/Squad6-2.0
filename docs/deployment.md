@@ -71,10 +71,46 @@ Workouts that start after that moment are scored; earlier ones never are. To pau
 far in the future. Staging can be switched on for testing at any time. **Production needs Caleb's explicit
 sign-off** (hard rule 10 in `CLAUDE.md`).
 
+## Moderation
+
+Reports, flagged workouts, certified badges, suspensions and the word filter are handled on the website's
+moderation page: **`/admin`** (for example `https://<staging site>/admin`). It is plain on purpose and never
+indexed. Sign in with your normal Squad Six account (password, or a code emailed to you). The badge at the top
+right says which database you're on: **PRODUCTION** (red) or **Staging** (yellow).
+
+**Make someone a moderator** (once per environment, in that project's Supabase SQL editor):
+
+```sql
+insert into public.moderators (user_id)
+select id from auth.users where email = '<their sign-in email>';
+-- Remove: delete from public.moderators where user_id = (select id from auth.users where email = '<email>');
+```
+
+What it does (supabase/migrations/20261215010000_moderation.sql):
+
+| Tab | What you can do |
+|---|---|
+| Reports | Every open report (Social posts and comments, squad chat, direct messages, profile and squad pictures), most reported first, with the reasons and the picture. **Keep it** closes the reports (and shows a post hidden by three reports again). **Remove for everyone** deletes it for good, its author included, and deletes its files. **Suspend author**. |
+| Workouts | Workouts scoring flagged. Accept or reject with a reason; the athlete's day is re-scored. |
+| Accounts | Search by name, email or id. **Certify** / **Remove badge** (the ✔ next to a name in the app), **Suspend** / **Lift suspension**, **Rename** an offensive display name. |
+| Word filter | Words and phrases refused everywhere people write (posts, comments, chat, DMs, squad names and descriptions, display names). Whole words only, capitals and swaps like `0`→`o`, `@`→`a` don't get around it. Starts with a list of slurs and "kill yourself" taunts. |
+| Log | Every decision: who, when, a note and a copy of what was removed. |
+
+A **suspended** account can still sign in and read, but can't post, comment, like, send chat or direct messages,
+create a squad or ask to join one; the app tells them they're suspended and to contact support. Suspension
+doesn't remove anything they already wrote; use Reports or ask in the SQL editor for that.
+
+**Alerts:** every moderator gets a push notification ("New report") the first time an item is reported, as long
+as they have the Squad Six app signed in with notifications allowed (always on for moderators; there's no
+switch for it in the app). App
+Store review expects reports to be acted on within about 24 hours, so keep at least one moderator on push.
+
+The SQL below still works and is the fallback if the website is down.
+
 ## Reviewing flagged workouts
 
 A workout the automatic checks flag (for example a "run" at car speed) earns 0 points and waits for a person. It
-is never accepted automatically. Until there is an admin screen, review is done in the environment's SQL editor:
+is never accepted automatically. Review it on the moderation page (above), or in the environment's SQL editor:
 
 ```sql
 -- 1. What is waiting (summaries only, no routes):
@@ -87,13 +123,13 @@ select public.review_workout('<session_id>', 'rejected', 'This was recorded in a
 
 The athlete's day is re-scored immediately and the points change through new ledger rows. A decision can be
 reversed by deciding again (the latest one wins). `review_workout` also works on a workout that was accepted
-automatically, for example after a report from a squad. Nothing notifies you when a workout is flagged yet, so
-check the list regularly once scoring is on.
+automatically, for example after a report from a squad. Nothing notifies you when a workout is flagged, so
+check the Workouts tab regularly once scoring is on.
 
 ## Reviewing reported chat messages
 
-Members can report a squad-chat message (once each). Nothing notifies you yet, so check the queue regularly.
-In the environment's SQL editor:
+Members can report a squad-chat message (once each). Moderators get a push; review it on the moderation page,
+or in the environment's SQL editor:
 
 ```sql
 -- 1. What is waiting:
@@ -145,8 +181,8 @@ update public.social_comments set hidden_at = null where id = '<comment_id>';
 update public.social_reports set reviewed_at = now() where post_id = '<post_id>' or comment_id = '<comment_id>';
 ```
 
-To remove a post for good, leave it hidden (it stays invisible to everyone but its author) or ask the author to
-delete it; hidden posts never appear in feeds.
+To remove a post for good (for its author too, with its photo or video), use **Remove for everyone** on the
+moderation page.
 
 ## Push notifications
 
