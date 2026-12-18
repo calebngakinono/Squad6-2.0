@@ -41,7 +41,7 @@ import { motion, space } from "@/theme/tokens";
 import { Field } from "@/theme/theme";
 
 // Onboarding runs before the account exists: questions and the pitch first, the account near the end,
-// then the Pro offer. Answers stay on the phone until sign-up, then complete_onboarding() saves them.
+// then the closing free-to-compete screen. Answers stay on the phone until sign-up, then complete_onboarding() saves them.
 // Someone already signed in (an account that never finished onboarding) skips the account step.
 export default function OnboardingScreen() {
   const { session } = useSession();
@@ -200,7 +200,7 @@ export default function OnboardingScreen() {
     <Field>
     <Screen footer={<Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} />}>
       {showHeader && <OnboardingHeader value={index + 1} total={path.length} onBack={back} />}
-      {/* Each screen glides in from the side you are moving towards; the Pro offer simply fades in.
+      {/* Each screen glides in from the side you are moving towards; the closing free-to-compete screen simply fades in.
           No springs, so nothing bounces or wobbles. Reanimated follows the system Reduce Motion setting. */}
       <Animated.View key={step.id} entering={enteringFor(step, direction)} style={[styles.body, isWelcome && styles.grow]}>
         <StepBody step={step} answers={answers} value={value} onChange={setValue} onSubmit={next} />

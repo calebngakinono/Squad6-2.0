@@ -23,7 +23,33 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "athlete_home_cities": {
+            "account_suspensions": {
+                  Row: {
+                    "reason": string | null,"suspended_at": string,"suspended_by": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "reason"?: string | null,"suspended_at"?: string,"suspended_by"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "reason"?: string | null,"suspended_at"?: string,"suspended_by"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_suspensions_suspended_by_fkey"
+      columns: ["suspended_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "account_suspensions_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"athlete_home_cities": {
                   Row: {
                     "city_id": number,"from_season": number,"set_at": string,"user_id": string
                   }
@@ -42,6 +68,20 @@ isOneToOne: false
       referencedRelation: "cities"
       referencedColumns: ["id"]
     }
+                  ]
+                },"blocked_terms": {
+                  Row: {
+                    "added_at": string,"term": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"term": string
+                  }
+                  Update: {
+                    "added_at"?: string,"term"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"challenge_awards": {
                   Row: {
@@ -327,6 +367,46 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"moderation_actions": {
+                  Row: {
+                    "action": string,"created_at": string,"id": string,"moderator_id": string | null,"note": string | null,"snapshot": Json | null,"target_id": string,"target_kind": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "action": string,"created_at"?: string,"id"?: string,"moderator_id"?: string | null,"note"?: string | null,"snapshot"?: Json | null,"target_id": string,"target_kind": string
+                  }
+                  Update: {
+                    "action"?: string,"created_at"?: string,"id"?: string,"moderator_id"?: string | null,"note"?: string | null,"snapshot"?: Json | null,"target_id"?: string,"target_kind"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moderation_actions_moderator_id_fkey"
+      columns: ["moderator_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"moderators": {
+                  Row: {
+                    "added_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "added_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "added_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "moderators_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"notification_outbox": {
                   Row: {
                     "attempts": number,"body": string,"created_at": string,"dedupe_key": string,"error": string | null,"id": string,"kind": string,"request_id": number | null,"send_after": string,"sent_at": string | null,"title": string,"url": string,"user_id": string
@@ -349,14 +429,14 @@ isOneToOne: false
                   ]
                 },"notification_preferences": {
                   Row: {
-                    "auto_import": boolean,"challenges": boolean,"direct_messages": boolean,"goal_progress": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
+                    "auto_import": boolean,"challenges": boolean,"direct_messages": boolean,"goal_progress": boolean,"moderation": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
                   }
                   Update: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
                   }
                   Relationships: [
                     {
@@ -1588,6 +1668,9 @@ isOneToOne: true
 "complete_onboarding":
 { Args: { "answers": Json,"city_id": number,"display_name": string,"flow_version": number,"home_timezone": string,"weekly_commitment": number }; Returns: undefined
                            },
+"contains_blocked_term":
+{ Args: { "t": string }; Returns: boolean
+                           },
 "create_social_post":
 { Args: { "body"?: string,"kind": string,"media_height"?: number,"media_path"?: string,"media_seconds"?: number,"media_width"?: number,"poster_path"?: string,"visibility"?: string }; Returns: string
                            },
@@ -1723,6 +1806,9 @@ isOneToOne: true
 "is_current_squad_photo":
 { Args: { "path": string }; Returns: boolean
                            },
+"is_moderator":
+{ Args: Record<PropertyKey, never>; Returns: boolean
+                           },
 "is_squad_captain":
 { Args: { "target_squad": string }; Returns: boolean
                            },
@@ -1781,6 +1867,66 @@ isOneToOne: true
                            },
 "mark_squad_chat_read":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"mod_add_blocked_term":
+{ Args: { "term": string }; Returns: undefined
+                           },
+"mod_blocked_terms":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "added_at": string,"term": string
+            }[]
+                           },
+"mod_dismiss_reports":
+{ Args: { "kind": string,"note"?: string,"target": string }; Returns: undefined
+                           },
+"mod_log":
+{ Args: { "max_rows"?: number }; Returns: {
+              "action": string,"created_at": string,"moderator": string,"note": string,"snapshot": Json,"target_id": string,"target_kind": string
+            }[]
+                           },
+"mod_overview":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "chat": number,"dm": number,"moderator_name": string,"profile_photos": number,"social": number,"squad_photos": number,"suspended": number,"workouts": number
+            }[]
+                           },
+"mod_record":
+{ Args: { "action": string,"note": string,"snapshot": Json,"target_id": string,"target_kind": string }; Returns: undefined
+                           },
+"mod_remove_blocked_term":
+{ Args: { "term": string }; Returns: undefined
+                           },
+"mod_remove_content":
+{ Args: { "kind": string,"note"?: string,"target": string }; Returns: Json
+                           },
+"mod_rename":
+{ Args: { "kind": string,"new_name": string,"note"?: string,"target": string }; Returns: undefined
+                           },
+"mod_reports":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "author_id": string,"author_name": string,"content": string,"context": string,"first_reported": string,"hidden": boolean,"kind": string,"last_reported": string,"media_bucket": string,"media_path": string,"reasons": (string)[],"removed": boolean,"report_count": number,"target_id": string
+            }[]
+                           },
+"mod_review_workout":
+{ Args: { "decision": string,"reason": string,"target": string }; Returns: undefined
+                           },
+"mod_search_accounts":
+{ Args: { "q"?: string }; Returns: {
+              "certified": boolean,"city": string,"created_at": string,"display_name": string,"email": string,"id": string,"posts": number,"reports_against": number,"squad": string,"suspended": boolean,"suspension_reason": string
+            }[]
+                           },
+"mod_set_certified":
+{ Args: { "certified": boolean,"target": string }; Returns: undefined
+                           },
+"mod_set_suspended":
+{ Args: { "reason"?: string,"suspended": boolean,"target": string }; Returns: undefined
+                           },
+"mod_workouts":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_minutes": number,"activity": string,"athlete": string,"flagged_at": string,"flagged_because": string,"gps_coverage": number,"gps_km": number,"gps_km_thrown_out": number,"health_app_source": string,"local_date": string,"session_id": string,"steps": number
+            }[]
+                           },
+"moderation_normalize":
+{ Args: { "t": string }; Returns: string
                            },
 "month_id_of":
 { Args: { "d": string }; Returns: string
@@ -1958,6 +2104,9 @@ isOneToOne: true
                            },
 "request_to_join":
 { Args: { "invite_code": string,"note"?: string }; Returns: string
+                           },
+"require_moderator":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "require_user":
 { Args: Record<PropertyKey, never>; Returns: string

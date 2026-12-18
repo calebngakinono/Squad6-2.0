@@ -18,7 +18,7 @@ Secondary: squad captains, who create a squad, share the invite code, and approv
 
 Squad Six is a social fitness accountability app. People join squads of up to six, record live workout sessions on their phone, earn server-calculated points, and compete as a squad through an annual season (January 1 – December 31). Success is a person still working out with their squad weeks and months after they joined.
 
-The core app is free. Squad Six Pro (planned: progress analytics, captain tools, achievement history) is sold through RevenueCat; none of the Pro features is built yet.
+Everything competitive is free (2026-12-17). The only paid product is the optional Squad Six Nutrition subscription (AI food recognition), sold through RevenueCat when it launches; it never changes points or rankings. There is no Squad Six Pro.
 
 ## Positioning
 
@@ -36,12 +36,12 @@ Accountability comes from a small, fixed team, not from an algorithm, a coach or
 ## Capabilities and Constraints
 
 - Built: email, Apple and Google sign-in; onboarding engine (server-configured flows); squads (create, invite code, join request with note, captain approval, max six, roles); live workouts (GPS, set logging, pause/resume, offline queue, app-restart recovery); Apple Health evidence; scoring (Base + Verification + Performance, daily limits); squad standings; weekly challenges; workout history; squad activity; settings and account deletion.
-- Not built: Health Connect (Android), squad chat, Pro features, live purchases.
+- Not built: Health Connect (Android), live purchases.
 - Points are server-authoritative: the client never calculates awarded points.
 - Precise location is never shown to other users; teammates see city at most.
 - A squad needs 4 members to be ranked; squad score is the plain total of members' points.
-- Terms: squad, captain, member, season, live workout, points, standings, challenge, Squad Six Pro.
-- Undecided: Pro prices and trial; which Pro features exist at launch.
+- Terms: squad, captain, member, season, live workout, points, standings, challenge, Squad Six Nutrition.
+- Nutrition prices (proposed for testing): $5.99 a month, $49.99 a year; configurable, not on sale yet.
 
 ## Brand Commitments
 
@@ -61,7 +61,7 @@ Accountability comes from a small, fixed team, not from an algorithm, a coach or
 2. **The squad is the product.** Every screen should make the five other people feel present.
 3. **Fair beats flashy.** Points and ranks must feel trustworthy and explainable; show the breakdown.
 4. **Encourage, never shame.** Missed days are met with a way back, not a penalty message.
-5. **Free core, honest upsell.** The free app is complete; Pro is always skippable ("Continue free" visible).
+5. **Free to compete, honest upsell.** The free app is complete; Nutrition is always skippable ("Continue for free" visible) and never changes competition.
 
 ## Accessibility & Inclusion
 

@@ -30,4 +30,9 @@ describe("loadErrorMessage", () => {
   it("never blames the connection for an unknown error", () => {
     expect(causeMessage(new Error("boom"))).not.toMatch(/connection|offline/i);
   });
+
+  it("explains the word filter and a suspended account instead of blaming the server", () => {
+    expect(causeMessage({ message: "content_not_allowed" })).toMatch(/words Squad Six doesn't allow/);
+    expect(causeMessage({ message: "account_suspended" })).toMatch(/suspended/);
+  });
 });

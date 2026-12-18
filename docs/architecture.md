@@ -163,17 +163,22 @@ The exact capabilities are confirmed by a device spike in phase 1 before being r
   250. Weekly-goal points were dropped on 2026-11-10. Switching on production competitive scoring still needs
   Caleb's sign-off at release.
 - **Challenges** (`challenges`, `challenge_participants`, `challenge_awards`): official, versioned, locked once
-  started, open to Free and Pro equally. Awards are ledger rows with a unique key per challenge, participant and
-  tier. Pro custom challenges never award competitive points.
+  started, open to everyone equally. Awards are ledger rows with a unique key per challenge, participant and
+  tier. Squad custom rules and commitments never award competitive points.
 - **Season archive:** standings and champions are frozen per season after a review period.
 - **Watch-ready:** session events carry `device_id`, so a future watchOS app uses the same RPCs (see
   `health-integrations.md`).
 
-## Subscriptions (Squad Six Pro)
+## Subscriptions (Squad Six Nutrition only)
+
+Since 2026-12-17 the whole competitive and accountability core is free. The only paid product is the optional
+**Squad Six Nutrition** subscription, which pays for AI food recognition. There is no Squad Six Pro.
 
 RevenueCat handles store purchases and restoration. Its webhook hits a Next.js Route Handler that verifies the
-request and writes `entitlements` with the server key. Pro features check entitlements **in the database**,
-not on the phone. Live purchases stay off until App Store / Play products and sandbox testing are set up.
+request and writes `entitlements` with the server key. Nutrition features check entitlements **in the database**,
+not on the phone. Nothing competitive ever reads an entitlement: scoring, standings, challenges, awards and
+reward eligibility are the same for everyone. Live purchases stay off until App Store / Play products and
+sandbox testing are set up.
 
 ## Food estimates (Nutrition)
 
