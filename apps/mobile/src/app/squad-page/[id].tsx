@@ -64,7 +64,7 @@ export default function SquadPageScreen() {
         </T>
         {squad.description ? <T>{squad.description}</T> : null}
       </View>
-      <SeasonFigure points={formatPoints(squad.season_points)} spoken={formatPoints(squad.season_points)} label={`points this ${new Date().getFullYear()} season`} />
+      <SeasonFigure points={formatPoints(squad.season_points)} spoken={formatPoints(squad.season_points)} label="points this season" />
       <SocialCounts
         items={[
           { label: "athletes", value: `${squad.members} of 6` },

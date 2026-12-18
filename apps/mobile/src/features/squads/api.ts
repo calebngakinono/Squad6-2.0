@@ -7,7 +7,12 @@ import { supabase } from "@/lib/supabase";
 /** A teammate: name and city only (never a precise location). */
 export type Member = { userId: string; name: string | null; city: string | null; role: "captain" | "member"; joinedAt: string };
 /** Where the squad competes this season, and a planned change from a later season. */
-export type HomeCity = { city: string | null; cityId: number | null; next: { city: string; cityId: number; fromSeason: number } | null };
+export type HomeCity = {
+  city: string | null;
+  cityId: number | null;
+  /** A planned change: the city, and the first day and name of the season it starts. */
+  next: { city: string; cityId: number; fromDate: string; seasonName: string } | null;
+};
 /** A pending request as the captain sees it. Season figures are the server's records. */
 export type JoinRequest = {
   id: string;
@@ -19,6 +24,8 @@ export type JoinRequest = {
   country: string | null;
   memberSince: string;
   season: number;
+  /** "Winter 2027" (null from servers older than four seasons). */
+  seasonName: string | null;
   seasonWorkouts: number;
   seasonPoints: number;
 };
@@ -63,8 +70,8 @@ export async function loadHomeCity(): Promise<HomeCity> {
     city: row?.city ?? null,
     cityId: row?.city_id ?? null,
     next:
-      row?.next_city && row.next_city_id != null && row.next_from_season != null
-        ? { city: row.next_city, cityId: row.next_city_id, fromSeason: row.next_from_season }
+      row?.next_city && row.next_city_id != null && row.next_from_date != null
+        ? { city: row.next_city, cityId: row.next_city_id, fromDate: row.next_from_date, seasonName: row.next_season_name ?? "next season" }
         : null,
   };
 }
@@ -146,6 +153,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
         country: r.country,
         memberSince: r.member_since,
         season: r.season,
+        seasonName: r.season_name ?? null,
         seasonWorkouts: r.season_workouts,
         seasonPoints: r.season_points,
       })),

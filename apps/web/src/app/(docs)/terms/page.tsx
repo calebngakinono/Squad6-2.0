@@ -99,8 +99,11 @@ export default function TermsPage() {
           squads.
         </li>
         <li>
-          Squads are ranked by the plain total of their points in their city, their country and the world, once
-          they have {site.rankedFromMembers} members. A season runs from January 1 to December 31.
+          Squads are ranked by the plain total of their points in their city and their country, once they have{" "}
+          {site.rankedFromMembers} members. There are four seasons a year: Winter (December 1 to the end of February),
+          Spring (March to May), Summer (June to August) and Fall (September to November). Each month is also a
+          competition. A workout counts in the month and season of the day it started, in your home time zone.
+          Season and monthly points start from zero; lifetime points never reset.
         </li>
         <li>
           <strong>Points have no cash value.</strong> They cannot be bought, sold, transferred or exchanged for

@@ -75,7 +75,7 @@ export function Chalk({
 const AnimatedRect = Animated.createAnimatedComponent(Rect);
 
 /**
- * The season as a lap of the track: the white run is how far through the year the season is (week of 52),
+ * The season as a lap of the track: the white run is how far through the season it is (week of 13),
  * the faded rest is still to come; season points sit in the infield. Tapping it opens my season.
  */
 export function SeasonOval({ width, week, points, caption, onPress }: { width: number; week: number; points: string; caption: string; onPress?: () => void }) {

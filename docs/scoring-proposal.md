@@ -411,3 +411,19 @@ standings are frozen and awards are given once.
 a new season starts on its own), `competition_now()` (my current season and month with days left, progress and
 status), and `points_ledger.month_id` / `season_id`, derived from `local_date` and indexed. The legacy
 `points_ledger.season` (calendar year) is kept for history and installed app builds.
+
+**Boards and the switch-over (`20261217030000_four_seasons_boards.sql`):**
+
+- `leaderboard(board, scope, period, page, page_size)`: `athletes` or `squads`; `squad` (athletes in my squad),
+  `city` or `country` (no world or state boards); `this_month`, `last_month`, `this_season`, `all_time` or any
+  month / season id. Ranks are shared on equal points; within a tie, whoever reached the total first is listed
+  first. Each answer has the requested page, my own row and the two rows either side of me, my rank at the end
+  of yesterday (`previous_rank`, for movement), `points_to_next` on my row and `total_ranked` for paging.
+  Hidden athletes are left out for others and never shift a rank; squads rank from 4 members.
+- Home cities are kept per season start (`from_date`): a squad's new home city starts next season; an athlete's
+  new city counts this season until they have points this season, then from next season. Planned changes made
+  for "January 1" moved to the start of the season after the one in which they were made.
+- `my_progress_in(period)` (period points, workouts and lifetime points), `my_fuel_in(period)`; profile and squad
+  pages, and captains' view of join requests, show the current competition season.
+- Kept unchanged for installed app builds: `squad_standings`, `athlete_standings`, `my_progress`, `my_fuel`,
+  `squad_city_for`, `athlete_city_for` (calendar-year boards).

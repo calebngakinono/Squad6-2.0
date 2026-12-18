@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { seasonOf } from "./seasons";
 
 // Onboarding flows are configuration stored in the database (table onboarding_flows), so questions,
 // copy and branches can change without an app release. The app renders each step type generically.
@@ -215,9 +216,19 @@ export function workoutGap(answers: Answers, params: Record<string, string>): { 
   return { current, goal, yearly: Math.max(0, goal - current) * 52 };
 }
 
-/** Whole weeks left in the season (seasons run January 1 to December 31), counting the current week. */
+/**
+ * Whole weeks left in the current competition season (four a year since 2026-12-17), counting the current
+ * week, and the season's name. `today` is read in the phone's local calendar.
+ */
 export function seasonWeeksLeft(today: Date): number {
-  const end = Date.UTC(today.getFullYear(), 11, 31);
+  const end = seasonOf(localIso(today)).endsOn.split("-").map(Number);
+  const endUtc = Date.UTC(end[0], end[1] - 1, end[2]);
   const start = Date.UTC(today.getFullYear(), today.getMonth(), today.getDate());
-  return Math.max(1, Math.ceil((end - start + 86_400_000) / (7 * 86_400_000)));
+  return Math.max(1, Math.ceil((endUtc - start + 86_400_000) / (7 * 86_400_000)));
 }
+
+/** The competition season's name for a local date, e.g. "Winter 2027". */
+export const seasonNameOn = (today: Date) => seasonOf(localIso(today)).name;
+
+const localIso = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;

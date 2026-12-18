@@ -65,8 +65,10 @@ select is(
    from public.squad_join_request_details(pg_temp.get('squad')::uuid) d),
   row('Sam', 'Also happy to do Saturday long runs.', (select name from public.cities where id = 5419384), 2, 340::bigint)::text,
   'the captain sees name, note, city, accepted workouts and points this season');
-select is((select season from public.squad_join_request_details(pg_temp.get('squad')::uuid)),
-  extract(year from now() at time zone 'UTC')::int, 'for the current season');
+select is((select season_id || ' ' || season || ' ' || season_name from public.squad_join_request_details(pg_temp.get('squad')::uuid)),
+  public.season_id_of((now() at time zone 'UTC')::date) || ' ' || public.season_year_of((now() at time zone 'UTC')::date)
+    || ' ' || public.period_name(public.season_id_of((now() at time zone 'UTC')::date)),
+  'for the current competition season (four seasons a year)');
 select ok((select member_since is not null from public.squad_join_request_details(pg_temp.get('squad')::uuid)),
   'and how long they have been on Squad Six');
 select is((select note from public.squad_join_requests where id = pg_temp.get('req')::uuid), 'Also happy to do Saturday long runs.',

@@ -1,15 +1,22 @@
 import { SEP, squadStandingSchema, standingsPlaceSchema } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { compactNumber, formatPoints, myPlace, seasonYears, squadLine, squadSubtitle } from "./view";
+import { compactNumber, formatPoints, movement, myPlace, periodOptions, squadLine, squadSubtitle } from "./view";
 
-describe("seasonYears", () => {
-  it("offers every season since the first, newest first", () => {
-    expect(seasonYears(new Date(2026, 10, 12))).toEqual([2026]);
-    expect(seasonYears(new Date(2028, 0, 1))).toEqual([2028, 2027, 2026]);
+describe("periodOptions", () => {
+  it("offers the four standard periods, then finished seasons back to the first one", () => {
+    expect(periodOptions("2026-12-18").map((o) => o.label)).toEqual(["This month", "Last month", "This season", "All time", "Fall 2026", "Summer 2026", "Spring 2026", "Winter 2026"]);
+    expect(periodOptions("2026-01-10").map((o) => o.value)).toEqual(["this_month", "last_month", "this_season", "all_time"]);
+    expect(periodOptions("2027-03-02")[4]).toEqual({ value: "2027-winter", label: "Winter 2027" });
   });
+});
 
-  it("never offers a season before the first one", () => {
-    expect(seasonYears(new Date(2020, 5, 1))).toEqual([2026]);
+describe("movement", () => {
+  it("shows places gained or lost since yesterday", () => {
+    expect(movement(1, 3)).toEqual({ text: "▲ 2", label: "up 2 places since yesterday" });
+    expect(movement(4, 3)).toEqual({ text: "▼ 1", label: "down 1 place since yesterday" });
+    expect(movement(2, 2)).toBeNull();
+    expect(movement(2, null)).toBeNull();
+    expect(movement(null, 2)).toBeNull();
   });
 });
 

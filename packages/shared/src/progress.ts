@@ -13,6 +13,10 @@ export const progressSchema = z.object({
   weeks: z.array(z.object({ week_start: z.string(), days: z.number().int() })),
   goal_streak: z.number().int(),
   best_streak: z.number().int(),
+  /** The competition period these figures cover (four seasons, 2026-12-17), e.g. "Winter 2027". */
+  period_name: z.string().default(""),
+  /** Every point ever (never resets). */
+  lifetime_points: z.number().int().default(0),
 });
 export type Progress = z.infer<typeof progressSchema>;
 

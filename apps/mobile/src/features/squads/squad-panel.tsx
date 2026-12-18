@@ -1,4 +1,4 @@
-import { SEP } from "@squad-six/shared";
+import { nextPeriod, SEP } from "@squad-six/shared";
 import { useState, type ReactNode } from "react";
 import { Alert, Share, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
@@ -12,6 +12,7 @@ import { ListRow } from "@/components/list-row";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { useAvatarPaths } from "@/features/photos/avatars";
+import { currentSeason } from "@/lib/today";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import type { Member, MySquad } from "./api";
@@ -269,8 +270,12 @@ const styles = StyleSheet.create({
 /**
  * Where the squad competes this season, and any change planned for next season. Members can live
  * anywhere; the squad ranks in one city per season. Only the captain can plan a change, and it takes
- * effect on January 1, so a squad can't hop to a weaker city mid-season.
+ * effect on the first day of next season, so a squad can't hop to a weaker city mid-season.
  */
+/** "March 1, 2027" from a calendar date. */
+const formatDay = (date: string) =>
+  new Date(`${date}T12:00:00Z`).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+
 function HomeCityCard({
   squad,
   isCaptain,
@@ -286,7 +291,10 @@ function HomeCityCard({
 }) {
   const [choosing, setChoosing] = useState(false);
   const home = squad.homeCity;
-  const nextSeason = home?.next?.fromSeason ?? new Date().getFullYear() + 1;
+  // Four seasons a year (2026-12-17): a change starts with the next one.
+  const upcoming = nextPeriod(currentSeason());
+  const nextSeason = home?.next?.seasonName ?? upcoming.name;
+  const startsOn = formatDay(home?.next?.fromDate ?? upcoming.startsOn);
 
   return (
     <LaneBlock ruled={false}>
@@ -299,7 +307,7 @@ function HomeCityCard({
       <T variant="small" tone="textMuted">
         Your squad ranks here this season. Its athletes can live anywhere.
       </T>
-      {home?.next ? <T variant="label">{`From ${home.next.fromSeason}: ${home.next.city}`}</T> : null}
+      {home?.next ? <T variant="label">{`From ${home.next.seasonName}: ${home.next.city}`}</T> : null}
 
       {isCaptain && !choosing && (
         <Button
@@ -329,7 +337,7 @@ function HomeCityCard({
             }}
           />
           <T variant="small" tone="textMuted">
-            {`It takes effect on January 1, ${nextSeason}. Points stay where they were earned, and you can change or cancel the plan until then.`}
+            {`It takes effect on ${startsOn}, when ${nextSeason} starts. Points stay where they were earned, and you can change or cancel the plan until then.`}
           </T>
           <Button label="Cancel" variant="ghost" onPress={() => setChoosing(false)} />
         </View>

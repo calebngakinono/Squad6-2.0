@@ -12,11 +12,13 @@ const row = (id: string, days: number, goal: number | null, me = false, name = i
 });
 
 describe("seasonWeek", () => {
-  it("counts seven-day weeks from January 1 and keeps late December in week 52", () => {
-    expect(seasonWeek(new Date(2026, 0, 1))).toBe(1);
-    expect(seasonWeek(new Date(2026, 0, 8))).toBe(2);
-    expect(seasonWeek(new Date(2026, 11, 9))).toBe(49);
-    expect(seasonWeek(new Date(2026, 11, 31))).toBe(52);
+  it("counts weeks from the first day of the competition season (13 a season)", () => {
+    expect(seasonWeek("2026-12-01")).toBe(1);
+    expect(seasonWeek("2026-12-08")).toBe(2);
+    expect(seasonWeek("2027-01-01")).toBe(5); // Winter crosses New Year without restarting
+    expect(seasonWeek("2027-02-28")).toBe(13);
+    expect(seasonWeek("2027-03-01")).toBe(1); // Spring starts again at week 1
+    expect(seasonWeek("2027-11-30")).toBe(13);
   });
 });
 

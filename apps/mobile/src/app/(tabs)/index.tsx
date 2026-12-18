@@ -18,11 +18,11 @@ import type { MyWorkout, Progress, SquadActivityRow, WeekGoalRow } from "@squad-
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { loadMyProgress } from "@/features/progress/api";
-import { seasonYears } from "@/features/standings/view";
+import { currentSeason, deviceToday } from "@/lib/today";
 import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/workout/machine";
 import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
-import { loadAthleteStandings, loadSquadStandings } from "@/features/standings/api";
+import { loadLeaderboard } from "@/features/standings/api";
 import { hydrateWorkout, startWorkout } from "@/features/workout/store";
 import { canPlan } from "@/features/guide/templates";
 import { useGuideMemory } from "@/features/guide/store";
@@ -62,8 +62,8 @@ export default function HomeScreen() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const season = seasonYears(new Date())[0];
-  const week = seasonWeek(new Date());
+  const season = currentSeason().name;
+  const week = seasonWeek(deviceToday());
   // My own season (points, workouts, goal streak); null until loaded or if it failed.
   const [progress, setProgress] = useState<Progress | null>(null);
   // This week's goal progress for me and my squad (null while loading).
@@ -94,7 +94,7 @@ export default function HomeScreen() {
         setLastActivity(ACTIVITIES.find((a) => a.value === last?.activity && a.value !== "other")?.value ?? null);
       })
       .catch(() => setMyRecent(null));
-    loadAthleteStandings(season, "city")
+    loadLeaderboard("athletes", "city", "this_season", 0, 3)
       .then((rows) => {
         const me = rows.find((r) => r.is_me);
         if (!me?.rank || !me.city) return setMyRank(null);
@@ -103,27 +103,27 @@ export default function HomeScreen() {
         setMyRank({
           rank: me.rank,
           city: me.city,
-          ahead: above ? { name: firstName(above.display_name), rank: above.rank!, points: above.points } : null,
+          ahead: above ? { name: firstName(above.name), rank: above.rank!, points: above.points } : null,
         });
       })
       .catch(() => setMyRank(null));
     loadSquadActivity(7)
       .then(setLately)
       .catch(() => setLately(null));
-    loadSquadStandings(season, "city")
+    loadLeaderboard("squads", "city", "this_season", 0, 3)
       .then((rows) => {
-        const mine = rows.find((r) => r.is_mine);
-        setSquadRank(mine?.rank ? { rank: mine.rank, city: mine.city } : null);
+        const mine = rows.find((r) => r.is_me);
+        setSquadRank(mine?.rank && mine.city ? { rank: mine.rank, city: mine.city } : null);
       })
       .catch(() => setSquadRank(null));
     try {
       setHome(await loadSquadHome(userId));
       setLoadError(null);
-      setProgress(await loadMyProgress(season).catch(() => null));
+      setProgress(await loadMyProgress().catch(() => null));
     } catch (e) {
       setLoadError(loadErrorMessage("your squad", e));
     }
-  }, [userId, season]);
+  }, [userId]);
 
   // Straight after onboarding or sign-in: an invite link that opened the app comes first (its code
   // was saved before the account existed); otherwise Join or Start a squad if that's what they chose.
@@ -253,7 +253,7 @@ export default function HomeScreen() {
             {line}
           </T>
           <T variant="small" tone="textMuted" numberOfLines={2}>
-            {`Week ${week}${SEP}${date}`}
+            {`${season}, week ${week}${SEP}${date}`}
           </T>
         </HomeTopLine>
       </Enter>

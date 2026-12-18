@@ -1,4 +1,4 @@
-import { seasonWeeksLeft, workoutGap, type Answers, type OnboardingStep } from "@squad-six/shared";
+import { seasonNameOn, seasonWeeksLeft, workoutGap, type Answers, type OnboardingStep } from "@squad-six/shared";
 
 // Pure helpers for the onboarding screens (kept free of React Native so they can be unit-tested).
 
@@ -63,7 +63,7 @@ export function planView(step: InfoStep, answers: Answers, cityName: string | nu
   if (typeof squad === "string" && step.copy[`squad_${squad}`]) rows.push({ label: "Squad", value: step.copy[`squad_${squad}`] });
   if (cityName) rows.push({ label: "Competing in", value: cityName });
   if (step.copy.season) {
-    rows.push({ label: "Season", value: fill(step.copy.season, { weeks: seasonWeeksLeft(today), year: today.getFullYear() }) });
+    rows.push({ label: "Season", value: fill(step.copy.season, { weeks: seasonWeeksLeft(today), year: seasonNameOn(today) }) });
   }
   return { title: fill(step.title, { name }).replace(/,$/, ""), rows };
 }

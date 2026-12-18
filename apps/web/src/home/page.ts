@@ -198,7 +198,7 @@ export function homePage({ year }: { year: number }) {
   <section class="hero hero--split" data-enter aria-labelledby="hero-h">
     <div class="wrap"><div class="hero-text grid hero__grid">
       <div class="hero__text span-5">
-        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Seasons run January 1 to December 31</p>
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Four seasons a year. Free to compete.</p>
         <h1 id="hero-h">The fitness app for squads of up to six</h1>
         <p class="hero__lead">Train on your own schedule and record each workout live. Our server turns real evidence into points, and your squad's total climbs the standings in your city.</p>
         <div class="btn-row">${badges()}</div>
@@ -226,7 +226,7 @@ export function homePage({ year }: { year: number }) {
           </li>
           <li class="mo-pc__step">
             <h3>Climb the standings all season</h3>
-            <p>Your points add to your squad's total. Squads are ranked in their city, their country and the world.</p>
+            <p>Your points add to your squad's total. Squads and athletes are ranked in their city and their country, every month and every season.</p>
             <figure class="mo-pc__visual"><img src="/screens/standings.webp" alt="The season standings: the top three squads in a city on a podium" width="640" height="1392" loading="lazy" data-source="client" data-subject="the standings screen with demo squads"></figure>
           </li>
         </ol>

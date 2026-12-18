@@ -49,7 +49,7 @@ export default function NutritionScreen() {
     .join(",");
   const [fuel, setFuel] = useState<FuelWeek[] | null>(null);
   useEffect(() => {
-    loadFuel(new Date().getFullYear()).then(setFuel, () => {});
+    loadFuel().then(setFuel, () => {});
   }, [savedThisWeek]);
 
   const meals = diary.days[day] ?? [];

@@ -36,7 +36,7 @@ export const DAILY_LINES = [
   "Habits make champions.",
   "Do the work nobody sees.",
   "Momentum is earned daily.",
-  "The season is won in December.",
+  "Seasons are won in the last weeks.",
   "Fuel well. Train well.",
   "Finish what you start.",
   "Doubt less. Lift more.",
