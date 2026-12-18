@@ -11,7 +11,7 @@ import { compactNumber, formatPoints } from "@/features/standings/view";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 
-type Props = { progress: Progress; season: number };
+type Props = { progress: Progress; season: string };
 
 // The person's own season, squad or no squad, as a results sheet: season points as the one big figure,
 // then ruled lanes for workouts, goal streak and the next milestone, then the last 12 weeks as a bar
@@ -26,7 +26,7 @@ export function SeasonCard({ progress: p, season }: Props) {
 
   return (
     <View style={{ gap: layout.headingGap }}>
-      <SectionHeader title={`Your ${season} season`} />
+      <SectionHeader title={`Your ${season}`} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${formatPoints(p.season_points)} points this season, Squad Six scoring`}
@@ -46,6 +46,7 @@ export function SeasonCard({ progress: p, season }: Props) {
       </Pressable>
       <ListGroup>
         <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure />
+        <ListRow title="Lifetime points" subtitle="Every season so far. Never resets" value={formatPoints(p.lifetime_points)} figure />
         {p.weekly_goal !== null ? (
           <ListRow
             title="Goal streak"

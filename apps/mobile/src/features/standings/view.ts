@@ -1,11 +1,32 @@
-import { FIRST_SEASON, MIN_RANKED_SQUAD_MEMBERS, type SquadStanding, SEP } from "@squad-six/shared";
+import { FIRST_SEASON_ID, MIN_RANKED_SQUAD_MEMBERS, periodById, previousPeriod, seasonOf, SEP } from "@squad-six/shared";
 
 // Display helpers for the standings screen. Pure, so they are unit-tested.
 
-/** Seasons to offer, newest first. A season is a calendar year. */
-export function seasonYears(now: Date): number[] {
-  const current = Math.max(now.getFullYear(), FIRST_SEASON);
-  return Array.from({ length: current - FIRST_SEASON + 1 }, (_, i) => current - i);
+/** The period filter: the four standard choices, then finished seasons newest first (the archive). */
+export function periodOptions(today: string): { value: string; label: string }[] {
+  const options = [
+    { value: "this_month", label: "This month" },
+    { value: "last_month", label: "Last month" },
+    { value: "this_season", label: "This season" },
+    { value: "all_time", label: "All time" },
+  ];
+  const first = periodById(FIRST_SEASON_ID);
+  for (let s = previousPeriod(seasonOf(today)); s.startsOn >= first.startsOn; s = previousPeriod(s)) {
+    options.push({ value: s.id, label: s.name });
+  }
+  return options;
+}
+
+/** Movement since yesterday: "▲ 2" / "▼ 1", with words for screen readers. Null when there is nothing to show. */
+export function movement(rank: number | null, previous: number | null): { text: string; label: string } | null {
+  if (rank === null) return null;
+  if (previous === null) return null;
+  const d = previous - rank;
+  if (d === 0) return null;
+  const n = Math.abs(d);
+  return d > 0
+    ? { text: `▲ ${n}`, label: `up ${n} ${n === 1 ? "place" : "places"} since yesterday` }
+    : { text: `▼ ${n}`, label: `down ${n} ${n === 1 ? "place" : "places"} since yesterday` };
 }
 
 export const formatPoints = (points: number) => points.toLocaleString("en-US");
@@ -25,11 +46,15 @@ export function compactNumber(n: number): string {
 }
 
 /** The line under a squad's name. */
-export function squadSubtitle(squad: Pick<SquadStanding, "city" | "members" | "is_ranked">): string {
-  const size = `${squad.members} athlete${squad.members === 1 ? "" : "s"}`;
-  if (squad.is_ranked) return `${squad.city}${SEP}${size}`;
-  const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - squad.members);
-  return `${squad.city}${SEP}${size}${SEP}${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
+/** What the squad lines need (from the old squad_standings rows or the new leaderboard rows). */
+type SquadLineInput = { city: string | null; members: number | null; is_ranked: boolean };
+
+export function squadSubtitle(squad: SquadLineInput): string {
+  const members = squad.members ?? 0;
+  const size = `${members} athlete${members === 1 ? "" : "s"}`;
+  if (squad.is_ranked) return squad.city ? `${squad.city}${SEP}${size}` : size;
+  const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - members);
+  return `${squad.city ? `${squad.city}${SEP}` : ""}${size}${SEP}${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
 }
 
 /** What a row needs for the "your place" card. */
@@ -58,11 +83,12 @@ export function myPlace(rows: PlaceRow[]): MyPlace | null {
 }
 
 /** A squad's short line under its name: its size, plus the city when the board spans more than one. */
-export function squadLine(squad: Pick<SquadStanding, "city" | "members" | "is_ranked">, showCity: boolean): string {
-  const size = `${squad.members} athlete${squad.members === 1 ? "" : "s"}`;
+export function squadLine(squad: SquadLineInput, showCity: boolean): string {
+  const members = squad.members ?? 0;
+  const size = `${members} athlete${members === 1 ? "" : "s"}`;
   if (!squad.is_ranked) {
-    const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - squad.members);
+    const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - members);
     return `${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
   }
-  return showCity ? `${squad.city}${SEP}${size}` : size;
+  return showCity && squad.city ? `${squad.city}${SEP}${size}` : size;
 }

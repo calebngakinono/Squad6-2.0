@@ -51,14 +51,14 @@ isOneToOne: true
                   ]
                 },"athlete_home_cities": {
                   Row: {
-                    "city_id": number,"from_season": number,"set_at": string,"user_id": string
+                    "city_id": number,"from_date": string,"from_season": number,"set_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city_id": number,"from_season": number,"set_at"?: string,"user_id": string
+                    "city_id": number,"from_date": string,"from_season": number,"set_at"?: string,"user_id": string
                   }
                   Update: {
-                    "city_id"?: number,"from_season"?: number,"set_at"?: string,"user_id"?: string
+                    "city_id"?: number,"from_date"?: string,"from_season"?: number,"set_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -869,14 +869,14 @@ isOneToOne: false
                   ]
                 },"squad_home_cities": {
                   Row: {
-                    "city_id": number,"from_season": number,"set_at": string,"set_by": string | null,"squad_id": string
+                    "city_id": number,"from_date": string,"from_season": number,"set_at": string,"set_by": string | null,"squad_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "city_id": number,"from_season": number,"set_at"?: string,"set_by"?: string | null,"squad_id": string
+                    "city_id": number,"from_date": string,"from_season": number,"set_at"?: string,"set_by"?: string | null,"squad_id": string
                   }
                   Update: {
-                    "city_id"?: number,"from_season"?: number,"set_at"?: string,"set_by"?: string | null,"squad_id"?: string
+                    "city_id"?: number,"from_date"?: string,"from_season"?: number,"set_at"?: string,"set_by"?: string | null,"squad_id"?: string
                   }
                   Relationships: [
                     {
@@ -1541,6 +1541,9 @@ isOneToOne: true
 "athlete_city_for":
 { Args: { "season": number,"target": string }; Returns: number
                            },
+"athlete_city_on":
+{ Args: { "on_date": string,"target": string }; Returns: number
+                           },
 "athlete_standings":
 { Args: { "max_rows"?: number,"scope"?: string,"season": number }; Returns: {
               "avatar_path": string,"city": string,"display_name": string,"is_me": boolean,"points": number,"rank": number,"user_id": string
@@ -1857,8 +1860,16 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"leaderboard":
+{ Args: { "board": string,"page"?: number,"page_size"?: number,"period"?: string,"scope": string }; Returns: {
+              "avatar_path": string,"city": string,"country": string,"is_me": boolean,"is_ranked": boolean,"members": number,"name": string,"period_id": string,"period_kind": string,"period_name": string,"points": number,"points_to_next": number,"previous_rank": number,"rank": number,"subject_id": string,"total_ranked": number
+            }[]
+                           },
 "leave_squad":
 { Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"local_today":
+{ Args: { "target_user": string }; Returns: string
                            },
 "log_strength_set":
 { Args: { "client_at"?: string,"client_set_id": string,"duration_s"?: number,"exercise": string,"reps": number,"session_id": string,"weight_kg"?: number }; Returns: {
@@ -1982,9 +1993,19 @@ isOneToOne: true
               "days": number,"week_start": string,"xp": number
             }[]
                            },
+"my_fuel_in":
+{ Args: { "period"?: string }; Returns: {
+              "days": number,"week_start": string,"xp": number
+            }[]
+                           },
 "my_progress":
 { Args: { "season": number }; Returns: {
               "all_time_workouts": number,"best_streak": number,"counted_workouts": number,"goal_streak": number,"season_points": number,"season_workouts": number,"weekly_goal": number,"weeks": Json
+            }[]
+                           },
+"my_progress_in":
+{ Args: { "period"?: string }; Returns: {
+              "all_time_workouts": number,"best_streak": number,"counted_workouts": number,"ends_on": string,"goal_streak": number,"lifetime_points": number,"period_id": string,"period_name": string,"period_points": number,"period_workouts": number,"starts_on": string,"weekly_goal": number,"weeks": Json
             }[]
                            },
 "my_season_points":
@@ -1995,7 +2016,7 @@ isOneToOne: true
                            },
 "my_squad_home_city":
 { Args: Record<PropertyKey, never>; Returns: {
-              "city": string,"city_id": number,"next_city": string,"next_city_id": number,"next_from_season": number
+              "city": string,"city_id": number,"next_city": string,"next_city_id": number,"next_from_date": string,"next_from_season": number,"next_season_name": string
             }[]
                            },
 "my_standings_place":
@@ -2141,6 +2162,11 @@ isOneToOne: true
                            },
 "rescore_my_workout":
 { Args: { "target": string }; Returns: undefined
+                           },
+"resolve_period":
+{ Args: { "period": string,"today": string }; Returns: {
+              "ends_on": string,"id": string,"kind": string,"name": string,"ref_date": string,"starts_on": string
+            }[]
                            },
 "resume_workout":
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
@@ -2412,9 +2438,12 @@ isOneToOne: true
 "squad_city_for":
 { Args: { "season": number,"target": string }; Returns: number
                            },
+"squad_city_on":
+{ Args: { "on_date": string,"target": string }; Returns: number
+                           },
 "squad_join_request_details":
 { Args: { "target_squad": string }; Returns: {
-              "city": string,"country": string,"display_name": string,"member_since": string,"note": string,"request_id": string,"requested_at": string,"season": number,"season_points": number,"season_workouts": number,"user_id": string
+              "city": string,"country": string,"display_name": string,"member_since": string,"note": string,"request_id": string,"requested_at": string,"season": number,"season_id": string,"season_name": string,"season_points": number,"season_workouts": number,"user_id": string
             }[]
                            },
 "squad_name_available":

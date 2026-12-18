@@ -70,19 +70,19 @@ Each line is one feature branch → one PR into `dev`.
       so it never points at a screen that doesn't exist. Later onboarding changes become v7+
 
 ### 2. Four-season competition engine — `feature/four-seasons`
-- [ ] `competition_season(date)` / `competition_month(date)` SQL + `packages/shared/src/seasons.ts` mirror, tests
+- [x] `competition_season(date)` / `competition_month(date)` SQL + `packages/shared/src/seasons.ts` mirror, tests
       for every boundary, Winter across years, leap years
-- [ ] `competition_periods` table (id, kind, name, type, year, starts_on, ends_on, status, finalized_at), RLS, pgTAP
-- [ ] Ledger indexes on `local_date`; legacy `season` column kept
-- [ ] Season-keyed home cities (athlete + squad), migration of existing rows
-- [ ] App copy: Home, Standings, Profile season card, squad panel, join request, onboarding "weeks left"
-- [ ] Fix `social_profile` / `social_squad` using the UTC year
+- [x] `competition_periods` table (id, kind, name, type, year, starts_on, ends_on, status, finalized_at), RLS, pgTAP
+- [x] Ledger indexes on `local_date`; legacy `season` column kept
+- [x] Season-keyed home cities (athlete + squad), migration of existing rows
+- [x] App copy: Home, Standings, Profile season card, squad panel, join request, onboarding "weeks left" (onboarding flow JSON wording still says January–December: next onboarding version, workstream 15)
+- [x] Fix `social_profile` / `social_squad` using the UTC year
 
 ### 3. Monthly and seasonal leaderboards — `feature/period-leaderboards`
-- [ ] `leaderboard(board, scope, period, page)` RPC: athletes/squads × squad/city/national × this month, last month,
+- [x] `leaderboard(board, scope, period, page)` RPC: athletes/squads × squad/city/national × this month, last month,
       this season, all time, archived seasons; paging, my row, nearby, gap to next, previous rank / movement
-- [ ] Standings screen filters + scopes; loading/empty/error states
-- [ ] pgTAP: monthly reset keeps season, season keeps lifetime, ties, city change, squad change, hidden users
+- [x] Standings screen filters + scopes; loading/empty/error states
+- [x] pgTAP: monthly reset keeps season, season keeps lifetime, ties, city change, squad change, hidden users
 
 ### 4. Scoring integrity audit — `feature/scoring-integrity`
 - [ ] Written audit (docs/scoring-integrity.md) of each threat in the brief with current protection and gap
@@ -117,7 +117,7 @@ Each line is one feature branch → one PR into `dev`.
 - [ ] Strength Training / Calisthenics primary, "Log another activity" secondary; history and old types kept
 
 ### 12. Imported workout names — `feature/import-names`
-- [ ] Store and show the recognised activity everywhere workouts are listed
+- [ ] Store and show the recognised activity everywhere workouts are listed (#197)
 
 ### 13. Multi-provider health layer — `feature/health-providers`
 - [ ] Provider registry, normalized record, Health Connect adapter (needs native module + Android device)
@@ -151,3 +151,5 @@ Each line is one feature branch → one PR into `dev`.
 ## Progress log
 
 - 2026-12-17: review done, plan written (`feature/free-core`).
+- 2026-12-18: #194 free core, #195 season calendar and #193 moderation merged; #196 Vite advisory fix merged.
+  `feature/season-boards` (leaderboards, season cities, app switch-over) and #197 (imported activity names) opened.

@@ -138,7 +138,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
       ) : null}
       {/* Only when they appear in the rankings (or it's me): the server sends null otherwise. */}
       {profile.season_points != null ? (
-        <SeasonFigure points={formatPoints(profile.season_points)} spoken={formatPoints(profile.season_points)} label={`points this ${new Date().getFullYear()} season`} />
+        <SeasonFigure points={formatPoints(profile.season_points)} spoken={formatPoints(profile.season_points)} label="points this season" />
       ) : null}
       <SocialCounts
         items={[

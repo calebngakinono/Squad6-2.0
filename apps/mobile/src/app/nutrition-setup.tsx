@@ -60,7 +60,7 @@ export default function NutritionSetupScreen() {
 
   // Activity starts from the workouts a week chosen in onboarding.
   useEffect(() => {
-    loadMyProgress(new Date().getFullYear()).then(
+    loadMyProgress().then(
       (p) => {
         if (p?.weekly_goal == null) return;
         setFromOnboarding(p.weekly_goal);
