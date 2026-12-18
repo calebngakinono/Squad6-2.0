@@ -14,12 +14,17 @@ const row = (user: string, hoursAgo: number, points: number): SquadActivityRow =
   status: "accepted",
   points,
   is_me: user === "me",
+  activity_name: null,
 });
 
 describe("labels", () => {
   it("names activities and outcomes", () => {
     expect(activityLabel("cycle")).toBe("Ride");
     expect(activityLabel("unknown")).toBe("Workout");
+    // Imported workouts show the platform's own name (2026-12-18).
+    expect(activityLabel("other", "Basketball")).toBe("Basketball");
+    expect(activityLabel("run", null)).toBe("Run");
+    expect(activityLabel("cycle", "  ")).toBe("Ride");
     expect(outcomeLabel("accepted", 1214)).toBe("1,214 pts");
     expect(outcomeLabel("needs_review", 0)).toBe("In review");
     expect(outcomeLabel(null, 0)).toBe("Not scored");
