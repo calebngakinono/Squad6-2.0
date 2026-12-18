@@ -313,7 +313,7 @@ export function homePage({ year }: { year: number }) {
     <div class="wrap grid grid--top">
       <div class="span-5"><div class="section-head"><h2 id="faq-h">Questions before you join</h2></div></div>
       <div class="faq span-6 start-7">
-        <div class="faq__item"><h3>Is Squad Six free?</h3><p>Yes. Squads, live workouts, points, standings, challenges and chat are free. Squad Six Pro adds deeper stats and tools for squad leaders.</p></div>
+        <div class="faq__item"><h3>Is Squad Six free?</h3><p>Yes. Squads, workouts, points, standings, challenges, achievements and chat are free, and everyone competes under the same rules. The only paid extra planned is Squad Six Nutrition, an optional food tracker with AI food recognition. It never affects points.</p></div>
         <div class="faq__item"><h3>Do I need an Apple Watch?</h3><p>No. Your phone's GPS and step count are evidence too. A watch adds heart rate, which verifies more workouts.</p></div>
         <div class="faq__item"><h3>Who sees where I trained?</h3><p>Only you. Your route is never shown to anyone else; teammates see your city at most.</p></div>
         <div class="faq__item"><h3>Why would a workout earn 0 points?</h3><p>The summary tells you. Usually it was under 20 minutes, had no evidence, or was your third workout that day.</p></div>

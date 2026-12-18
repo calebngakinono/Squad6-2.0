@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { firstIncompleteStepId, onboardingFlowSchema, pathFor, profileUpdates } from "./onboarding";
 
-// Flow v5 (the active one): v4 plus "Do you wear an Apple Watch?" after the account step, and for a watch
+// Flow v5 (replaced by v6 on 2026-12-17): v4 plus "Do you wear an Apple Watch?" after the account step, and for a watch
 // wearer a screen on allowing heart rate in Apple Health (2026-12-13).
 const dir = path.join(import.meta.dirname, "../../../supabase/migrations");
 const file = readdirSync(dir).find((f) => f.endsWith("_onboarding_v5.sql"))!;

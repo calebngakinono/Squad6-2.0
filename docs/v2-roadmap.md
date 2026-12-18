@@ -1,0 +1,153 @@
+# Squad Six v2: roadmap and implementation checklist
+
+Started 2026-12-17 from Caleb's product brief ("free core, Nutrition subscription, four seasons, monthly
+recognition, commitments, simplified workouts, multi-wearable, home gyms, onboarding v6"). This file is the
+**persistent checklist**: every feature PR ticks its own lines here. A later session should read this first.
+
+These decisions **replace** earlier ones where they conflict: Squad Six Pro, the January–December season,
+"world" boards, Apple Watch-only onboarding, the 10-tile workout picker. Rules that still stand: hard rules in
+`CLAUDE.md` (points server-authoritative, no fabricated data, city at most for teammates, migrations only, no
+production competitive scoring, prize campaigns or live purchases without Caleb's sign-off).
+
+Legend: `[ ]` not started · `[~]` in progress / partly done · `[x]` merged into `dev` · `(PR #n)`
+
+## What exists today (review, 2026-12-17)
+
+| Area | Today | Reuse / change |
+|---|---|---|
+| Monetization | No purchase code at all (no RevenueCat SDK, no entitlements table). "Pro" exists only as the last onboarding screen (`paywall` step, v3–v5) and in docs/terms/FAQ copy | Copy + onboarding change; Nutrition entitlement is new |
+| Scoring | Rule v1, ledger with unique keys, daily schedule, merge, review, 24 h rescore. `points_ledger.season` = calendar year of the workout's home-timezone `local_date` | Keep the formula and ledger. Periods are computed from `local_date`; `season` stays as a legacy column |
+| Standings | `squad_standings` / `athlete_standings(season int, scope city|country|world)`, top 50, `rank()` ties, no offset | New period-based functions; old ones kept for installed app builds |
+| Cities | GeoNames list, `athlete_home_cities` / `squad_home_cities` keyed by calendar year | Re-key to season start dates |
+| Challenges | Weekly tiers + squad week, awards idempotent | Unchanged; challenge points count in the period of their ledger date |
+| Achievements | None (milestones computed on the phone; "certified" mark only) | New |
+| Weekly goal | `profile_private.weekly_commitment`, streaks in `my_progress`, `squad_week_goals()` | Base for Most Consistent / Perfect Month and squad commitments |
+| Workouts | 10 activities, mobile `ACTIVITIES` list, Gym (strength) flow with set log | Picker → Strength / Calisthenics + "Log another activity" |
+| Imports | HealthKit only; raw HK type stored in `workout_evidence.activity` but never shown; unknown types become "Other" | Show the recognised name |
+| Health | `EvidenceProvider` interface, HealthKit implementation; Health Connect = constants only | Provider registry + Health Connect adapter |
+| Location | GPS routes owner-only; no gyms, no place search, cities have no coordinates | New saved-places model, on-device only coordinates |
+| Onboarding | Versioned JSON flows in `onboarding_flows` (v5 active), local resume, server `save_onboarding_progress` unused | New v6 flow |
+| Nutrition | Complete diary, USDA foods, barcode (Open Food Facts), AI scan route (Claude Haiku 5.5, 40/day) waiting for `ANTHROPIC_API_KEY` | Becomes the paid product; entitlement gates AI scans first |
+| Scheduler | `pg_cron` + `pg_net` already used for push | Season/month finalization job |
+| Production | Scoring switched **off** (`active_from` null). 0 ledger rows | Nothing to migrate in production; staging has test data |
+
+## Decisions made in this plan (documented defaults; Caleb can change)
+
+1. **Periods come from the workout's date, not the server clock.** Every ledger row already has `local_date`
+   (the athlete's home-time-zone date when the workout started, locked at start). A row belongs to the month and
+   season containing that date. Delayed syncs and late imports therefore land in the right period, and daylight
+   saving never moves a workout.
+2. **Season ids** are `YYYY-winter|spring|summer|fall`, where YYYY is the year the season ends (Winter 2027 =
+   2026-12-01 → 2027-02-28). Month ids are `YYYY-MM`. Display names are built from type + year, so regional names
+   can be added later without changing ids.
+3. **Finalization (official close)** happens once the period is over everywhere and late data can no longer
+   arrive: months close 8 days after their last day (7-day import window + 1 day), seasons 14 days after (the
+   review window documented in the scoring proposal). Until then standings are shown as provisional.
+4. **Ties:** rankings show shared ranks. For awards and trophies, ties are broken by (1) points, (2) the earlier
+   date on which the final total was reached, (3) otherwise co-winners: both get the title. Never by name or id.
+5. **Scopes:** My Squad, My City, National (country of the competition city). No world, no state boards.
+   Installed app builds that still ask for `world` keep working until they update.
+6. **City/country for a season** is fixed per season: a change after earning points in a season applies from
+   the next season (same rule as today, now at season boundaries instead of January 1).
+7. **Squad points** stay with the squad where they were earned (unchanged). Squads rank from 4 members.
+8. **Nutrition entitlement** is stored server-side (`entitlements` table written only by the RevenueCat webhook
+   or an operator). Until RevenueCat is live, nobody is charged and the AI scan stays limited by the free daily
+   allowance decided with Caleb; nothing pretends a purchase happened.
+
+## Workstreams, in dependency order
+
+Each line is one feature branch → one PR into `dev`.
+
+### 1. Free core and monetization copy — `feature/free-core`
+- [x] This roadmap and checklist
+- [x] CLAUDE.md, architecture, mvp-plan, scoring-proposal, data-integrity, database-schema, PRODUCT.md: Pro removed,
+      Nutrition subscription, no pay-to-win, monthly drawings dropped
+- [x] Web: FAQ, terms (free to compete, Nutrition never affects points), privacy (food diary, meal photos,
+      Anthropic, Open Food Facts, RevenueCat for Nutrition); policy date 2026-12-17
+- [x] Confirm no code-level premium gates exist (none: no entitlements, limits or paywall logic in code)
+- [x] Onboarding flow v6 (copy only, works on installed builds): Pro offer → "Free to compete. Always." /
+      "Continue for free". The "Explore Squad Six Nutrition" secondary action arrives with workstream 16,
+      so it never points at a screen that doesn't exist. Later onboarding changes become v7+
+
+### 2. Four-season competition engine — `feature/four-seasons`
+- [ ] `competition_season(date)` / `competition_month(date)` SQL + `packages/shared/src/seasons.ts` mirror, tests
+      for every boundary, Winter across years, leap years
+- [ ] `competition_periods` table (id, kind, name, type, year, starts_on, ends_on, status, finalized_at), RLS, pgTAP
+- [ ] Ledger indexes on `local_date`; legacy `season` column kept
+- [ ] Season-keyed home cities (athlete + squad), migration of existing rows
+- [ ] App copy: Home, Standings, Profile season card, squad panel, join request, onboarding "weeks left"
+- [ ] Fix `social_profile` / `social_squad` using the UTC year
+
+### 3. Monthly and seasonal leaderboards — `feature/period-leaderboards`
+- [ ] `leaderboard(board, scope, period, page)` RPC: athletes/squads × squad/city/national × this month, last month,
+      this season, all time, archived seasons; paging, my row, nearby, gap to next, previous rank / movement
+- [ ] Standings screen filters + scopes; loading/empty/error states
+- [ ] pgTAP: monthly reset keeps season, season keeps lifetime, ties, city change, squad change, hidden users
+
+### 4. Scoring integrity audit — `feature/scoring-integrity`
+- [ ] Written audit (docs/scoring-integrity.md) of each threat in the brief with current protection and gap
+- [ ] Fixes found by the audit (e.g. cross-source duplicates, imported overlaps across devices)
+
+### 5. Achievements and trophy cabinet — `feature/achievements`
+- [ ] `achievement_definitions`, `athlete_achievements`, `squad_achievements` (idempotent keys, criteria version,
+      scope, period, stats snapshot), featured badge on profile, privacy setting
+- [ ] Trophy Cabinet on profile and squad page; badge next to names (profile, members, leaderboards, feed, chat)
+- [ ] Milestones and Founding Athlete (first 1,000 qualifying, configurable)
+
+### 6. Squad commitments and custom rules — `feature/squad-commitments`
+- [ ] Squad weekly expectation, preferred days, group days, rest days, up to 5 rules, voluntary social consequence
+      text; shown before joining; change notices + acknowledgement; report a rule; reminders
+- [ ] Never touches points
+
+### 7. Monthly recognition engine — `feature/monthly-awards`
+- [ ] Eight awards with configurable qualification (versioned), finalize job, duplicate prevention, co-winners
+- [ ] Shown in cabinet, notifications
+
+### 8. Season close, Hall of Fame and archives — `feature/season-archive`
+- [ ] Transactional idempotent finalize: snapshot standings, championships (city/national 1–3), archive
+- [ ] Hall of Fame and archived season screens
+
+### 9. Season recaps and sharing — `feature/recaps-sharing`
+- [ ] Individual + squad recap data, share cards with user-chosen fields, invite links, no private data
+
+### 10. Sponsored reward infrastructure — `feature/sponsored-rewards`
+- [ ] Operator-only tables, published/confirmed gates, hierarchy allocation separate from rankings, disabled by default
+
+### 11. Simplified workout picker — `feature/workout-picker`
+- [ ] Strength Training / Calisthenics primary, "Log another activity" secondary; history and old types kept
+
+### 12. Imported workout names — `feature/import-names`
+- [ ] Store and show the recognised activity everywhere workouts are listed
+
+### 13. Multi-provider health layer — `feature/health-providers`
+- [ ] Provider registry, normalized record, Health Connect adapter (needs native module + Android device)
+
+### 14. Home gym registration — `feature/home-gyms`
+- [ ] Training environment, saved places (coordinates on device or owner-only), optional location verification
+
+### 15. Onboarding v6 — `feature/onboarding-v6`
+- [ ] Wearable question, training environment, commitments, free explanation, Nutrition intro, server-side resume
+
+### 16. Squad Six Nutrition subscription — `feature/nutrition-subscription`
+- [ ] Entitlements, configurable price display, AI scan gating, RevenueCat webhook (inactive until keys/products)
+
+### 17. Marketing site and pricing — `feature/site-v2`
+- [ ] Seasons, free core, Nutrition pricing, wearables wording, FAQ
+
+### 18. Integration and regression — `feature/v2-integration`
+- [ ] Full journeys, docs sweep for conflicting references
+
+## External dependencies (cannot be finished in this environment)
+
+| Dependency | Blocks | Owner |
+|---|---|---|
+| App Store / Play subscription products, RevenueCat project and keys | Live Nutrition purchases | Caleb |
+| `ANTHROPIC_API_KEY` on Railway | AI food recognition | Caleb |
+| Android device + Health Connect dev build | Verifying the Health Connect adapter | Caleb |
+| Production scoring sign-off (`set_scoring_active`) | Any points, standings or awards in production | Caleb |
+| Sponsors, official rules, legal review | Any physical reward | Caleb |
+| Final visuals and badge artwork | Visual redesign (separate agent) | Design |
+
+## Progress log
+
+- 2026-12-17: review done, plan written (`feature/free-core`).
