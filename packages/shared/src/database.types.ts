@@ -169,6 +169,20 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"competition_periods": {
+                  Row: {
+                    "created_at": string,"ends_on": string,"finalized_at": string | null,"id": string,"kind": string,"season_type": string | null,"starts_on": string,"year": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ends_on": string,"finalized_at"?: string | null,"id": string,"kind": string,"season_type"?: string | null,"starts_on": string,"year": number
+                  }
+                  Update: {
+                    "created_at"?: string,"ends_on"?: string,"finalized_at"?: string | null,"id"?: string,"kind"?: string,"season_type"?: string | null,"starts_on"?: string,"year"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"deployment_environment": {
                   Row: {
                     "name": string,"set_at": string,"singleton": boolean
@@ -503,14 +517,14 @@ isOneToOne: false
                   ]
                 },"points_ledger": {
                   Row: {
-                    "created_at": string,"id": number,"kind": string,"local_date": string,"points": number,"reason": string,"revision": number,"rule_version": string,"season": number,"source_id": string,"source_type": string,"squad_id": string | null,"user_id": string | null
+                    "created_at": string,"id": number,"kind": string,"local_date": string,"month_id": string | null,"points": number,"reason": string,"revision": number,"rule_version": string,"season": number,"season_id": string | null,"source_id": string,"source_type": string,"squad_id": string | null,"user_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"id"?: never,"kind": string,"local_date": string,"points": number,"reason": string,"revision"?: number,"rule_version": string,"season": number,"source_id": string,"source_type": string,"squad_id"?: string | null,"user_id"?: string | null
+                    "created_at"?: string,"id"?: never,"kind": string,"local_date": string,"month_id"?: never,"points": number,"reason": string,"revision"?: number,"rule_version": string,"season": number,"season_id"?: never,"source_id": string,"source_type": string,"squad_id"?: string | null,"user_id"?: string | null
                   }
                   Update: {
-                    "created_at"?: string,"id"?: never,"kind"?: string,"local_date"?: string,"points"?: number,"reason"?: string,"revision"?: number,"rule_version"?: string,"season"?: number,"source_id"?: string,"source_type"?: string,"squad_id"?: string | null,"user_id"?: string | null
+                    "created_at"?: string,"id"?: never,"kind"?: string,"local_date"?: string,"month_id"?: never,"points"?: number,"reason"?: string,"revision"?: number,"rule_version"?: string,"season"?: number,"season_id"?: never,"source_id"?: string,"source_type"?: string,"squad_id"?: string | null,"user_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -1662,6 +1676,11 @@ isOneToOne: true
 "city_label":
 { Args: { "target": number }; Returns: string
                            },
+"competition_now":
+{ Args: { "on_date"?: string }; Returns: {
+              "days_left": number,"ends_on": string,"final_at": string,"id": string,"kind": string,"name": string,"progress": number,"season_type": string,"starts_on": string,"status": string,"today": string,"year": number
+            }[]
+                           },
 "complete_onboarding":
 { Args: { "answers": Json,"city_id": number,"display_name": string,"flow_version": number,"home_timezone": string,"weekly_commitment": number }; Returns: undefined
                            },
@@ -1717,6 +1736,9 @@ isOneToOne: true
                            },
 "enqueue_notification":
 { Args: { "body": string,"dedupe_key": string,"kind": string,"target": string,"title": string,"url": string }; Returns: boolean
+                           },
+"ensure_competition_periods":
+{ Args: { "through"?: string }; Returns: number
                            },
 "expire_stale_workouts":
 { Args: { "target_user": string }; Returns: undefined
@@ -1926,6 +1948,9 @@ isOneToOne: true
 "moderation_normalize":
 { Args: { "t": string }; Returns: string
                            },
+"month_id_of":
+{ Args: { "d": string }; Returns: string
+                           },
 "my_athlete_place":
 { Args: Record<PropertyKey, never>; Returns: {
               "city": string,"city_id": number,"country": string,"country_code": string
@@ -2014,6 +2039,17 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"period_bounds":
+{ Args: { "period_id": string }; Returns: {
+              "ends_on": string,"kind": string,"starts_on": string
+            }[]
+                           },
+"period_final_at":
+{ Args: { "period_id": string }; Returns: string
+                           },
+"period_name":
+{ Args: { "period_id": string }; Returns: string
+                           },
 "platform_activity_name":
 { Args: { "code": string,"provider": string }; Returns: string
                            },
@@ -2200,8 +2236,23 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"season_end_of":
+{ Args: { "d": string }; Returns: string
+                           },
+"season_id_of":
+{ Args: { "d": string }; Returns: string
+                           },
 "season_now":
 { Args: { "target_user": string }; Returns: number
+                           },
+"season_start_of":
+{ Args: { "d": string }; Returns: string
+                           },
+"season_type_of":
+{ Args: { "d": string }; Returns: string
+                           },
+"season_year_of":
+{ Args: { "d": string }; Returns: number
                            },
 "send_dm":
 { Args: { "body": string,"thread": string }; Returns: {
