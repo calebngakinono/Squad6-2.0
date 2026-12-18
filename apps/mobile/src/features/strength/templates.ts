@@ -230,7 +230,7 @@ export function suggestWorkout(focus: Focus, kit: Kit, ctx: BuildContext): Plan 
         (a, b) =>
           slot.patterns.indexOf(a.e.pattern) - slot.patterns.indexOf(b.e.pattern) ||
           // Beginners get the easier option when there is one.
-          (ctx.level === "new" ? Number(!!a.e.advanced) - Number(!!b.e.advanced) : 0) ||
+          (ctx.level === "new" ? Number(a.e.level === "advanced") - Number(b.e.level === "advanced") : 0) ||
           // Something the person already does beats something new.
           Number(!ctx.history.has(historyKey(a.e.name))) - Number(!ctx.history.has(historyKey(b.e.name))) ||
           a.index - b.index,

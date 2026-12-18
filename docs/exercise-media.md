@@ -61,3 +61,5 @@ and $0.03/GB cached ([source](https://supabase.com/docs/guides/platform/manage-y
 
 Whatever we choose, keep the wger clips as a fallback until the new library covers every exercise. Record each
 clip's source and licence in the data, and get hosting rights in writing before relying on them.
+
+Current coverage per exercise, and the gaps: [`exercise-catalog.md`](exercise-catalog.md) (generated).
