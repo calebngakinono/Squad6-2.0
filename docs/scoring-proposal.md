@@ -424,3 +424,7 @@ status), and `points_ledger.month_id` / `season_id`, derived from `local_date` a
   pages, and captains' view of join requests, show the current competition season.
 - Kept unchanged for installed app builds: `squad_standings`, `athlete_standings`, `my_progress`, `my_fuel`,
   `squad_city_for`, `athlete_city_for` (calendar-year boards).
+
+**Calisthenics (2026-12-18):** not a scoring activity of its own. A calisthenics workout is a `strength` workout
+(same base, effort and set-count intensity rules) started with `start_workout(..., variant => 'calisthenics')`,
+which only sets `workout_sessions.activity_name = 'Calisthenics'` for display. Scoring rules are unchanged.

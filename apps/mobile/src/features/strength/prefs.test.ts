@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, localCopy, readLocalPrefs, readServerPrefs, syncDecision, toPayload, type Prefs } from "./prefs";
 
-const plan: Prefs = { access: "dumbbells", level: "new", unit: "lb", setup: { mode: "plan", goal: "muscle", days: 3 }, progress: { index: 1, at: 1000 } };
+const plan: Prefs = { access: "dumbbells", level: "new", unit: "lb", setup: { mode: "plan", goal: "muscle", days: 3 }, progress: { index: 1, at: 1000 }, method: "gym", equipment: [] };
 
 describe("the phone's copy", () => {
   it("reads back what it saved, with when it changed", () => {
@@ -11,8 +11,13 @@ describe("the phone's copy", () => {
   it("keeps what it can from an older copy", () => {
     // Saved before syncing existed: no timestamp, no setup.
     expect(readLocalPrefs({ access: "bodyweight", level: "experienced", unit: null })).toEqual({
-      prefs: { ...DEFAULT_PREFS, access: "bodyweight", level: "experienced" },
+      // "No equipment" from before training methods (2026-12-18) is the Bodyweight method.
+      prefs: { ...DEFAULT_PREFS, access: "bodyweight", level: "experienced", method: "bodyweight" },
       at: 0,
+    });
+    expect(readLocalPrefs({ access: "gym", method: "bodyweight", equipment: ["rings", "spaceship", "pullup_bar"] }).prefs).toMatchObject({
+      method: "bodyweight",
+      equipment: ["pullup_bar", "rings"],
     });
     expect(readLocalPrefs({ access: "spaceship", setup: { mode: "plan", goal: "bulk", days: 3 } })).toEqual({ prefs: DEFAULT_PREFS, at: 0 });
     expect(readLocalPrefs(null)).toEqual({ prefs: DEFAULT_PREFS, at: 0 });

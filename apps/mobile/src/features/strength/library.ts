@@ -2,7 +2,34 @@
 // each exercise belongs to one movement pattern (a squat, a horizontal push...), which is how
 // templates pick exercises and how swaps find sensible alternatives (same pattern, equipment you have).
 
-export type Equipment = "barbell" | "dumbbell" | "bench" | "machine" | "cable" | "kettlebell" | "bar";
+export type Equipment =
+  | "barbell"
+  | "dumbbell"
+  | "bench"
+  | "machine"
+  | "cable"
+  | "kettlebell"
+  | "pullup_bar"
+  | "dip_bars"
+  | "bands"
+  | "rings"
+  | "parallettes"
+  | "vest";
+
+/** What a bodyweight (calisthenics) athlete can say they have. Nothing ticked means no equipment. */
+export const BODYWEIGHT_EQUIPMENT = ["pullup_bar", "dip_bars", "bands", "rings", "parallettes", "vest"] as const;
+export type BodyweightEquipment = (typeof BODYWEIGHT_EQUIPMENT)[number];
+export const EQUIPMENT_LABEL: Record<BodyweightEquipment, string> = {
+  pullup_bar: "Pull-up bar",
+  dip_bars: "Dip bars",
+  bands: "Resistance bands",
+  rings: "Gymnastic rings",
+  parallettes: "Parallettes",
+  vest: "Weighted vest",
+};
+
+/** Everything someone can train with: the equipment an exercise needs must all be in here. */
+export type Kit = readonly Equipment[];
 export type Muscle = "chest" | "back" | "shoulders" | "biceps" | "triceps" | "quads" | "hamstrings" | "glutes" | "calves" | "core";
 export type Pattern =
   | "squat"
@@ -50,14 +77,26 @@ export type Exercise = {
   tip?: string;
 };
 
-/** What the athlete has to train with. */
+/**
+ * A gym athlete's equipment. "bodyweight" is kept only to read setups saved before training methods
+ * (2026-12-18); those now count as the Bodyweight method with no equipment.
+ */
 export type Access = "gym" | "dumbbells" | "bodyweight";
 
-export const ACCESS: readonly { value: Access; label: string; equipment: readonly Equipment[] }[] = [
-  { value: "gym", label: "Gym", equipment: ["barbell", "dumbbell", "bench", "machine", "cable", "kettlebell", "bar"] },
-  { value: "dumbbells", label: "Dumbbells", equipment: ["dumbbell", "bench"] },
+export const ACCESS: readonly { value: Access; label: string; equipment: Kit }[] = [
+  { value: "gym", label: "Full gym", equipment: ["barbell", "dumbbell", "bench", "machine", "cable", "kettlebell", "pullup_bar", "dip_bars", "bands"] },
+  { value: "dumbbells", label: "Dumbbells and a bench", equipment: ["dumbbell", "bench"] },
   { value: "bodyweight", label: "No equipment", equipment: [] },
 ];
+
+/** Gym or Bodyweight (calisthenics): chosen in the program setup, decides the exercises and the workout's name. */
+export type Method = "gym" | "bodyweight";
+
+/** The kit for a method: the gym's equipment, or the bodyweight athlete's own pieces. */
+export function kitFor(p: { method: Method; access: Access; equipment: readonly BodyweightEquipment[] }): Kit {
+  if (p.method === "bodyweight") return p.equipment;
+  return ACCESS.find((a) => a.value === p.access)?.equipment ?? ACCESS[0].equipment;
+}
 
 export const MUSCLE_LABEL: Record<Muscle, string> = {
   chest: "Chest",
@@ -115,7 +154,7 @@ export const EXERCISES: readonly Exercise[] = [
   x("bench_press", "Bench press", "horizontal_push", ["chest", "triceps", "shoulders"], ["barbell", "bench"]),
   x("db_bench_press", "Dumbbell bench press", "horizontal_push", ["chest", "triceps", "shoulders"], ["dumbbell", "bench"]),
   x("chest_press", "Chest press machine", "horizontal_push", ["chest", "triceps"], ["machine"]),
-  x("dip", "Dip", "horizontal_push", ["chest", "triceps"], ["bar"], { loaded: false, hard: true, advanced: true }),
+  x("dip", "Dip", "horizontal_push", ["chest", "triceps"], ["dip_bars"], { loaded: false, hard: true, advanced: true }),
   x("push_up", "Push-up", "horizontal_push", ["chest", "triceps", "shoulders"], [], { tip: "Hands on a bench or wall to make it easier" }),
   x("incline_bench_press", "Incline bench press", "incline_push", ["chest", "shoulders"], ["barbell", "bench"]),
   x("incline_db_press", "Incline dumbbell press", "incline_push", ["chest", "shoulders"], ["dumbbell", "bench"]),
@@ -142,8 +181,8 @@ export const EXERCISES: readonly Exercise[] = [
 
   // Pull
   x("lat_pulldown", "Lat pulldown", "vertical_pull", ["back", "biceps"], ["cable"]),
-  x("pull_up", "Pull-up", "vertical_pull", ["back", "biceps"], ["bar"], { loaded: false, hard: true, advanced: true }),
-  x("chin_up", "Chin-up", "vertical_pull", ["back", "biceps"], ["bar"], { loaded: false, hard: true, advanced: true }),
+  x("pull_up", "Pull-up", "vertical_pull", ["back", "biceps"], ["pullup_bar"], { loaded: false, hard: true, advanced: true }),
+  x("chin_up", "Chin-up", "vertical_pull", ["back", "biceps"], ["pullup_bar"], { loaded: false, hard: true, advanced: true }),
   x("db_pullover", "Dumbbell pullover", "vertical_pull", ["back", "chest"], ["dumbbell", "bench"]),
   x("barbell_row", "Barbell row", "horizontal_pull", ["back", "biceps"], ["barbell"]),
   x("seated_cable_row", "Seated cable row", "horizontal_pull", ["back", "biceps"], ["cable"]),
@@ -161,7 +200,7 @@ export const EXERCISES: readonly Exercise[] = [
   x("plank", "Plank", "core_brace", ["core"], [], { measure: "time" }),
   x("hollow_hold", "Hollow hold", "core_brace", ["core"], [], { measure: "time" }),
   x("dead_bug", "Dead bug", "core_brace", ["core"], []),
-  x("hanging_leg_raise", "Hanging leg raise", "core_flexion", ["core"], ["bar"], { loaded: false, advanced: true }),
+  x("hanging_leg_raise", "Hanging leg raise", "core_flexion", ["core"], ["pullup_bar"], { loaded: false, advanced: true }),
   x("cable_crunch", "Cable crunch", "core_flexion", ["core"], ["cable"]),
   x("lying_leg_raise", "Lying leg raise", "core_flexion", ["core"], []),
   x("crunch", "Crunch", "core_flexion", ["core"], []),
@@ -178,14 +217,13 @@ const BY_NAME = new Map(EXERCISES.map((e) => [e.name.toLowerCase(), e]));
 export const exerciseById = (id: string | null | undefined) => (id ? BY_ID.get(id) : undefined);
 export const exerciseByName = (name: string) => BY_NAME.get(name.trim().toLowerCase());
 
-export function canDo(e: Exercise, access: Access): boolean {
-  const have = ACCESS.find((a) => a.value === access)!.equipment;
-  return e.equipment.every((q) => have.includes(q));
+export function canDo(e: Exercise, kit: Kit): boolean {
+  return e.equipment.every((q) => kit.includes(q));
 }
 
 /** Good replacements: same movement first, then exercises for the same main muscle. Only ones you can do. */
-export function alternativesFor(e: Exercise, access: Access, exclude: readonly string[] = []): Exercise[] {
-  const usable = EXERCISES.filter((o) => o.id !== e.id && !exclude.includes(o.id) && canDo(o, access));
+export function alternativesFor(e: Exercise, kit: Kit, exclude: readonly string[] = []): Exercise[] {
+  const usable = EXERCISES.filter((o) => o.id !== e.id && !exclude.includes(o.id) && canDo(o, kit));
   const same = usable.filter((o) => o.pattern === e.pattern);
   const muscle = usable.filter((o) => o.pattern !== e.pattern && o.muscles[0] === e.muscles[0]);
   return [...same, ...muscle];

@@ -29,6 +29,7 @@ const ICONS = {
   "figure.outdoor.cycle": "directions_bike",
   "figure.pool.swim": "pool",
   "figure.run": "directions_run",
+  "figure.strengthtraining.functional": "sports_gymnastics",
   "figure.strengthtraining.traditional": "fitness_center",
   "figure.walk": "directions_walk",
   "figure.yoga": "self_improvement",

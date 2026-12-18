@@ -28,8 +28,9 @@ export default function GymScreen() {
 
   function finishSetup(a: Answers) {
     const next = setupFrom(a);
-    if (!next || !a.access || !a.level) return;
-    saveSetup(next, a.access, a.level);
+    if (!next || !a.method || !a.level) return;
+    if (a.method === "gym" ? !a.access : !a.equipment) return;
+    saveSetup(next, a.level, a.method === "gym" ? { method: "gym", access: a.access } : { method: "bodyweight", equipment: a.equipment });
     setTodayFocus(null);
     setAsking(null);
     if (next.mode === "free" && next.focus === null) pickOwnExercises();
@@ -63,6 +64,8 @@ export default function GymScreen() {
                 access: s.prefs.access,
                 level: s.prefs.level,
                 setup,
+                method: s.prefs.method,
+                equipment: s.prefs.equipment,
               })
         }
         todayOnly={today}

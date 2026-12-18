@@ -113,8 +113,21 @@ Each line is one feature branch → one PR into `dev`.
 ### 10. Sponsored reward infrastructure — `feature/sponsored-rewards`
 - [ ] Operator-only tables, published/confirmed gates, hierarchy allocation separate from rankings, disabled by default
 
-### 11. Simplified workout picker — `feature/workout-picker`
-- [ ] Strength Training / Calisthenics primary, "Log another activity" secondary; history and old types kept
+### 11. Training program journey (corrected 2026-12-18) — `feature/workout-picker` (#199)
+- [x] One way in: the Gym "start your journey" setup, now asking "What do you train with?" (Full gym / Bodyweight)
+  and, for bodyweight, the equipment (pull-up bar, dip bars, bands, rings, parallettes, vest). Saved in strength
+  prefs (`method`, `equipment`); later visits open on today's session. No category picker.
+- [x] Calisthenics workouts = strength scoring, named via `start_workout(variant)` → `activity_name`
+- [x] No manual starts for runs, rides, swims, HIIT, yoga, other (Home, Profile, picker removed)
+- [ ] `feature/remove-manual-activities`: delete the now-unreachable plan-workout / quick-start / guided sessions /
+  live GPS + step tracking and the background-location permission (imports and history unaffected)
+- [ ] `feature/workout-names`: names on share cards, chat shares, notifications, recaps
+- [ ] `feature/exercise-catalog`: catalog audit + coverage report (videos, instructions, difficulty, progressions)
+- [ ] `feature/program-engine`: levels (beginner/intermediate/advanced), goals, minutes, preferred days, priorities,
+  limitations; evidence-informed splits and weekly volume; documented sources (docs/training-programming.md)
+- [ ] `feature/calisthenics-programming`: progression families and equipment variants
+- [ ] `feature/adaptive-progression`: double progression, reps/variation progression, missed sessions, pain,
+  returning after a break, explanations and overrides
 
 ### 12. Imported workout names — `feature/import-names`
 - [ ] Store and show the recognised activity everywhere workouts are listed (#197)

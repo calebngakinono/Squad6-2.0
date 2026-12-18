@@ -1,5 +1,5 @@
 import { STRENGTH_PLAN_DAYS, strengthProgressSchema, strengthSetupSchema } from "@squad-six/shared";
-import { ACCESS, type Access } from "./library";
+import { ACCESS, type Access, type BodyweightEquipment, type Method } from "./library";
 import { focusById, type Focus, type Goal, type Level } from "./templates";
 
 // The strength setup: a few questions asked the first time someone opens Strength (and again when they
@@ -26,10 +26,15 @@ export const GOALS: readonly { value: Goal; label: string; detail: string }[] = 
 
 export const goalLabel = (g: Goal) => GOALS.find((x) => x.value === g)?.label ?? "";
 
+export const METHOD_CHOICES: readonly { value: Method; label: string; detail: string }[] = [
+  { value: "gym", label: "Full gym", detail: "Machines, barbells, dumbbells and cables" },
+  { value: "bodyweight", label: "Bodyweight", detail: "Calisthenics, with whatever equipment you have" },
+];
+
+/** A gym athlete's equipment (the Bodyweight method asks about its own pieces instead). */
 export const ACCESS_CHOICES: readonly { value: Access; label: string }[] = [
   { value: "gym", label: "A full gym" },
-  { value: "dumbbells", label: "Dumbbells" },
-  { value: "bodyweight", label: "No equipment" },
+  { value: "dumbbells", label: "Dumbbells and a bench" },
 ];
 
 export const LEVEL_CHOICES: readonly { value: Level; label: string }[] = [
@@ -92,13 +97,23 @@ export function planFinishes(
 
 // The questionnaire ------------------------------------------------------------------------------------
 
-export type StepId = "access" | "level" | "plan" | "goal" | "days" | "review" | "focus";
-export type Answers = { access?: Access; level?: Level; wantsPlan?: boolean; goal?: Goal; days?: number; focus?: string | null };
+export type StepId = "method" | "access" | "equipment" | "level" | "plan" | "goal" | "days" | "review" | "focus";
+export type Answers = {
+  method?: Method;
+  access?: Access;
+  /** Bodyweight only; an empty list is an answer ("No equipment"). */
+  equipment?: BodyweightEquipment[];
+  level?: Level;
+  wantsPlan?: boolean;
+  goal?: Goal;
+  days?: number;
+  focus?: string | null;
+};
 
 /** The questions to ask, in order, for these answers so far. `todayOnly` asks just what to train today. */
 export function stepPath(a: Answers, todayOnly = false): StepId[] {
   if (todayOnly) return ["focus"];
-  const start: StepId[] = ["access", "level", "plan"];
+  const start: StepId[] = ["method", a.method === "bodyweight" ? "equipment" : "access", "level", "plan"];
   if (a.wantsPlan === true) return [...start, "goal", "days", "review"];
   if (a.wantsPlan === false) return [...start, "focus"];
   return start;
@@ -109,7 +124,7 @@ export function stepPath(a: Answers, todayOnly = false): StepId[] {
  * choice is seen landing. The rest wait for Continue: choices with a real consequence that people
  * compare (the goal, how many days, today's focus) and the plan review.
  */
-export const AUTO_ADVANCE: ReadonlySet<StepId> = new Set(["access", "level", "plan"]);
+export const AUTO_ADVANCE: ReadonlySet<StepId> = new Set(["method", "access", "level", "plan"]);
 
 /** How long a one-tap answer stays on screen before the next question slides in (ms). */
 export const ADVANCE_DELAY_MS = 420;
@@ -125,8 +140,12 @@ export function progressTotal(a: Answers, todayOnly = false): number {
 
 export function isAnswered(step: StepId, a: Answers): boolean {
   switch (step) {
+    case "method":
+      return a.method !== undefined;
     case "access":
       return a.access !== undefined;
+    case "equipment":
+      return a.equipment !== undefined;
     case "level":
       return a.level !== undefined;
     case "plan":
@@ -150,9 +169,13 @@ export function setupFrom(a: Answers): Setup | null {
 }
 
 /** Answers to start from: the current setup and preferences, so "Change setup" shows what was chosen. */
-export function answersFrom(p: { access: Access; level: Level | null; setup: Setup | null }): Answers {
+export function answersFrom(p: { access: Access; level: Level | null; setup: Setup | null; method: Method; equipment: BodyweightEquipment[] }): Answers {
   const a: Answers = {};
-  if (p.setup) a.access = p.access;
+  if (p.setup) {
+    a.method = p.method;
+    if (p.method === "bodyweight") a.equipment = p.equipment;
+    else if (p.access !== "bodyweight") a.access = p.access;
+  }
   if (p.level) a.level = p.level;
   if (p.setup?.mode === "plan") Object.assign(a, { wantsPlan: true, goal: p.setup.goal, days: p.setup.days });
   if (p.setup?.mode === "free") a.wantsPlan = false;

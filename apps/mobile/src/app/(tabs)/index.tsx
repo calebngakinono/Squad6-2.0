@@ -19,15 +19,11 @@ import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { loadMyProgress } from "@/features/progress/api";
 import { currentSeason, deviceToday } from "@/lib/today";
-import { ACTIVITIES, activityInfo, stateOf, type Activity } from "@/features/workout/machine";
+import { activityInfo, stateOf } from "@/features/workout/machine";
 import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
 import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
 import { loadLeaderboard } from "@/features/standings/api";
-import { hydrateWorkout, startWorkout } from "@/features/workout/store";
-import { canPlan } from "@/features/guide/templates";
-import { useGuideMemory } from "@/features/guide/store";
-import { NO_CHOICE, quickTitle, startQuick } from "@/features/workout/quick-start";
-import { QUICK_START } from "@/features/workout/session-setup";
+import { hydrateWorkout } from "@/features/workout/store";
 import { DetectedWorkouts } from "@/features/workout/import/detected-card";
 import { syncImports, usePendingImports } from "@/features/workout/import/store";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -56,7 +52,6 @@ import { estimateMinutes, setCount } from "@/features/strength/plan";
 export default function HomeScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
-  const guide = useGuideMemory(userId);
   const gym = useGymToday(userId);
   const [home, setHome] = useState<SquadHome | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
@@ -69,7 +64,6 @@ export default function HomeScreen() {
   // This week's goal progress for me and my squad (null while loading).
   const [goals, setGoals] = useState<WeekGoalRow[] | null>(null);
   // The activity of my most recent workout, for the one-tap "again".
-  const [lastActivity, setLastActivity] = useState<Activity | null>(null);
   const { workout } = useWorkout();
   // Workouts other apps saved to Apple Health, waiting to be added.
   const detected = usePendingImports(userId);
@@ -88,11 +82,7 @@ export default function HomeScreen() {
       .then(setGoals)
       .catch(() => setGoals(null));
     loadMyWorkouts(RECENT_ROWS)
-      .then((rows) => {
-        setMyRecent(rows);
-        const last = rows[0];
-        setLastActivity(ACTIVITIES.find((a) => a.value === last?.activity && a.value !== "other")?.value ?? null);
-      })
+      .then(setMyRecent)
       .catch(() => setMyRecent(null));
     loadLeaderboard("athletes", "city", "this_season", 0, 3)
       .then((rows) => {
@@ -157,20 +147,20 @@ export default function HomeScreen() {
 
   const squad = home?.kind === "in-squad" ? home.squad : null;
   const workoutOpen = workout && (workoutState === "active" || workoutState === "paused");
-  // A run, walk, hike or ride: "again" starts it in one tap with the choices used last time.
-  const quickAgain = lastActivity && QUICK_START.has(lastActivity) ? (guide.memory.quick[lastActivity] ?? NO_CHOICE) : null;
   const me = goals?.find((r) => r.is_me) ?? null;
   const line = dailyLine();
   const date = new Date().toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const city = (name: string) => name.split(",")[0];
 
-  // Today: the running workout, else the gym plan's next session (or the usual focus), else my last
-  // activity again, else a first workout.
-  const gymToday = gym?.plan && gym.plan.items.length > 0 && (gym.setup.mode === "plan" || lastActivity === "strength" || lastActivity === null) ? gym : null;
+  // Today: the running workout, else the training program's next session (or the usual focus), else the
+  // way into the program setup. Runs, rides and other sports come in from Apple Health, not from here.
+  const gymToday = gym?.plan && gym.plan.items.length > 0 ? gym : null;
+  const programName = gym?.method === "bodyweight" ? "Calisthenics" : "Gym";
+  const liveName = workout?.variant === "calisthenics" ? "Calisthenics" : workout ? activityInfo(workout.activity).label : "";
   const today: Parameters<typeof TodayPanel>[0] = workoutOpen
     ? {
-        live: `${activityInfo(workout.activity).label} ${workoutState === "paused" ? "paused" : "in progress"}`,
-        title: workout.plan?.title ?? activityInfo(workout.activity).label,
+        live: `${liveName} ${workoutState === "paused" ? "paused" : "in progress"}`,
+        title: workout.plan?.title ?? liveName,
         detail: null,
         action: { label: "Back to workout", onPress: () => router.push("/workout") },
       }
@@ -185,30 +175,14 @@ export default function HomeScreen() {
             action: { label: `Start ${gymToday.plan.title}`, hint: "Starts the timer", onPress: () => void startStrength(gymToday.plan, gymToday.planDay) },
             links: [
               { label: "Change", onPress: () => previewPlan({ plan: gymToday.plan!, routineId: null, planDay: gymToday.planDay }) },
-              { label: "Gym options", onPress: () => router.push("/strength") },
-              { label: "Other workout", onPress: () => router.push("/start-workout") },
+              { label: `${programName} options`, onPress: () => router.push("/strength") },
             ],
           }
-        : lastActivity
-          ? {
-              title: quickAgain ? quickTitle(lastActivity, quickAgain.indoor) : activityInfo(lastActivity).label,
-              detail: quickAgain || !(lastActivity === "strength" || canPlan(lastActivity)) ? "Your last workout, set up the same way. The timer starts straight away." : "Your last workout. Choose the session, then start.",
-              action: {
-                label: `Start ${(quickAgain ? quickTitle(lastActivity, quickAgain.indoor) : activityInfo(lastActivity).label).toLowerCase()}`,
-                onPress: () => {
-                  // Runs, walks, hikes and rides start straight away, the way they were last set up (where, goal).
-                  if (quickAgain) startQuick(lastActivity, quickAgain);
-                  else if (lastActivity === "strength") router.push("/strength");
-                  else if (canPlan(lastActivity)) router.push({ pathname: "/plan-workout", params: { activity: lastActivity } });
-                  else if (startWorkout(lastActivity)) router.push("/workout");
-                },
-              },
-              links: [
-                { label: "Gym", onPress: () => router.push("/strength") },
-                { label: "Other workout", onPress: () => router.push("/start-workout") },
-              ],
-            }
-          : { title: "Your first workout", detail: "Pick what you're doing. Points come from the live workout.", action: { label: "Start a workout", onPress: () => router.push("/start-workout") } };
+        : {
+            title: "Start your training program",
+            detail: "Gym or bodyweight: a few questions and your program is ready. Runs and other sports from your watch count too.",
+            action: { label: "Start your journey", onPress: () => router.push("/strength") },
+          };
 
   const figures: Figure[] = [
     { key: "me", label: "Your rank", value: myRank ? `#${myRank.rank}` : null, context: myRank ? city(myRank.city) : "no points yet", onPress: () => router.navigate("/standings") },

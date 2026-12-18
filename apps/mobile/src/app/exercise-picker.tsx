@@ -47,8 +47,8 @@ export default function ExercisePickerScreen() {
   const inPlan = new Set(plan?.items.map((i) => i.exerciseId).filter(Boolean));
   const ctx = { level: strength.level, unit: strength.unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) };
 
-  const matches = (e: Exercise) => (muscle === null || e.muscles.includes(muscle)) && (allEquipment || canDo(e, strength.prefs.access));
-  const swaps = swapFrom && !query && muscle === null ? alternativesFor(swapFrom, strength.prefs.access).slice(0, 5) : [];
+  const matches = (e: Exercise) => (muscle === null || e.muscles.includes(muscle)) && (allEquipment || canDo(e, strength.kit));
+  const swaps = swapFrom && !query && muscle === null ? alternativesFor(swapFrom, strength.kit).slice(0, 5) : [];
   const library = searchExercises(query, EXERCISES).filter(matches);
   const own = ownExercises(strength).filter((c) => !query.trim() || c.name.toLowerCase().includes(query.trim().toLowerCase()));
   const exact = query.trim() && [...library.map((e) => e.name), ...own.map((c) => c.name)].some((n) => n.toLowerCase() === query.trim().toLowerCase());

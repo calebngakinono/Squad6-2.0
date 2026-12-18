@@ -39,6 +39,7 @@ export function createTransport(deviceId: string): Transport {
         activity: cmd.activity,
         client_started_at: new Date(cmd.at).toISOString(),
         device_id: deviceId,
+        ...(cmd.variant ? { variant: cmd.variant } : {}),
       }),
     transition: (session, cmd) =>
       rpc<ServerSession>(`${cmd.kind}_workout`, {

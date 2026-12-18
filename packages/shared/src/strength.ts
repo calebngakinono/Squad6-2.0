@@ -7,6 +7,7 @@ import { z } from "zod";
 
 export const STRENGTH_GOALS = ["muscle", "strength", "general", "endurance"] as const;
 export const STRENGTH_PLAN_DAYS = { min: 2, max: 6 } as const;
+export const STRENGTH_BODYWEIGHT_EQUIPMENT = ["pullup_bar", "dip_bars", "bands", "rings", "parallettes", "vest"] as const;
 
 export const strengthSetupSchema = z.discriminatedUnion("mode", [
   z.object({ mode: z.literal("plan"), goal: z.enum(STRENGTH_GOALS), days: z.int().min(STRENGTH_PLAN_DAYS.min).max(STRENGTH_PLAN_DAYS.max) }),
@@ -22,6 +23,13 @@ export const strengthPrefsSchema = z.object({
   unit: z.enum(["kg", "lb"]).nullable(),
   setup: strengthSetupSchema.nullable(),
   progress: strengthProgressSchema.nullable(),
+  /**
+   * Training method (2026-12-18): Gym or Bodyweight (calisthenics), and a bodyweight athlete's equipment.
+   * Optional so copies saved by older app versions still read; absent means Gym (or Bodyweight when
+   * access is "bodyweight").
+   */
+  method: z.enum(["gym", "bodyweight"]).optional(),
+  equipment: z.array(z.enum(STRENGTH_BODYWEIGHT_EQUIPMENT)).max(STRENGTH_BODYWEIGHT_EQUIPMENT.length).optional(),
 });
 
 export type StrengthPrefsPayload = z.infer<typeof strengthPrefsSchema>;

@@ -40,6 +40,16 @@ describe.skipIf(!isLocal)("workout transport against local Supabase", () => {
     expect(data.user).toBeTruthy();
   });
 
+  it("starts a calisthenics workout as strength, named Calisthenics, and recovers the name", async () => {
+    const t = transport.createTransport("test-device");
+    const cid = uuid();
+    const r = await drain([{ type: "start", id: cid, clientSessionId: cid, activity: "strength", at: Date.now(), variant: "calisthenics" }], { sessions: {}, sets: {} }, t);
+    expect(r.rejected).toEqual([]);
+    const open = await transport.fetchOpenWorkout();
+    expect(open?.session).toMatchObject({ client_session_id: cid, activity: "strength", activity_name: "Calisthenics" });
+    await drain([{ type: "transition", id: uuid(), clientSessionId: cid, kind: "cancel", at: Date.now() }], r.context, t);
+  });
+
   it("syncs a queued strength workout, survives a lost response, and recovers from the server", async () => {
     const t = transport.createTransport("test-device");
     const cid = uuid();

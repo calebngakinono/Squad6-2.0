@@ -18,12 +18,14 @@ import {
   goalLabel,
   isAnswered,
   LEVEL_CHOICES,
+  METHOD_CHOICES,
   planSessions,
   progressTotal,
   stepPath,
   type Answers,
   type StepId,
 } from "./setup";
+import { BODYWEIGHT_EQUIPMENT, EQUIPMENT_LABEL } from "./library";
 import { FOCUS_GROUPS, FOCUSES } from "./templates";
 
 type Props = {
@@ -35,7 +37,8 @@ type Props = {
   onDone: (answers: Answers) => void;
 };
 
-// The Gym setup questions, one per screen in the onboarding's style: a back button and progress bar at
+// The training program setup ("start your journey"): Gym or Bodyweight first, then the equipment, then the
+// rest. Asked once; afterwards the program opens straight on today's session. The questions, one per screen in the onboarding's style: a back button and progress bar at
 // the top, big answer rows, Continue pinned at the bottom. Short either/or answers move on by themselves
 // once the check has landed (AUTO_ADVANCE); choices worth comparing wait for Continue. Going back keeps
 // every answer. The question leaving slides out towards where it came from while the next slides in.
@@ -107,10 +110,40 @@ export function SetupFlow({ initial, todayOnly = false, onCancel, onDone }: Prop
 
 function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer: (patch: Partial<Answers>) => void }) {
   switch (id) {
+    case "method":
+      return (
+        <>
+          <StepHeading title="What do you train with?" body="You can change this later. Your history stays." />
+          <Options>
+            {METHOD_CHOICES.map((o) => (
+              <Choice key={o.value} radio label={o.label} detail={o.detail} selected={a.method === o.value} onPress={() => answer({ method: o.value })} />
+            ))}
+          </Options>
+        </>
+      );
+    case "equipment": {
+      const have = a.equipment ?? [];
+      return (
+        <>
+          <StepHeading title="What equipment do you have?" body="Tick everything you can use. We only suggest exercises you can do." />
+          <View style={styles.options}>
+            <Choice label="No equipment" selected={a.equipment !== undefined && have.length === 0} onPress={() => answer({ equipment: [] })} />
+            {BODYWEIGHT_EQUIPMENT.map((q) => (
+              <Choice
+                key={q}
+                label={EQUIPMENT_LABEL[q]}
+                selected={have.includes(q)}
+                onPress={() => answer({ equipment: have.includes(q) ? have.filter((x) => x !== q) : [...have, q] })}
+              />
+            ))}
+          </View>
+        </>
+      );
+    }
     case "access":
       return (
         <>
-          <StepHeading title="What can you train with?" />
+          <StepHeading title="What's in your gym?" />
           <Options>
             {ACCESS_CHOICES.map((o) => (
               <Choice key={o.value} radio label={o.label} selected={a.access === o.value} onPress={() => answer({ access: o.value })} />
@@ -121,7 +154,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
     case "level":
       return (
         <>
-          <StepHeading title="How much have you lifted?" />
+          <StepHeading title={a.method === "bodyweight" ? "How long have you been training?" : "How much have you lifted?"} />
           <Options>
             {LEVEL_CHOICES.map((o) => (
               <Choice key={o.value} radio label={o.label} selected={a.level === o.value} onPress={() => answer({ level: o.value })} />

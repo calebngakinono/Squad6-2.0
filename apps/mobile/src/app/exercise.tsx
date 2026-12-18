@@ -66,7 +66,7 @@ export default function ExerciseScreen() {
   const series = progressSeries(sessions);
   const best = bestsFrom(strength.workouts).get(historyKey(name));
   const guide = exercise ? formGuide(exercise) : null;
-  const alternatives = exercise ? alternativesFor(exercise, strength.prefs.access).slice(0, 4) : [];
+  const alternatives = exercise ? alternativesFor(exercise, strength.kit).slice(0, 4) : [];
   const video = videoFor(exercise?.id);
   // The person's own bests, one lane each (the section says they were entered by them).
   const bests = [

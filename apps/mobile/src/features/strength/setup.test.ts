@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canDo, EXERCISES } from "./library";
+import { ACCESS, canDo, EXERCISES, type Access } from "./library";
 import {
   ADVANCE_DELAY_MS,
   answersFrom,
@@ -18,6 +18,8 @@ import {
   stepPath,
 } from "./setup";
 import { suggestWorkout, type BuildContext } from "./templates";
+
+const kit = (a: Access) => ACCESS.find((x) => x.value === a)!.equipment;
 
 let n = 0;
 const ctx = (over: Partial<BuildContext> = {}): BuildContext => ({ level: "experienced", unit: "kg", history: new Map(), newId: () => `id${n++}`, ...over });
@@ -45,11 +47,11 @@ describe("weekly plans", () => {
     for (const access of ["gym", "dumbbells", "bodyweight"] as const) {
       for (const g of GOALS) {
         for (const f of planSessions(g.value, 5)) {
-          const plan = suggestWorkout(f, access, ctx({ goal: g.value }));
+          const plan = suggestWorkout(f, kit(access), ctx({ goal: g.value }));
           expect(plan.items.length).toBeGreaterThan(0);
           for (const item of plan.items) {
             expect(names.has(item.name)).toBe(true);
-            expect(canDo(EXERCISES.find((e) => e.name === item.name)!, access)).toBe(true);
+            expect(canDo(EXERCISES.find((e) => e.name === item.name)!, kit(access))).toBe(true);
           }
         }
       }
@@ -100,9 +102,13 @@ describe("gym workouts that move the plan on", () => {
 
 describe("setup questions", () => {
   it("asks goal, days and a review with a plan, or today's focus without one", () => {
-    expect(stepPath({})).toEqual(["access", "level", "plan"]);
-    expect(stepPath({ wantsPlan: true })).toEqual(["access", "level", "plan", "goal", "days", "review"]);
-    expect(stepPath({ wantsPlan: false })).toEqual(["access", "level", "plan", "focus"]);
+    expect(stepPath({})).toEqual(["method", "access", "level", "plan"]);
+    expect(stepPath({ wantsPlan: true })).toEqual(["method", "access", "level", "plan", "goal", "days", "review"]);
+    expect(stepPath({ wantsPlan: false })).toEqual(["method", "access", "level", "plan", "focus"]);
+    // Bodyweight asks which equipment they have instead of what's in the gym.
+    expect(stepPath({ method: "bodyweight" })).toEqual(["method", "equipment", "level", "plan"]);
+    expect(isAnswered("equipment", {})).toBe(false);
+    expect(isAnswered("equipment", { equipment: [] })).toBe(true); // "No equipment" is an answer
     expect(stepPath({ wantsPlan: true }, true)).toEqual(["focus"]);
   });
 
@@ -122,7 +128,8 @@ describe("setup questions", () => {
   });
 
   it("starts Change setup from what was chosen", () => {
-    expect(answersFrom({ access: "dumbbells", level: "new", setup: { mode: "plan", goal: "general", days: 3 } })).toEqual({
+    expect(answersFrom({ access: "dumbbells", level: "new", setup: { mode: "plan", goal: "general", days: 3 }, method: "gym", equipment: [] })).toEqual({
+      method: "gym",
       access: "dumbbells",
       level: "new",
       wantsPlan: true,
@@ -130,7 +137,13 @@ describe("setup questions", () => {
       days: 3,
     });
     // First time: the default equipment isn't an answer yet.
-    expect(answersFrom({ access: "gym", level: null, setup: null })).toEqual({});
+    expect(answersFrom({ access: "gym", level: null, setup: null, method: "gym", equipment: [] })).toEqual({});
+    expect(answersFrom({ access: "gym", level: "new", setup: { mode: "free", focus: null }, method: "bodyweight", equipment: ["rings"] })).toEqual({
+      method: "bodyweight",
+      equipment: ["rings"],
+      level: "new",
+      wantsPlan: false,
+    });
   });
 
   it("uses the plan's goal for suggestions", () => {
@@ -160,15 +173,15 @@ describe("reading the saved setup", () => {
 
 describe("setup pacing", () => {
   it("moves on by itself only for short either/or questions, after a visible beat", () => {
-    expect([...AUTO_ADVANCE].sort()).toEqual(["access", "level", "plan"]);
+    expect([...AUTO_ADVANCE].sort()).toEqual(["access", "level", "method", "plan"]);
     expect(ADVANCE_DELAY_MS).toBeGreaterThanOrEqual(300);
   });
 
   it("counts the longer route until the plan question is answered, so progress never runs backwards", () => {
-    expect(progressTotal({})).toBe(6);
-    expect(progressTotal({ access: "gym", level: "new" })).toBe(6);
-    expect(progressTotal({ wantsPlan: true })).toBe(6);
-    expect(progressTotal({ wantsPlan: false })).toBe(4);
+    expect(progressTotal({})).toBe(7);
+    expect(progressTotal({ access: "gym", level: "new" })).toBe(7);
+    expect(progressTotal({ wantsPlan: true })).toBe(7);
+    expect(progressTotal({ wantsPlan: false })).toBe(5);
     expect(progressTotal({}, true)).toBe(1);
   });
 });
