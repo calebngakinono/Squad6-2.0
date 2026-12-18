@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { alternativesFor, canDo, exerciseById, EXERCISES, searchExercises } from "./library";
+import { ACCESS, alternativesFor, canDo, exerciseById, EXERCISES, searchExercises, type Access } from "./library";
 import { buildItem, FOCUSES, focusById, levelFromHistory, prescribe, suggestWorkout, type BuildContext } from "./templates";
+
+const kit = (a: Access) => ACCESS.find((x) => x.value === a)!.equipment;
 
 let n = 0;
 const ctx = (over: Partial<BuildContext> = {}): BuildContext => ({ level: "experienced", unit: "kg", history: new Map(), newId: () => `id${n++}`, ...over });
@@ -12,15 +14,15 @@ describe("exercise library", () => {
   });
 
   it("only offers what your equipment allows", () => {
-    expect(canDo(exerciseById("back_squat")!, "dumbbells")).toBe(false);
-    expect(canDo(exerciseById("goblet_squat")!, "dumbbells")).toBe(true);
-    expect(canDo(exerciseById("push_up")!, "bodyweight")).toBe(true);
+    expect(canDo(exerciseById("back_squat")!, kit("dumbbells"))).toBe(false);
+    expect(canDo(exerciseById("goblet_squat")!, kit("dumbbells"))).toBe(true);
+    expect(canDo(exerciseById("push_up")!, kit("bodyweight"))).toBe(true);
   });
 
   it("suggests swaps for the same movement first, then the same muscle", () => {
-    const alts = alternativesFor(exerciseById("bench_press")!, "dumbbells");
+    const alts = alternativesFor(exerciseById("bench_press")!, kit("dumbbells"));
     expect(alts[0].pattern).toBe("horizontal_push");
-    expect(alts.every((e) => canDo(e, "dumbbells"))).toBe(true);
+    expect(alts.every((e) => canDo(e, kit("dumbbells")))).toBe(true);
     expect(alts.map((e) => e.id)).not.toContain("bench_press");
   });
 
@@ -32,7 +34,7 @@ describe("exercise library", () => {
 
 describe("suggested workouts", () => {
   it("builds a complete leg day in a gym, big lift first", () => {
-    const plan = suggestWorkout(focusById("legs")!, "gym", ctx());
+    const plan = suggestWorkout(focusById("legs")!, kit("gym"), ctx());
     expect(plan.items.map((i) => i.name)).toEqual(["Back squat", "Romanian deadlift", "Bulgarian split squat", "Leg curl", "Standing calf raise"]);
     expect(plan.items[0].sets).toHaveLength(4);
     expect(plan.items[0].target).toEqual([6, 8]);
@@ -42,16 +44,16 @@ describe("suggested workouts", () => {
   it("never needs equipment the person doesn't have", () => {
     for (const access of ["gym", "dumbbells", "bodyweight"] as const) {
       for (const focus of FOCUSES) {
-        const plan = suggestWorkout(focus, access, ctx());
+        const plan = suggestWorkout(focus, kit(access), ctx());
         expect(plan.items.length, `${focus.id} with ${access}`).toBeGreaterThanOrEqual(3);
-        for (const item of plan.items) expect(canDo(exerciseById(item.exerciseId)!, access)).toBe(true);
+        for (const item of plan.items) expect(canDo(exerciseById(item.exerciseId)!, kit(access))).toBe(true);
         expect(new Set(plan.items.map((i) => i.exerciseId)).size).toBe(plan.items.length); // no repeats
       }
     }
   });
 
   it("gives beginners easier exercises and less volume", () => {
-    const plan = suggestWorkout(focusById("pull")!, "gym", ctx({ level: "new" }));
+    const plan = suggestWorkout(focusById("pull")!, kit("gym"), ctx({ level: "new" }));
     expect(plan.items[0].name).toBe("Lat pulldown"); // not pull-ups
     expect(plan.items.length).toBeLessThanOrEqual(5);
     expect(plan.items[0].sets).toHaveLength(3);
@@ -59,12 +61,12 @@ describe("suggested workouts", () => {
 
   it("prefers an exercise the person already does", () => {
     const history = new Map([["dumbbell bench press", { at: 1, sets: [{ reps: 8, seconds: null, weightKg: 30 }] }]]);
-    const plan = suggestWorkout(focusById("chest")!, "gym", ctx({ history }));
+    const plan = suggestWorkout(focusById("chest")!, kit("gym"), ctx({ history }));
     expect(plan.items[0].name).toBe("Dumbbell bench press");
   });
 
   it("uses timed holds for planks", () => {
-    const plan = suggestWorkout(focusById("core")!, "bodyweight", ctx());
+    const plan = suggestWorkout(focusById("core")!, kit("bodyweight"), ctx());
     const plank = plan.items.find((i) => i.name === "Plank")!;
     expect(plank.measure).toBe("time");
     expect(plank.sets[0].seconds).toBe(30);
@@ -101,7 +103,7 @@ describe("goals", () => {
   });
 
   it("flows into suggested workouts through the build context", () => {
-    const plan = suggestWorkout(focusById("legs")!, "gym", ctx({ goal: "strength" }));
+    const plan = suggestWorkout(focusById("legs")!, kit("gym"), ctx({ goal: "strength" }));
     expect(plan.items[0].name).toBe("Back squat");
     expect(plan.items[0].target).toEqual([3, 5]);
     expect(plan.items[0].sets).toHaveLength(5);

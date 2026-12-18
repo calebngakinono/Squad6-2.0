@@ -1,5 +1,5 @@
 import { router } from "expo-router";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useSession } from "@/lib/session";
 import { pickOwnExercises } from "@/features/strength/actions";
 import { ReadyView } from "@/features/strength/ready-view";
@@ -9,7 +9,7 @@ import {
   type Answers,
 } from "@/features/strength/setup";
 import { SetupFlow } from "@/features/strength/setup-flow";
-import { savePrefs, saveSetup, setStrengthStyle, useStrength } from "@/features/strength/store";
+import { savePrefs, saveSetup, useStrength } from "@/features/strength/store";
 
 // Gym: the first time, a few setup questions (equipment, experience, plan or not, then the goal and days
 // or today's focus). The answers are remembered, so afterwards this opens straight on today's session.
@@ -20,8 +20,6 @@ export default function GymScreen() {
   const { session } = useSession();
   const s = useStrength(session!.user.id);
   const setup = s.prefs.setup;
-  // Calisthenics lasts while these screens are open; Home and everything else see strength training again.
-  useEffect(() => () => setStrengthStyle("strength"), []);
   const [asking, setAsking] = useState<"setup" | "today" | null>(
     setup ? null : "setup",
   );
@@ -30,8 +28,9 @@ export default function GymScreen() {
 
   function finishSetup(a: Answers) {
     const next = setupFrom(a);
-    if (!next || !a.access || !a.level) return;
-    saveSetup(next, a.access, a.level);
+    if (!next || !a.method || !a.level) return;
+    if (a.method === "gym" ? !a.access : !a.equipment) return;
+    saveSetup(next, a.level, a.method === "gym" ? { method: "gym", access: a.access } : { method: "bodyweight", equipment: a.equipment });
     setTodayFocus(null);
     setAsking(null);
     if (next.mode === "free" && next.focus === null) pickOwnExercises();
@@ -65,6 +64,8 @@ export default function GymScreen() {
                 access: s.prefs.access,
                 level: s.prefs.level,
                 setup,
+                method: s.prefs.method,
+                equipment: s.prefs.equipment,
               })
         }
         todayOnly={today}

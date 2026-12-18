@@ -1,4 +1,4 @@
-import { canDo, EXERCISES, type Access, type Exercise, type Measure, type Pattern } from "./library";
+import { canDo, EXERCISES, type Exercise, type Kit, type Measure, type Pattern } from "./library";
 import type { LastTime, NewId, Plan, PlanItem, PlanSet } from "./plan";
 import { fromKg, toKg, weightStep, type WeightUnit } from "./units";
 
@@ -220,11 +220,11 @@ export function roleFor(e: Exercise): Role {
 const MAX_FOR_NEW = 5;
 
 /** A complete suggested workout for a focus, using only exercises the person's equipment allows. */
-export function suggestWorkout(focus: Focus, access: Access, ctx: BuildContext): Plan {
+export function suggestWorkout(focus: Focus, kit: Kit, ctx: BuildContext): Plan {
   const chosen: Exercise[] = [];
   const roles: Role[] = [];
   for (const slot of focus.slots) {
-    const candidates = EXERCISES.filter((e) => slot.patterns.includes(e.pattern) && canDo(e, access) && !chosen.includes(e))
+    const candidates = EXERCISES.filter((e) => slot.patterns.includes(e.pattern) && canDo(e, kit) && !chosen.includes(e))
       .map((e, index) => ({ e, index }))
       .sort(
         (a, b) =>

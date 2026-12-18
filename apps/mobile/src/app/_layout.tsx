@@ -85,7 +85,6 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="create-squad" />
           <Stack.Screen name="join" />
-          <Stack.Screen name="start-workout" />
           <Stack.Screen name="strength" />
           <Stack.Screen name="strength-plan" />
           <Stack.Screen name="exercise-picker" options={{ presentation: "modal" }} />

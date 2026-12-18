@@ -50,7 +50,6 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
   const last = s.workouts[0];
 
   const { level, unit, history } = s;
-  const access = s.prefs.access;
   const goal = goalOf(setup);
   const ctx = useMemo(() => ({ level, unit, history, newId, goal }), [level, unit, history, goal]);
 
@@ -65,7 +64,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
         )
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: s.style === "calisthenics" ? "Calisthenics" : "Strength training" }} />
+      <Stack.Screen options={{ headerShown: true, title: s.prefs.method === "bodyweight" ? "Calisthenics" : "Gym" }} />
 
       <Enter key={focus?.id ?? "none"}>
         {today && focus ? (
@@ -134,7 +133,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
                 highlighted={k === nextIndex}
                 divider={k < sessions.length - 1}
                 accessibilityHint="Shows this session so you can start it"
-                onPress={() => previewPlan({ plan: suggestWorkout(f, access, ctx), routineId: null, planDay: k })}
+                onPress={() => previewPlan({ plan: suggestWorkout(f, s.kit, ctx), routineId: null, planDay: k })}
               />
             ))}
           </ListGroup>

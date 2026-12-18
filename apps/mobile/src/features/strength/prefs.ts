@@ -1,5 +1,5 @@
 import { strengthPrefsRowSchema, type StrengthPrefsPayload } from "@squad-six/shared";
-import type { Access } from "./library";
+import { BODYWEIGHT_EQUIPMENT, type Access, type BodyweightEquipment, type Method } from "./library";
 import { isAccess, parseProgress, parseSetup, type PlanProgress, type Setup } from "./setup";
 import type { Level } from "./templates";
 import type { WeightUnit } from "./units";
@@ -16,9 +16,20 @@ export type Prefs = {
   setup: Setup | null;
   /** The plan session last started (see nextSessionIndex). */
   progress: PlanProgress | null;
+  /** Gym or Bodyweight (calisthenics). Changing it keeps every past workout and lift. */
+  method: Method;
+  /** A bodyweight athlete's equipment (empty: none). Ignored for Gym. */
+  equipment: BodyweightEquipment[];
 };
 
-export const DEFAULT_PREFS: Prefs = { access: "gym", level: null, unit: null, setup: null, progress: null };
+export const DEFAULT_PREFS: Prefs = { access: "gym", level: null, unit: null, setup: null, progress: null, method: "gym", equipment: [] };
+
+/** The method, also for copies saved before methods existed (equipment "No equipment" meant bodyweight). */
+const methodOf = (method: unknown, access: Access): Method =>
+  method === "gym" || method === "bodyweight" ? method : access === "bodyweight" ? "bodyweight" : "gym";
+
+const equipmentOf = (raw: unknown): BodyweightEquipment[] =>
+  Array.isArray(raw) ? BODYWEIGHT_EQUIPMENT.filter((q) => raw.includes(q)) : [];
 
 /**
  * The phone's copy. Read field by field, so a copy from an older version keeps what it can. `at` is when
@@ -26,9 +37,12 @@ export const DEFAULT_PREFS: Prefs = { access: "gym", level: null, unit: null, se
  */
 export function readLocalPrefs(raw: unknown): { prefs: Prefs; at: number } {
   const r = raw && typeof raw === "object" ? (raw as Record<string, unknown>) : {};
+  const access = isAccess(r.access) ? r.access : DEFAULT_PREFS.access;
   return {
     prefs: {
-      access: isAccess(r.access) ? r.access : DEFAULT_PREFS.access,
+      access,
+      method: methodOf(r.method, access),
+      equipment: equipmentOf(r.equipment),
       level: r.level === "new" || r.level === "experienced" ? r.level : null,
       unit: r.unit === "kg" || r.unit === "lb" ? r.unit : null,
       setup: parseSetup(r.setup),
@@ -48,12 +62,13 @@ export function readServerPrefs(row: unknown): { prefs: Prefs; at: number } | nu
   const at = Date.parse(r.data.updated_at);
   if (!Number.isFinite(at)) return null;
   // A focus this version doesn't know becomes no setup (asked again), like the phone's copy.
-  return { prefs: { ...r.data.prefs, setup: parseSetup(r.data.prefs.setup) }, at };
+  const p = r.data.prefs;
+  return { prefs: { ...p, setup: parseSetup(p.setup), method: methodOf(p.method, p.access), equipment: equipmentOf(p.equipment) }, at };
 }
 
 /** The preferences as sent to the account. */
 export function toPayload(p: Prefs): StrengthPrefsPayload {
-  return { access: p.access, level: p.level, unit: p.unit, setup: p.setup, progress: p.progress };
+  return { access: p.access, level: p.level, unit: p.unit, setup: p.setup, progress: p.progress, method: p.method, equipment: p.equipment };
 }
 
 const isDefault = (p: Prefs) => JSON.stringify(toPayload(p)) === JSON.stringify(toPayload(DEFAULT_PREFS));

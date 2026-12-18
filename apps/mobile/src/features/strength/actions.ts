@@ -5,7 +5,7 @@ import { enableCues } from "@/features/guide/cues";
 import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
 import { setDraft, updateDraft, type Draft } from "./draft";
 import { removeItem, type Plan, type PlanItem } from "./plan";
-import { markPlanStarted, strengthStyle } from "./store";
+import { markPlanStarted, trainingMethod } from "./store";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
 export type Target = "draft" | "live";
@@ -20,7 +20,8 @@ export function applyTo(target: Target, fn: (plan: Plan) => Plan) {
  * remembered, so the next one comes up after it. False if another workout is still open.
  */
 export function startStrength(plan: Plan | null, planDay?: number): boolean {
-  const variant = strengthStyle() === "calisthenics" ? "calisthenics" : undefined;
+  // Bodyweight programs start calisthenics workouts: the same strength scoring, shown as Calisthenics.
+  const variant = trainingMethod() === "bodyweight" ? "calisthenics" : undefined;
   if (!startWorkout("strength", plan, null, { variant })) {
     Alert.alert("You already have a workout open", "Finish or discard it first.");
     return false;

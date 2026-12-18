@@ -1,10 +1,10 @@
--- The simplified workout picker (Caleb, 2026-12-17/18): Strength Training and Calisthenics first, every other
--- activity under "Log another activity".
+-- Training methods (Caleb, 2026-12-18): the training program is Gym or Bodyweight (calisthenics), chosen once in
+-- the program setup. Other sports are not started in Squad Six; they arrive from Apple Health / Health Connect.
 --
--- Calisthenics is not a new scoring activity: it is a strength workout (activity 'strength', same rules, same
--- set log) done with bodyweight exercises, and it is shown as "Calisthenics" through workout_sessions.activity_name
--- (added for imported workout names). start_workout is replaced, not duplicated: the same function with one more
--- optional argument, so installed app builds that call it without `variant` work unchanged.
+-- Calisthenics is not a new scoring activity: a bodyweight program's workout is a strength workout (activity
+-- 'strength', same rules, same set log) shown as "Calisthenics" through workout_sessions.activity_name (added for
+-- imported workout names). start_workout is replaced, not duplicated: the same function with one more optional
+-- argument, so installed app builds that call it without `variant` work unchanged.
 
 drop function public.start_workout(uuid, text, timestamptz, text);
 

@@ -1,3 +1,4 @@
+import type { Method } from "./library";
 import { useMemo } from "react";
 import type { Plan } from "./plan";
 import { goalLabel, goalOf, nextSessionIndex, planSessions, type Setup } from "./setup";
@@ -7,6 +8,8 @@ import { focusById, suggestWorkout, type Focus } from "./templates";
 /** Today's gym session as Home and the Gym screen show it. */
 export type GymToday = {
   setup: Setup;
+  /** The training method, for naming the program (Gym or Calisthenics). */
+  method: Method;
   /** The weekly plan's sessions (empty without a plan). */
   sessions: Focus[];
   /** Which plan session is next (0 without a plan). */
@@ -32,12 +35,11 @@ export function useGymToday(userId: string, todayFocus: string | null = null): G
   const picked = focusById(todayFocus);
   const focus = picked ?? (setup?.mode === "plan" ? (sessions[nextIndex] ?? null) : setup ? focusById(setup.focus) : null);
   const { level, unit, history } = s;
-  const access = s.prefs.access;
   const goal = goalOf(setup);
   const ctx = useMemo(() => ({ level, unit, history, newId, goal }), [level, unit, history, goal]);
-  const plan = useMemo(() => (focus ? suggestWorkout(focus, access, ctx) : null), [focus, access, ctx]);
+  const plan = useMemo(() => (focus ? suggestWorkout(focus, s.kit, ctx) : null), [focus, s.kit, ctx]);
   if (!setup) return null;
   const planDay = setup.mode === "plan" && !picked ? nextIndex : undefined;
   const where = picked ? "Today's pick" : setup.mode === "plan" ? `Session ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}` : "Your usual";
-  return { setup, sessions, nextIndex, focus: focus ?? null, plan, planDay, where };
+  return { setup, sessions, nextIndex, focus: focus ?? null, plan, planDay, where, method: s.prefs.method };
 }

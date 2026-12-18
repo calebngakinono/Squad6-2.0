@@ -105,7 +105,7 @@ export default function ProfileScreen() {
         <EmptyState
           title="No workouts yet"
           message="Your finished workouts and the points they earned will show up here."
-          action={{ label: "Start a workout", onPress: () => router.push("/start-workout") }}
+          action={{ label: "Open your training program", onPress: () => router.push("/strength") }}
         />
       )}
       {workouts && hasWorkouts && (

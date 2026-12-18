@@ -4,7 +4,7 @@ import Storage from "expo-sqlite/kv-store";
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { summarize, type LoggedRow, type PastWorkout } from "./history";
-import { exerciseByName, type Access, type Measure } from "./library";
+import { exerciseByName, kitFor, type Access, type BodyweightEquipment, type Measure, type Method } from "./library";
 import type { Plan } from "./plan";
 import { DEFAULT_PREFS, localCopy, readLocalPrefs, syncDecision, type Prefs } from "./prefs";
 import { fetchServerPrefs, pushServerPrefs } from "./prefs-api";
@@ -38,22 +38,12 @@ type State = {
    * ticking sets, or added from Apple Health. Each one moves a weekly plan on (see nextSessionIndex).
    */
   finishes: number[];
-  /**
-   * Strength training or calisthenics, as chosen in the workout picker. Calisthenics uses the same screens
-   * with only bodyweight exercises (the saved equipment is left as it is) and starts a calisthenics workout.
-   */
-  style: StrengthStyle;
 };
 
-export type StrengthStyle = "strength" | "calisthenics";
+let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [], finishes: [] };
 
-let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [], finishes: [], style: "strength" };
-
-/** Set by the workout picker (and Home's gym start) before the strength screens open. */
-export function setStrengthStyle(style: StrengthStyle) {
-  if (state.style !== style) emit({ style });
-}
-export const strengthStyle = () => state.style;
+/** The saved training method: decides the exercises offered and whether a workout is named Calisthenics. */
+export const trainingMethod = () => state.prefs.method;
 const listeners = new Set<() => void>();
 const emit = (next: Partial<State>) => {
   state = { ...state, ...next };
@@ -83,7 +73,7 @@ function load(userId: string) {
   const rows = read<LoggedRow[]>(k.rows, []);
   // Called while rendering, so it sets the state without notifying (the caller reads it right after).
   const local = readLocalPrefs(read<unknown>(k.prefs, null));
-  state = { userId, style: state.style, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []), finishes: read<number[]>(k.finishes, []) };
+  state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []), finishes: read<number[]>(k.finishes, []) };
 }
 
 // Roughly the last 60–70 gym workouts: "last time", repeat last workout and personal bests (records.ts)
@@ -167,9 +157,7 @@ export function useStrength(userId: string) {
   // The app-wide Units setting (Settings > Units) decides; prefs.unit is kept only for older copies.
   const unit: WeightUnit = weightUnitFor(useUnitSystem());
   const level: Level = s.prefs.level ?? levelFromHistory(s.workouts.length);
-  // Calisthenics shows bodyweight exercises everywhere these screens read the equipment.
-  const prefs = s.style === "calisthenics" ? { ...s.prefs, access: "bodyweight" as Access } : s.prefs;
-  return { ...s, prefs, unit, level };
+  return { ...s, unit, level, kit: kitFor(s.prefs) };
 }
 
 function writePrefs(userId: string, prefs: Prefs, at: number) {
@@ -219,8 +207,16 @@ export function savePrefs(patch: Partial<Prefs>) {
 }
 
 /** Saves the setup questions' answers. A new setup starts its plan from the first session, counting gym workouts from now. */
-export function saveSetup(setup: Setup, access: Access, level: Level) {
-  savePrefs({ setup, access, level, progress: { index: 0, at: Date.now() } });
+export function saveSetup(setup: Setup, level: Level, training: { method: Method; access?: Access; equipment?: BodyweightEquipment[] }) {
+  savePrefs({
+    setup,
+    level,
+    method: training.method,
+    // Bodyweight keeps the gym's equipment answer for when they switch back; Gym keeps the bodyweight pieces.
+    ...(training.access ? { access: training.access } : {}),
+    ...(training.equipment ? { equipment: training.equipment } : {}),
+    progress: { index: 0, at: Date.now() },
+  });
 }
 
 /** Remembers that a plan session was started, so the next one comes up once it is logged. */
