@@ -19,7 +19,7 @@ export function requestMemberSince(r: Pick<JoinRequest, "memberSince">): string 
   return `On Squad Six since ${d.toLocaleDateString("en-US", { month: "short", year: "numeric" })}`;
 }
 
-/** "2026 season: 12 counted workouts ∙ 2,040 points". */
-export function requestSeason(r: Pick<JoinRequest, "season" | "seasonWorkouts" | "seasonPoints">): string {
-  return `${r.season} season: ${plural(r.seasonWorkouts, "counted workout")}${SEP}${plural(r.seasonPoints, "point")}`;
+/** "Winter 2027: 12 counted workouts ∙ 2,040 points". */
+export function requestSeason(r: Pick<JoinRequest, "season" | "seasonName" | "seasonWorkouts" | "seasonPoints">): string {
+  return `${r.seasonName ?? `${r.season} season`}: ${plural(r.seasonWorkouts, "counted workout")}${SEP}${plural(r.seasonPoints, "point")}`;
 }

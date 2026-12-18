@@ -71,7 +71,7 @@ function GoalsForm({ initial, prefs }: { initial: NutritionGoals | null; prefs: 
   // Activity starts from the workouts a week chosen in onboarding, when it hasn't been set here.
   useEffect(() => {
     if (initial?.activity) return;
-    loadMyProgress(new Date().getFullYear()).then(
+    loadMyProgress().then(
       (p) => setActivity((a) => a ?? activityFromDays(p?.weekly_goal ?? null)),
       () => {},
     );

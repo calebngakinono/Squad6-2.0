@@ -54,8 +54,9 @@ const faq: { q: string; a: ReactNode }[] = [
     q: "How are squads ranked?",
     a: (
       <p>
-        By the plain total of every point their members earned while in the squad, in your city, your country and
-        the world. Nothing is averaged. A squad is ranked once it has {site.rankedFromMembers} members; smaller
+        By the plain total of every point their members earned while in the squad, in your city and your country,
+        this month, this season or of all time. There are four seasons a year (Winter, Spring, Summer, Fall).
+        Nothing is averaged. A squad is ranked once it has {site.rankedFromMembers} members; smaller
         squads are listed with their points but no rank. Points stay with the squad where they were earned. People
         are ranked too, on the Athletes tab, by their own season points. You can hide yourself from the rankings in
         Settings.

@@ -72,7 +72,7 @@ export default function PrivacyPage() {
           to other signed-in users.
         </li>
         <li>
-          <strong>Home time zone.</strong> Used to decide which day and which season a workout belongs to.
+          <strong>Home time zone.</strong> Used to decide which day, month and season a workout belongs to.
           Private to you.
         </li>
         <li>
@@ -203,7 +203,7 @@ export default function PrivacyPage() {
         <li>To create your account and sign you in.</li>
         <li>To run squads: invites, join requests, membership and roles.</li>
         <li>To record workouts and calculate points on our server from the evidence each workout has.</li>
-        <li>To show squad standings for your city, your country and the world.</li>
+        <li>To show standings for your squad, your city and your country.</li>
         <li>To detect and review unusual workouts and keep standings fair.</li>
         <li>To answer your support requests and keep the service secure.</li>
       </ul>

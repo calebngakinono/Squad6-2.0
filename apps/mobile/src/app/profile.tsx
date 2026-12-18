@@ -22,7 +22,7 @@ import { loadMyWorkouts } from "@/features/history/api";
 import { loadMyProgress } from "@/features/progress/api";
 import { SeasonCard } from "@/features/progress/season-card";
 import { loadSettings } from "@/features/settings/api";
-import { seasonYears } from "@/features/standings/view";
+import { currentSeason } from "@/lib/today";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
 import { activityLabel, dayLabel, outcomeWord } from "@/features/history/view";
@@ -42,7 +42,7 @@ const ACTIVITY_PREVIEW = 5;
 export default function ProfileScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
-  const season = seasonYears(new Date())[0];
+  const season = currentSeason().name;
   const [profile, setProfile] = useState<{ name: string; city: string | null } | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [workouts, setWorkouts] = useState<MyWorkout[] | null>(null);
@@ -57,13 +57,13 @@ export default function ProfileScreen() {
     try {
       fetchScoringStart().then(setScoringFrom, () => setScoringFrom(null));
       loadSettings(userId).then((s) => setProfile({ name: s.displayName, city: s.city }), () => {});
-      loadMyProgress(season).then(setProgress, () => {});
+      loadMyProgress().then(setProgress, () => {});
       setWorkouts(await loadMyWorkouts());
       setError(null);
     } catch (e) {
       setError(loadErrorMessage("your workouts", e));
     }
-  }, [userId, season]);
+  }, [userId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -90,7 +90,7 @@ export default function ProfileScreen() {
     >
       <Stack.Screen options={{ headerShown: true, title: "Profile", headerRight: () => <SettingsButton /> }} />
       <ProfileHeader userId={userId} name={profile?.name ?? ""} city={profile?.city ?? null} />
-      {progress && <SeasonCard progress={progress} season={season} />}
+      {progress && <SeasonCard progress={progress} season={progress.period_name || season} />}
       <ListGroup>
         <ListRow
           title="Your Social profile"

@@ -217,7 +217,7 @@ export type Ahead = { name: string; rank: number; points: number };
  * My season points, large and in teal (they are mine), with the one comparison that makes them mean
  * something: how far it is to the next place up in my city. No decorative ring.
  */
-export function SeasonPoints({ season, points, ahead, leading, onPress }: { season: number; points: number; ahead: Ahead | null; leading: boolean; onPress: () => void }) {
+export function SeasonPoints({ season, points, ahead, leading, onPress }: { season: string; points: number; ahead: Ahead | null; leading: boolean; onPress: () => void }) {
   const t = useTheme();
   const c = t.color;
   const shown = useCountUp(points.toLocaleString("en-US"));
@@ -235,7 +235,7 @@ export function SeasonPoints({ season, points, ahead, leading, onPress }: { seas
       style={({ pressed }) => [styles.block, pressed && { opacity: 0.7 }]}
     >
       <View style={styles.blockHead}>
-        <T variant="heading">{`${season} season`}</T>
+        <T variant="heading">{season}</T>
         <Icon name="chevron.right" size={16} color={c.textMuted} />
       </View>
       <View style={styles.pointsRow}>

@@ -1,5 +1,10 @@
 import {
   athleteStandingSchema,
+  leaderboardRowSchema,
+  type LeaderboardBoard,
+  type LeaderboardPeriod,
+  type LeaderboardRow,
+  type LeaderboardScope,
   squadStandingSchema,
   standingsPlaceSchema,
   type AthleteStanding,
@@ -52,4 +57,24 @@ export async function loadMyStandingsPlace(): Promise<StandingsPlace | null> {
   if (error) throw error;
   const parsed = standingsPlaceSchema.safeParse(data?.[0]);
   return parsed.success ? parsed.data : null;
+}
+
+/**
+ * One page of a board (four seasons, 2026-12-17): athletes or squads, in my squad, my city or my country,
+ * for this month, last month, this season, all time or a past period. Always includes my own row and the
+ * rows around it.
+ */
+export async function loadLeaderboard(
+  board: LeaderboardBoard,
+  scope: LeaderboardScope,
+  period: LeaderboardPeriod,
+  page = 0,
+  pageSize = 50,
+): Promise<LeaderboardRow[]> {
+  const { data, error } = await supabase.rpc("leaderboard", { board, scope, period, page, page_size: pageSize });
+  if (error) throw error;
+  return (data ?? []).flatMap((row) => {
+    const parsed = leaderboardRowSchema.safeParse(row);
+    return parsed.success ? [parsed.data] : [];
+  });
 }

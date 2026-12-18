@@ -56,7 +56,7 @@ describe("planView", () => {
       { label: "Weekly goal", value: "4 workouts a week" },
       { label: "Squad", value: "Join with your invite code" },
       { label: "Competing in", value: "Denver, Colorado" },
-      { label: "Season", value: "7 weeks left in the 2026 season" },
+      { label: "Season", value: "2 weeks left in the Fall 2026 season" },
     ]);
   });
 
