@@ -733,6 +733,38 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"season_standings": {
+                  Row: {
+                    "board": string,"city_id": number | null,"country_code": string,"created_at": string,"id": number,"last_day": string,"members": number | null,"period_id": string,"place": string,"points": number,"rank": number,"scope": string,"squad_id": string | null,"total_ranked": number,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "board": string,"city_id"?: number | null,"country_code": string,"created_at"?: string,"id"?: never,"last_day": string,"members"?: number | null,"period_id": string,"place": string,"points": number,"rank": number,"scope": string,"squad_id"?: string | null,"total_ranked": number,"user_id"?: string | null
+                  }
+                  Update: {
+                    "board"?: string,"city_id"?: number | null,"country_code"?: string,"created_at"?: string,"id"?: never,"last_day"?: string,"members"?: number | null,"period_id"?: string,"place"?: string,"points"?: number,"rank"?: number,"scope"?: string,"squad_id"?: string | null,"total_ranked"?: number,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "season_standings_period_id_fkey"
+      columns: ["period_id"]
+isOneToOne: false
+      referencedRelation: "competition_periods"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_standings_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "season_standings_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"social_comments": {
                   Row: {
                     "author_id": string,"body": string,"created_at": string,"deleted_at": string | null,"hidden_at": string | null,"id": string,"post_id": string
@@ -1918,10 +1950,13 @@ isOneToOne: true
               "achievement_id": string,"artwork": string,"definition_key": string,"name": string,"user_id": string
             }[]
                            },
-"finalize_due_months":
+"finalize_due_periods":
 { Args: Record<PropertyKey, never>; Returns: number
                            },
 "finalize_month":
+{ Args: { "announce"?: boolean,"target": string }; Returns: number
+                           },
+"finalize_season":
 { Args: { "announce"?: boolean,"target": string }; Returns: number
                            },
 "finish_workout":
@@ -1990,6 +2025,11 @@ isOneToOne: true
         isOneToOne: false
         isSetofReturn: true
       } },
+"hall_of_fame":
+{ Args: { "scope": string }; Returns: {
+              "avatar_path": string,"board": string,"name": string,"period_id": string,"period_name": string,"place": string,"place_rank": number,"points": number,"subject_id": string
+            }[]
+                           },
 "health_records_removed":
 { Args: { "record_ids": (string)[] }; Returns: number
                            },

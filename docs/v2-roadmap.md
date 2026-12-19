@@ -132,8 +132,15 @@ Each line is one feature branch → one PR into `dev`.
         turned off in Settings.
 
 ### 8. Season close, Hall of Fame and archives — `feature/season-archive`
-- [ ] Transactional idempotent finalize: snapshot standings, championships (city/national 1–3), archive
-- [ ] Hall of Fame and archived season screens
+- [x] Transactional idempotent finalize: snapshot standings, championships (city/national 1–3), archive
+- [x] Hall of Fame and archived season screens
+      Done 2026-12-19:
+      - A season closes 14 days after it ends (the hourly job now closes months and seasons). Its city and
+        national standings are frozen, and past-season boards read the frozen copy.
+      - Championships: City / National Champion, Runner-up and Third, for squads and athletes. They need enough
+        competitors, and anyone with a workout still in review is skipped.
+      - Hall of Fame screen, opened from Standings.
+      - Past months and seasons say "provisional until …" or "final results".
 
 ### 9. Season recaps and sharing — `feature/recaps-sharing`
 - [ ] Individual + squad recap data, share cards with user-chosen fields, invite links, no private data

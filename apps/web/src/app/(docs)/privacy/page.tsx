@@ -107,8 +107,11 @@ export default function PrivacyPage() {
           <strong>Achievements.</strong> Badges and awards Squad Six gives for workouts that counted (for example
           &ldquo;10 workouts&rdquo;), with the date and the numbers behind each one, and the badge you choose to
           show next to your name. Other athletes can see them unless you turn off &ldquo;Show my
-          achievements&rdquo; in Settings. Monthly awards (such as Athlete of the Month) also record the month and
-          the city or country they were won in, never anything more precise. They are deleted with your account.
+          achievements&rdquo; in Settings. Monthly awards (such as Athlete of the Month) and season championships also
+          record the month or season and the city or country they were won in, never anything more precise;
+          champions are listed in the Hall of Fame of that city or country unless you hide your achievements. They
+          are deleted with your account. A closed season&rsquo;s final standings are kept as they were, so if you
+          delete your account your place stays counted, without your name.
         </li>
         <li>
           <strong>Training program settings.</strong> Your answers to the program setup (experience, goal, training

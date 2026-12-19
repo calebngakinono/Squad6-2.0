@@ -103,7 +103,7 @@ export default function AchievementScreen() {
             <Icon name="medal.fill" size={56} color={data.featured ? t.color.accentText : t.color.text} />
             <T variant="caption" tone="textMuted">
               {KIND_WORDS[data.def.kind]}
-              {data.def.exclusive ? (data.def.kind === "monthly_award" ? " · one winner per city or country" : " · one winner") : ""}
+              {data.def.exclusive ? (data.def.kind === "monthly_award" || data.def.kind === "championship" ? " · per city or country" : " · one winner") : ""}
             </T>
             <T variant="sign" accessibilityRole="header" align="center">
               {data.def.name}

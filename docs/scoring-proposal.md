@@ -229,8 +229,13 @@ Squad score = every point its members earned while in the squad (plain total)
 ## 6. Rewards
 
 **A. Season prizes (top 3 squads per participating city).** These are planned, not promised. A city
-participates only when it has enough squads (e.g. 10). There is a 14-day review period after December 31 before
-champions are final. Squads with unresolved fraud flags are not eligible. Champions are archived per season.
+participates only when it has enough squads (e.g. 10). There is a 14-day review period after each season ends
+before champions are final. Squads with unresolved fraud flags are not eligible. Champions are archived per season.
+Built 2026-12-19 (`season_archive.sql`):
+- Titles (1st to 3rd) go to squads and athletes, per city and nationally.
+- Minimums: squads 5 in a city and 10 nationally; athletes 10 and 25.
+- A squad or athlete with a workout still in review that season is skipped. Physical prizes still need a
+  sponsor (workstream 10).
 
 **B. Monthly drawings: dropped (2026-12-17).** There are no drawings or cash prizes. Monthly competitions give
 digital recognition (monthly awards). Physical rewards exist only when a confirmed sponsor funds them, with

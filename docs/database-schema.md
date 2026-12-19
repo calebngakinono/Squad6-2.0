@@ -344,9 +344,49 @@ country name, never anything more precise). Never touches points.
     `period_not_over`.
   - Gives the awards, dated at that moment, and sets `competition_periods.finalized_at`, in one transaction.
   - A month that's already final returns 0, and `award_key` is unique, so nothing is given twice.
-- **Running it:** `finalize_due_months()` runs hourly (pg_cron `squadsix-finalize-months`) and closes every due
+- **Running it:** `finalize_due_months()` (replaced by `finalize_due_periods()`, below) closed every due
   month, oldest first.
   - Winners are notified (kind `awards`, preference `notification_preferences.awards`, default on). For squad
     awards, every current member is notified.
   - Months that became final more than 7 days earlier are closed without notifications. This covers the first
     run on a database with old data.
+
+### Season close, championships and Hall of Fame (2026-12-19)
+
+`20261219050000_season_archive.sql`, pgTAP `season_archive.test.sql`. Never touches points.
+
+- `season_standings`: the final city and national standings of each closed season. Columns:
+  - `period_id`, `board` (`athletes` or `squads`), `scope` (`city` or `country`);
+  - `place`: the city id or the country code;
+  - `city_id`, `country_code`;
+  - `user_id` or `squad_id`: set to null when the account or squad is deleted, so the rows around it keep their
+    ranks;
+  - `rank`: shared on equal points, like the boards;
+  - `points`, `last_day`, `members` (squads), `total_ranked`.
+
+  RLS is on with no policies and no grants: it is read only through `leaderboard()`.
+- `leaderboard()`: for a **closed season**, the city and national boards are read from `season_standings`.
+  - Deleted accounts are left out. So is anyone who has since hidden from rankings; their rank number stays
+    as a gap.
+  - There is no movement after a season closes.
+  - My Squad boards and all other periods are computed live, as before.
+- **Championships:** twelve `championship` definitions: City / National Champion, Runner-up and Third Place,
+  for athletes and squads (`criteria.board`, `scope`, `place_rank`, `min_competitors`).
+  - Minimum competitors: athletes 10 in a city and 25 nationally; squads 5 and 10.
+  - Placing: points, then the earlier last day with points. An exact tie shares the place.
+  - Anyone (athlete, or squad by its workouts) with a `needs_review` workout that season is not eligible;
+    the next one moves up.
+- **Closing a season:** `finalize_season(season, announce)` (internal). It runs once the season is final,
+  14 days after it ends; otherwise it raises `period_not_over`. In one transaction it:
+  - closes the season's open months;
+  - freezes the standings;
+  - gives the championships, which are notified as `awards`;
+  - sets `finalized_at`.
+
+  Running it again returns 0.
+- **Running it:** `finalize_due_periods()` replaces `finalize_due_months()`. pg_cron
+  `squadsix-finalize-periods` runs hourly and closes months and seasons in the order they became final.
+- `hall_of_fame(scope)`: every championship in my current city (`city`) or country (`country`), newest season
+  first.
+  - Revoked titles are left out, and so are athletes who hide their achievements.
+  - Rows: season, board, place (1–3), subject, name, picture, points, place name.
