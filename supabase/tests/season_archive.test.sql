@@ -1,5 +1,5 @@
 begin;
-select plan(32);
+select plan(33);
 
 -- Season close, championships and the Hall of Fame (supabase/migrations/*_season_archive.sql), on Fall 2026
 -- (2026-09-01 to 2026-11-30, final 14 days later). Users 1-6 and 9 compete in Denver, 7 in Boston, 8 hides
@@ -41,10 +41,6 @@ insert into public.workout_scores (session_id, rule_version, status, categories,
 values ('dddddddd-0000-0000-0000-000000000009', 'v1', 'needs_review', '{location}', 0, 0);
 select pg_temp.points(0, '2026-10-10', 3000, pg_temp.sq('a')), pg_temp.points(0, '2026-10-10', 2000, pg_temp.sq('b')),
        pg_temp.points(0, '2026-10-10', 9000, pg_temp.sq('c'));
--- Thresholds for this small test: 5 athletes in a city, 2 squads; nationally more than there are.
-update public.achievement_definitions set criteria = jsonb_set(criteria, '{min_competitors}',
-  case when subject = 'athlete' and criteria ->> 'scope' = 'city' then '5' when subject = 'squad' and criteria ->> 'scope' = 'city' then '2' else '100' end::jsonb)
-where kind = 'championship';
 create temp table ledger_before as select sum(points) as total, count(*) as n from public.points_ledger;
 
 -- 1. Only seasons that are over, once ----------------------------------------------------------------------
@@ -79,17 +75,18 @@ select ok(pg_temp.won(1, 'city_champion'), 'City Champion: the next athlete move
 select ok(pg_temp.won(2, 'city_runner_up'), 'City Runner-up: same points, later');
 select ok(pg_temp.won(3, 'city_third') and pg_temp.won(4, 'city_third'), 'an exact tie shares third place');
 select ok(not pg_temp.won(5, 'city_third'), 'no fourth trophy');
-select ok(not exists (select 1 from public.athlete_achievements where user_id = pg_temp.uid(7) and period_id = '2026-fall'),
-  'Boston has one ranked athlete: no championship there');
-select ok(not exists (select 1 from public.athlete_achievements where definition_key like 'national%' and period_id = '2026-fall'),
-  'too few competitors nationally: no national titles');
+select ok(pg_temp.won(7, 'city_champion'), 'Boston has one ranked athlete: still a City Champion');
+select ok(pg_temp.won(7, 'national_champion') and pg_temp.won(1, 'national_runner_up') and pg_temp.won(2, 'national_third'),
+  'national titles from the whole country, the ineligible athlete skipped');
 select ok(exists (select 1 from public.squad_achievements where squad_id = pg_temp.sq('a') and definition_key = 'squad_city_champion'),
   'City Champions: the top squad');
 select ok(exists (select 1 from public.squad_achievements where squad_id = pg_temp.sq('b') and definition_key = 'squad_city_runner_up'),
   'City Runners-up');
-select is((select count(*)::int from public.notification_outbox where kind = 'awards' and user_id = pg_temp.uid(1)), 1, 'the champion is told');
-select is((select count(*)::int from public.notification_outbox where kind = 'awards' and user_id = pg_temp.uid(10)), 1,
-  'squad members are told about their squad''s title');
+select is((select criteria_version from public.achievement_definitions where key = 'city_champion'), 2,
+  'the rule change is a new criteria version');
+select is((select count(*)::int from public.notification_outbox where kind = 'awards' and user_id = pg_temp.uid(1)), 2, 'the champion is told about each title');
+select is((select count(*)::int from public.notification_outbox where kind = 'awards' and user_id = pg_temp.uid(10)), 4,
+  'squad members are told about each squad title (two championships, and October''s Squad of the Month twice)');
 select ok((select (sum(points), count(*)) from public.points_ledger) = (select (total, n) from ledger_before), 'closing never touches points');
 
 -- 4. The closed season's board can't be rewritten ----------------------------------------------------------

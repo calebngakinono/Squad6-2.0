@@ -101,8 +101,7 @@ select is((select stats ->> 'competitors' from public.athlete_achievements
   'the hidden athlete isn''t counted as a competitor either');
 select is((select stats ->> 'place' from public.athlete_achievements
            where user_id = pg_temp.uid(1) and definition_key = 'athlete_of_the_month' and scope = 'city'), 'Denver', 'the place is recorded');
-select ok(not exists (select 1 from public.athlete_achievements where user_id = pg_temp.uid(12) and scope = 'city'),
-  'Boston has one competitor: no city awards there');
+select ok(pg_temp.won(12, 'athlete_of_the_month', 'city'), 'Boston has one competitor: titles are given anyway');
 select ok(pg_temp.won(3, 'most_improved', 'city') and pg_temp.won(4, 'most_improved', 'city'), 'an exact tie gives co-winners');
 select is((select stats ->> 'co_winners' from public.athlete_achievements
            where user_id = pg_temp.uid(3) and definition_key = 'most_improved' and scope = 'city'), '2', 'the award says it was shared');
@@ -118,7 +117,7 @@ select ok(not pg_temp.won(11, 'perfect_month', null), 'one week with 2 is not a 
 -- 3. Squad awards ----------------------------------------------------------------------------------------
 select ok(pg_temp.squad_won('a', 'squad_of_the_month', 'city'), 'Squad of the Month: most points among squads of 4 or more');
 select ok(not exists (select 1 from public.squad_achievements where squad_id = pg_temp.sq('d')), 'a squad of 3 isn''t ranked');
-select ok(not pg_temp.squad_won('a', 'squad_of_the_month', 'country'), 'too few squads nationally (3 of 5 needed)');
+select ok(pg_temp.squad_won('a', 'squad_of_the_month', 'country'), 'and nationally, however few squads compete');
 select ok(pg_temp.squad_won('b', 'most_improved_squad', 'city'), 'Most Improved Squad');
 select ok(pg_temp.squad_won('a', 'unbroken_squad', null), 'Unbroken Squad: every member, every week');
 select ok(not pg_temp.squad_won('c', 'unbroken_squad', null), 'not when one member missed a week');
@@ -127,7 +126,7 @@ select ok(not pg_temp.squad_won('c', 'unbroken_squad', null), 'not when one memb
 select is(public.finalize_month('2026-10'), 0, 'closing again gives nothing');
 select is((select count(*)::int from public.notification_outbox where kind = 'awards' and user_id = pg_temp.uid(1)), 2,
   'the winner is told about each award');
-select is((select count(*)::int from public.notification_outbox where kind = 'awards' and user_id in (pg_temp.uid(13), pg_temp.uid(16))), 4,
+select is((select count(*)::int from public.notification_outbox where kind = 'awards' and user_id in (pg_temp.uid(13), pg_temp.uid(16))), 6,
   'every squad member is told about the squad''s awards');
 select ok((select (sum(points), count(*)) from public.points_ledger) = (select (total, n) from ledger_before), 'awards never touch points');
 

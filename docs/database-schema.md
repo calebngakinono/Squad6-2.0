@@ -334,8 +334,8 @@ country name, never anything more precise). Never touches points.
   A week is Monday to Sunday by `local_date`; "weeks ending in the month" are 4 or 5 per month. Members are
   counted on the month's last day, as on the boards.
 - **Fair play:**
-  - Exclusive awards need ranked competitors in the place (`criteria.min_competitors`): 5 athletes in a city
-    and 10 nationally; 3 squads in a city and 5 nationally.
+  - No minimum number of competitors (Caleb, 2026-12-19, `20261219060000_titles_no_minimum.sql`): a city
+    with one athlete has an Athlete of the Month. `criteria.min_competitors` is still honoured if set again.
   - Athletes hidden from rankings neither win nor count. Squads closed before the month ended don't compete.
   - Ties go to the award's measure, then points, then the earlier last day with points. If still equal, the
     award goes to co-winners (`stats.co_winners`).
@@ -372,7 +372,7 @@ country name, never anything more precise). Never touches points.
   - My Squad boards and all other periods are computed live, as before.
 - **Championships:** twelve `championship` definitions: City / National Champion, Runner-up and Third Place,
   for athletes and squads (`criteria.board`, `scope`, `place_rank`, `min_competitors`).
-  - Minimum competitors: athletes 10 in a city and 25 nationally; squads 5 and 10.
+  - No minimum number of competitors (removed by `20261219060000_titles_no_minimum.sql`, criteria version 2).
   - Placing: points, then the earlier last day with points. An exact tie shares the place.
   - Anyone (athlete, or squad by its workouts) with a `needs_review` workout that season is not eligible;
     the next one moves up.

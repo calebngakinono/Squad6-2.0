@@ -127,7 +127,7 @@ Each line is one feature branch → one PR into `dev`.
       - They are defaults chosen in this PR, because the brief's list wasn't saved; Caleb can rename or retune
         them. Rules and thresholds are in docs/database-schema.md.
       - Each month closes 8 days after it ends (hourly job). The competitive ones are won per city and nationally,
-        with a minimum number of competitors. Exact ties give co-winners.
+        however few compete (Caleb, 2026-12-19: no minimum). Exact ties give co-winners.
       - They show in the cabinet as "October 2026 · Denver". Winners get an "Awards" notification, which can be
         turned off in Settings.
 
@@ -137,8 +137,8 @@ Each line is one feature branch → one PR into `dev`.
       Done 2026-12-19:
       - A season closes 14 days after it ends (the hourly job now closes months and seasons). Its city and
         national standings are frozen, and past-season boards read the frozen copy.
-      - Championships: City / National Champion, Runner-up and Third, for squads and athletes. They need enough
-        competitors, and anyone with a workout still in review is skipped.
+      - Championships: City / National Champion, Runner-up and Third, for squads and athletes. Given however few
+        compete (no minimum, Caleb 2026-12-19); anyone with a workout still in review is skipped.
       - Hall of Fame screen, opened from Standings.
       - Past months and seasons say "provisional until …" or "final results".
 
@@ -146,6 +146,7 @@ Each line is one feature branch → one PR into `dev`.
 - [ ] Individual + squad recap data, share cards with user-chosen fields, invite links, no private data
 
 ### 10. Sponsored reward infrastructure — `feature/sponsored-rewards`
+Caleb, 2026-12-19: prizes start only once Squad Six has many users. Build the infrastructure switched off.
 - [ ] Operator-only tables, published/confirmed gates, hierarchy allocation separate from rankings, disabled by default
 
 ### 11. Training program journey (corrected 2026-12-18) — `feature/workout-picker` (#199)

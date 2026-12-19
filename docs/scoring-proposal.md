@@ -233,7 +233,8 @@ participates only when it has enough squads (e.g. 10). There is a 14-day review 
 before champions are final. Squads with unresolved fraud flags are not eligible. Champions are archived per season.
 Built 2026-12-19 (`season_archive.sql`):
 - Titles (1st to 3rd) go to squads and athletes, per city and nationally.
-- Minimums: squads 5 in a city and 10 nationally; athletes 10 and 25.
+- No minimum number of competitors for titles (Caleb, 2026-12-19). Prizes start only once there are many
+  users.
 - A squad or athlete with a workout still in review that season is skipped. Physical prizes still need a
   sponsor (workstream 10).
 
