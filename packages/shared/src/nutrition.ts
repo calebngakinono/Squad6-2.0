@@ -199,3 +199,30 @@ export type OffProduct = z.infer<typeof offProductSchema>;
 export const FUEL = { xpPerDay: 10, daysPerWeek: 5, minMeals: 2, minHoursApart: 2 } as const;
 export const fuelWeekSchema = z.object({ week_start: z.string(), days: z.int().min(0).max(FUEL.daysPerWeek), xp: z.int().min(0) });
 export type FuelWeek = z.infer<typeof fuelWeekSchema>;
+
+// Squad Six Nutrition subscription (nutrition_access(), 2026-12-19) ---------------------------------------------
+
+export const nutritionAccessSchema = z.object({
+  subscriptions_live: z.boolean(),
+  member: z.boolean(),
+  expires_at: z.string().nullable(),
+  will_renew: z.boolean().nullable(),
+  daily_scans: z.number().int().nonnegative(),
+  scans_left: z.number().int().nonnegative(),
+  price_label: z.string().nullable(),
+});
+export type NutritionAccess = z.infer<typeof nutritionAccessSchema>;
+
+/** One plain line about the subscription and today's photo estimates. Never offers a purchase that can't happen. */
+export function nutritionAccessLine(a: NutritionAccess, formatDate: (iso: string) => string): string {
+  const left = `${a.scans_left} of ${a.daily_scans} photo estimates left today.`;
+  if (!a.subscriptions_live) return `Photo estimates are free for everyone for now. ${left}`;
+  if (a.member) {
+    const until = a.expires_at ? (a.will_renew ? ` Renews ${formatDate(a.expires_at)}.` : ` Ends ${formatDate(a.expires_at)}.`) : "";
+    return `You have Squad Six Nutrition.${until} ${left}`;
+  }
+  const price = a.price_label ? ` (${a.price_label})` : "";
+  return a.daily_scans > 0
+    ? `${left} Squad Six Nutrition${price} adds more. Search, barcode and typed entries are always free.`
+    : `Photo estimates come with Squad Six Nutrition${price}. Search, barcode and typed entries are always free.`;
+}

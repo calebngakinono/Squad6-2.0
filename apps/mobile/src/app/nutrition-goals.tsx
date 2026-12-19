@@ -16,6 +16,7 @@ import { loadMyProgress } from "@/features/progress/api";
 import { saveGoals, setPrefs, useDiary, type Prefs } from "@/features/nutrition/diary";
 import { activityFromDays, GOAL_LABEL, macroCalories, suggestTargets, type Body } from "@/features/nutrition/model";
 import { Figure } from "@/features/nutrition/ui";
+import { NutritionAccessSection } from "@/features/nutrition/access";
 import { useTheme } from "@/theme/theme";
 import { layout, radius, space } from "@/theme/tokens";
 
@@ -217,6 +218,8 @@ function GoalsForm({ initial, prefs }: { initial: NutritionGoals | null; prefs: 
           <Choice label="Weight" detail="Log it when you like; see the trend, never a judgement" selected={prefs.weight} onPress={() => setPrefs({ weight: !prefs.weight })} />
         </View>
       </View>
+
+      <NutritionAccessSection />
 
       <T variant="caption" tone="textMuted">
         Suggestions use the Mifflin-St Jeor formula and an activity factor. They are estimates, not medical advice. If you’re pregnant, have a health condition or a history of disordered eating, check with a professional before setting targets.
