@@ -180,13 +180,13 @@ export function asRoutine(plan: Plan, newId: NewId): Plan {
 
 const WORK_S = 40; // a typical working set, for the time estimate
 
+/** Work plus rest, in seconds: a rough length for fitting a session to its minutes. */
+export const planSeconds = (plan: Plan): number =>
+  plan.items.reduce((sum, i) => sum + i.sets.reduce((t, s) => t + (i.measure === "time" ? (s.seconds ?? WORK_S) : WORK_S) + i.restS, 0), 0);
+
 /** Rough length in minutes (work plus rest), rounded to 5. Shown as "about". */
 export function estimateMinutes(plan: Plan): number {
-  const seconds = plan.items.reduce(
-    (sum, i) => sum + i.sets.reduce((t, s) => t + (i.measure === "time" ? (s.seconds ?? WORK_S) : WORK_S) + i.restS, 0),
-    0,
-  );
-  return Math.max(5, Math.round(seconds / 60 / 5) * 5);
+  return Math.max(5, Math.round(planSeconds(plan) / 60 / 5) * 5);
 }
 
 export const setCount = (plan: Plan) => plan.items.reduce((n, i) => n + i.sets.length, 0);

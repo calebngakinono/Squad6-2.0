@@ -23,7 +23,7 @@ async function signUp(name: string) {
   return { client, userId: data.user!.id };
 }
 
-const prefs: Prefs = { access: "dumbbells", level: "new", unit: "kg", setup: { mode: "plan", goal: "strength", days: 4 }, progress: { index: 2, at: 1_700_000_000_000 }, method: "gym", equipment: [] };
+const prefs: Prefs = { access: "dumbbells", level: "beginner", unit: "kg", setup: { mode: "plan", goal: "strength", days: 4, weekdays: [1, 2, 4, 5], minutes: 60, split: "auto", priorities: ["back"], limitations: ["knee"] }, progress: { index: 2, at: 1_700_000_000_000 }, method: "gym", equipment: [] };
 
 describe.skipIf(!isLocal)("strength preferences against local Supabase", () => {
   it("saves, reads back and replaces the owner's copy; others can't see or change it", async () => {
@@ -36,8 +36,8 @@ describe.skipIf(!isLocal)("strength preferences against local Supabase", () => {
     const at = Date.parse("2026-12-02T10:00:00Z");
     await pushServerPrefs(a.userId, prefs, at);
     expect(await fetchServerPrefs(a.userId)).toEqual({ prefs, at });
-    await pushServerPrefs(a.userId, { ...prefs, setup: { mode: "free", focus: "legs" }, progress: null }, at + 1000);
-    expect(await fetchServerPrefs(a.userId)).toMatchObject({ prefs: { setup: { mode: "free", focus: "legs" } }, at: at + 1000 });
+    await pushServerPrefs(a.userId, { ...prefs, setup: { ...prefs.setup!, goal: "athletic" }, progress: null }, at + 1000);
+    expect(await fetchServerPrefs(a.userId)).toMatchObject({ prefs: { setup: { goal: "athletic", priorities: ["back"] } }, at: at + 1000 });
 
     current.client = b.client;
     expect(await fetchServerPrefs(a.userId)).toBeNull();

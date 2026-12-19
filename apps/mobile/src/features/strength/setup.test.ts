@@ -1,63 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { ACCESS, canDo, EXERCISES, type Access } from "./library";
 import {
   ADVANCE_DELAY_MS,
   answersFrom,
   AUTO_ADVANCE,
-  DAY_OPTIONS,
-  GOALS,
   goalOf,
   isAnswered,
   nextSessionIndex,
   planFinishes,
   parseProgress,
   parseSetup,
-  planSessions,
   progressTotal,
   setupFrom,
   stepPath,
+  type Answers,
 } from "./setup";
-import { suggestWorkout, type BuildContext } from "./templates";
-
-const kit = (a: Access) => ACCESS.find((x) => x.value === a)!.equipment;
-
-let n = 0;
-const ctx = (over: Partial<BuildContext> = {}): BuildContext => ({ level: "experienced", unit: "kg", history: new Map(), newId: () => `id${n++}`, ...over });
-
-describe("weekly plans", () => {
-  it("has one session per training day, for every goal", () => {
-    for (const g of GOALS) for (const d of DAY_OPTIONS) expect(planSessions(g.value, d)).toHaveLength(d);
-  });
-
-  it("uses the usual splits", () => {
-    expect(planSessions("muscle", 3).map((f) => f.id)).toEqual(["push", "pull", "legs"]);
-    expect(planSessions("strength", 3).map((f) => f.id)).toEqual(["lower", "upper", "full"]);
-    expect(planSessions("general", 2).map((f) => f.id)).toEqual(["full", "full"]);
-    expect(planSessions("endurance", 4).map((f) => f.id)).toEqual(["upper", "lower", "upper", "lower"]);
-    expect(planSessions("muscle", 6).map((f) => f.id)).toEqual(["push", "pull", "legs", "push", "pull", "legs"]);
-  });
-
-  it("keeps days inside the range", () => {
-    expect(planSessions("general", 1)).toHaveLength(2);
-    expect(planSessions("general", 9)).toHaveLength(6);
-  });
-
-  it("builds every session from library exercises the equipment allows", () => {
-    const names = new Set(EXERCISES.map((e) => e.name));
-    for (const access of ["gym", "dumbbells", "bodyweight"] as const) {
-      for (const g of GOALS) {
-        for (const f of planSessions(g.value, 5)) {
-          const plan = suggestWorkout(f, kit(access), ctx({ goal: g.value }));
-          expect(plan.items.length).toBeGreaterThan(0);
-          for (const item of plan.items) {
-            expect(names.has(item.name)).toBe(true);
-            expect(canDo(EXERCISES.find((e) => e.name === item.name)!, kit(access))).toBe(true);
-          }
-        }
-      }
-    }
-  });
-});
 
 describe("next session in the plan", () => {
   it("starts at the first session", () => {
@@ -101,87 +57,84 @@ describe("gym workouts that move the plan on", () => {
 });
 
 describe("setup questions", () => {
-  it("asks goal, days and a review with a plan, or today's focus without one", () => {
-    expect(stepPath({})).toEqual(["method", "access", "level", "plan"]);
-    expect(stepPath({ wantsPlan: true })).toEqual(["method", "access", "level", "plan", "goal", "days", "review"]);
-    expect(stepPath({ wantsPlan: false })).toEqual(["method", "access", "level", "plan", "focus"]);
+  const full: Answers = { method: "gym", access: "gym", level: "beginner", goal: "general", weekdays: [1, 3, 5], minutes: 45, split: "auto", priorities: [], limitations: [] };
+
+  it("asks how they train, experience, goal, days, minutes, split, priorities and limitations, then a review", () => {
+    expect(stepPath({})).toEqual(["method", "access", "level", "goal", "days", "minutes", "split", "priorities", "limitations", "review"]);
     // Bodyweight asks which equipment they have instead of what's in the gym.
-    expect(stepPath({ method: "bodyweight" })).toEqual(["method", "equipment", "level", "plan"]);
-    expect(isAnswered("equipment", {})).toBe(false);
-    expect(isAnswered("equipment", { equipment: [] })).toBe(true); // "No equipment" is an answer
-    expect(stepPath({ wantsPlan: true }, true)).toEqual(["focus"]);
+    expect(stepPath({ method: "bodyweight" })[1]).toBe("equipment");
+    // Two days only works one way, so there's no split question.
+    expect(stepPath({ weekdays: [2, 5] })).not.toContain("split");
+    expect(stepPath({ weekdays: [1, 2, 4, 5] })).toContain("split");
+    expect(stepPath({}, true)).toEqual(["focus"]);
   });
 
   it("knows which questions are answered", () => {
-    expect(isAnswered("plan", { wantsPlan: false })).toBe(true);
-    expect(isAnswered("focus", {})).toBe(false);
+    expect(isAnswered("equipment", { equipment: [] })).toBe(true); // "No equipment" is an answer
+    expect(isAnswered("priorities", { priorities: [] })).toBe(true); // "No preference"
+    expect(isAnswered("limitations", {})).toBe(false);
+    expect(isAnswered("days", { weekdays: [1] })).toBe(false); // at least two
+    expect(isAnswered("days", { weekdays: [0, 1, 2, 3, 4, 5, 6] })).toBe(false); // a rest day, always
+    expect(isAnswered("days", { weekdays: [1, 4] })).toBe(true);
+    expect(isAnswered("priorities", { priorities: ["chest", "back", "arms"] })).toBe(false); // up to two
     expect(isAnswered("focus", { focus: null })).toBe(true); // "Pick my own exercises"
-    expect(isAnswered("review", { goal: "muscle" })).toBe(false);
+    expect(isAnswered("review", full)).toBe(true);
   });
 
-  it("turns answers into a setup", () => {
-    expect(setupFrom({ wantsPlan: true, goal: "strength", days: 4 })).toEqual({ mode: "plan", goal: "strength", days: 4 });
-    expect(setupFrom({ wantsPlan: false, focus: "legs" })).toEqual({ mode: "free", focus: "legs" });
-    expect(setupFrom({ wantsPlan: false, focus: null })).toEqual({ mode: "free", focus: null });
-    expect(setupFrom({ wantsPlan: true, goal: "strength" })).toBeNull();
-    expect(setupFrom({})).toBeNull();
+  it("turns answers into a setup, with the days counted from the weekdays", () => {
+    expect(setupFrom({ ...full, weekdays: [5, 1, 3] })).toEqual({
+      mode: "plan", goal: "general", days: 3, weekdays: [1, 3, 5], minutes: 45, split: "auto", priorities: [], limitations: [],
+    });
+    expect(setupFrom({ ...full, minutes: undefined })).toBeNull();
+    // A split the days don't offer falls back to the recommended one.
+    expect(setupFrom({ ...full, weekdays: [1, 4], split: "ppl" })?.split).toBe("auto");
   });
 
   it("starts Change setup from what was chosen", () => {
-    expect(answersFrom({ access: "dumbbells", level: "new", setup: { mode: "plan", goal: "general", days: 3 }, method: "gym", equipment: [] })).toEqual({
-      method: "gym",
-      access: "dumbbells",
-      level: "new",
-      wantsPlan: true,
-      goal: "general",
-      days: 3,
-    });
-    // First time: the default equipment isn't an answer yet.
+    const setup = setupFrom(full)!;
+    expect(answersFrom({ access: "gym", level: "beginner", setup, method: "gym", equipment: [] })).toEqual(full);
+    // First time: nothing is an answer yet.
     expect(answersFrom({ access: "gym", level: null, setup: null, method: "gym", equipment: [] })).toEqual({});
-    expect(answersFrom({ access: "gym", level: "new", setup: { mode: "free", focus: null }, method: "bodyweight", equipment: ["rings"] })).toEqual({
-      method: "bodyweight",
-      equipment: ["rings"],
-      level: "new",
-      wantsPlan: false,
-    });
+    // A setup from before weekdays were asked: the days spread over the week.
+    expect(answersFrom({ access: "gym", level: null, setup: { mode: "plan", goal: "muscle", days: 3 }, method: "gym", equipment: [] }).weekdays).toEqual([1, 3, 5]);
   });
 
-  it("uses the plan's goal for suggestions", () => {
-    expect(goalOf({ mode: "plan", goal: "endurance", days: 3 })).toBe("endurance");
-    expect(goalOf({ mode: "free", focus: "push" })).toBeUndefined();
+  it("uses the program's goal for suggestions", () => {
+    expect(goalOf(setupFrom(full))).toBe("general");
     expect(goalOf(null)).toBeUndefined();
   });
 });
 
 describe("reading the saved setup", () => {
-  it("accepts the shapes it wrote", () => {
+  it("accepts what it writes and what older versions wrote", () => {
+    expect(parseSetup(setupFrom(full()))).toEqual(setupFrom(full()));
     expect(parseSetup({ mode: "plan", goal: "muscle", days: 3 })).toEqual({ mode: "plan", goal: "muscle", days: 3 });
-    expect(parseSetup({ mode: "free", focus: "chest" })).toEqual({ mode: "free", focus: "chest" });
-    expect(parseSetup({ mode: "free", focus: null })).toEqual({ mode: "free", focus: null });
+    expect(parseSetup({ mode: "plan", goal: "endurance", days: 3 })).toEqual({ mode: "plan", goal: "fat_loss", days: 3 });
     expect(parseProgress({ index: 2, at: 123 })).toEqual({ index: 2, at: 123 });
   });
 
-  it("ignores anything else", () => {
+  it("ignores anything else, including the no-plan mode from before programs (asked again)", () => {
     expect(parseSetup(undefined)).toBeNull();
     expect(parseSetup({ mode: "plan", goal: "bulk", days: 3 })).toBeNull();
-    expect(parseSetup({ mode: "free", focus: "nope" })).toBeNull();
-    expect(parseSetup("plan")).toBeNull();
+    expect(parseSetup({ mode: "free", focus: "chest" })).toBeNull();
+    expect(parseSetup({ mode: "plan", goal: "muscle", days: 3, minutes: 50 })).toBeNull();
     expect(parseProgress({ index: -1, at: 1 })).toBeNull();
-    expect(parseProgress({ index: 1.5, at: 1 })).toBeNull();
   });
 });
 
+function full(): Answers {
+  return { method: "gym", access: "gym", level: "beginner", goal: "general", weekdays: [1, 3, 5], minutes: 45, split: "auto", priorities: [], limitations: [] };
+}
+
 describe("setup pacing", () => {
-  it("moves on by itself only for short either/or questions, after a visible beat", () => {
-    expect([...AUTO_ADVANCE].sort()).toEqual(["access", "level", "method", "plan"]);
+  it("moves on by itself only for one-tap questions, after a visible beat", () => {
+    expect([...AUTO_ADVANCE].sort()).toEqual(["access", "level", "method", "minutes"]);
     expect(ADVANCE_DELAY_MS).toBeGreaterThanOrEqual(300);
   });
 
-  it("counts the longer route until the plan question is answered, so progress never runs backwards", () => {
-    expect(progressTotal({})).toBe(7);
-    expect(progressTotal({ access: "gym", level: "new" })).toBe(7);
-    expect(progressTotal({ wantsPlan: true })).toBe(7);
-    expect(progressTotal({ wantsPlan: false })).toBe(5);
+  it("counts every question, the split until the days rule it out", () => {
+    expect(progressTotal({})).toBe(10);
+    expect(progressTotal({ weekdays: [1, 4] })).toBe(9);
     expect(progressTotal({}, true)).toBe(1);
   });
 });

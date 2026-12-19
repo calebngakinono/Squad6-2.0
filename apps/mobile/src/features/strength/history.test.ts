@@ -36,7 +36,7 @@ describe("summarize", () => {
 describe("repeatPlan", () => {
   it("repeats exactly what was done, nothing marked done", () => {
     let n = 0;
-    const plan = repeatPlan(summarize(rows).workouts[0], { level: "experienced", unit: "kg", history: new Map(), newId: () => `i${n++}` });
+    const plan = repeatPlan(summarize(rows).workouts[0], { level: "intermediate", unit: "kg", history: new Map(), newId: () => `i${n++}` });
     expect(plan.items.map((i) => [i.name, i.measure, i.sets.length])).toEqual([["Bench press", "reps", 2], ["Plank", "time", 1]]);
     expect(plan.items[0].exerciseId).toBe("bench_press");
     expect(plan.items[0].sets.map((s) => [s.reps, s.weightKg, s.doneId])).toEqual([[8, 60, null], [7, 60, null]]);

@@ -125,8 +125,10 @@ Each line is one feature branch → one PR into `dev`.
 - [x] `feature/exercise-catalog`: levels, ladders (push-up, pull-up, row, squat, dip, core, pike), 28 new exercises (bodyweight,
   plus band pull-apart) with their own instructions, coverage report `docs/exercise-catalog.md` (generated, test-enforced). Video
   gap for bodyweight needs YMove (deferred, Caleb's call)
-- [ ] `feature/program-engine`: levels (beginner/intermediate/advanced), goals, minutes, preferred days, priorities,
-  limitations; evidence-informed splits and weekly volume; documented sources (docs/training-programming.md)
+- [x] `feature/program-engine`: three levels, five goals, weekdays (pre-filled from onboarding), minutes, split,
+  priorities, limitations; A/B session templates, splits for 2–6 days, exercise counts 4–6/6–8/6–10 fitted to
+  the minutes, weekly per-muscle cap; day states (first, today, rest, done, missed, returning). Rules and
+  sources: docs/training-programming.md; samples A–H: docs/program-samples.md (both generated/test-enforced)
 - [ ] `feature/calisthenics-programming`: progression families and equipment variants
 - [ ] `feature/adaptive-progression`: double progression, reps/variation progression, missed sessions, pain,
   returning after a break, explanations and overrides

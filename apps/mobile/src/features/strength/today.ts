@@ -1,45 +1,76 @@
-import type { Method } from "./library";
 import { useMemo } from "react";
+import type { Method } from "./library";
 import type { Plan } from "./plan";
-import { goalLabel, goalOf, nextSessionIndex, planSessions, type Setup } from "./setup";
+import { buildProgram, type Program, type ProgramSession } from "./program";
+import { dayLine, programDay, type ProgramDay } from "./schedule";
+import { DEFAULT_MINUTES, goalLabel, nextSessionIndex, type Setup } from "./setup";
 import { newId, useStrength } from "./store";
 import { focusById, suggestWorkout, type Focus } from "./templates";
 
-/** Today's gym session as Home and the Gym screen show it. */
+/** Today's training as Home and the Workout section show it. */
 export type GymToday = {
   setup: Setup;
   /** The training method, for naming the program (Gym or Calisthenics). */
   method: Method;
-  /** The weekly plan's sessions (empty without a plan). */
-  sessions: Focus[];
-  /** Which plan session is next (0 without a plan). */
+  program: Program;
+  /** The week's sessions, in order. */
+  sessions: ProgramSession[];
+  /** Which session is next. */
   nextIndex: number;
+  /** A focus picked for today only ("Train something else"), else null. */
   focus: Focus | null;
-  /** Today's workout, built from the focus, equipment and what was lifted last time. */
+  /** Today's workout: the next session, or the focus picked for today. */
   plan: Plan | null;
-  /** The plan session this is, so starting it moves the plan on; undefined for a one-off or the usual focus. */
+  /** The program session this is, so starting it moves the program on; undefined for a one-off. */
   planDay: number | undefined;
-  /** "Session 2 of 6 · Build muscle", "Today's pick" or "Your usual". */
+  /** Where the week stands (rest day, missed a day, back after a break…). */
+  day: ProgramDay;
+  /** "Today: Upper A", "Rest day. Lower A is on Thursday", "Today's pick"… */
+  line: string;
+  /** "Session 2 of 4 · Build muscle" or "Today's pick". */
   where: string;
 };
 
 /**
- * Today's gym session for this account: the next session of the weekly plan, a focus picked for today only,
- * or the usual focus. Null until the gym setup questions have been answered.
+ * Today's training for this account: the next session of the program, or a focus picked for today only.
+ * Null until the program setup has been answered.
  */
-export function useGymToday(userId: string, todayFocus: string | null = null): GymToday | null {
+export function useGymToday(userId: string, todayFocus: string | null = null, now: Date = new Date()): GymToday | null {
   const s = useStrength(userId);
   const setup = s.prefs.setup;
-  const sessions = useMemo(() => (setup?.mode === "plan" ? planSessions(setup.goal, setup.days) : []), [setup]);
+  const { level, unit, history, kit } = s;
+  const method = s.prefs.method;
+  const program = useMemo(
+    () =>
+      setup
+        ? buildProgram(
+            { method, kit, level, goal: setup.goal, days: setup.days, minutes: setup.minutes ?? DEFAULT_MINUTES, split: setup.split, priorities: setup.priorities, limitations: setup.limitations },
+            { level, unit, history, newId },
+          )
+        : null,
+    [setup, method, kit, level, unit, history],
+  );
+  const picked = focusById(todayFocus) ?? null;
+  const pickedPlan = useMemo(
+    () => (picked && setup ? suggestWorkout(picked, kit, { level, unit, history, newId, goal: setup.goal, limitations: setup.limitations }, setup.minutes ?? DEFAULT_MINUTES) : null),
+    [picked, setup, kit, level, unit, history],
+  );
+  if (!setup || !program) return null;
+  const sessions = program.sessions;
   const nextIndex = nextSessionIndex(sessions.length, s.prefs.progress, s.finishes);
-  const picked = focusById(todayFocus);
-  const focus = picked ?? (setup?.mode === "plan" ? (sessions[nextIndex] ?? null) : setup ? focusById(setup.focus) : null);
-  const { level, unit, history } = s;
-  const goal = goalOf(setup);
-  const ctx = useMemo(() => ({ level, unit, history, newId, goal }), [level, unit, history, goal]);
-  const plan = useMemo(() => (focus ? suggestWorkout(focus, s.kit, ctx) : null), [focus, s.kit, ctx]);
-  if (!setup) return null;
-  const planDay = setup.mode === "plan" && !picked ? nextIndex : undefined;
-  const where = picked ? "Today's pick" : setup.mode === "plan" ? `Session ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}` : "Your usual";
-  return { setup, sessions, nextIndex, focus: focus ?? null, plan, planDay, where, method: s.prefs.method };
+  const next = sessions[nextIndex];
+  const day = programDay({ weekdays: setup.weekdays, finishes: s.finishes, setupAt: s.prefs.progress?.at ?? 0, now });
+  return {
+    setup,
+    method,
+    program,
+    sessions,
+    nextIndex,
+    focus: picked,
+    plan: pickedPlan ?? next?.plan ?? null,
+    planDay: picked ? undefined : nextIndex,
+    day,
+    line: picked ? `Today's pick: ${picked.label}` : dayLine(day, next?.label ?? "your next session", now),
+    where: picked ? "Today's pick" : `Session ${nextIndex + 1} of ${sessions.length} · ${goalLabel(setup.goal)}`,
+  };
 }

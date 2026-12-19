@@ -183,7 +183,7 @@ export const EXERCISES: readonly Exercise[] = [
   x("bench_press", "Bench press", "horizontal_push", ["chest", "triceps", "shoulders"], ["barbell", "bench"], { level: "intermediate" }),
   x("db_bench_press", "Dumbbell bench press", "horizontal_push", ["chest", "triceps", "shoulders"], ["dumbbell", "bench"]),
   x("chest_press", "Chest press machine", "horizontal_push", ["chest", "triceps"], ["machine"]),
-  x("dip", "Dip", "horizontal_push", ["chest", "triceps"], ["dip_bars"], { loaded: false, hard: true, level: "advanced", ...on("dip", 3) }),
+  x("dip", "Dip", "horizontal_push", ["chest", "triceps"], ["dip_bars"], { loaded: false, hard: true, level: "intermediate", ...on("dip", 3) }),
   x("push_up", "Push-up", "horizontal_push", ["chest", "triceps", "shoulders"], [], { tip: "Hands on a bench or wall to make it easier", ...on("push_up", 3) }),
   x("incline_bench_press", "Incline bench press", "incline_push", ["chest", "shoulders"], ["barbell", "bench"], { level: "intermediate" }),
   x("incline_db_press", "Incline dumbbell press", "incline_push", ["chest", "shoulders"], ["dumbbell", "bench"]),
@@ -222,8 +222,8 @@ export const EXERCISES: readonly Exercise[] = [
 
   // Pull
   x("lat_pulldown", "Lat pulldown", "vertical_pull", ["back", "biceps"], ["cable"]),
-  x("pull_up", "Pull-up", "vertical_pull", ["back", "biceps"], ["pullup_bar"], { loaded: false, hard: true, level: "advanced", ...on("pull_up", 4) }),
-  x("chin_up", "Chin-up", "vertical_pull", ["back", "biceps"], ["pullup_bar"], { loaded: false, hard: true, level: "advanced", ...on("pull_up", 3) }),
+  x("pull_up", "Pull-up", "vertical_pull", ["back", "biceps"], ["pullup_bar"], { loaded: false, hard: true, level: "intermediate", ...on("pull_up", 4) }),
+  x("chin_up", "Chin-up", "vertical_pull", ["back", "biceps"], ["pullup_bar"], { loaded: false, hard: true, level: "intermediate", ...on("pull_up", 3) }),
   x("db_pullover", "Dumbbell pullover", "vertical_pull", ["back", "chest"], ["dumbbell", "bench"]),
   x("barbell_row", "Barbell row", "horizontal_pull", ["back", "biceps"], ["barbell"], { level: "intermediate" }),
   x("seated_cable_row", "Seated cable row", "horizontal_pull", ["back", "biceps"], ["cable"]),
@@ -249,7 +249,7 @@ export const EXERCISES: readonly Exercise[] = [
   x("plank", "Plank", "core_brace", ["core"], [], { measure: "time" }),
   x("hollow_hold", "Hollow hold", "core_brace", ["core"], [], { measure: "time", level: "intermediate", ...on("core", 2) }),
   x("dead_bug", "Dead bug", "core_brace", ["core"], [], { ...on("core", 1) }),
-  x("hanging_leg_raise", "Hanging leg raise", "core_flexion", ["core"], ["pullup_bar"], { loaded: false, level: "advanced", ...on("core", 4) }),
+  x("hanging_leg_raise", "Hanging leg raise", "core_flexion", ["core"], ["pullup_bar"], { loaded: false, hard: true, level: "advanced", ...on("core", 4) }),
   x("cable_crunch", "Cable crunch", "core_flexion", ["core"], ["cable"]),
   x("lying_leg_raise", "Lying leg raise", "core_flexion", ["core"], [], { ...on("core", 2) }),
   x("crunch", "Crunch", "core_flexion", ["core"], []),
