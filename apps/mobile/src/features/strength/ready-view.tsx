@@ -15,11 +15,13 @@ import { repeatPlan } from "./history";
 import { asRoutine, estimateMinutes, setCount } from "./plan";
 import { EMPTY_PLAN } from "./session";
 import { goalOf, type Setup } from "./setup";
+import { WEEKDAY_SHORT } from "./schedule";
+import { stateOf } from "@/features/workout/machine";
+import { useWorkout } from "@/features/workout/use-workout";
 import { useGymToday } from "./today";
 import { topSet } from "./records";
 import { newId, useStrength } from "./store";
 import { formatSeconds, formatWeight } from "./units";
-import { suggestWorkout } from "./templates";
 
 const dayLabel = (at: number) => new Date(at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 
@@ -34,10 +36,12 @@ type Props = {
   onChangeSetup: () => void;
 };
 
-// Strength once the setup questions are answered: today's session (next in the plan, or the usual
-// focus) ready to start, set as a title over a ruled list of its exercises (numbered like lanes, with the
-// target on the right and what they lifted last time underneath), then the other ways in: repeat last, saved routines, another focus, pick
-// exercises, or just start the timer.
+// The program once the setup is answered. It leads with where the week stands (today's session, a rest
+// day, a missed day, back after a break: schedule.ts) and today's session ready to start, set as a title
+// over a ruled list of its exercises (target on the right, last time underneath). Then the week's
+// sessions, anything the program couldn't do with this equipment, and the other ways in: repeat last,
+// saved routines, another focus, pick exercises, or just start the timer. On a rest day or once today is
+// done, the next session is still there to start: the program never stops anyone training.
 export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPickFocus, onChangeSetup }: Props) {
   const s = useStrength(userId);
   const gym = useGymToday(userId, todayFocus);
@@ -48,6 +52,8 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
   const today = gym?.plan ?? null;
   const picked = !!todayFocus && gym?.where === "Today's pick";
   const last = s.workouts[0];
+  const { workout } = useWorkout();
+  const open = workout && ["active", "paused"].includes(stateOf(workout.events) ?? "");
 
   const { level, unit, history } = s;
   const goal = goalOf(setup);
@@ -66,12 +72,17 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
     >
       <Stack.Screen options={{ headerShown: true, title: s.prefs.method === "bodyweight" ? "Calisthenics" : "Gym" }} />
 
-      <Enter key={focus?.id ?? "none"}>
-        {today && focus ? (
+      {open ? <Button label="Back to your workout" accessibilityHint="Your workout is still running" onPress={() => router.push("/workout")} /> : null}
+
+      <Enter key={focus?.id ?? `session-${nextIndex}`}>
+        {today ? (
         <View style={styles.today}>
           <View style={styles.heading}>
             <T variant="title" accessibilityRole="header">
               {today.title}
+            </T>
+            <T variant="small" tone={gym?.day.kind === "returning" || gym?.day.kind === "missed" ? "text" : "textMuted"} accessibilityLiveRegion="polite">
+              {gym?.line}
             </T>
             <T variant="small" tone="textMuted">
               {gym?.where}
@@ -110,7 +121,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
             </ListGroup>
           ) : null}
           <Button variant="secondary" label="See or change" onPress={() => previewPlan({ plan: today, routineId: null, planDay })} />
-          {picked && setup.mode === "plan" && onBackToPlan ? <Button variant="ghost" label={`Back to session ${nextIndex + 1} of your plan`} onPress={onBackToPlan} /> : null}
+          {picked && onBackToPlan ? <Button variant="ghost" label={`Back to session ${nextIndex + 1} of your plan`} onPress={onBackToPlan} /> : null}
         </View>
       ) : (
         <T variant="title" accessibilityRole="header">
@@ -119,26 +130,32 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
         )}
       </Enter>
 
-      {setup.mode === "plan" && (
-        <Enter index={1} style={styles.section}>
-          <SectionHeader title="Your plan" />
-          <ListGroup>
-            {sessions.map((f, k) => (
+      <Enter index={1} style={styles.section}>
+        <SectionHeader title={gym ? `Your week · ${gym.program.splitLabel}` : "Your week"} />
+        <ListGroup>
+          {sessions.map((f, k) => {
+            const weekday = setup.weekdays?.[k];
+            return (
               <ListRow
                 key={`${f.id}-${k}`}
                 inset
-                title={`${k + 1} · ${f.label}`}
-                subtitle={f.summary}
+                title={`${weekday !== undefined ? WEEKDAY_SHORT[weekday] : k + 1} · ${f.label}`}
+                subtitle={`${f.summary} · ${f.plan.items.length} exercises`}
                 value={k === nextIndex ? "Next" : undefined}
                 highlighted={k === nextIndex}
                 divider={k < sessions.length - 1}
                 accessibilityHint="Shows this session so you can start it"
-                onPress={() => previewPlan({ plan: suggestWorkout(f, s.kit, ctx), routineId: null, planDay: k })}
+                onPress={() => previewPlan({ plan: f.plan, routineId: null, planDay: k })}
               />
-            ))}
-          </ListGroup>
-        </Enter>
-      )}
+            );
+          })}
+        </ListGroup>
+        {gym?.program.notes.map((n) => (
+          <T key={n} variant="small" tone="textMuted">
+            {n}
+          </T>
+        ))}
+      </Enter>
 
       <Enter index={2} style={styles.section}>
         <SectionHeader title="Or" />

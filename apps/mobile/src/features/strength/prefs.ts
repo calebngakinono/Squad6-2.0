@@ -1,4 +1,4 @@
-import { strengthPrefsRowSchema, type StrengthPrefsPayload } from "@squad-six/shared";
+import { strengthLevelSchema, strengthPrefsRowSchema, type StrengthPrefsPayload } from "@squad-six/shared";
 import { BODYWEIGHT_EQUIPMENT, type Access, type BodyweightEquipment, type Method } from "./library";
 import { isAccess, parseProgress, parseSetup, type PlanProgress, type Setup } from "./setup";
 import type { Level } from "./templates";
@@ -43,7 +43,8 @@ export function readLocalPrefs(raw: unknown): { prefs: Prefs; at: number } {
       access,
       method: methodOf(r.method, access),
       equipment: equipmentOf(r.equipment),
-      level: r.level === "new" || r.level === "experienced" ? r.level : null,
+      // "new" and "experienced" (before three levels) read as beginner and intermediate.
+      level: strengthLevelSchema.safeParse(r.level).data ?? null,
       unit: r.unit === "kg" || r.unit === "lb" ? r.unit : null,
       setup: parseSetup(r.setup),
       progress: parseProgress(r.progress),
@@ -63,7 +64,7 @@ export function readServerPrefs(row: unknown): { prefs: Prefs; at: number } | nu
   if (!Number.isFinite(at)) return null;
   // A focus this version doesn't know becomes no setup (asked again), like the phone's copy.
   const p = r.data.prefs;
-  return { prefs: { ...p, setup: parseSetup(p.setup), method: methodOf(p.method, p.access), equipment: equipmentOf(p.equipment) }, at };
+  return { prefs: { ...p, level: p.level ?? null, setup: parseSetup(p.setup), method: methodOf(p.method, p.access), equipment: equipmentOf(p.equipment) }, at };
 }
 
 /** The preferences as sent to the account. */

@@ -1,27 +1,51 @@
 import { z } from "zod";
 
 // Strength preferences as saved to the account (public.strength_prefs.prefs, see
-// supabase/migrations/*_strength_prefs.sql): equipment, experience, weight unit, the strength setup
-// (a weekly plan or the usual focus) and the plan session last started. The phone keeps its own copy;
-// whatever comes back from the server is checked against this before it is used.
+// supabase/migrations/*_strength_prefs.sql): equipment, experience, weight unit, the training program
+// setup and the program session last started. The phone keeps its own copy; whatever comes back from the
+// server is checked against this before it is used.
 
-export const STRENGTH_GOALS = ["muscle", "strength", "general", "endurance"] as const;
+/** What the program is built for (2026-12-18). "endurance" was "Tone and endurance"; it reads as fat loss. */
+export const STRENGTH_GOALS = ["muscle", "strength", "fat_loss", "athletic", "general"] as const;
+export const STRENGTH_LEVELS = ["beginner", "intermediate", "advanced"] as const;
 export const STRENGTH_PLAN_DAYS = { min: 2, max: 6 } as const;
+export const STRENGTH_MINUTES = [30, 45, 60, 75, 90] as const;
+export const STRENGTH_SPLITS = ["auto", "full_body", "upper_lower", "ppl"] as const;
+export const STRENGTH_PRIORITIES = ["chest", "back", "shoulders", "arms", "legs", "glutes", "core"] as const;
+export const STRENGTH_LIMITATIONS = ["shoulder", "elbow", "wrist", "lower_back", "knee"] as const;
 export const STRENGTH_BODYWEIGHT_EQUIPMENT = ["pullup_bar", "dip_bars", "bands", "rings", "parallettes", "vest"] as const;
 
-export const strengthSetupSchema = z.discriminatedUnion("mode", [
-  z.object({ mode: z.literal("plan"), goal: z.enum(STRENGTH_GOALS), days: z.int().min(STRENGTH_PLAN_DAYS.min).max(STRENGTH_PLAN_DAYS.max) }),
-  // focus: a focus id from the app's list, or null for "pick my own exercises".
-  z.object({ mode: z.literal("free"), focus: z.string().min(1).max(40).nullable() }),
-]);
+const goal = z.preprocess((v) => (v === "endurance" ? "fat_loss" : v), z.enum(STRENGTH_GOALS));
+/** Copies saved before three levels said "new" or "experienced". */
+export const strengthLevelSchema = z.preprocess(
+  (v) => (v === "new" ? "beginner" : v === "experienced" ? "intermediate" : v),
+  z.enum(STRENGTH_LEVELS),
+);
+
+/**
+ * The program setup. Older copies (a goal and a number of days, or the "no plan, just a focus" mode)
+ * still read: missing fields take defaults, and the no-plan mode reads as no setup, so it is asked again.
+ */
+export const strengthSetupSchema = z.object({
+  mode: z.literal("plan"),
+  goal,
+  days: z.int().min(STRENGTH_PLAN_DAYS.min).max(STRENGTH_PLAN_DAYS.max),
+  /** The days of the week to train, 0 = Sunday … 6 = Saturday; as many as `days`. Absent: any days. */
+  weekdays: z.array(z.int().min(0).max(6)).max(7).optional(),
+  minutes: z.literal(STRENGTH_MINUTES).optional(),
+  split: z.enum(STRENGTH_SPLITS).optional(),
+  priorities: z.array(z.enum(STRENGTH_PRIORITIES)).max(2).optional(),
+  limitations: z.array(z.enum(STRENGTH_LIMITATIONS)).max(STRENGTH_LIMITATIONS.length).optional(),
+});
 
 export const strengthProgressSchema = z.object({ index: z.int().min(0).max(100), at: z.number().nonnegative().finite() });
 
 export const strengthPrefsSchema = z.object({
   access: z.enum(["gym", "dumbbells", "bodyweight"]),
-  level: z.enum(["new", "experienced"]).nullable(),
+  level: strengthLevelSchema.nullable().catch(null),
   unit: z.enum(["kg", "lb"]).nullable(),
-  setup: strengthSetupSchema.nullable(),
+  // A setup this version can't read counts as none (asked again), never as an unreadable account copy.
+  setup: strengthSetupSchema.nullable().catch(null),
   progress: strengthProgressSchema.nullable(),
   /**
    * Training method (2026-12-18): Gym or Bodyweight (calisthenics), and a bodyweight athlete's equipment.

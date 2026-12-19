@@ -49,8 +49,8 @@ different equipment.
 | 1 | Scapular pull-up | Pull-up bar | beginner | – |
 | 2 | Negative pull-up | Pull-up bar | beginner | – |
 | 2 | Band-assisted pull-up | Pull-up bar + Resistance bands | beginner | – |
-| 3 | Chin-up | Pull-up bar | advanced | – |
-| 4 | Pull-up | Pull-up bar | advanced | ✓ |
+| 3 | Chin-up | Pull-up bar | intermediate | – |
+| 4 | Pull-up | Pull-up bar | intermediate | ✓ |
 | 5 | Archer pull-up | Pull-up bar | advanced | – |
 | 5 | Weighted pull-up | Pull-up bar + Weighted vest | advanced | – |
 
@@ -79,7 +79,7 @@ different equipment.
 |---|---|---|---|---|
 | 1 | Bench dip | Nothing | beginner | – |
 | 2 | Negative dip | Dip bars | intermediate | – |
-| 3 | Dip | Dip bars | advanced | ✓ |
+| 3 | Dip | Dip bars | intermediate | ✓ |
 | 4 | Ring dip | Gymnastic rings | advanced | – |
 | 4 | Weighted dip | Dip bars + Weighted vest | advanced | – |
 
@@ -162,7 +162,7 @@ bar or rings is the single most useful thing to add.
 | Bench press | horizontal_push | compound | intermediate | barbell + bench | ✓ | – | – |
 | Dumbbell bench press | horizontal_push | compound | beginner | dumbbell + bench | ✓ | – | – |
 | Chest press machine | horizontal_push | compound | beginner | machine | ✓ | – | – |
-| Dip | horizontal_push | compound | advanced | dip_bars | ✓ | ✓ | – |
+| Dip | horizontal_push | compound | intermediate | dip_bars | ✓ | ✓ | – |
 | Push-up | horizontal_push | compound | beginner | nothing | – | ✓ | ✓ |
 | Incline bench press | incline_push | compound | intermediate | barbell + bench | ✓ | – | – |
 | Incline dumbbell press | incline_push | compound | beginner | dumbbell + bench | ✓ | – | – |
@@ -198,8 +198,8 @@ bar or rings is the single most useful thing to add.
 | Wall handstand push-up | vertical_push | compound | advanced | nothing | – | ✓ | – |
 | Band pull-apart | rear_delt | isolation | beginner | bands | – | ✓ | – |
 | Lat pulldown | vertical_pull | compound | beginner | cable | ✓ | – | – |
-| Pull-up | vertical_pull | compound | advanced | pullup_bar | ✓ | ✓ | – |
-| Chin-up | vertical_pull | compound | advanced | pullup_bar | – | ✓ | – |
+| Pull-up | vertical_pull | compound | intermediate | pullup_bar | ✓ | ✓ | – |
+| Chin-up | vertical_pull | compound | intermediate | pullup_bar | – | ✓ | – |
 | Dumbbell pullover | vertical_pull | compound | beginner | dumbbell + bench | ✓ | – | – |
 | Barbell row | horizontal_pull | compound | intermediate | barbell | ✓ | – | – |
 | Seated cable row | horizontal_pull | compound | beginner | cable | ✓ | – | – |

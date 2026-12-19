@@ -1,30 +1,38 @@
 import { router } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "@/lib/session";
+import { loadSettings } from "@/features/settings/api";
 import { pickOwnExercises } from "@/features/strength/actions";
 import { ReadyView } from "@/features/strength/ready-view";
-import {
-  answersFrom,
-  setupFrom,
-  type Answers,
-} from "@/features/strength/setup";
+import { answersFrom, setupFrom, type Answers } from "@/features/strength/setup";
 import { SetupFlow } from "@/features/strength/setup-flow";
-import { savePrefs, saveSetup, useStrength } from "@/features/strength/store";
+import { saveSetup, useStrength } from "@/features/strength/store";
 
-// Gym: the first time, a few setup questions (equipment, experience, plan or not, then the goal and days
-// or today's focus). The answers are remembered, so afterwards this opens straight on today's session.
-// Finishing the questions lands on that ready screen too, never on a screen further in, so the flow
-// ends where it will start next time. "Change setup" asks again; "Train something else" asks only
-// today's focus and shows it on the ready screen. Nothing here starts the timer until Start or Just start.
+// The Workout section's training program. The first time, the setup questions (how they train, equipment,
+// experience, goal, days, minutes, split, priorities, limitations); the answers are remembered, so
+// afterwards this opens straight on today: the next session, a rest day, a missed day or a return after a
+// break (schedule.ts). Finishing the questions lands on that same screen. "Change setup" asks again;
+// "Train something else" asks only today's focus. Nothing here starts the timer until Start or Just start.
 export default function GymScreen() {
   const { session } = useSession();
-  const s = useStrength(session!.user.id);
+  const userId = session!.user.id;
+  const s = useStrength(userId);
   const setup = s.prefs.setup;
-  const [asking, setAsking] = useState<"setup" | "today" | null>(
-    setup ? null : "setup",
-  );
-  // Today's focus when it differs from the plan (a weekly plan keeps its place; this is just today).
+  const [asking, setAsking] = useState<"setup" | "today" | null>(setup ? null : "setup");
+  // A focus for today only; the program keeps its place.
   const [todayFocus, setTodayFocus] = useState<string | null>(null);
+  // How many days a week they committed to in the account's onboarding, to pre-select the days the first time.
+  const [commitment, setCommitment] = useState<number | null>(null);
+  useEffect(() => {
+    if (setup) return;
+    let live = true;
+    loadSettings(userId)
+      .then((x) => live && setCommitment(x.weeklyCommitment))
+      .catch(() => {}); // offline: the days simply start unselected
+    return () => {
+      live = false;
+    };
+  }, [userId, setup]);
 
   function finishSetup(a: Answers) {
     const next = setupFrom(a);
@@ -33,19 +41,12 @@ export default function GymScreen() {
     saveSetup(next, a.level, a.method === "gym" ? { method: "gym", access: a.access } : { method: "bodyweight", equipment: a.equipment });
     setTodayFocus(null);
     setAsking(null);
-    if (next.mode === "free" && next.focus === null) pickOwnExercises();
   }
 
   function finishToday(a: Answers) {
     setAsking(null);
     if (a.focus === null || a.focus === undefined) return pickOwnExercises();
-    // Without a plan, today's pick becomes the usual focus; with one, it is only for today.
-    if (setup?.mode === "free") {
-      savePrefs({ setup: { mode: "free", focus: a.focus } });
-      setTodayFocus(null);
-    } else {
-      setTodayFocus(a.focus);
-    }
+    setTodayFocus(a.focus);
   }
 
   if (asking || !setup) {
@@ -56,9 +57,7 @@ export default function GymScreen() {
         initial={
           today
             ? {
-                focus:
-                  todayFocus ??
-                  (setup?.mode === "free" ? setup.focus : undefined),
+                focus: todayFocus ?? undefined,
               }
             : answersFrom({
                 access: s.prefs.access,
@@ -69,6 +68,7 @@ export default function GymScreen() {
               })
         }
         todayOnly={today}
+        suggestedDays={commitment}
         onCancel={() => (setup ? setAsking(null) : router.back())}
         onDone={today ? finishToday : finishSetup}
       />
@@ -77,7 +77,7 @@ export default function GymScreen() {
 
   return (
     <ReadyView
-      userId={session!.user.id}
+      userId={userId}
       setup={setup}
       todayFocus={todayFocus}
       onBackToPlan={() => setTodayFocus(null)}

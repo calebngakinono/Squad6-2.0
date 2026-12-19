@@ -1,27 +1,27 @@
-import { canDo, EXERCISES, type Exercise, type Kit, type Measure, type Pattern } from "./library";
-import type { LastTime, NewId, Plan, PlanItem, PlanSet } from "./plan";
+import type { StrengthPrefsPayload } from "@squad-six/shared";
+import { canDo, EXERCISES, type Exercise, type ExerciseLevel, type Kit, type Measure, type Method, type Pattern } from "./library";
+import { planSeconds, type LastTime, type NewId, type Plan, type PlanItem, type PlanSet } from "./plan";
 import { fromKg, toKg, weightStep, type WeightUnit } from "./units";
 
-// Suggested workouts. Each training focus is a list of slots (a movement pattern and its role); the
-// suggestion fills each slot with the first exercise the person can do with their equipment. Sets,
-// reps and rest follow common strength-training guidance: the big lift first with fewer reps and
-// longer rest, smaller isolation work after it with more reps and shorter rest. Beginners get a
-// little less volume. Weights come only from what the person lifted before (never invented).
+// Suggested workouts. A session is a list of slots (movement patterns and the role they play); each slot
+// gets the first exercise that suits the person: equipment they have, nothing their limitations rule out,
+// their level, something they already do. Sets, reps and rest follow the guidance written up in
+// docs/training-programming.md: multi-joint lifts first with fewer reps and longer rest, isolation work
+// after with more reps and shorter rest; the goal moves the rep ranges, the level moves the sets.
+// Weights come only from what the person lifted before (never invented).
 
-export type Level = "new" | "experienced";
-/**
- * What the person is training for. It changes the numbers, not the exercises: strength means fewer,
- * heavier reps on the big lifts with longer rest; endurance means more reps and shorter rest; muscle and
- * general fitness use the standard ranges.
- */
-export type Goal = "muscle" | "strength" | "general" | "endurance";
+/** The athlete's experience: beginner, intermediate or advanced (the same scale as exercise levels). */
+export type Level = ExerciseLevel;
+export type Goal = NonNullable<StrengthPrefsPayload["setup"]>["goal"];
+export type Limitation = NonNullable<NonNullable<StrengthPrefsPayload["setup"]>["limitations"]>[number];
 export type Role = "main" | "secondary" | "accessory";
-type Slot = { patterns: readonly Pattern[]; role: Role };
+export type Slot = { patterns: readonly Pattern[]; role: Role };
 
 export type FocusGroup = "split" | "muscle" | "whole";
 export type Focus = { id: string; label: string; group: FocusGroup; summary: string; slots: readonly Slot[] };
 
-const s = (role: Role, ...patterns: Pattern[]): Slot => ({ role, patterns });
+export const slot = (role: Role, ...patterns: Pattern[]): Slot => ({ role, patterns });
+const s = slot;
 
 export const FOCUS_GROUPS: readonly { id: FocusGroup; title: string }[] = [
   { id: "split", title: "Push, pull, legs" },
@@ -113,39 +113,53 @@ export const focusById = (id: string | null | undefined) => FOCUSES.find((f) => 
 
 export type Prescription = { sets: number; target: readonly [number, number]; restS: number };
 
+const RANK: Record<Level, number> = { beginner: 0, intermediate: 1, advanced: 2 };
+export const levelRank = (l: Level) => RANK[l];
+const by = <T>(level: Level, beginner: T, intermediate: T, advanced: T) => [beginner, intermediate, advanced][RANK[level]];
+
+type Ranges = Record<Role, readonly [number, number]>;
+/** Rep ranges for loaded lifts, by goal (beginners start a little higher on the heaviest work). */
+const LOADED: Record<Goal, { reps: Ranges; beginnerMain: readonly [number, number]; rest: Record<Role, number> }> = {
+  strength: { reps: { main: [3, 5], secondary: [5, 8], accessory: [8, 12] }, beginnerMain: [5, 8], rest: { main: 180, secondary: 150, accessory: 75 } },
+  athletic: { reps: { main: [3, 6], secondary: [6, 10], accessory: [8, 12] }, beginnerMain: [6, 8], rest: { main: 180, secondary: 120, accessory: 60 } },
+  muscle: { reps: { main: [6, 10], secondary: [8, 12], accessory: [10, 15] }, beginnerMain: [8, 12], rest: { main: 150, secondary: 120, accessory: 75 } },
+  general: { reps: { main: [8, 12], secondary: [10, 12], accessory: [12, 15] }, beginnerMain: [8, 12], rest: { main: 120, secondary: 90, accessory: 60 } },
+  fat_loss: { reps: { main: [8, 12], secondary: [10, 15], accessory: [12, 20] }, beginnerMain: [10, 12], rest: { main: 90, secondary: 75, accessory: 45 } },
+};
+
+/** Sets per exercise: beginners need less to progress; more experienced lifters need more. */
+const SETS: Record<Role, readonly [number, number, number]> = { main: [3, 4, 5], secondary: [3, 3, 4], accessory: [2, 3, 3] };
+
 /** Sets, rep (or seconds) range and rest for an exercise in a role. */
 export function prescribe(e: Pick<Exercise, "measure" | "loaded" | "hard">, role: Role, level: Level, goal: Goal = "muscle"): Prescription {
-  const n = level === "new";
-  if (goal === "strength" && e.loaded && e.measure === "reps") {
-    if (role === "main") return n ? { sets: 3, target: [5, 8], restS: 150 } : { sets: 5, target: [3, 5], restS: 180 };
-    if (role === "secondary") return n ? { sets: 3, target: [8, 10], restS: 120 } : { sets: 4, target: [5, 8], restS: 150 };
-  }
-  if (goal === "endurance" && !e.hard) {
-    if (e.measure === "time") return { sets: 3, target: n ? [30, 40] : [45, 60], restS: 30 };
-    if (role === "accessory") return { sets: n ? 2 : 3, target: n ? [12, 15] : [15, 20], restS: 45 };
-    return { sets: 3, target: [12, 15], restS: 60 };
-  }
-  if (e.measure === "time") return { sets: 3, target: n ? [20, 30] : [30, 45], restS: 45 };
-  if (e.hard) return { sets: 3, target: n ? [3, 6] : [5, 10], restS: 120 };
+  const sets = by(level, ...SETS[role]);
+  const short = goal === "fat_loss";
+  if (e.measure === "time") return { sets: Math.min(sets, 3), target: by(level, [20, 30], [30, 45], [40, 60]), restS: short ? 30 : 45 };
+  if (e.hard) return { sets: by(level, 3, 3, 4), target: by(level, [3, 6], [5, 8], [6, 10]), restS: short ? 90 : 120 };
   if (!e.loaded) {
+    // Bodyweight: the reps climb until the next step of the ladder is the better choice.
     return role === "accessory"
-      ? { sets: n ? 2 : 3, target: n ? [10, 15] : [12, 20], restS: 60 }
-      : { sets: 3, target: n ? [6, 10] : [10, 15], restS: 90 };
+      ? { sets, target: by(level, [10, 15], [12, 20], [15, 25]), restS: short ? 45 : 60 }
+      : { sets, target: by(level, [6, 10], [8, 15], [10, 20]), restS: short ? 60 : 90 };
   }
-  switch (role) {
-    case "main":
-      return n ? { sets: 3, target: [8, 10], restS: 120 } : { sets: 4, target: [6, 8], restS: 150 };
-    case "secondary":
-      return n ? { sets: 3, target: [10, 12], restS: 90 } : { sets: 3, target: [8, 10], restS: 120 };
-    case "accessory":
-      return n ? { sets: 2, target: [12, 15], restS: 60 } : { sets: 3, target: [10, 15], restS: 75 };
-  }
+  const g = LOADED[goal];
+  const target = role === "main" && level === "beginner" ? g.beginnerMain : g.reps[role];
+  return { sets, target, restS: g.rest[role] };
 }
 
 export type History = ReadonlyMap<string, LastTime>;
 export const historyKey = (name: string) => name.trim().toLowerCase();
 
-export type BuildContext = { level: Level; unit: WeightUnit; history: History; newId: NewId; goal?: Goal };
+export type BuildContext = {
+  level: Level;
+  unit: WeightUnit;
+  history: History;
+  newId: NewId;
+  goal?: Goal;
+  limitations?: readonly Limitation[];
+  /** Gym programs prefer loaded exercises; bodyweight fillers are for when nothing loaded fits. */
+  method?: Method;
+};
 
 /**
  * A plan entry for a library exercise. Numbers start from last time when there is a last time: the same
@@ -217,34 +231,121 @@ export function roleFor(e: Exercise): Role {
   return big.includes(e.pattern) ? "secondary" : "accessory";
 }
 
-const MAX_FOR_NEW = 5;
+/**
+ * Exercises each limitation leaves out. A product rule, not medical advice: these are the movements that
+ * most often load that joint heavily or at end range; the setup screen says to see a professional for pain.
+ */
+const AVOID: Record<Limitation, ReadonlySet<string>> = {
+  shoulder: new Set(["overhead_press", "db_shoulder_press", "shoulder_press_machine", "pike_push_up", "dip", "negative_dip", "ring_dip", "weighted_dip", "bench_dip", "wall_handstand_hold", "wall_handstand_push_up", "elevated_pike_push_up", "pseudo_planche_push_up", "skull_crusher", "db_pullover", "kettlebell_swing"]),
+  elbow: new Set(["skull_crusher", "overhead_triceps_extension", "close_grip_push_up", "bench_dip", "dip", "ring_dip", "weighted_dip", "archer_pull_up", "archer_push_up", "pseudo_planche_push_up"]),
+  wrist: new Set(["front_squat", "wall_handstand_hold", "wall_handstand_push_up", "pseudo_planche_push_up", "elevated_pike_push_up", "pike_push_up", "archer_push_up"]),
+  lower_back: new Set(["deadlift", "back_squat", "barbell_row", "romanian_deadlift", "kettlebell_swing", "superman", "back_extension", "v_up", "russian_twist", "lying_leg_raise", "toes_to_bar"]),
+  knee: new Set(["pistol_squat", "shrimp_squat", "walking_lunge", "bulgarian_split_squat", "bw_bulgarian_split_squat", "hack_squat", "leg_extension", "nordic_curl", "front_squat"]),
+};
 
-/** A complete suggested workout for a focus, using only exercises the person's equipment allows. */
-export function suggestWorkout(focus: Focus, kit: Kit, ctx: BuildContext): Plan {
-  const chosen: Exercise[] = [];
-  const roles: Role[] = [];
-  for (const slot of focus.slots) {
-    const candidates = EXERCISES.filter((e) => slot.patterns.includes(e.pattern) && canDo(e, kit) && !chosen.includes(e))
-      .map((e, index) => ({ e, index }))
-      .sort(
-        (a, b) =>
-          slot.patterns.indexOf(a.e.pattern) - slot.patterns.indexOf(b.e.pattern) ||
-          // Beginners get the easier option when there is one.
-          (ctx.level === "new" ? Number(a.e.level === "advanced") - Number(b.e.level === "advanced") : 0) ||
-          // Something the person already does beats something new.
-          Number(!ctx.history.has(historyKey(a.e.name))) - Number(!ctx.history.has(historyKey(b.e.name))) ||
-          a.index - b.index,
-      );
-    if (candidates[0]) {
-      chosen.push(candidates[0].e);
-      roles.push(slot.role);
-    }
-  }
-  const count = ctx.level === "new" ? Math.min(MAX_FOR_NEW, chosen.length) : chosen.length;
-  return { title: focus.label, focus: focus.id, items: chosen.slice(0, count).map((e, k) => buildItem(e, roles[k], ctx)) };
+/** Every exercise id the limitations rule out (for checking the list against the library). */
+export const avoidedIds = () => new Set(Object.values(AVOID).flatMap((ids) => [...ids]));
+
+export const avoidedBy = (e: Pick<Exercise, "id">, limitations: readonly Limitation[] = []) => limitations.some((l) => AVOID[l].has(e.id));
+
+/**
+ * How well an exercise suits the athlete's level, lower is better: anything at or below their level fits
+ * (0), except that on a bodyweight ladder the step at their level beats easier ones; one level above
+ * comes last (3). Two levels above isn't offered at all. Ladders only matter in a bodyweight program: in a
+ * gym a pull-up is simply a pull-up.
+ */
+/** An easy bodyweight move: in a gym it only fills a slot nothing loaded can (pull-ups and dips are real lifts). */
+const filler = (e: Exercise) => !e.loaded && !e.hard;
+
+function levelFit(e: Exercise, rank: number, ladders: boolean): number {
+  const r = RANK[e.level];
+  if (r > rank) return 3;
+  return ladders && e.progression ? rank - r : 0;
 }
 
-/** Experienced once someone has logged a few strength workouts; until then, beginner volume. */
+/**
+ * The best exercise for a slot, or undefined when nothing fits. In order: the slot's preferred pattern,
+ * the athlete's level, loaded over bodyweight in a gym, then (for supporting work only) not one used
+ * elsewhere this week so A and B days differ, something they already do, and the library's order
+ * (classic lift first). Main lifts may repeat across the week: that is how they progress.
+ */
+export function pickExercise(
+  patterns: readonly Pattern[],
+  kit: Kit,
+  ctx: Pick<BuildContext, "level" | "history" | "limitations" | "method">,
+  taken: ReadonlySet<string>,
+  usedElsewhere: ReadonlySet<string> = new Set(),
+  role: Role = "accessory",
+): Exercise | undefined {
+  const rank = RANK[ctx.level];
+  const vary = role !== "main";
+  const gym = ctx.method === "gym";
+  return EXERCISES.filter(
+    (e) => patterns.includes(e.pattern) && canDo(e, kit) && !taken.has(e.id) && !avoidedBy(e, ctx.limitations) && RANK[e.level] - rank < 2,
+  )
+    .map((e, index) => ({ e, index }))
+    .sort(
+      (a, b) =>
+        patterns.indexOf(a.e.pattern) - patterns.indexOf(b.e.pattern) ||
+        levelFit(a.e, rank, !gym) - levelFit(b.e, rank, !gym) ||
+        (gym ? Number(filler(a.e)) - Number(filler(b.e)) : 0) ||
+        (vary ? Number(usedElsewhere.has(a.e.id)) - Number(usedElsewhere.has(b.e.id)) : 0) ||
+        Number(!ctx.history.has(historyKey(a.e.name))) - Number(!ctx.history.has(historyKey(b.e.name))) ||
+        a.index - b.index,
+    )[0]?.e;
+}
+
+/** How many exercises a session holds at each level (the session length decides where in the range). */
+export const EXERCISE_RANGE: Record<Level, readonly [number, number]> = { beginner: [4, 6], intermediate: [6, 8], advanced: [6, 10] };
+/** Minutes kept for warming up, not counted in the sets. */
+export const WARM_UP_MIN = 5;
+
+/**
+ * A session from its slots: each slot filled in turn, stopping once the next exercise would run past the
+ * session's minutes (never below the level's minimum, never above its maximum).
+ */
+export function buildSession(
+  title: string,
+  focus: string | null,
+  slots: readonly Slot[],
+  kit: Kit,
+  ctx: BuildContext,
+  opts: {
+    minutes?: number;
+    usedElsewhere?: ReadonlySet<string>;
+    extraSets?: (e: Exercise) => number;
+    /** Leave this supporting exercise out (the week already has enough for its muscle). */
+    skip?: (e: Exercise, sets: number) => boolean;
+    /** Called for each exercise as it goes in. */
+    added?: (e: Exercise, sets: number) => void;
+  } = {},
+): Plan {
+  const [min, max] = EXERCISE_RANGE[ctx.level];
+  const budget = opts.minutes ? (opts.minutes - WARM_UP_MIN) * 60 : Infinity;
+  const taken = new Set<string>();
+  const items: PlanItem[] = [];
+  for (const slot of slots) {
+    if (items.length >= max) break;
+    const e = pickExercise(slot.patterns, kit, ctx, taken, opts.usedElsewhere, slot.role);
+    if (!e) continue;
+    let item = buildItem(e, slot.role, ctx);
+    const extra = opts.extraSets?.(e) ?? 0;
+    if (extra > 0) item = { ...item, sets: [...item.sets, ...Array.from({ length: extra }, () => ({ ...item.sets[item.sets.length - 1], id: ctx.newId() }))] };
+    if (items.length >= min && slot.role === "accessory" && opts.skip?.(e, item.sets.length)) continue;
+    if (items.length >= min && planSeconds({ title, focus, items: [...items, item] }) > budget) break;
+    taken.add(e.id);
+    items.push(item);
+    opts.added?.(e, item.sets.length);
+  }
+  return { title, focus, items };
+}
+
+/** A complete suggested workout for a focus, using only exercises the person's equipment allows. */
+export function suggestWorkout(focus: Focus, kit: Kit, ctx: BuildContext, minutes?: number): Plan {
+  return buildSession(focus.label, focus.id, focus.slots, kit, ctx, { minutes });
+}
+
+/** Without an answer from the setup: a beginner until a few gym workouts are logged, then intermediate. */
 export function levelFromHistory(strengthSessions: number): Level {
-  return strengthSessions >= 3 ? "experienced" : "new";
+  return strengthSessions >= 3 ? "intermediate" : "beginner";
 }

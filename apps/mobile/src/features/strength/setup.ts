@@ -1,27 +1,41 @@
-import { STRENGTH_PLAN_DAYS, strengthProgressSchema, strengthSetupSchema } from "@squad-six/shared";
+import {
+  STRENGTH_LIMITATIONS,
+  STRENGTH_MINUTES,
+  STRENGTH_PLAN_DAYS,
+  STRENGTH_PRIORITIES,
+  strengthProgressSchema,
+  strengthSetupSchema,
+  type StrengthPrefsPayload,
+} from "@squad-six/shared";
 import { ACCESS, type Access, type BodyweightEquipment, type Method } from "./library";
-import { focusById, type Focus, type Goal, type Level } from "./templates";
+import { LIMITATION_LABEL, PRIORITY_LABEL, splitOptions, type Priority, type Split } from "./program";
+import { suggestedWeekdays } from "./schedule";
+import type { Goal, Level, Limitation } from "./templates";
 
-// The strength setup: a few questions asked the first time someone opens Strength (and again when they
-// choose "Change setup"). The answers decide what Strength suggests from then on: either a weekly plan
-// that rotates through sessions, or the focus they usually train. Pure, so it is unit-tested; the
-// screens only render it. Saved with the other strength preferences (see prefs.ts).
+// The training program setup ("start your journey"): asked the first time someone opens the Workout
+// section, and again from "Change setup". The answers build the program (program.ts); afterwards the
+// section opens straight on today. Pure, so it is unit-tested; the screens only render it. Saved with the
+// other strength preferences (see prefs.ts).
 
-/** A weekly plan (goal and days) or no plan (the focus they picked last, or null for "my own exercises"). */
-export type Setup = { mode: "plan"; goal: Goal; days: number } | { mode: "free"; focus: string | null };
+/** The saved setup: goal, days (and which ones), minutes, split, priorities and limitations. */
+export type Setup = NonNullable<StrengthPrefsPayload["setup"]>;
 
 /** The plan session someone last started, and when, so the next visit knows which one is next. */
 export type PlanProgress = { index: number; at: number };
 
 export const MIN_DAYS = STRENGTH_PLAN_DAYS.min;
 export const MAX_DAYS = STRENGTH_PLAN_DAYS.max;
-export const DAY_OPTIONS = Array.from({ length: MAX_DAYS - MIN_DAYS + 1 }, (_, i) => MIN_DAYS + i);
+export const MINUTE_OPTIONS = STRENGTH_MINUTES;
+export type Minutes = (typeof STRENGTH_MINUTES)[number];
+/** Sessions without a saved length (set up before it was asked) are planned for an hour. */
+export const DEFAULT_MINUTES: Minutes = 60;
 
 export const GOALS: readonly { value: Goal; label: string; detail: string }[] = [
-  { value: "muscle", label: "Build muscle", detail: "Moderate weight, 6–15 reps" },
-  { value: "strength", label: "Get stronger", detail: "Heavy big lifts, fewer reps" },
-  { value: "general", label: "Stay fit", detail: "A bit of everything" },
-  { value: "endurance", label: "Tone and endurance", detail: "Lighter weight, more reps" },
+  { value: "muscle", label: "Build muscle", detail: "Moderate weights, 6–15 reps, plenty of sets" },
+  { value: "strength", label: "Get stronger", detail: "Heavy big lifts, fewer reps, longer rest" },
+  { value: "fat_loss", label: "Lose fat", detail: "Keep your muscle while you lose fat: brisk sessions, shorter rest" },
+  { value: "athletic", label: "Athletic performance", detail: "Strength and power for sport, plus single-leg work" },
+  { value: "general", label: "General fitness", detail: "A bit of everything, sustainable" },
 ];
 
 export const goalLabel = (g: Goal) => GOALS.find((x) => x.value === g)?.label ?? "";
@@ -37,32 +51,17 @@ export const ACCESS_CHOICES: readonly { value: Access; label: string }[] = [
   { value: "dumbbells", label: "Dumbbells and a bench" },
 ];
 
-export const LEVEL_CHOICES: readonly { value: Level; label: string }[] = [
-  { value: "new", label: "I'm getting started" },
-  { value: "experienced", label: "I've been lifting a while" },
+export const LEVEL_CHOICES: readonly { value: Level; label: string; detail: string }[] = [
+  { value: "beginner", label: "Beginner", detail: "New to it, or less than 6 months of steady training" },
+  { value: "intermediate", label: "Intermediate", detail: "6 months to 2 years, comfortable with the main lifts" },
+  { value: "advanced", label: "Advanced", detail: "2+ years of consistent, structured training" },
 ];
 
-// Which focus each day of the week trains. The same split works for every goal (the goal changes the
-// numbers); muscle and strength get the splits usually recommended for them at three days.
-const SPLITS: Record<number, readonly string[]> = {
-  2: ["full", "full"],
-  3: ["full", "upper", "lower"],
-  4: ["upper", "lower", "upper", "lower"],
-  5: ["push", "pull", "legs", "upper", "lower"],
-  6: ["push", "pull", "legs", "push", "pull", "legs"],
-};
+export const levelLabel = (l: Level) => LEVEL_CHOICES.find((x) => x.value === l)?.label ?? "";
 
-const clampDays = (days: number) => Math.min(MAX_DAYS, Math.max(MIN_DAYS, Math.round(days)));
-
-/** The sessions of a weekly plan, in order. Built only from the existing focuses. */
-export function planSessions(goal: Goal, days: number): Focus[] {
-  const d = clampDays(days);
-  let ids = SPLITS[d];
-  if (goal === "muscle" && d === 3) ids = ["push", "pull", "legs"];
-  if (goal === "strength" && d === 3) ids = ["lower", "upper", "full"];
-  if (goal === "strength" && d >= 5) ids = Array.from({ length: d }, (_, i) => (i % 2 === 0 ? "lower" : "upper"));
-  return ids.map((id) => focusById(id)!);
-}
+export const PRIORITY_CHOICES = STRENGTH_PRIORITIES.map((value) => ({ value, label: PRIORITY_LABEL[value] }));
+export const LIMITATION_CHOICES = STRENGTH_LIMITATIONS.map((value) => ({ value, label: LIMITATION_LABEL[value] }));
+export const MAX_PRIORITIES = 2;
 
 /**
  * Which plan session is next. `progress` is where the plan stood at a moment: the session started then,
@@ -97,45 +96,60 @@ export function planFinishes(
 
 // The questionnaire ------------------------------------------------------------------------------------
 
-export type StepId = "method" | "access" | "equipment" | "level" | "plan" | "goal" | "days" | "review" | "focus";
+export type StepId = "method" | "access" | "equipment" | "level" | "goal" | "days" | "minutes" | "split" | "priorities" | "limitations" | "review" | "focus";
 export type Answers = {
   method?: Method;
   access?: Access;
   /** Bodyweight only; an empty list is an answer ("No equipment"). */
   equipment?: BodyweightEquipment[];
   level?: Level;
-  wantsPlan?: boolean;
   goal?: Goal;
-  days?: number;
+  /** The weekdays to train (0 = Sunday); how many is the number of days. */
+  weekdays?: number[];
+  minutes?: Minutes;
+  split?: Split;
+  /** Up to two areas to emphasise; an empty list is an answer ("No preference"). */
+  priorities?: Priority[];
+  /** Joints to go easy on; an empty list is an answer ("None"). */
+  limitations?: Limitation[];
+  /** "Train something else": a focus for today only, or null to pick exercises. */
   focus?: string | null;
 };
+
+const dayCount = (a: Answers) => a.weekdays?.length ?? 0;
+/** The split question only appears when the number of days offers a choice. */
+const asksSplit = (a: Answers) => dayCount(a) < MIN_DAYS || splitOptions(dayCount(a)).length > 1;
 
 /** The questions to ask, in order, for these answers so far. `todayOnly` asks just what to train today. */
 export function stepPath(a: Answers, todayOnly = false): StepId[] {
   if (todayOnly) return ["focus"];
-  const start: StepId[] = ["method", a.method === "bodyweight" ? "equipment" : "access", "level", "plan"];
-  if (a.wantsPlan === true) return [...start, "goal", "days", "review"];
-  if (a.wantsPlan === false) return [...start, "focus"];
-  return start;
+  return [
+    "method",
+    a.method === "bodyweight" ? "equipment" : "access",
+    "level",
+    "goal",
+    "days",
+    "minutes",
+    ...(asksSplit(a) ? (["split"] as const) : []),
+    "priorities",
+    "limitations",
+    "review",
+  ];
 }
 
 /**
- * Questions answered with one tap of a short either/or list move on by themselves, after a beat so the
- * choice is seen landing. The rest wait for Continue: choices with a real consequence that people
- * compare (the goal, how many days, today's focus) and the plan review.
+ * Questions answered with one tap of a short list move on by themselves, after a beat so the choice is
+ * seen landing. The rest wait for Continue: multi-select questions, choices with a real consequence that
+ * people compare (the goal, the split, today's focus) and the review.
  */
-export const AUTO_ADVANCE: ReadonlySet<StepId> = new Set(["method", "access", "level", "plan"]);
+export const AUTO_ADVANCE: ReadonlySet<StepId> = new Set(["method", "access", "level", "minutes"]);
 
 /** How long a one-tap answer stays on screen before the next question slides in (ms). */
 export const ADVANCE_DELAY_MS = 420;
 
-/**
- * The total the progress bar counts towards. Until "Want a weekly plan?" is answered it counts the
- * longer (plan) route, so the bar never runs backwards; "No" then shortens it to its real length.
- */
+/** The total the progress bar counts towards (the split question counts until the days rule it out). */
 export function progressTotal(a: Answers, todayOnly = false): number {
-  if (todayOnly) return 1;
-  return stepPath(a.wantsPlan === undefined ? { ...a, wantsPlan: true } : a).length;
+  return stepPath(a, todayOnly).length;
 }
 
 export function isAnswered(step: StepId, a: Answers): boolean {
@@ -148,14 +162,20 @@ export function isAnswered(step: StepId, a: Answers): boolean {
       return a.equipment !== undefined;
     case "level":
       return a.level !== undefined;
-    case "plan":
-      return a.wantsPlan !== undefined;
     case "goal":
       return a.goal !== undefined;
     case "days":
-      return a.days !== undefined;
+      return dayCount(a) >= MIN_DAYS && dayCount(a) <= MAX_DAYS;
+    case "minutes":
+      return a.minutes !== undefined;
+    case "split":
+      return a.split !== undefined;
+    case "priorities":
+      return a.priorities !== undefined && a.priorities.length <= MAX_PRIORITIES;
+    case "limitations":
+      return a.limitations !== undefined;
     case "review":
-      return a.goal !== undefined && a.days !== undefined;
+      return setupFrom(a) !== null;
     case "focus":
       return a.focus !== undefined;
   }
@@ -163,36 +183,44 @@ export function isAnswered(step: StepId, a: Answers): boolean {
 
 /** The setup the answers describe, or null while something is missing. */
 export function setupFrom(a: Answers): Setup | null {
-  if (a.wantsPlan === true) return a.goal && a.days !== undefined ? { mode: "plan", goal: a.goal, days: clampDays(a.days) } : null;
-  if (a.wantsPlan === false) return a.focus !== undefined ? { mode: "free", focus: a.focus } : null;
-  return null;
+  if (!a.goal || !isAnswered("days", a) || !a.minutes || !a.priorities || !a.limitations) return null;
+  const weekdays = [...new Set(a.weekdays)].sort((x, y) => x - y);
+  const split = a.split && splitOptions(weekdays.length).some((o) => o.split === a.split) ? a.split : "auto";
+  return { mode: "plan", goal: a.goal, days: weekdays.length, weekdays, minutes: a.minutes, split, priorities: a.priorities, limitations: a.limitations };
 }
 
 /** Answers to start from: the current setup and preferences, so "Change setup" shows what was chosen. */
-export function answersFrom(p: { access: Access; level: Level | null; setup: Setup | null; method: Method; equipment: BodyweightEquipment[] }): Answers {
+export function answersFrom(p: {
+  access: Access;
+  level: Level | null;
+  setup: Setup | null;
+  method: Method;
+  equipment: BodyweightEquipment[];
+}): Answers {
   const a: Answers = {};
   if (p.setup) {
     a.method = p.method;
     if (p.method === "bodyweight") a.equipment = p.equipment;
     else if (p.access !== "bodyweight") a.access = p.access;
+    Object.assign(a, {
+      goal: p.setup.goal,
+      weekdays: p.setup.weekdays?.length === p.setup.days ? [...p.setup.weekdays] : suggestedWeekdays(p.setup.days),
+      minutes: p.setup.minutes,
+      split: p.setup.split,
+      priorities: p.setup.priorities ? [...p.setup.priorities] : undefined,
+      limitations: p.setup.limitations ? [...p.setup.limitations] : undefined,
+    });
   }
   if (p.level) a.level = p.level;
-  if (p.setup?.mode === "plan") Object.assign(a, { wantsPlan: true, goal: p.setup.goal, days: p.setup.days });
-  if (p.setup?.mode === "free") a.wantsPlan = false;
   return a;
 }
 
 const ACCESS_VALUES = new Set<string>(ACCESS.map((x) => x.value));
 
-/**
- * A setup read back (from the phone or the account), or null if it is missing, malformed, or names a
- * focus this version doesn't have.
- */
+/** A setup read back (from the phone or the account), or null if it is missing or can't be read (asked again). */
 export function parseSetup(raw: unknown): Setup | null {
   const r = strengthSetupSchema.safeParse(raw);
-  if (!r.success) return null;
-  if (r.data.mode === "free" && r.data.focus !== null && !focusById(r.data.focus)) return null;
-  return r.data;
+  return r.success ? r.data : null;
 }
 
 export function parseProgress(raw: unknown): PlanProgress | null {
@@ -200,7 +228,7 @@ export function parseProgress(raw: unknown): PlanProgress | null {
   return r.success ? r.data : null;
 }
 
-/** The goal suggestions are built for: the plan's goal, or the standard ranges without a plan. */
-export const goalOf = (setup: Setup | null): Goal | undefined => (setup?.mode === "plan" ? setup.goal : undefined);
+/** The goal suggestions are built for: the program's goal, or the standard ranges without one. */
+export const goalOf = (setup: Setup | null): Goal | undefined => setup?.goal;
 
 export const isAccess = (v: unknown): v is Access => typeof v === "string" && ACCESS_VALUES.has(v);

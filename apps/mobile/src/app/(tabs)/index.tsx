@@ -169,7 +169,7 @@ export default function HomeScreen() {
       : gymToday?.plan
         ? {
             title: gymToday.plan.title,
-            detail: gymToday.where,
+            detail: gymToday.line,
             items: gymToday.plan.items.map((i) => ({ key: i.id, name: i.name, target: targetLine(i) })),
             summary: `${setCount(gymToday.plan)} sets · about ${estimateMinutes(gymToday.plan)} min`,
             action: { label: `Start ${gymToday.plan.title}`, hint: "Starts the timer", onPress: () => void startStrength(gymToday.plan, gymToday.planDay) },
