@@ -2,6 +2,7 @@ import type { WeekGoalRow } from "@squad-six/shared";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInLeft } from "react-native-reanimated";
 import { Avatar } from "@/components/avatar";
+import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 import { T } from "@/components/screen-text";
 import { goalLabel, SQUAD_SIZE } from "@/features/goals/view";
 import { useTheme } from "@/theme/theme";
@@ -16,6 +17,7 @@ import { radius, size, space } from "@/theme/tokens";
 export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Record<string, string | null | undefined> }) {
   const t = useTheme();
   const open = Math.max(0, SQUAD_SIZE - week.length);
+  const marks = useNameMarkLabels(week.map((m) => m.user_id));
   return (
     <View style={[styles.lanes, { backgroundColor: t.color.surface }]}>
       {week.map((m, i) => {
@@ -29,7 +31,7 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
             key={m.user_id}
             style={[styles.lane, i < week.length + open - 1 && { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth }, m.is_me && { backgroundColor: t.color.accentSoft }]}
             accessible
-            accessibilityLabel={`${name}, ${label} this week${reached ? ", goal reached" : ""}${goal === null ? ", no goal set" : ""}`}
+            accessibilityLabel={`${name}${marks[m.user_id] ? `, ${marks[m.user_id]}` : ""}, ${label} this week${reached ? ", goal reached" : ""}${goal === null ? ", no goal set" : ""}`}
           >
             <Avatar name={m.display_name} path={avatars[m.user_id] ?? null} size={36} tone={m.is_me ? "accent" : "raised"} reportable={!m.is_me} />
             <View style={styles.body}>
@@ -37,6 +39,7 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
                 <T variant="label" tone={tone} numberOfLines={1} style={styles.name}>
                   {name}
                 </T>
+                <NameMarks userId={m.user_id} size={13} />
                 <T variant="small" tone={reached ? "accent" : "textMuted"} numeric>
                   {reached ? "Goal reached" : goal === null ? `${label}, no goal` : label}
                 </T>

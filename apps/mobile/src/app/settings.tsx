@@ -32,7 +32,7 @@ import { layout, minTouch, radius, space } from "@/theme/tokens";
 
 const GOAL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
-type SaveKey = "name" | "city" | "goal" | "tz" | "rankings";
+type SaveKey = "name" | "city" | "goal" | "tz" | "rankings" | "achievements";
 
 export default function SettingsScreen() {
   const { session } = useSession();
@@ -217,7 +217,7 @@ export default function SettingsScreen() {
           )}
 
           <View style={styles.section}>
-            <SectionHeader title="Rankings" />
+            <SectionHeader title="Rankings and achievements" />
             <View style={[styles.switchRow, styles.card, { backgroundColor: t.color.surface }]}>
               <View style={styles.switchText}>
                 <T variant="label" nativeID="rankings-label">
@@ -241,6 +241,29 @@ export default function SettingsScreen() {
               />
             </View>
             {feedback("rankings")}
+            <View style={[styles.switchRow, styles.card, { backgroundColor: t.color.surface }]}>
+              <View style={styles.switchText}>
+                <T variant="label" nativeID="achievements-label">
+                  Show my achievements
+                </T>
+                <T variant="small" tone="textMuted">
+                  {settings.hideAchievements
+                    ? "Only you see your trophy cabinet, and no badge shows next to your name. You still earn them."
+                    : "Others see your trophy cabinet and the badge you chose next to your name."}
+                </T>
+              </View>
+              <Switch
+                accessibilityLabelledBy="achievements-label"
+                accessibilityLabel="Show my achievements"
+                value={!settings.hideAchievements}
+                disabled={saving === "achievements"}
+                trackColor={{ true: t.color.accent, false: t.color.track }}
+                onValueChange={(show) =>
+                  save("achievements", () => settingsApi.setHideAchievements(userId, !show), show ? "Others can see your achievements again." : "Your achievements are hidden from others.")
+                }
+              />
+            </View>
+            {feedback("achievements")}
           </View>
 
           {/* Two one-row sections became one card (2026-12-10). */}

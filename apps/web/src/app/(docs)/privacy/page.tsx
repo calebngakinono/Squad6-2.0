@@ -98,6 +98,12 @@ export default function PrivacyPage() {
           reasons for them.
         </li>
         <li>
+          <strong>Achievements.</strong> Badges and awards Squad Six gives for workouts that counted (for example
+          &ldquo;10 workouts&rdquo;), with the date and the numbers behind each one, and the badge you choose to
+          show next to your name. Other athletes can see them unless you turn off &ldquo;Show my
+          achievements&rdquo; in Settings. They are deleted with your account.
+        </li>
+        <li>
           <strong>Training program settings.</strong> Your answers to the program setup (experience, goal, training
           days, session length, priorities, and any joints you asked us to go easy on), exercises you swapped for
           others, and exercises you told us hurt, with the date. They are used only to build your program, are

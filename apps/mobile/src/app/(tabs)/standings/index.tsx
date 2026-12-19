@@ -8,6 +8,7 @@ import { Badge } from "@/components/badge";
 import { EmptyState } from "@/components/empty-state";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 import { ShowMoreRow } from "@/components/show-more-row";
 import { needsToggle, previewRows } from "@/lib/preview";
 import { Loading } from "@/components/loading";
@@ -360,6 +361,7 @@ function PersonRow({ person, showCity, ...group }: { person: LeaderboardRow; sho
   const value = formatPoints(person.points);
   const move = movement(person.rank, person.previous_rank);
   const subtitle = [showCity ? person.city : null, move?.text].filter(Boolean).join(SEP) || undefined;
+  const marks = useNameMarkLabels([person.subject_id])[person.subject_id];
   return (
     <ListRow
       {...group}
@@ -371,7 +373,8 @@ function PersonRow({ person, showCity, ...group }: { person: LeaderboardRow; sho
       highlighted={person.is_me}
       onPress={() => openPerson(person.subject_id)}
       chevron={false}
-      accessibilityLabel={`${person.rank === null ? "Not ranked yet" : `Rank ${rank}`}, ${name}${person.city ? `, ${person.city}` : ""}, ${value} points${move ? `, ${move.label}` : ""}`}
+      titleAccessory={marks ? <NameMarks userId={person.subject_id} /> : undefined}
+      accessibilityLabel={`${person.rank === null ? "Not ranked yet" : `Rank ${rank}`}, ${name}${marks ? `, ${marks}` : ""}${person.city ? `, ${person.city}` : ""}, ${value} points${move ? `, ${move.label}` : ""}`}
       leading={
         <View style={styles.personLead}>
           <T variant="metric" tone={person.is_me ? "accent" : "textMuted"} numeric align="right" style={styles.rank}>

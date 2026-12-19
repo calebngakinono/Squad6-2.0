@@ -1,5 +1,5 @@
 import { SEP, workoutOutcome } from "@squad-six/shared";
-import type { MyWorkout, Progress } from "@squad-six/shared";
+import { nextAchievement, type AchievementProgress, type MyWorkout, type Progress } from "@squad-six/shared";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";
@@ -31,6 +31,8 @@ import { formatDuration } from "@/features/workout/machine";
 import { layout, minTouch, radius, space, state } from "@/theme/tokens";
 import { causeMessage, loadErrorMessage } from "@/lib/errors";
 import { AthleteTitle } from "@/components/athlete-title";
+import { loadAchievementProgress, loadMyFeatured } from "@/features/achievements/api";
+import { TrophyCabinet, useCabinet } from "@/features/achievements/cabinet";
 
 // My profile, opened from my avatar on Home (it was the Me tab until Social took its place): profile
 // picture (tap to change), name and city, my season as tiles (points, workouts, goal streak, next
@@ -52,12 +54,21 @@ export default function ProfileScreen() {
   const [allWorkouts, setAllWorkouts] = useState(false);
   // When points started being awarded here; undefined until read (labels wait for it).
   const [scoringFrom, setScoringFrom] = useState<string | null | undefined>(undefined);
+  const cabinet = useCabinet({ kind: "athlete", id: userId });
+  const [toward, setToward] = useState<AchievementProgress | null>(null);
+  const [featuredId, setFeaturedId] = useState<string | null>(null);
+  const next =
+    cabinet.cabinet && toward
+      ? { achievement: nextAchievement([...cabinet.cabinet.defs.values()], new Set(cabinet.cabinet.earned.map((e) => e.definition_key)), toward), progress: toward }
+      : undefined;
 
   const load = useCallback(async () => {
     try {
       fetchScoringStart().then(setScoringFrom, () => setScoringFrom(null));
       loadSettings(userId).then((s) => setProfile({ name: s.displayName, city: s.city }), () => {});
       loadMyProgress().then(setProgress, () => {});
+      loadAchievementProgress().then(setToward, () => {});
+      loadMyFeatured(userId).then(setFeaturedId, () => {});
       setWorkouts(await loadMyWorkouts());
       setError(null);
     } catch (e) {
@@ -90,7 +101,14 @@ export default function ProfileScreen() {
     >
       <Stack.Screen options={{ headerShown: true, title: "Profile", headerRight: () => <SettingsButton /> }} />
       <ProfileHeader userId={userId} name={profile?.name ?? ""} city={profile?.city ?? null} />
-      {progress && <SeasonCard progress={progress} season={progress.period_name || season} />}
+      {progress && <SeasonCard progress={progress} season={progress.period_name || season} next={next} />}
+      <TrophyCabinet
+        owner={{ kind: "athlete", id: userId }}
+        {...cabinet}
+        title="Your trophy cabinet"
+        featuredId={featuredId}
+        emptyText="Nothing yet. Your first workout that counts for points earns your first achievement."
+      />
       <ListGroup>
         <ListRow
           title="Your Social profile"

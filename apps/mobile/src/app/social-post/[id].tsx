@@ -16,8 +16,7 @@ import { confirm, PostCard } from "@/features/social/post-card";
 import { patchFeeds } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
-import { CertifiedMark } from "@/components/certified-mark";
-import { useCertified } from "@/features/photos/avatars";
+import { NameMarks } from "@/components/name-marks";
 
 // One post with its comments, and a comment box in thumb reach at the bottom.
 export default function PostScreen() {
@@ -145,7 +144,6 @@ function CommentRow({ comment, onChanged }: { comment: SocialComment; onChanged:
       Alert.alert("Couldn't do that", socialErrorMessage(e) ?? "Check your connection and try again.");
     }
   }
-  const certified = useCertified([comment.author_id])[comment.author_id] ?? false;
   return (
     <View style={[styles.comment, { borderBottomColor: t.color.border }]}>
       <Pressable accessibilityRole="button" accessibilityLabel={`${name}'s profile`} onPress={() => router.push({ pathname: "/athlete/[id]", params: { id: comment.author_id } })}>
@@ -156,7 +154,7 @@ function CommentRow({ comment, onChanged }: { comment: SocialComment; onChanged:
           <T variant="heading" tone={comment.mine ? "accent" : "text"} style={[styles.commenter, styles.nameShrink]} numberOfLines={1}>
             {name}
           </T>
-          {certified ? <CertifiedMark size={13} /> : null}
+          <NameMarks userId={comment.author_id} size={13} />
           <T variant="small" tone="textMuted">
             {timeAgo(comment.created_at, new Date())}
           </T>

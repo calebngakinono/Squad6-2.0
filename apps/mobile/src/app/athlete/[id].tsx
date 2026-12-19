@@ -25,6 +25,7 @@ import { patchFeeds, refreshFeeds, useFeed } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
 import { AthleteTitle } from "@/components/athlete-title";
+import { TrophyCabinet, useCabinet } from "@/features/achievements/cabinet";
 
 // Someone's public profile: picture, name, city, their squad (only if they appear in the rankings),
 // posts, followers and following, Follow, and their posts. From here: block, unblock, report the picture.
@@ -163,8 +164,15 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           <MessageSlot userId={profile.id} following={profile.i_follow} />
         </View>
       )}
+      <AthleteCabinet userId={profile.id} name={name} mine={profile.is_me} />
     </HeadField>
   );
+}
+
+// Someone who hides their achievements shows nothing here, the same as someone with none yet.
+function AthleteCabinet({ userId, name, mine }: { userId: string; name: string; mine: boolean }) {
+  const cabinet = useCabinet({ kind: "athlete", id: userId });
+  return <TrophyCabinet owner={{ kind: "athlete", id: userId }} {...cabinet} emptyText={mine ? "Nothing yet. Your first workout that counts earns your first." : `Nothing to show for ${name}.`} />;
 }
 
 function MessageSlot({ userId, following }: { userId: string; following: boolean }) {
