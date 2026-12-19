@@ -98,6 +98,12 @@ export default function PrivacyPage() {
           reasons for them.
         </li>
         <li>
+          <strong>Squad commitments.</strong> A squad&apos;s weekly expectation, training days, rules and voluntary
+          consequence, written by its captain, are visible to anyone signed in so people can read them before joining.
+          Your squadmates can see whether you&apos;ve agreed to the latest version. Commitments never affect points, and
+          Squad Six never charges, fines or tracks debts for them.
+        </li>
+        <li>
           <strong>Achievements.</strong> Badges and awards Squad Six gives for workouts that counted (for example
           &ldquo;10 workouts&rdquo;), with the date and the numbers behind each one, and the badge you choose to
           show next to your name. Other athletes can see them unless you turn off &ldquo;Show my

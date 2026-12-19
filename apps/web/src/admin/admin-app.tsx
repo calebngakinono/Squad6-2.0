@@ -29,6 +29,7 @@ const KIND_LABEL: Record<string, string> = {
   dm: "Direct message",
   profile_photo: "Profile picture",
   squad_photo: "Squad picture",
+  squad_rule: "Squad rule",
 };
 
 // Which database this page is talking to, so nobody removes production content thinking it's staging.
@@ -174,7 +175,7 @@ function Dashboard({ supabase, email }: { supabase: Db; email: string }) {
     };
   }, [supabase, refreshKey]);
 
-  const openReports = overview ? overview.social + overview.chat + overview.dm + overview.profile_photos + overview.squad_photos : 0;
+  const openReports = overview ? overview.social + overview.chat + overview.dm + overview.profile_photos + overview.squad_photos + overview.squad_rules : 0;
   const badge: Partial<Record<Tab, number>> = { Reports: openReports, Workouts: overview?.workouts ?? 0 };
 
   return (

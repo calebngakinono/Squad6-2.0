@@ -269,3 +269,43 @@ the phone (`reachedMilestones` / `nextMilestone` in `packages/shared/src/progres
   one of the caller's own unrevoked awards.
 - `featured_badges(ids)`: at most 100 ids. Hidden athletes and revoked awards are left out.
 - `achievement_progress()`: my accepted workouts and current run of weeks with two or more workouts.
+
+### Squad commitments and custom rules (2026-12-19)
+
+`20261219030000_squad_commitments.sql`, pgTAP `squad_commitments.test.sql`. **Social only**: nothing here reads
+or writes points, scores, eligibility, rankings or achievements, and there are no payments, fines or debts.
+
+- `squad_commitments`: one row per squad. Columns:
+  - `weekly_workouts`: 1–7 or null;
+  - `preferred_days`, `group_days`, `rest_days`: ISO weekdays 1–7, where a rest day can't be a group day;
+  - `schedule`: up to 120 characters;
+  - `reminders`;
+  - `version`;
+  - `updated_at`, `updated_by`.
+- `squad_rules`:
+  - `kind`: `rule` (up to five) or `consequence` (at most one, voluntary);
+  - `body`: 3–160 characters;
+  - `position`;
+  - `removed_at`, `removed_by_moderator`. Removed rules are kept for reports and the log.
+- Both tables pass the word filter (`moderation_guard`), and anyone signed in can read them, so commitments are
+  seen before joining. No client writes.
+- `set_squad_commitments(...)`: captain only. It replaces the whole set:
+  - Rules are trimmed and deduplicated.
+  - Unchanged rules keep their id.
+  - A **material** change raises `version`. Material means the weekly expectation, the set of rules (order
+    ignored) or the consequence.
+  - The captain is recorded as agreeing. Every other member gets a `commitments` notification.
+- `squad_members.commitments_version`: what the member agreed to.
+  - Set by `acknowledge_squad_commitments(version)`, which refuses a stale version (`commitments_changed`).
+  - On joining it is set to the current version, because commitments are shown before joining.
+  - Squadmates can read it.
+- `squad_rule_reports` and `report_squad_rule(rule, reason)`: one report per person per rule. Reports reach
+  moderators, and `mod_reports` shows them as kind `squad_rule`. `mod_remove_content` takes a rule out, and
+  `mod_overview` gains `squad_rules`.
+- **Reminders:** `notification_preferences.commitments` defaults to on, and members can turn it off. The
+  `commitments` outbox kind is capped at 3 a day. If the squad turned reminders on,
+  `queue_scheduled_notifications` adds:
+  - "Group workout today" at 08:00 local on a group day;
+  - a Thursday 17:00 note to anyone below the weekly expectation.
+
+  Reminders never mention the consequence.

@@ -106,9 +106,17 @@ Each line is one feature branch → one PR into `dev`.
       - Monthly awards (7) and championships and the Hall of Fame (8) will write into these same tables.
 
 ### 6. Squad commitments and custom rules — `feature/squad-commitments`
-- [ ] Squad weekly expectation, preferred days, group days, rest days, up to 5 rules, voluntary social consequence
+- [x] Squad weekly expectation, preferred days, group days, rest days, up to 5 rules, voluntary social consequence
       text; shown before joining; change notices + acknowledgement; report a rule; reminders
-- [ ] Never touches points
+- [x] Never touches points
+      Done 2026-12-19:
+      - The captain edits commitments from the squad's Activity view. They show on the invite screen and the
+        squad's page before joining.
+      - Every change notifies members. A change to the expectation, a rule or the consequence asks them to
+        agree again; not agreeing changes nothing.
+      - Rules pass the word filter and can be reported to the moderation page.
+      - Group-day and Thursday reminders are opt-in per squad, and each member can turn them off.
+      - No payments, debts or point effects anywhere (pgTAP checks scores are untouched).
 
 ### 7. Monthly recognition engine — `feature/monthly-awards`
 - [ ] Eight awards with configurable qualification (versioned), finalize job, duplicate prevention, co-winners

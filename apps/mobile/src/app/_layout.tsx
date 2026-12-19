@@ -81,6 +81,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
               needs the whole screen, and the others are short tasks with their own way back. */}
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="create-squad" />
+          <Stack.Screen name="squad-commitments" />
           <Stack.Screen name="join" />
           <Stack.Screen name="strength" />
           <Stack.Screen name="strength-plan" />

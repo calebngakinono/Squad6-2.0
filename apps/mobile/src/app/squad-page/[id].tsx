@@ -16,6 +16,7 @@ import { FollowButton } from "@/features/social/follow-button";
 import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { TrophyCabinet, useCabinet } from "@/features/achievements/cabinet";
+import { CommitmentsSection } from "@/features/squads/commitments-card";
 import { useFeed } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
@@ -83,6 +84,7 @@ export default function SquadPageScreen() {
           onChange={(now) => setSquad({ ...squad, i_follow: now, followers: Math.max(0, squad.followers + (now ? 1 : -1)) })}
         />
       )}
+      {squad.is_mine ? null : <CommitmentsSection squadId={id} as="preview" />}
       <TrophyCabinet owner={{ kind: "squad", id }} {...cabinet} emptyText="Nothing yet. Squads earn achievements from the workouts their athletes finish as the squad." />
     </HeadField>
   ) : error ? (

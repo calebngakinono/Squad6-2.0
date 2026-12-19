@@ -9,13 +9,14 @@ import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
+import { CommitmentsSection } from "@/features/squads/commitments-card";
 import { JOIN_NOTE_MAX, SEP } from "@squad-six/shared";
 import { squadApi } from "@/features/squads/api";
 import { normalizeInviteCode, squadErrorMessage } from "@/features/squads/errors";
 import { clearPendingInvite } from "@/features/squads/pending-invite";
 import { space } from "@/theme/tokens";
 
-type Preview = { name: string; city: string; member_count: number; is_full: boolean };
+type Preview = { squad_id: string; name: string; city: string; member_count: number; is_full: boolean };
 
 // Opened from the home screen or an invite link (squadsix://join?code=XXXXXXXX).
 export default function JoinScreen() {
@@ -123,6 +124,9 @@ export default function JoinScreen() {
               {preview.is_full && <T tone="textMuted">This squad is full, so it can&apos;t take new athletes right now.</T>}
             </Card>
           )}
+
+          {/* Commitments come before asking to join, so nobody joins without seeing them. */}
+          {preview && !preview.is_full && <CommitmentsSection squadId={preview.squad_id} as="preview" />}
 
           {preview && !preview.is_full && (
             <TextField

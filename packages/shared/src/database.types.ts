@@ -469,14 +469,14 @@ isOneToOne: false
                   ]
                 },"notification_preferences": {
                   Row: {
-                    "auto_import": boolean,"challenges": boolean,"direct_messages": boolean,"goal_progress": boolean,"moderation": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
+                    "auto_import": boolean,"challenges": boolean,"commitments": boolean,"direct_messages": boolean,"goal_progress": boolean,"moderation": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"challenges"?: boolean,"commitments"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
                   }
                   Update: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"challenges"?: boolean,"commitments"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
                   }
                   Relationships: [
                     {
@@ -913,6 +913,32 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"squad_commitments": {
+                  Row: {
+                    "group_days": (number)[],"preferred_days": (number)[],"reminders": boolean,"rest_days": (number)[],"schedule": string | null,"squad_id": string,"updated_at": string,"updated_by": string | null,"version": number,"weekly_workouts": number | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "group_days"?: (number)[],"preferred_days"?: (number)[],"reminders"?: boolean,"rest_days"?: (number)[],"schedule"?: string | null,"squad_id": string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number,"weekly_workouts"?: number | null
+                  }
+                  Update: {
+                    "group_days"?: (number)[],"preferred_days"?: (number)[],"reminders"?: boolean,"rest_days"?: (number)[],"schedule"?: string | null,"squad_id"?: string,"updated_at"?: string,"updated_by"?: string | null,"version"?: number,"weekly_workouts"?: number | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_commitments_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: true
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_commitments_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"squad_follows": {
                   Row: {
                     "created_at": string,"follower_id": string,"squad_id": string
@@ -1019,14 +1045,14 @@ isOneToOne: false
                   ]
                 },"squad_members": {
                   Row: {
-                    "id": string,"joined_at": string,"left_at": string | null,"left_reason": string | null,"role": string,"squad_id": string,"user_id": string
+                    "commitments_version": number,"id": string,"joined_at": string,"left_at": string | null,"left_reason": string | null,"role": string,"squad_id": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"joined_at"?: string,"left_at"?: string | null,"left_reason"?: string | null,"role"?: string,"squad_id": string,"user_id": string
+                    "commitments_version"?: number,"id"?: string,"joined_at"?: string,"left_at"?: string | null,"left_reason"?: string | null,"role"?: string,"squad_id": string,"user_id": string
                   }
                   Update: {
-                    "id"?: string,"joined_at"?: string,"left_at"?: string | null,"left_reason"?: string | null,"role"?: string,"squad_id"?: string,"user_id"?: string
+                    "commitments_version"?: number,"id"?: string,"joined_at"?: string,"left_at"?: string | null,"left_reason"?: string | null,"role"?: string,"squad_id"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -1171,6 +1197,58 @@ isOneToOne: false
       referencedColumns: ["id"]
     },{
       foreignKeyName: "squad_photo_reports_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_rule_reports": {
+                  Row: {
+                    "created_at": string,"id": string,"reason": string | null,"reporter_id": string,"resolved_at": string | null,"rule_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"reason"?: string | null,"reporter_id": string,"resolved_at"?: string | null,"rule_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"reason"?: string | null,"reporter_id"?: string,"resolved_at"?: string | null,"rule_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_rule_reports_reporter_id_fkey"
+      columns: ["reporter_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_rule_reports_rule_id_fkey"
+      columns: ["rule_id"]
+isOneToOne: false
+      referencedRelation: "squad_rules"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_rules": {
+                  Row: {
+                    "body": string,"created_at": string,"created_by": string | null,"id": string,"kind": string,"position": number,"removed_at": string | null,"removed_by_moderator": boolean,"squad_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "body": string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind": string,"position"?: number,"removed_at"?: string | null,"removed_by_moderator"?: boolean,"squad_id": string
+                  }
+                  Update: {
+                    "body"?: string,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"position"?: number,"removed_at"?: string | null,"removed_by_moderator"?: boolean,"squad_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_rules_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "squad_rules_squad_id_fkey"
       columns: ["squad_id"]
 isOneToOne: false
       referencedRelation: "squads"
@@ -1609,6 +1687,9 @@ isOneToOne: true
 "achievements_visible":
 { Args: { "target": string }; Returns: boolean
                            },
+"acknowledge_squad_commitments":
+{ Args: { "seen_version": number }; Returns: undefined
+                           },
 "add_motion_samples":
 { Args: { "samples": Json,"session_id": string }; Returns: number
                            },
@@ -2008,7 +2089,7 @@ isOneToOne: true
                            },
 "mod_overview":
 { Args: Record<PropertyKey, never>; Returns: {
-              "chat": number,"dm": number,"moderator_name": string,"profile_photos": number,"social": number,"squad_photos": number,"suspended": number,"workouts": number
+              "chat": number,"dm": number,"moderator_name": string,"profile_photos": number,"social": number,"squad_photos": number,"squad_rules": number,"suspended": number,"workouts": number
             }[]
                            },
 "mod_record":
@@ -2239,6 +2320,9 @@ isOneToOne: true
 "report_squad_photo":
 { Args: { "path": string,"reason"?: string }; Returns: undefined
                            },
+"report_squad_rule":
+{ Args: { "reason"?: string,"rule": string }; Returns: undefined
+                           },
 "request_to_join":
 { Args: { "invite_code": string,"note"?: string }; Returns: string
                            },
@@ -2444,6 +2528,9 @@ isOneToOne: true
                            },
 "set_scoring_active":
 { Args: { "starting": string,"target_version": string }; Returns: undefined
+                           },
+"set_squad_commitments":
+{ Args: { "consequence": string,"group_days": (number)[],"preferred_days": (number)[],"reminders": boolean,"rest_days": (number)[],"rules": (string)[],"schedule": string,"weekly_workouts": number }; Returns: number
                            },
 "set_squad_home_city":
 { Args: { "new_city": number }; Returns: {
