@@ -26,6 +26,12 @@ describe("summarize", () => {
     expect(history.get("plank")!.sets[0].seconds).toBe(45);
   });
 
+  it("also keeps the time before, so one bad day can be told from two in a row", () => {
+    const { history } = summarize(rows);
+    expect(history.get("bench press")!.before?.sets.map((s) => [s.reps, s.weightKg])).toEqual([[10, 55]]);
+    expect(history.get("squat")!.before).toBeUndefined();
+  });
+
   it("lists past workouts newest first, exercises in the order done", () => {
     const { workouts } = summarize(rows);
     expect(workouts.map((w) => w.sessionId)).toEqual(["new", "old"]);

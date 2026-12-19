@@ -186,8 +186,8 @@ costs no points.
 
 - `strength_prefs` (RLS: the owner selects, inserts and updates their own row; no deletes; `anon` has no access;
   pgTAP in `strength_prefs.test.sql`): one row per athlete with `prefs` (a JSON object under 4 KB: equipment,
-  experience, weight unit, the strength setup, i.e. a weekly plan with goal and days or the usual focus, and the plan
-  session last started) and `updated_at` (when it last changed, stamped by the phone that changed it; the newer of
+  experience, weight unit, the program setup (goal, weekdays, minutes, split, priorities, limitations), the plan
+  session last started, and `overrides`: the athlete's own swaps and the exercises they said hurt, at most 12 each) and `updated_at` (when it last changed, stamped by the phone that changed it; the newer of
   the phone's and the account's copy wins). Preferences only, nothing scored, so the owner writes it directly. The
   app checks it with `strengthPrefsSchema` (packages/shared) when reading it back; an invalid copy counts as none.
   Removed with the account (cascade from `profiles`).

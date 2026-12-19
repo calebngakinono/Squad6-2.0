@@ -28,7 +28,7 @@ const top = (id: string, level: Level = "beginner") => prescribe(ex(id), "main",
 describe("calisthenics ladders", () => {
   it("stays on a step until every set reaches the top of the range", () => {
     expect(climb(ex("knee_push_up"), bw(), c(new Map())).exercise.id).toBe("knee_push_up");
-    expect(climb(ex("knee_push_up"), bw(), c(did([["knee_push_up", 3, top("knee_push_up") - 1]])))).toMatchObject({ from: null, note: null });
+    expect(climb(ex("knee_push_up"), bw(), c(did([["knee_push_up", 3, top("knee_push_up") - 1]])))).toMatchObject({ from: null, coach: null });
     // One set isn't a test of the step.
     expect(cleared(ex("knee_push_up"), c(did([["knee_push_up", 1, 30]])))).toBe(false);
   });
@@ -38,10 +38,10 @@ describe("calisthenics ladders", () => {
     const up = climb(ex("knee_push_up"), bw(), c(h));
     expect(up.exercise.id).toBe("push_up");
     expect(up.from?.id).toBe("knee_push_up");
-    expect(up.note).toMatch(/^Moved up from Knee push-up/);
+    expect(up.coach?.text).toMatch(/^Moved up from Knee push-up/);
     // Once the new step has been done, it stays, without the note.
     const later = climb(ex("knee_push_up"), bw(), c(new Map([...h, ...did([["push_up", 3, 6]])])));
-    expect(later).toMatchObject({ exercise: { id: "push_up" }, note: null });
+    expect(later).toMatchObject({ exercise: { id: "push_up" }, coach: null });
   });
 
   it("uses the same bar whether the step was last done as main or as lighter supporting work", () => {
@@ -53,7 +53,7 @@ describe("calisthenics ladders", () => {
     // A beginner who clears feet-elevated push-ups (intermediate): next is archer push-ups (advanced).
     const up = climb(ex("feet_elevated_push_up"), bw(), c(did([["feet_elevated_push_up", 3, 10]])));
     expect(up.exercise.id).toBe("feet_elevated_push_up");
-    expect(up.note).toMatch(/Next step is Archer push-up, an advanced move.*Change setup/);
+    expect(up.coach?.text).toMatch(/Next step is Archer push-up, an advanced move.*Change setup/);
     expect(climb(ex("feet_elevated_push_up"), bw(), c(did([["feet_elevated_push_up", 3, 15]]), "intermediate")).exercise.id).toBe("archer_push_up");
   });
 
@@ -78,18 +78,18 @@ describe("calisthenics ladders", () => {
   it("explains a missing piece of equipment instead of prescribing it", () => {
     const up = climb(ex("bench_dip"), bw(), c(did([["bench_dip", 3, 10]])));
     expect(up.exercise.id).toBe("bench_dip");
-    expect(up.note).toMatch(/Next step is Negative dip, which needs dip bars\./);
+    expect(up.coach?.text).toMatch(/Next step is Negative dip, which needs dip bars\./);
   });
 
   it("names the equipment the way a sentence would, and both reasons when a step is out of reach twice over", () => {
     const vUp = climb(ex("v_up"), bw(), c(did([["v_up", 3, 10]])));
-    expect(vUp.note).toMatch(/^Next step is Toes-to-bar, an advanced move and needs a pull-up bar\. When you're ready/);
+    expect(vUp.coach?.text).toMatch(/^Next step is Toes-to-bar, an advanced move and needs a pull-up bar\. When you're ready/);
   });
 
   it("says when the top of a ladder is reached", () => {
     const up = climb(ex("pistol_squat"), bw(), c(did([["pistol_squat", 4, 20]]), "advanced"));
     expect(up.exercise.id).toBe("pistol_squat");
-    expect(up.note).toMatch(/top of this ladder/);
+    expect(up.coach?.text).toMatch(/top of this ladder/);
   });
 
   it("never moves up to something a limitation rules out, or to equipment the person lacks", () => {
@@ -112,9 +112,9 @@ describe("calisthenics ladders", () => {
       ["inverted_row", 3, 10],
       ["feet_elevated_inverted_row", 3, 10],
     ]);
-    expect(climb(ex("inverted_row"), bw(), c(h))).toMatchObject({ exercise: { id: "feet_elevated_inverted_row" }, note: expect.stringMatching(/top of this ladder/) });
-    expect(climb(ex("plank"), bw(), c(did([["plank", 2, 30]]))).note).toMatch(/top of the range: hold it a little past/);
-    expect(climb(ex("plank"), bw(), c(did([["plank", 2, 25]]))).note).toBeNull();
+    expect(climb(ex("inverted_row"), bw(), c(h))).toMatchObject({ exercise: { id: "feet_elevated_inverted_row" }, coach: { text: expect.stringMatching(/top of this ladder/) } });
+    expect(climb(ex("plank"), bw(), c(did([["plank", 2, 30]]))).coach?.text).toMatch(/top of the range: hold it a little past/);
+    expect(climb(ex("plank"), bw(), c(did([["plank", 2, 25]]))).coach).toBeNull();
   });
 
   it("leaves weighted variants to weight progression", () => {
@@ -129,7 +129,7 @@ describe("calisthenics ladders", () => {
     expect(first).toBeDefined();
     const after = buildProgram(input, ctx(did([["push_up", first.sets.length, first.target![1]]])));
     const items = after.sessions[0].plan.items;
-    const moved = items.find((i) => i.ladderNote?.startsWith("Moved up from Push-up"));
+    const moved = items.find((i) => i.coach?.some((c) => c.text.startsWith("Moved up from Push-up")));
     expect(moved?.exerciseId).toBe("feet_elevated_push_up");
     expect(moved?.sets.every((s) => s.reps === moved.target![0])).toBe(true);
     for (const s of after.sessions) expect(new Set(s.plan.items.map((i) => i.exerciseId)).size).toBe(s.plan.items.length);

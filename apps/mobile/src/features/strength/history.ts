@@ -34,7 +34,14 @@ export function summarize(rows: readonly LoggedRow[]): { history: History; worko
   }
   const workouts = [...bySession.values()].sort((a, b) => b.at - a.at);
   const history = new Map<string, LastTime>();
-  for (const w of workouts) for (const e of w.exercises) if (!history.has(historyKey(e.name))) history.set(historyKey(e.name), { at: w.at, sets: e.sets });
+  for (const w of workouts) {
+    for (const e of w.exercises) {
+      const key = historyKey(e.name);
+      const last = history.get(key);
+      if (!last) history.set(key, { at: w.at, sets: e.sets });
+      else if (!last.before) history.set(key, { ...last, before: { at: w.at, sets: e.sets } });
+    }
+  }
   return { history, workouts };
 }
 

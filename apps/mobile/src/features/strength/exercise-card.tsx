@@ -110,18 +110,18 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
         )}
       </View>
 
-      {(last || item.progressed || item.ladderNote || tip) && (
+      {(last || item.progressed || item.coach?.length || tip) && (
         <View style={styles.notes}>
           {item.progressed && item.sets[0]?.weightKg != null ? (
             <T variant="small" tone="accent">
               {`Up ${trim(weightStep(unit))} ${unit}: you reached the top of the range on every set last time.`}
             </T>
           ) : null}
-          {item.ladderNote ? (
-            <T variant="small" tone={item.ladderNote.startsWith("Moved up") ? "accent" : "textMuted"}>
-              {item.ladderNote}
+          {item.coach?.map((c) => (
+            <T key={c.text} variant="small" tone={c.tone === "up" ? "accent" : "textMuted"}>
+              {c.text}
             </T>
-          ) : null}
+          ))}
           {last ? (
             <T variant="small" tone="textMuted">
               {last}

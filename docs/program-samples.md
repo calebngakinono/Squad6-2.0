@@ -405,3 +405,22 @@ What the cards say after week 12 where the ladder stops:
 - Glute bridge: You're at the top of the range: lower slowly (3 seconds) or pause at the hardest point to keep it challenging.
 - V-up: Next step is Toes-to-bar, an advanced move and needs a pull-up bar. When you're ready for it, change your experience in Change setup. Until then, lower slowly (3 seconds) or pause at the hardest point to keep it challenging.
 - Prone Y raise: You're at the top of the range: lower slowly (3 seconds) or pause at the hardest point to keep it challenging.
+
+## J. Adaptive progression on one lift (profile B's bench press, simulated lifter)
+
+A simulated lifter, not real data. Intermediate, build muscle: main lift 4 × 6–10. They start at 60 kg.
+Each line is what the app suggests that day, the card's explanation, then what they did.
+
+- Day 0: suggested 4 × 6 @ weight left blank (they enter 60 kg). Did 7/7/7/7 reps.
+- Day 3: suggested 4 × 7 @ 60 kg. Did 10/10/10/10 reps.
+- Day 7: suggested 4 × 6 @ 62.5 kg. *Up 2.5 kg: you reached the top of the range on every set last time.* Did 7/7/7/7 reps.
+- Day 10: suggested 4 × 7 @ 62.5 kg. Did 10/10/10/10 reps.
+- Day 14: suggested 4 × 6 @ 65 kg. *Up 2.5 kg: you reached the top of the range on every set last time.* Did 6/6/4/4 reps.
+- Day 17: suggested 4 × 6 @ 65 kg. *Same weight again: aim for at least 6 reps on every set.* Did 6/6/4/4 reps.
+- Day 21: suggested 4 × 6 @ 57.5 kg. *Lighter today: the last two times, some sets fell short of 6 reps at 65 kg. About 10% off, then build back up.* Did 7/7/7/7 reps.
+- Day 31 (after missed two sessions): suggested 4 × 7 @ 57.5 kg. Did 8/8/8/8 reps.
+- Day 61 (after a month away): suggested 3 × 6 @ 52.5 kg. *First time in 4 weeks: about 10% lighter and one set fewer, to ease back in.* Did 7/7/7 reps.
+- Day 64: suggested 4 × 7 @ 52.5 kg. Did 8/8/8/8 reps.
+
+Missed sessions on their own change nothing: the next session waits, with the same numbers. Only a gap of 14
+days or more on an exercise counts as a break.

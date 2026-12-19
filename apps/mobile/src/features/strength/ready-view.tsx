@@ -1,6 +1,6 @@
 import { router, Stack } from "expo-router";
 import { useMemo } from "react";
-import { StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Enter } from "@/components/enter";
 import { ListGroup } from "@/components/list-group";
@@ -20,8 +20,35 @@ import { stateOf } from "@/features/workout/machine";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useGymToday } from "./today";
 import { topSet } from "./records";
-import { newId, useStrength } from "./store";
+import { clearPain, clearSwap, newId, useStrength } from "./store";
+import type { Overrides } from "./prefs";
+import { exerciseById } from "./library";
 import { formatSeconds, formatWeight } from "./units";
+
+const nameOf = (id: string) => exerciseById(id)?.name ?? id;
+
+/** The person's own changes to the program, each with a confirmed undo. */
+function ownChanges(o: Overrides) {
+  const confirm = (title: string, ok: string, undo: () => void) => () =>
+    Alert.alert(title, undefined, [
+      { text: "Cancel", style: "cancel" },
+      { text: ok, onPress: undo },
+    ]);
+  return [
+    ...Object.entries(o.swaps).map(([from, to]) => ({
+      key: `swap:${from}`,
+      title: `${nameOf(to)} instead of ${nameOf(from)}`,
+      subtitle: "Your swap",
+      undo: confirm(`Go back to ${nameOf(from)}?`, "Go back", () => clearSwap(from)),
+    })),
+    ...o.pain.map((p) => ({
+      key: `pain:${p.id}`,
+      title: `${nameOf(p.id)} left out`,
+      subtitle: `It hurt on ${new Date(p.at).toLocaleDateString("en-US", { month: "short", day: "numeric" })}`,
+      undo: confirm(`Put ${nameOf(p.id)} back in your program?`, "Put it back", () => clearPain(p.id)),
+    })),
+  ];
+}
 
 const dayLabel = (at: number) => new Date(at).toLocaleDateString("en-US", { weekday: "long", month: "short", day: "numeric" });
 
@@ -58,6 +85,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
   const { level, unit, history } = s;
   const goal = goalOf(setup);
   const ctx = useMemo(() => ({ level, unit, history, newId, goal }), [level, unit, history, goal]);
+  const changes = ownChanges(s.prefs.overrides);
 
   return (
     <Screen
@@ -157,7 +185,18 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
         ))}
       </Enter>
 
-      <Enter index={2} style={styles.section}>
+      {changes.length > 0 && (
+        <Enter index={2} style={styles.section}>
+          <SectionHeader title="Your changes" subtitle="Tap one to undo it" />
+          <ListGroup>
+            {changes.map((c, k) => (
+              <ListRow key={c.key} inset title={c.title} subtitle={c.subtitle} divider={k < changes.length - 1} onPress={c.undo} />
+            ))}
+          </ListGroup>
+        </Enter>
+      )}
+
+      <Enter index={3} style={styles.section}>
         <SectionHeader title="Or" />
         <ListGroup>
           {last ? (

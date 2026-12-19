@@ -23,7 +23,7 @@ async function signUp(name: string) {
   return { client, userId: data.user!.id };
 }
 
-const prefs: Prefs = { access: "dumbbells", level: "beginner", unit: "kg", setup: { mode: "plan", goal: "strength", days: 4, weekdays: [1, 2, 4, 5], minutes: 60, split: "auto", priorities: ["back"], limitations: ["knee"] }, progress: { index: 2, at: 1_700_000_000_000 }, method: "gym", equipment: [] };
+const prefs: Prefs = { access: "dumbbells", level: "beginner", unit: "kg", setup: { mode: "plan", goal: "strength", days: 4, weekdays: [1, 2, 4, 5], minutes: 60, split: "auto", priorities: ["back"], limitations: ["knee"] }, progress: { index: 2, at: 1_700_000_000_000 }, method: "gym", equipment: [], overrides: { swaps: { bench_press: "db_bench_press" }, pain: [{ id: "dip", at: 1_700_000_000_000 }] } };
 
 describe.skipIf(!isLocal)("strength preferences against local Supabase", () => {
   it("saves, reads back and replaces the owner's copy; others can't see or change it", async () => {

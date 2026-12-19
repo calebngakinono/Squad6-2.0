@@ -16,7 +16,7 @@ import { addItem, replaceItem } from "@/features/strength/plan";
 import { bestsFrom, progressSeries, sessionsOf, topSet } from "@/features/strength/records";
 import { ProgressChart } from "@/features/strength/progress-chart";
 import { goalOf } from "@/features/strength/setup";
-import { newId, useStrength } from "@/features/strength/store";
+import { alwaysSwap, newId, useStrength } from "@/features/strength/store";
 import { buildItem, customItem, historyKey, roleFor } from "@/features/strength/templates";
 import { formatSeconds, formatWeight, type WeightUnit } from "@/features/strength/units";
 import { VIDEO_LICENSE, videoFor, wgerPage } from "@/features/strength/videos";
@@ -48,7 +48,7 @@ function setText(s: { reps: number | null; seconds: number | null; weightKg: num
 // back returns to it exactly as it was (the workout lives in the store, not in this screen). With
 // `target`, a footer button adds it to that plan (or swaps it in for `swap`).
 export default function ExerciseScreen() {
-  const params = useLocalSearchParams<{ id?: string; name?: string; target?: string; swap?: string }>();
+  const params = useLocalSearchParams<{ id?: string; name?: string; target?: string; swap?: string; always?: string }>();
   const exercise = exerciseById(params.id) ?? (params.name ? exerciseByName(params.name) : undefined);
   const name = exercise?.name ?? params.name?.trim() ?? "Exercise";
   const target: Target | null = params.target === "live" || params.target === "draft" ? params.target : null;
@@ -81,6 +81,8 @@ export default function ExerciseScreen() {
     const ctx = { level: strength.level, unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) };
     const item = exercise ? buildItem(exercise, roleFor(exercise), ctx) : customItem(name, sessions[0]?.sets.some((s) => s.seconds != null) ? "time" : "reps", ctx);
     applyTo(target!, (p) => (swapping ? replaceItem(p, swapping.id, item, newId) : addItem(p, item)));
+    // "Always use another exercise": kept for the program from now on.
+    if (params.always === "1" && swapping?.exerciseId && exercise) alwaysSwap(swapping.exerciseId, exercise.id);
     // Back past the picker too, to the plan or workout it was opened from.
     router.dismissTo(target === "live" ? "/workout" : "/strength-plan");
   }
@@ -181,7 +183,7 @@ export default function ExerciseScreen() {
                 title={a.name}
                 subtitle={a.muscles.map((m) => MUSCLE_LABEL[m]).join(", ")}
                 divider={k < alternatives.length - 1}
-                onPress={() => router.push({ pathname: "/exercise", params: { id: a.id, ...(target ? { target } : {}), ...(params.swap ? { swap: params.swap } : {}) } })}
+                onPress={() => router.push({ pathname: "/exercise", params: { id: a.id, ...(target ? { target } : {}), ...(params.swap ? { swap: params.swap } : {}), ...(params.always ? { always: params.always } : {}) } })}
               />
             ))}
           </ListGroup>

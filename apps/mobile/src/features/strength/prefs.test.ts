@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_PREFS, localCopy, readLocalPrefs, readServerPrefs, syncDecision, toPayload, type Prefs } from "./prefs";
 
-const plan: Prefs = { access: "dumbbells", level: "beginner", unit: "lb", setup: { mode: "plan", goal: "muscle", days: 3, weekdays: [1, 3, 5], minutes: 45, split: "auto", priorities: [], limitations: [] }, progress: { index: 1, at: 1000 }, method: "gym", equipment: [] };
+const plan: Prefs = { access: "dumbbells", level: "beginner", unit: "lb", setup: { mode: "plan", goal: "muscle", days: 3, weekdays: [1, 3, 5], minutes: 45, split: "auto", priorities: [], limitations: [] }, progress: { index: 1, at: 1000 }, method: "gym", equipment: [], overrides: { swaps: {}, pain: [] } };
 
 describe("the phone's copy", () => {
   it("reads back what it saved, with when it changed", () => {

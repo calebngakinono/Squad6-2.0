@@ -40,20 +40,27 @@ export function useGymToday(userId: string, todayFocus: string | null = null, no
   const setup = s.prefs.setup;
   const { level, unit, history, kit } = s;
   const method = s.prefs.method;
+  const { overrides } = s.prefs;
+  // By the day: easing back in after a break is decided per day, and the program isn't rebuilt every render.
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  const ctx = useMemo(
+    () => ({ level, unit, history, newId, now: today, swaps: overrides.swaps, pain: new Set(overrides.pain.map((p) => p.id)) }),
+    [level, unit, history, today, overrides],
+  );
   const program = useMemo(
     () =>
       setup
         ? buildProgram(
             { method, kit, level, goal: setup.goal, days: setup.days, minutes: setup.minutes ?? DEFAULT_MINUTES, split: setup.split, priorities: setup.priorities, limitations: setup.limitations },
-            { level, unit, history, newId },
+            ctx,
           )
         : null,
-    [setup, method, kit, level, unit, history],
+    [setup, method, kit, level, ctx],
   );
   const picked = focusById(todayFocus) ?? null;
   const pickedPlan = useMemo(
-    () => (picked && setup ? suggestWorkout(picked, kit, { level, unit, history, newId, goal: setup.goal, limitations: setup.limitations }, setup.minutes ?? DEFAULT_MINUTES) : null),
-    [picked, setup, kit, level, unit, history],
+    () => (picked && setup ? suggestWorkout(picked, kit, { ...ctx, goal: setup.goal, limitations: setup.limitations }, setup.minutes ?? DEFAULT_MINUTES) : null),
+    [picked, setup, kit, ctx],
   );
   if (!setup || !program) return null;
   const sessions = program.sessions;

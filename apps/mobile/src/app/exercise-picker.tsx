@@ -17,7 +17,7 @@ import { useDraft } from "@/features/strength/draft";
 import { alternativesFor, canDo, exerciseById, EXERCISES, MUSCLE_LABEL, searchExercises, type Exercise, type Measure, type Muscle } from "@/features/strength/library";
 import { addItem, replaceItem, type PlanItem } from "@/features/strength/plan";
 import { goalOf } from "@/features/strength/setup";
-import { newId, ownExercises, rememberCustom, useStrength } from "@/features/strength/store";
+import { alwaysSwap, newId, ownExercises, rememberCustom, useStrength } from "@/features/strength/store";
 import { buildItem, customItem, roleFor } from "@/features/strength/templates";
 import { currentPlan } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -29,7 +29,7 @@ const MUSCLES = Object.keys(MUSCLE_LABEL) as Muscle[];
 // equipment) come first; anything not in the library can be created, and is remembered for next time.
 export default function ExercisePickerScreen() {
   const t = useTheme();
-  const { target: rawTarget, swap } = useLocalSearchParams<{ target?: string; swap?: string }>();
+  const { target: rawTarget, swap, always } = useLocalSearchParams<{ target?: string; swap?: string; always?: string }>();
   // browse: the exercise library on its own (from the Gym screen); a row opens the exercise.
   const browse = rawTarget === "browse";
   const target: Target = rawTarget === "live" ? "live" : "draft";
@@ -48,7 +48,11 @@ export default function ExercisePickerScreen() {
   const ctx = { level: strength.level, unit: strength.unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) };
 
   const matches = (e: Exercise) => (muscle === null || e.muscles.includes(muscle)) && (allEquipment || canDo(e, strength.kit));
-  const swaps = swapFrom && !query && muscle === null ? alternativesFor(swapFrom, strength.kit).slice(0, 5) : [];
+  // Never suggest something the person said hurt.
+  const hurt = strength.prefs.overrides.pain.map((p) => p.id);
+  const swaps = swapFrom && !query && muscle === null ? alternativesFor(swapFrom, strength.kit, hurt).slice(0, 5) : [];
+  // "Always use another exercise": the choice also replaces it in the program from now on.
+  const keep = always === "1" && swapFrom !== undefined;
   const library = searchExercises(query, EXERCISES).filter(matches);
   const own = ownExercises(strength).filter((c) => !query.trim() || c.name.toLowerCase().includes(query.trim().toLowerCase()));
   const exact = query.trim() && [...library.map((e) => e.name), ...own.map((c) => c.name)].some((n) => n.toLowerCase() === query.trim().toLowerCase());
@@ -64,6 +68,7 @@ export default function ExercisePickerScreen() {
 
   function choose(item: PlanItem) {
     applyTo(target, (p) => (swapping ? replaceItem(p, swapping.id, item, newId) : addItem(p, item)));
+    if (keep && item.exerciseId) alwaysSwap(swapFrom.id, item.exerciseId);
     router.back();
   }
 
@@ -99,13 +104,18 @@ export default function ExercisePickerScreen() {
       chevron={browse}
       onPress={() => (browse ? router.push({ pathname: "/exercise", params: { id: e.id } }) : choose(buildItem(e, roleFor(e), ctx)))}
       accessibilityHint={browse ? "Opens the exercise" : swapping ? `Swaps it in for ${swapping.name}` : "Adds it to your workout"}
-      trailing={browse ? undefined : <PreviewButton name={e.name} onPress={() => router.push({ pathname: "/exercise", params: { id: e.id, target, ...(swap ? { swap } : {}) } })} />}
+      trailing={browse ? undefined : <PreviewButton name={e.name} onPress={() => router.push({ pathname: "/exercise", params: { id: e.id, target, ...(swap ? { swap } : {}), ...(keep ? { always: "1" } : {}) } })} />}
     />
   );
 
   return (
     <Screen header>
       <Stack.Screen options={{ headerShown: true, title: browse ? "Exercise library" : swapping ? `Swap ${swapping.name}` : "Add exercise", presentation: "modal" }} />
+      {keep && (
+        <T variant="small" tone="textMuted">
+          {`Your pick replaces ${swapFrom.name} in your program from now on. You can undo it from the Workout section.`}
+        </T>
+      )}
       <TextField label="Search exercises" value={query} onChangeText={setQuery} placeholder="Squat, curl, shoulders…" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />
       <View style={styles.pills} accessibilityLabel="Filter by muscle">
         <Pill label="All" selected={muscle === null} onPress={() => setMuscle(null)} />
