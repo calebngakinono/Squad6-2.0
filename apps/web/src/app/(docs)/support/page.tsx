@@ -69,7 +69,7 @@ const faq: { q: string; a: ReactNode }[] = [
     q: "Who can see where I worked out?",
     a: (
       <p>
-        Only you. Your GPS route is never shown to teammates or in standings; others see your city at most. See the{" "}
+        Only you. Teammates and standings show your city at most, and the optional gym check keeps your gym&rsquo;s location on your phone. See the{" "}
         <Link href="/privacy#visible">privacy policy</Link> for everything that is visible.
       </p>
     ),
@@ -115,7 +115,8 @@ export default function SupportPage() {
         <li>Tap Delete account and confirm.</li>
       </ol>
       <p>
-        This removes your sign-in, profile, workouts, GPS points, step data and Apple Health summaries. Points
+        This removes your sign-in, profile, workouts (with any GPS points and steps recorded by older versions), Apple
+        Health summaries, training places and food diary. Points
         already counted for your squad stay with the squad, with your name removed. Deletion cannot be undone.
       </p>
       <p>
