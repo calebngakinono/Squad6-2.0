@@ -1,7 +1,7 @@
 import type { StrengthPrefsPayload } from "@squad-six/shared";
-import { canDo, EXERCISES, type Exercise, type ExerciseLevel, type Kit, type Measure, type Method, type Pattern } from "./library";
+import { canDo, exerciseById, EXERCISES, type Exercise, type ExerciseLevel, type Kit, type Measure, type Method, type Pattern } from "./library";
 import { climb } from "./ladder";
-import { planSeconds, type LastTime, type NewId, type Plan, type PlanItem, type PlanSet } from "./plan";
+import { planSeconds, type Coach, type LastTime, type NewId, type Plan, type PlanItem, type PlanSet } from "./plan";
 import { fromKg, toKg, weightStep, type WeightUnit } from "./units";
 
 // Suggested workouts. A session is a list of slots (movement patterns and the role they play); each slot
@@ -160,46 +160,124 @@ export type BuildContext = {
   limitations?: readonly Limitation[];
   /** Gym programs prefer loaded exercises; bodyweight fillers are for when nothing loaded fits. */
   method?: Method;
+  /** Now (ms), for easing back in after a break; without it nothing counts as a break. */
+  now?: number;
+  /** The athlete's own swaps: always `to` instead of `from` (exercise ids). */
+  swaps?: Readonly<Record<string, string>>;
+  /** Exercises left out because they hurt. */
+  pain?: ReadonlySet<string>;
 };
+
+/** An exercise not done for this long comes back lighter (returning after a break). */
+export const EASE_IN_AFTER_DAYS = 14;
+const DAY_MS = 86_400_000;
+/** Rough share taken off the weight when easing back in or after falling short twice (rounded to a plate step). */
+const BACK_OFF = 0.1;
+
+/** The amount done in a set: reps, or seconds for a hold. */
+const amountOf = (e: Pick<Exercise, "measure">) => (x: LastTime["sets"][number]) => (e.measure === "time" ? x.seconds : x.reps) ?? 0;
+
+/** At its heaviest weight, at least one set came in under the bottom of the range. */
+function fellShort(e: Exercise, sets: LastTime["sets"], lo: number): { weightKg: number | null } | null {
+  const amount = amountOf(e);
+  const weights = sets.map((x) => x.weightKg).filter((w): w is number => w != null);
+  const top = weights.length > 0 ? Math.max(...weights) : null;
+  const atTop = sets.filter((x) => x.weightKg === top);
+  return atTop.length > 0 && atTop.some((x) => amount(x) < lo) ? { weightKg: top } : null;
+}
+
+/** About 10% lighter, to the nearest plate step, always at least one step lighter. */
+function backOff(kg: number, unit: WeightUnit): number {
+  const step = weightStep(unit);
+  const w = fromKg(kg, unit);
+  const lighter = Math.min(Math.round((w * (1 - BACK_OFF)) / step) * step, w - step);
+  return toKg(Math.max(lighter, 0), unit);
+}
+
+const trimW = (kg: number, unit: WeightUnit) => `${Math.round(fromKg(kg, unit) * 10) / 10} ${unit}`;
 
 /**
  * A plan entry for a library exercise. Numbers start from last time when there is a last time: the same
- * reps (kept inside the range) and weight, one weight step up if every set reached the top of the range
- * (double progression). Without history the weight is left empty for the person to fill in.
+ * reps (kept inside the range) and weight, adapted to how it went (rules and sources:
+ * docs/training-programming.md, "Progression"):
+ * - every set at the top of the range: one weight step up, reps from the bottom (double progression);
+ * - a set under the bottom of the range: the same weight again, with the target said;
+ * - under the bottom at the same weight twice in a row: about 10% lighter, then build back up;
+ * - not done for 14 days or more: about 10% lighter and one set fewer, to ease back in.
+ * Without history the weight is left empty for the person to fill in. Each change says why on the card.
  */
 export function buildItem(e: Exercise, role: Role, ctx: BuildContext): PlanItem {
   const p = prescribe(e, role, ctx.level, ctx.goal);
   const last = ctx.history.get(historyKey(e.name)) ?? null;
   const [lo, hi] = p.target;
+  const unit = e.measure === "time" ? " s" : " reps";
   const clamp = (v: number | null | undefined) => (v == null ? lo : Math.min(hi, Math.max(lo, v)));
   const value = (k: number, pick: (x: LastTime["sets"][number]) => number | null) => {
     const prev = last?.sets[Math.min(k, last.sets.length - 1)];
     return clamp(prev ? pick(prev) : null);
   };
 
+  const coach: Coach[] = [];
+  let setCount = p.sets;
   let weightKg: number | null = null;
   let progressed = false;
-  if (e.loaded && last) {
-    const weights = last.sets.map((x) => x.weightKg).filter((w): w is number => w != null);
-    if (weights.length > 0) {
-      const top = Math.max(...weights);
-      const topSets = last.sets.filter((x) => x.weightKg === top);
-      const amount = (x: LastTime["sets"][number]) => (e.measure === "time" ? x.seconds : x.reps) ?? 0;
-      progressed = topSets.length >= Math.min(p.sets, last.sets.length) && topSets.every((x) => amount(x) >= hi);
-      weightKg = progressed ? toKg(fromKg(top, ctx.unit) + weightStep(ctx.unit), ctx.unit) : top;
+  let fromBottom = false;
+  const top = last ? Math.max(-Infinity, ...last.sets.map((x) => x.weightKg ?? -Infinity)) : -Infinity;
+  const lastWeight = e.loaded && Number.isFinite(top) ? top : null;
+  const daysAway = last && ctx.now != null ? Math.floor((ctx.now - last.at) / DAY_MS) : 0;
+
+  if (last && daysAway >= EASE_IN_AFTER_DAYS) {
+    // Back after a break: lighter and one set fewer this once (the next time builds from what they do today).
+    setCount = Math.max(2, p.sets - 1);
+    fromBottom = true;
+    if (lastWeight != null) weightKg = backOff(lastWeight, ctx.unit);
+    const weeks = Math.floor(daysAway / 7);
+    const away = weeks >= 2 ? `${weeks} weeks` : `${daysAway} days`;
+    coach.push({ tone: "down", text: `First time in ${away}: ${lastWeight != null ? "about 10% lighter and " : ""}one set fewer, to ease back in.` });
+  } else if (last && lastWeight != null) {
+    const amount = amountOf(e);
+    const topSets = last.sets.filter((x) => x.weightKg === lastWeight);
+    progressed = topSets.length >= Math.min(p.sets, last.sets.length) && topSets.every((x) => amount(x) >= hi);
+    const short = !progressed && fellShort(e, last.sets, lo);
+    const shortBefore = last.before ? fellShort(e, last.before.sets, lo) : null;
+    if (progressed) {
+      weightKg = toKg(fromKg(lastWeight, ctx.unit) + weightStep(ctx.unit), ctx.unit);
+      fromBottom = true;
+    } else if (short && shortBefore && shortBefore.weightKg === lastWeight) {
+      weightKg = backOff(lastWeight, ctx.unit);
+      fromBottom = true;
+      coach.push({
+        tone: "down",
+        text: `Lighter today: the last two times, some sets fell short of ${lo}${unit} at ${trimW(lastWeight, ctx.unit)}. About 10% off, then build back up.`,
+      });
+    } else {
+      weightKg = lastWeight;
+      if (short) coach.push({ tone: "info", text: `Same weight again: aim for at least ${lo}${unit} on every set.` });
     }
   }
 
-  const sets: PlanSet[] = Array.from({ length: p.sets }, (_, k) => ({
+  const sets: PlanSet[] = Array.from({ length: setCount }, (_, k) => ({
     id: ctx.newId(),
-    // After moving up in weight, start again at the bottom of the range.
-    reps: e.measure === "reps" ? (progressed ? lo : value(k, (x) => x.reps)) : null,
-    seconds: e.measure === "time" ? (progressed ? lo : value(k, (x) => x.seconds)) : null,
+    // After moving up in weight or easing off, start again at the bottom of the range.
+    reps: e.measure === "reps" ? (fromBottom ? lo : value(k, (x) => x.reps)) : null,
+    seconds: e.measure === "time" ? (fromBottom ? lo : value(k, (x) => x.seconds)) : null,
     weightKg,
     doneId: null,
   }));
 
-  return { id: ctx.newId(), exerciseId: e.id, name: e.name, measure: e.measure, loaded: e.loaded, target: p.target, restS: p.restS, last, progressed, sets };
+  return {
+    id: ctx.newId(),
+    exerciseId: e.id,
+    name: e.name,
+    measure: e.measure,
+    loaded: e.loaded,
+    target: p.target,
+    restS: p.restS,
+    last,
+    progressed,
+    ...(coach.length > 0 ? { coach } : {}),
+    sets,
+  };
 }
 
 /** An exercise the person typed in themselves: three empty sets to fill as they go. */
@@ -249,6 +327,10 @@ export const avoidedIds = () => new Set(Object.values(AVOID).flatMap((ids) => [.
 
 export const avoidedBy = (e: Pick<Exercise, "id">, limitations: readonly Limitation[] = []) => limitations.some((l) => AVOID[l].has(e.id));
 
+/** Left out of this person's program: a limitation rules it out, or it hurt. */
+export const leftOut = (e: Pick<Exercise, "id">, ctx: Pick<BuildContext, "limitations" | "pain">) =>
+  avoidedBy(e, ctx.limitations) || (ctx.pain?.has(e.id) ?? false);
+
 /**
  * How well an exercise suits the athlete's level, lower is better: anything at or below their level fits
  * (0), except that on a bodyweight ladder the step at their level beats easier ones; one level above
@@ -273,7 +355,7 @@ function levelFit(e: Exercise, rank: number, ladders: boolean): number {
 export function pickExercise(
   patterns: readonly Pattern[],
   kit: Kit,
-  ctx: Pick<BuildContext, "level" | "history" | "limitations" | "method">,
+  ctx: Pick<BuildContext, "level" | "history" | "limitations" | "method" | "pain">,
   taken: ReadonlySet<string>,
   usedElsewhere: ReadonlySet<string> = new Set(),
   role: Role = "accessory",
@@ -282,7 +364,7 @@ export function pickExercise(
   const vary = role !== "main";
   const gym = ctx.method === "gym";
   return EXERCISES.filter(
-    (e) => patterns.includes(e.pattern) && canDo(e, kit) && !taken.has(e.id) && !avoidedBy(e, ctx.limitations) && RANK[e.level] - rank < 2,
+    (e) => patterns.includes(e.pattern) && canDo(e, kit) && !taken.has(e.id) && !leftOut(e, ctx) && RANK[e.level] - rank < 2,
   )
     .map((e, index) => ({ e, index }))
     .sort(
@@ -327,19 +409,32 @@ export function buildSession(
   const items: PlanItem[] = [];
   for (const slot of slots) {
     if (items.length >= max) break;
-    const picked = pickExercise(slot.patterns, kit, ctx, taken, opts.usedElsewhere, slot.role);
-    if (!picked) continue;
-    // A bodyweight step the person has outgrown hands over to the next one on its ladder.
+    const chosen = pickExercise(slot.patterns, kit, ctx, taken, opts.usedElsewhere, slot.role);
+    if (!chosen) continue;
+    const notes: Coach[] = [];
+    // What the slot would have been without the pain list: say what replaced it, and why.
+    const usual = ctx.pain?.size ? pickExercise(slot.patterns, kit, { ...ctx, pain: undefined }, taken, opts.usedElsewhere, slot.role) : chosen;
+    if (usual && usual.id !== chosen.id && ctx.pain?.has(usual.id)) {
+      notes.push({ tone: "info", text: `Instead of ${usual.name}, which you said hurt. If the pain carries on, stop and see a physio or doctor.` });
+    }
+    // The person's own swap wins, when they can do it here.
+    const own = exerciseById(ctx.swaps?.[chosen.id]);
+    const picked = own && canDo(own, kit) && !taken.has(own.id) && !leftOut(own, ctx) ? own : chosen;
+    if (picked !== chosen) notes.push({ tone: "info", text: `Your swap: ${picked.name} instead of ${chosen.name}.` });
+    // A bodyweight step the person has outgrown hands over to the next one on its ladder (or back down).
     const up = climb(picked, kit, ctx, taken);
     const e = up.exercise;
     let item = buildItem(e, slot.role, ctx);
-    if (up.note) item = { ...item, ladderNote: up.note };
+    if (up.coach) notes.push(up.coach);
+    const coach = [...notes, ...(item.coach ?? [])];
+    if (coach.length > 0) item = { ...item, coach };
     const extra = opts.extraSets?.(e) ?? 0;
     if (extra > 0) item = { ...item, sets: [...item.sets, ...Array.from({ length: extra }, () => ({ ...item.sets[item.sets.length - 1], id: ctx.newId() }))] };
     if (items.length >= min && slot.role === "accessory" && opts.skip?.(e, item.sets.length)) continue;
     if (items.length >= min && planSeconds({ title, focus, items: [...items, item] }) > budget) break;
     taken.add(e.id);
-    if (up.from) taken.add(picked.id);
+    taken.add(picked.id);
+    taken.add(chosen.id);
     items.push(item);
     opts.added?.(e, item.sets.length);
   }

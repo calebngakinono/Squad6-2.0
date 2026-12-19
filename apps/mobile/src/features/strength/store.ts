@@ -6,7 +6,7 @@ import { supabase } from "@/lib/supabase";
 import { summarize, type LoggedRow, type PastWorkout } from "./history";
 import { exerciseByName, kitFor, type Access, type BodyweightEquipment, type Measure, type Method } from "./library";
 import type { Plan } from "./plan";
-import { DEFAULT_PREFS, localCopy, readLocalPrefs, syncDecision, type Prefs } from "./prefs";
+import { DEFAULT_PREFS, localCopy, readLocalPrefs, syncDecision, withoutPain, withoutSwap, withPain, withSwap, type Prefs } from "./prefs";
 import { fetchServerPrefs, pushServerPrefs } from "./prefs-api";
 import { planFinishes, type Setup } from "./setup";
 import { levelFromHistory, type History, type Level } from "./templates";
@@ -217,6 +217,24 @@ export function saveSetup(setup: Setup, level: Level, training: { method: Method
     ...(training.equipment ? { equipment: training.equipment } : {}),
     progress: { index: 0, at: Date.now() },
   });
+}
+
+/** Leaves an exercise out of the program because it hurt (it can be put back from the Workout section). */
+export function markPain(exerciseId: string) {
+  savePrefs({ overrides: withPain(state.prefs.overrides, exerciseId, Date.now()) });
+}
+
+export function clearPain(exerciseId: string) {
+  savePrefs({ overrides: withoutPain(state.prefs.overrides, exerciseId) });
+}
+
+/** Always uses `to` instead of `from` in the program. */
+export function alwaysSwap(from: string, to: string) {
+  savePrefs({ overrides: withSwap(state.prefs.overrides, from, to) });
+}
+
+export function clearSwap(from: string) {
+  savePrefs({ overrides: withoutSwap(state.prefs.overrides, from) });
 }
 
 /** Remembers that a plan session was started, so the next one comes up once it is logged. */

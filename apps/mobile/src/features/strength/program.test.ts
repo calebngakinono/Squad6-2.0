@@ -4,7 +4,7 @@ import { estimateMinutes, type LastTime } from "./plan";
 import { buildProgram, splitOptions, weeklySets, type ProgramInput } from "./program";
 import { dayLine, programDay } from "./schedule";
 import { goalLabel, levelLabel } from "./setup";
-import { avoidedBy, EXERCISE_RANGE, historyKey, type BuildContext, type Level } from "./templates";
+import { avoidedBy, buildItem, EXERCISE_RANGE, historyKey, type BuildContext, type Level } from "./templates";
 
 let n = 0;
 const ctx = (): BuildContext => ({ level: "intermediate", unit: "kg", history: new Map(), newId: () => `id${n++}` });
@@ -181,7 +181,7 @@ function sampleDoc(): string {
     const day = programDay({ weekdays: sched.weekdays, finishes, setupAt: at(0, 7), now });
     out.push(`- ${label}: "${dayLine(day, schedSessions[finishes.length % schedSessions.length].label, now)}"`);
   }
-  out.push("", ...ladderWeeks());
+  out.push("", ...ladderWeeks(), ...progressionWeeks());
   return out.join("\n");
 }
 
@@ -204,7 +204,7 @@ function ladderWeeks(): string[] {
     prog.sessions.forEach((x, k) => {
       if (k === 0) {
         const line = x.plan.items
-          .map((i) => `${i.ladderNote?.startsWith("Moved up") ? "↑ " : ""}${i.name} ${i.sets.length}×${i.sets[0].reps ?? `${i.sets[0].seconds} s`}`)
+          .map((i) => `${i.coach?.some((c) => c.tone === "up") ? "↑ " : ""}${i.name} ${i.sets.length}×${i.sets[0].reps ?? `${i.sets[0].seconds} s`}`)
           .join(", ");
         out.push(`- Week ${week}: ${line}`);
       }
@@ -217,7 +217,7 @@ function ladderWeeks(): string[] {
     });
   }
   const notes = buildProgram(p.input, { ...ctx(), level: p.input.level, history })
-    .sessions.flatMap((x) => x.plan.items.filter((i) => i.ladderNote && !i.ladderNote.startsWith("Moved up")).map((i) => `${i.name}: ${i.ladderNote}`));
+    .sessions.flatMap((x) => x.plan.items.filter((i) => i.coach?.some((c) => c.tone === "info")).map((i) => `${i.name}: ${i.coach!.find((c) => c.tone === "info")!.text}`));
   if (notes.length > 0) out.push("", "What the cards say after week 12 where the ladder stops:", "", ...[...new Set(notes)].map((n) => `- ${n}`));
   out.push("");
   return out;
@@ -228,3 +228,58 @@ describe("sample programs", () => {
     await expect(sampleDoc()).toMatchFileSnapshot("../../../../../docs/program-samples.md");
   });
 });
+
+/**
+ * A SIMULATED lifter (not real data) on profile B's bench press, twice a week: steady success, two sessions
+ * that fall short, missed sessions, a month away, and coming back. Shows every adaptive rule on one lift.
+ */
+function progressionWeeks(): string[] {
+  const bench = exerciseById("bench_press")!;
+  const history = new Map<string, LastTime>();
+  const out = [
+    "## J. Adaptive progression on one lift (profile B's bench press, simulated lifter)",
+    "",
+    "A simulated lifter, not real data. Intermediate, build muscle: main lift 4 × 6–10. They start at 60 kg.",
+    "Each line is what the app suggests that day, the card's explanation, then what they did.",
+    "",
+  ];
+  type Outcome = "top" | "plus1" | "short";
+  const script: [number, Outcome, string][] = [
+    [0, "plus1", ""],
+    [3, "top", ""],
+    [4, "plus1", ""],
+    [3, "top", ""],
+    [4, "short", ""],
+    [3, "short", ""],
+    [4, "plus1", ""],
+    [10, "plus1", "missed two sessions"],
+    [30, "plus1", "a month away"],
+    [3, "plus1", ""],
+  ];
+  let day = 0;
+  for (const [gap, outcome, why] of script) {
+    day += gap;
+    const now = Date.UTC(2026, 0, 5) + day * DAY;
+    const item = buildItem(bench, "main", { level: "intermediate", unit: "kg", goal: "muscle", history, newId: () => "x", now });
+    const weight = item.sets[0].weightKg ?? 60;
+    const [lo, hi] = item.target!;
+    const done = item.sets.map((s, k) => {
+      const reps = outcome === "top" ? hi : outcome === "short" ? (k < 2 ? lo : lo - 2) : Math.min(hi, (s.reps ?? lo) + 1);
+      return { reps, seconds: null, weightKg: weight };
+    });
+    const suggested = `${item.sets.length} × ${item.sets[0].reps} @ ${item.sets[0].weightKg == null ? "weight left blank (they enter 60 kg)" : `${weight} kg`}`;
+    const note = item.coach?.map((c) => c.text).join(" ") ?? (item.progressed ? "Up 2.5 kg: you reached the top of the range on every set last time." : "");
+    out.push(
+      `- Day ${day}${why ? ` (after ${why})` : ""}: suggested ${suggested}.${note ? ` *${note}*` : ""} Did ${done.map((d) => d.reps).join("/")} reps.`,
+    );
+    const prev = history.get(historyKey(bench.name));
+    history.set(historyKey(bench.name), { at: now, sets: done, ...(prev ? { before: { at: prev.at, sets: prev.sets } } : {}) });
+  }
+  out.push(
+    "",
+    "Missed sessions on their own change nothing: the next session waits, with the same numbers. Only a gap of 14",
+    "days or more on an exercise counts as a break.",
+    "",
+  );
+  return out;
+}

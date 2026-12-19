@@ -40,6 +40,26 @@ export const strengthSetupSchema = z.object({
 
 export const strengthProgressSchema = z.object({ index: z.int().min(0).max(100), at: z.number().nonnegative().finite() });
 
+/** Most exercises kept in each override list (the whole preferences row is capped at 4 KB). */
+export const STRENGTH_MAX_OVERRIDES = 12;
+const exerciseIdSchema = z.string().min(1).max(40);
+
+/**
+ * The athlete's own changes to their program (2026-12-19): exercises always swapped for another, and
+ * exercises left out because they hurt (with when, so the program can say so). Read leniently: a list this
+ * version can't read counts as empty, never as an unreadable account copy.
+ */
+export const strengthOverridesSchema = z.object({
+  swaps: z
+    .record(exerciseIdSchema, exerciseIdSchema)
+    .refine((r) => Object.keys(r).length <= STRENGTH_MAX_OVERRIDES)
+    .catch({}),
+  pain: z
+    .array(z.object({ id: exerciseIdSchema, at: z.number().nonnegative().finite() }))
+    .max(STRENGTH_MAX_OVERRIDES)
+    .catch([]),
+});
+
 export const strengthPrefsSchema = z.object({
   access: z.enum(["gym", "dumbbells", "bodyweight"]),
   level: strengthLevelSchema.nullable().catch(null),
@@ -54,6 +74,8 @@ export const strengthPrefsSchema = z.object({
    */
   method: z.enum(["gym", "bodyweight"]).optional(),
   equipment: z.array(z.enum(STRENGTH_BODYWEIGHT_EQUIPMENT)).max(STRENGTH_BODYWEIGHT_EQUIPMENT.length).optional(),
+  /** Optional: copies from older app versions have none. */
+  overrides: strengthOverridesSchema.optional().catch(undefined),
 });
 
 export type StrengthPrefsPayload = z.infer<typeof strengthPrefsSchema>;

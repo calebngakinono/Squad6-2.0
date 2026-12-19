@@ -138,13 +138,32 @@ Sets per exercise, by level:
 
 ## Progression
 
-- **Evidence:** increase the load about 2–10% once the target reps are exceeded (ACSM 2009).
-- **Product rule (built before this PR, unchanged here):** double progression.
-  - Repeat last time's weight and reps until every set reaches the top of the range.
-  - Then go up one plate step (2.5 kg / 5 lb) and restart at the bottom of the range.
-  - Weights only ever come from what the person lifted; nothing is invented.
-  - Adaptive changes come in `feature/adaptive-progression`: missed sessions, pain, returning users,
-    explanations and overrides.
+- **Evidence:** progressive overload. Add load once the target reps are exceeded, about 2–10% (ACSM 2009).
+  Short breaks of a few weeks lose little strength, and longer ones lose more (Mujika & Padilla 2000), so a
+  lighter first session back is cautious, not required.
+- **Product rules** (`templates.ts` `buildItem`, `ladder.ts`). Each change shows its reason on the exercise
+  card. Weights only ever come from what the person lifted; nothing is invented.
+
+| Situation | What happens | What the card says |
+|---|---|---|
+| Every set at the top of the range | One plate step up (2.5 kg / 5 lb), reps from the bottom (double progression) | "Up 2.5 kg: you reached the top of the range on every set last time." |
+| Inside the range | Same weight and reps as last time; the person tries for more | nothing |
+| One session with a set under the bottom of the range | Same weight again | "Same weight again: aim for at least 6 reps on every set." |
+| Under the bottom of the range two sessions running, at the same weight | About 10% lighter (to the nearest plate step, at least one step), reps from the bottom | "Lighter today: the last two times, some sets fell short…" |
+| Exercise not done for 14 days or more | About 10% lighter and one set fewer, reps from the bottom, for that session | "First time in 4 weeks: about 10% lighter and one set fewer, to ease back in." |
+| Bodyweight ladder: every set under the range twice running | One step down the ladder until the easier step is mastered again, then the harder one returns | "Knee push-up today: … Build up here and Push-up comes back." |
+| Missed sessions | Nothing changes: the next session waits with the same numbers. A gap of 14 days or more counts as a break (above) | The Workout section's day line (`schedule.ts`) |
+
+- **Product rule, the athlete's own changes** (saved in their preferences; undo from "Your changes" in the
+  Workout section):
+  - **"Always use another exercise":** the pick replaces that exercise wherever the program would use it,
+    when their equipment allows. Swaps never chain.
+  - **"This hurts":** leaves the exercise out of the program and opens the swap for today. The replacement
+    says "Instead of X, which you said hurt. If the pain carries on, stop and see a physio or doctor." It's
+    never suggested again until they put it back.
+  - At most 12 of each are kept (the preferences row is capped at 4 KB).
+- **Simulation:** a simulated lifter (success, two short sessions, missed sessions, a month away) is at the
+  end of `program-samples.md`.
 
 ## Bodyweight and calisthenics
 
@@ -170,8 +189,7 @@ Sets per exercise, by level:
     experience (change it in "Change setup"), it needs equipment (named), or this is the top. To keep it
     hard: lower slowly, pause, or hold longer. Bodyweight moves that aren't on a ladder (plank, glute bridge)
     get the same line at the top of their range.
-  - **Not handled yet:** stepping back down after repeated misses, and pain. Those are adaptive
-    progression (`feature/adaptive-progression`).
+  - **Stepping back down** after two sessions under the range, and pain, are in "Progression" above.
   - A simulated 12 weeks for profile D is at the end of `program-samples.md`.
 - **Product rule:** when the equipment makes a balanced program impossible, the program says so instead of
   hiding it. For example, with no bar or rings there is no vertical pull. Equipment someone doesn't have is
@@ -191,8 +209,8 @@ These are the states the Workout section opens on (`schedule.ts`):
 - **Product rule:** a missed day never skips a session or doubles one up. The program order is kept and the
   person picks up where they left off.
 - **Product rule:** 14 days triggers "welcome back". Detraining research shows strength is largely kept over
-  short breaks and declines with longer ones (Mujika & Padilla 2000). How much to ease the load is decided in
-  `feature/adaptive-progression`; this PR only detects and says it.
+  short breaks and declines with longer ones (Mujika & Padilla 2000). Each exercise not done for 14 days comes back about 10%
+  lighter with one set fewer (see "Progression").
 
 ## Scoring is untouched
 

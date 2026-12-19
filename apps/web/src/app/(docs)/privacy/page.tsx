@@ -98,6 +98,12 @@ export default function PrivacyPage() {
           reasons for them.
         </li>
         <li>
+          <strong>Training program settings.</strong> Your answers to the program setup (experience, goal, training
+          days, session length, priorities, and any joints you asked us to go easy on), exercises you swapped for
+          others, and exercises you told us hurt, with the date. They are used only to build your program, are
+          visible only to you, are not medical records, and are deleted with your account.
+        </li>
+        <li>
           <strong>No location or motion tracking.</strong> Since December 18, 2026 the app does not ask for your
           location or motion data and does not record GPS or steps. Runs, rides and other sports come in from
           Apple Health instead (see below). Workouts recorded with earlier versions of the app may include GPS

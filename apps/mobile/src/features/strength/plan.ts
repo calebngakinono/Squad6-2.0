@@ -15,7 +15,12 @@ export type PlanSet = {
 };
 
 /** What the person did for this exercise last time, for the "last time" line and weight suggestions. */
-export type LastTime = { at: number; sets: { reps: number | null; seconds: number | null; weightKg: number | null }[] };
+export type LoggedSets = { at: number; sets: { reps: number | null; seconds: number | null; weightKg: number | null }[] };
+/** What the person did for this exercise last time, and the time before (to tell a bad day from a pattern). */
+export type LastTime = LoggedSets & { before?: LoggedSets };
+
+/** Why today's numbers or exercise differ from the usual, for the card. up: moved on; down: eased off. */
+export type Coach = { text: string; tone: "up" | "down" | "info" };
 
 export type PlanItem = {
   id: string;
@@ -32,8 +37,8 @@ export type PlanItem = {
   last: LastTime | null;
   /** The weight was raised from last time because every set reached the top of the range. */
   progressed: boolean;
-  /** Calisthenics ladder line for the card ("Moved up from Knee push-up…"); absent when there's nothing to say. */
-  ladderNote?: string;
+  /** Why this exercise or its numbers changed ("Moved up from…", "Lighter today…"); absent when nothing did. */
+  coach?: Coach[];
   sets: PlanSet[];
 };
 

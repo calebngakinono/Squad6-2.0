@@ -5,7 +5,7 @@ import { askForNotifications } from "@/lib/notifications";
 import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
 import { setDraft, updateDraft, type Draft } from "./draft";
 import { removeItem, type Plan, type PlanItem } from "./plan";
-import { markPlanStarted, trainingMethod } from "./store";
+import { markPain, markPlanStarted, trainingMethod } from "./store";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
 export type Target = "draft" | "live";
@@ -61,21 +61,50 @@ export function openReorder(target: Target) {
   router.push({ pathname: "/reorder", params: { target } });
 }
 
-export function openPicker(target: Target, swapItemId?: string) {
-  router.push({ pathname: "/exercise-picker", params: { target, ...(swapItemId ? { swap: swapItemId } : {}) } });
+/** The exercise picker; with `always`, the swap is also kept for the program from now on. */
+export function openPicker(target: Target, swapItemId?: string, always = false) {
+  router.push({ pathname: "/exercise-picker", params: { target, ...(swapItemId ? { swap: swapItemId } : {}), ...(always ? { always: "1" } : {}) } });
 }
 
-/** The exercise's menu: how to, swap, move, remove. */
+/** "This hurts": confirms, leaves the exercise out of the program, and opens the swap for today. */
+function reportPain(target: Target, item: PlanItem) {
+  const id = item.exerciseId;
+  if (!id) return;
+  Alert.alert(
+    `Leave ${item.name} out?`,
+    "We'll swap it for something else today and leave it out of your program. You can put it back from the Workout section. If the pain carries on, stop and see a physio or doctor.",
+    [
+      { text: "Cancel", style: "cancel" },
+      {
+        text: "Leave it out",
+        onPress: () => {
+          markPain(id);
+          openPicker(target, item.id);
+        },
+      },
+    ],
+  );
+}
+
+/** The exercise's menu: how to, swap (today or always), it hurts, move, remove. */
 export async function itemMenu(target: Target, plan: Plan, item: PlanItem) {
   const done = item.sets.some((s) => s.doneId);
   const choice = await chooseAction(item.name, [
     { label: "How to do it", value: "howto" as const },
     { label: done ? "Swap for the remaining sets" : "Swap exercise", value: "swap" as const },
+    ...(item.exerciseId
+      ? [
+          { label: "Always use another exercise", value: "always" as const },
+          { label: "This hurts", value: "pain" as const },
+        ]
+      : []),
     ...(plan.items.length > 1 ? [{ label: "Reorder exercises", value: "reorder" as const }] : []),
     { label: done ? "Remove the sets not done" : "Remove exercise", value: "remove" as const, destructive: true },
   ]);
   if (choice === "howto") showHowTo(item);
   else if (choice === "swap") openPicker(target, item.id);
+  else if (choice === "always") openPicker(target, item.id, true);
+  else if (choice === "pain") reportPain(target, item);
   else if (choice === "reorder") openReorder(target);
   else if (choice === "remove") applyTo(target, (p) => removeItem(p, item.id));
 }
