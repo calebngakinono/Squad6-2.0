@@ -198,8 +198,16 @@ Each line is one feature branch → one PR into `dev`.
       - Added `expo-location` (while-in-use only, no background or motion), so a **new development build** is
         needed. The privacy policy is updated (Caleb chose the location check, 2026-12-19).
 
-### 15. Onboarding v6 — `feature/onboarding-v6`
-- [ ] Wearable question, training environment, commitments, free explanation, Nutrition intro, server-side resume
+### 15. Onboarding v6 — `feature/onboarding-v7` (shipped as flow **v7**: v6 was the free-to-compete copy)
+- [x] Wearable question, training environment, commitments, free explanation, Nutrition intro, server-side resume
+      Done 2026-12-19:
+      - The watch question covers any watch or tracker.
+      - New "Where do you mostly train?" question, saved as the training environment.
+      - New "What you're signing up for" commitments screen.
+      - The free-to-compete screen is kept, with a new optional Nutrition intro before it.
+      - Once signed in, progress is saved to the account, so another phone carries on.
+      - Only screen types installed builds know. The `other_tracker` Apple Health button and server resume need
+        the app update.
 
 ### 16. Squad Six Nutrition subscription — `feature/nutrition-subscription`
 - [ ] Entitlements, configurable price display, AI scan gating, RevenueCat webhook (inactive until keys/products)

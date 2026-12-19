@@ -18,7 +18,7 @@ import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { AuthForm } from "@/features/auth/auth-form";
-import { completeOnboarding, loadFlow, onboardingErrorMessage } from "@/features/onboarding/api";
+import { completeOnboarding, loadFlow, loadServerProgress, onboardingErrorMessage, saveServerProgress } from "@/features/onboarding/api";
 import {
   GapLayout,
   NumberedItems,
@@ -46,6 +46,7 @@ import { Field } from "@/theme/theme";
 export default function OnboardingScreen() {
   const { session } = useSession();
   const signedIn = !!session;
+  const userId = session?.user.id ?? null;
   const { refresh } = useOnboardingStatus();
   const [flow, setFlow] = useState<OnboardingFlow | null>(null);
   const [stepId, setStepId] = useState<string | null>(null);
@@ -74,7 +75,9 @@ export default function OnboardingScreen() {
     let active = true;
     (async () => {
       const f = await loadFlow();
-      const [saved, invite] = await Promise.all([readProgress(f.version), readPendingInvite()]);
+      const [local, invite] = await Promise.all([readProgress(f.version), readPendingInvite()]);
+      // Nothing on this phone: carry on from the account's progress (another phone, or a reinstall).
+      const saved = local ?? (userId ? await loadServerProgress(userId, f.version) : null);
       if (!active) return;
       const a = saved?.answers ?? {};
       // Arrived through an invite link: "I have an invite code" is already true (still changeable).
@@ -90,7 +93,7 @@ export default function OnboardingScreen() {
     return () => {
       active = false;
     };
-  }, [attempt, signedIn, after]);
+  }, [attempt, signedIn, after, userId]);
 
   if (loadError) {
     return (
@@ -134,6 +137,7 @@ export default function OnboardingScreen() {
     setError(null);
     setStepId(id);
     writeProgress(f.version, id, a);
+    if (signedIn) saveServerProgress(f.version, id, a);
   }
 
   function setValue(v: AnswerValue | undefined, picked = false) {
@@ -143,6 +147,7 @@ export default function OnboardingScreen() {
     else copy[step.id] = v;
     setAnswers(copy);
     writeProgress(f.version, step.id, copy);
+    if (signedIn) saveServerProgress(f.version, step.id, copy);
     clearTimeout(advanceTimer.current);
     if (!picked || validateAnswer(step, v) !== null) return;
     const to = after(f, step.id, copy);
@@ -243,7 +248,7 @@ function StepBody({ step, answers, value, onChange, onSubmit }: BodyProps) {
               <StepHeading title={step.title} body={step.body} />
               <NumberedItems items={step.items} />
               {/* Apple Watch wearers (flow v5): the button that opens Apple's Health permission sheet. */}
-              {step.id === "watch_setup" && <WatchSetupAction />}
+              {(step.id === "watch_setup" || step.id === "other_tracker") && <WatchSetupAction />}
             </>
           );
         default:
