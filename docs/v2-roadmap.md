@@ -85,8 +85,10 @@ Each line is one feature branch → one PR into `dev`.
 - [x] pgTAP: monthly reset keeps season, season keeps lifetime, ties, city change, squad change, hidden users
 
 ### 4. Scoring integrity audit — `feature/scoring-integrity`
-- [ ] Written audit (docs/scoring-integrity.md) of each threat in the brief with current protection and gap
-- [ ] Fixes found by the audit (e.g. cross-source duplicates, imported overlaps across devices)
+- [x] Written audit (docs/scoring-integrity.md) of each threat in the brief with current protection and gap
+- [x] Fixes found by the audit: squad hopping (7-day wait to join a different squad), past boards keep the
+      membership they had. Cross-source duplicates and overlaps across devices were already protected.
+      Decisions A (squad size) and B (partial overlaps) are open for Caleb
 
 ### 5. Achievements and trophy cabinet — `feature/achievements`
 - [ ] `achievement_definitions`, `athlete_achievements`, `squad_achievements` (idempotent keys, criteria version,
@@ -134,7 +136,7 @@ Each line is one feature branch → one PR into `dev`.
   returning after a break, explanations and overrides
 
 ### 12. Imported workout names — `feature/import-names`
-- [ ] Store and show the recognised activity everywhere workouts are listed (#197)
+- [x] Store and show the recognised activity everywhere workouts are listed (#197, #201)
 
 ### 13. Multi-provider health layer — `feature/health-providers`
 - [ ] Provider registry, normalized record, Health Connect adapter (needs native module + Android device)

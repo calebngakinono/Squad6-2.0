@@ -171,6 +171,8 @@ Optional, not recommended at launch: a weekly cap (e.g. 10 scored workouts). Opt
 | Unusual patterns | Outliers against the user's own history go to `needs_review`; teammates can flag workouts; corrections are reversing ledger rows |
 | Modified clients (later) | App Attest (iOS) and Play Integrity (Android) on scoring RPCs |
 
+Each threat is checked against the code in [`scoring-integrity.md`](scoring-integrity.md) (audit, 2026-12-19).
+
 No anti-cheat is perfect with phone-only evidence. The design goal is that cheating takes about as much effort
 as working out, and that review plus reversals stay possible.
 

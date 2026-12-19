@@ -7,6 +7,7 @@ const MESSAGES: Record<string, string> = {
   squad_creation_limit: "You've started 3 squads in the last 30 days. Try again later.",
   invalid_invite_code: "That code doesn't match an active squad. Check it and try again.",
   squad_full: "This squad already has six members.",
+  squad_switch_wait: "You left a squad less than a week ago. You can ask to join a different squad a week after leaving, or go back to your old one now.",
   too_many_pending_requests: "You have 3 requests waiting. Cancel one before asking another squad.",
   note_too_long: "Keep your message to 280 characters.",
   request_not_found: "That request is no longer available.",
