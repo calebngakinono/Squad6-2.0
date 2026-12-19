@@ -2314,6 +2314,12 @@ isOneToOne: true
 "queue_scheduled_notifications":
 { Args: { "at"?: string }; Returns: number
                            },
+"recap_season_id":
+{ Args: { "period": string,"today": string }; Returns: string
+                           },
+"recap_status":
+{ Args: { "pid": string,"today": string }; Returns: string
+                           },
 "recheck_workout_heart_rate":
 { Args: { "heart": Json,"session_id": string }; Returns: {
               "activity": string | null,
@@ -2494,6 +2500,11 @@ isOneToOne: true
                            },
 "season_now":
 { Args: { "target_user": string }; Returns: number
+                           },
+"season_recap":
+{ Args: { "period"?: string }; Returns: {
+              "active_days": number,"active_minutes": number,"best_week": number,"city": string,"city_rank": number,"city_ranked": number,"country": string,"country_rank": number,"country_ranked": number,"period_id": string,"period_name": string,"points": number,"status": string,"titles": (string)[],"top_activity": string,"top_activity_name": string,"weeks_active": number,"workouts": number
+            }[]
                            },
 "season_start_of":
 { Args: { "d": string }; Returns: string
@@ -2685,6 +2696,11 @@ isOneToOne: true
 "squad_photos":
 { Args: { "ids": (string)[] }; Returns: {
               "photo_path": string,"squad_id": string
+            }[]
+                           },
+"squad_season_recap":
+{ Args: { "period"?: string }; Returns: {
+              "active_members": number,"active_minutes": number,"city": string,"city_rank": number,"city_ranked": number,"country": string,"country_rank": number,"country_ranked": number,"members": number,"period_id": string,"period_name": string,"points": number,"squad_id": string,"squad_name": string,"status": string,"titles": (string)[],"workouts": number
             }[]
                            },
 "squad_standings":

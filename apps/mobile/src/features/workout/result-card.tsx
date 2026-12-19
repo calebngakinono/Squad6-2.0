@@ -1,18 +1,16 @@
 import type { SocialWorkoutCard } from "@squad-six/shared";
-import type { ComponentRef, RefObject } from "react";
-import { Alert, StyleSheet, View } from "react-native";
+import type { RefObject } from "react";
+import { StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import { useUnitSystem } from "@/features/settings/units";
-import { haptic } from "@/lib/haptics";
+import type { CardHandle } from "@/lib/share-image";
 import { useTheme } from "@/theme/theme";
 import { radius, space } from "@/theme/tokens";
 import { ACTIVITY_SYMBOL } from "./activity-symbol";
 import type { Activity } from "./machine";
 import { formatDistance , cardDuration } from "./result-format";
-
-export type CardHandle = ComponentRef<typeof View>;
 
 /**
  * A finished workout as a result card worth sharing (2026-12-10): mint on paper, deep teal on dark, the
@@ -88,27 +86,6 @@ function Figure({ value, label }: { value: string; label: string }) {
       </T>
     </View>
   );
-}
-
-/**
- * My workout's result card as a picture, out through the system share sheet (Instagram Stories,
- * Messages, Photos…). Only for my own workouts. The modules load on tap so an older development build
- * without them still opens; it just says sharing isn't there.
- */
-export async function shareCardImage(ref: RefObject<CardHandle | null>) {
-  if (!ref.current) return;
-  haptic.tap();
-  try {
-    const [{ captureRef }, Sharing] = await Promise.all([import("react-native-view-shot"), import("expo-sharing")]);
-    if (!(await Sharing.isAvailableAsync())) {
-      Alert.alert("Sharing isn't available", "This phone can't open the share sheet right now.");
-      return;
-    }
-    const uri = await captureRef(ref, { format: "png", quality: 1, result: "tmpfile" });
-    await Sharing.shareAsync(uri, { mimeType: "image/png", UTI: "public.png" });
-  } catch {
-    Alert.alert("Couldn't share", "Update the app and try again.");
-  }
 }
 
 const styles = StyleSheet.create({

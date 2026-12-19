@@ -390,3 +390,23 @@ country name, never anything more precise). Never touches points.
   first.
   - Revoked titles are left out, and so are athletes who hide their achievements.
   - Rows: season, board, place (1–3), subject, name, picture, points, place name.
+
+### Season recaps (2026-12-19)
+
+`20261219070000_season_recaps.sql`, pgTAP `season_recaps.test.sql`. Two read-only functions; no table, nothing
+written. `period`: `this_season`, `last_season` or a season id; anything else raises `invalid_period`.
+`status`: `running`, `provisional` (over, not closed) or `final`.
+
+- `season_recap(period)`: my season.
+  - Points from the ledger.
+  - Accepted workouts, the days with one, and active minutes.
+  - Weeks with a workout, and the best week.
+  - What I trained most, by name.
+  - My city and national rank, taken from `leaderboard()` itself (the frozen standings once a season is closed).
+  - Titles: monthly awards and championships won in the season.
+- `squad_season_recap(period)`: my current squad (`no_squad` without one), as **squad totals only**.
+  - Points, workouts done as the squad, members, and members who trained.
+  - Minutes, city and national rank, and titles.
+  - No member's own numbers.
+- Neither returns times, places, routes, heart rate, body or food data. On the phone the athlete switches on
+  each number that goes on the shared picture; ranks start off, because they name the city.
