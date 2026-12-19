@@ -120,11 +120,19 @@ export default function PrivacyPage() {
           visible only to you, are not medical records, and are deleted with your account.
         </li>
         <li>
-          <strong>No location or motion tracking.</strong> Since December 18, 2026 the app does not ask for your
-          location or motion data and does not record GPS or steps. Runs, rides and other sports come in from
-          Apple Health instead (see below). Workouts recorded with earlier versions of the app may include GPS
-          points and step counts, with the distance and steps our server calculated from them. They stay visible
-          to you only and are deleted with your account.
+          <strong>No location tracking or motion data.</strong> Since December 18, 2026 the app does not record GPS
+          routes or steps. Runs, rides and other sports come in from Apple Health instead (see below). Workouts
+          recorded with earlier versions of the app may include GPS points and step counts, with the distance and
+          steps our server calculated from them. They stay visible to you only and are deleted with your account.
+        </li>
+        <li>
+          <strong>Where you train (optional).</strong> Your training environment (gym, home, outdoors or a mix), up to
+          five places you save (a name and a kind, such as &ldquo;Garage gym&rdquo;), and which of them a workout was
+          at. Only you can see these. If you turn on the gym check for a place, the app asks for your location
+          (only while you use it), saves that place&rsquo;s spot <strong>on your phone only</strong>, and when a
+          workout starts takes one reading and compares it there. We receive only whether the check passed, never
+          your coordinates. The check doesn&rsquo;t change points. Turn it off or remove the place at any time; the
+          rest is deleted with your account.
         </li>
       </ul>
 

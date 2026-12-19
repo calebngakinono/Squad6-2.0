@@ -61,6 +61,20 @@
         }
       ],
       [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "If you turn on the gym check, Squad Six checks once, when a workout starts, that you're at the place you saved. Your location is compared on your phone and never shared.",
+          "locationAlwaysAndWhenInUsePermission": false,
+          "locationAlwaysPermission": false,
+          "locationFullAccuracyPermission": false,
+          "motionUsagePermission": false,
+          "isIosBackgroundLocationEnabled": false,
+          "isAndroidBackgroundLocationEnabled": false,
+          "isAndroidForegroundServiceEnabled": false,
+          "isAndroidMotionActivityEnabled": false
+        }
+      ],
+      [
         "expo-secure-store",
         {
           "faceIDPermission": false

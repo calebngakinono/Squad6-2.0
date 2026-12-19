@@ -151,8 +151,8 @@ Each line is one feature branch → one PR into `dev`.
       - The squad recap has an "Invite someone" button that sends the squad's invite link.
       - Moved `shareCardImage` to `lib/share-image.ts`, so workout cards and recaps share one copy.
 
-### 10. Sponsored reward infrastructure — `feature/sponsored-rewards`
-Caleb, 2026-12-19: prizes start only once Squad Six has many users. Build the infrastructure switched off.
+### 10. Sponsored reward infrastructure — `feature/sponsored-rewards` (ON HOLD)
+**On hold (Caleb, 2026-12-19):** not being built yet. Prizes start only once Squad Six has many users.
 - [ ] Operator-only tables, published/confirmed gates, hierarchy allocation separate from rankings, disabled by default
 
 ### 11. Training program journey (corrected 2026-12-18) — `feature/workout-picker` (#199)
@@ -183,11 +183,20 @@ Caleb, 2026-12-19: prizes start only once Squad Six has many users. Build the in
 ### 12. Imported workout names — `feature/import-names`
 - [x] Store and show the recognised activity everywhere workouts are listed (#197, #201)
 
-### 13. Multi-provider health layer — `feature/health-providers`
+### 13. Multi-provider health layer — `feature/health-providers` (ON HOLD)
+**On hold (Caleb, 2026-12-19):** Android (Health Connect) waits until the Android app is being built.
 - [ ] Provider registry, normalized record, Health Connect adapter (needs native module + Android device)
 
 ### 14. Home gym registration — `feature/home-gyms`
-- [ ] Training environment, saved places (coordinates on device or owner-only), optional location verification
+- [x] Training environment, saved places (coordinates on device or owner-only), optional location verification
+      Done 2026-12-19:
+      - Settings → Where you train: environment (gym, home, outdoors or a mix) and up to 5 places (name and
+        kind, owner-only).
+      - The gym check is opt-in per place: the spot is saved in the phone's keychain and one reading is taken at
+        workout start. The server gets only "checked" (accepted within 2 h of the start) and it never earns points.
+      - Past workouts show and let me choose the place.
+      - Added `expo-location` (while-in-use only, no background or motion), so a **new development build** is
+        needed. The privacy policy is updated (Caleb chose the location check, 2026-12-19).
 
 ### 15. Onboarding v6 — `feature/onboarding-v6`
 - [ ] Wearable question, training environment, commitments, free explanation, Nutrition intro, server-side resume

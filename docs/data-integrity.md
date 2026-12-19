@@ -66,6 +66,14 @@ about their fitness. Squad Six only works if people trust the standings and trus
 - Precise coordinates and GPS routes are visible to their owner only. Teammates, feeds and leaderboards show
   city at most.
 - Location is collected only during a workout that uses it, and only with permission.
+- **Gym check (2026-12-19, `home_gyms.sql`):** opt-in per saved place. The app asks for location only when the
+  athlete saves a place's spot ("I'm here now"), and only while in use: no background location, no motion
+  permission. The spot is stored in the phone's keychain, never on the server. At workout start (only when the
+  start reaches the server within 5 minutes, so an offline start replayed later isn't checked against wherever
+  the phone is by then) the phone takes one reading and compares it with the spot. A match is within 150 m, with
+  a reading accurate to 100 m, and never a simulated location. The server stores only `location_checked`, can
+  accept it only within 2 hours of the start, and treats it as a claim. It earns **no points and no verification
+  category**, and nothing about it is shown to anyone but the owner.
 - Photos (profile pictures, chat photos) are re-encoded on the phone and have their metadata (EXIF GPS,
   XMP, camera details) stripped before upload (`apps/mobile/src/lib/jpeg.ts`, unit-tested); the upload is
   refused if any location block remains.
