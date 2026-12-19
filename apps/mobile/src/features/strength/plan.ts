@@ -32,6 +32,8 @@ export type PlanItem = {
   last: LastTime | null;
   /** The weight was raised from last time because every set reached the top of the range. */
   progressed: boolean;
+  /** Calisthenics ladder line for the card ("Moved up from Knee push-up…"); absent when there's nothing to say. */
+  ladderNote?: string;
   sets: PlanSet[];
 };
 

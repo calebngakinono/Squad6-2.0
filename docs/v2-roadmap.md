@@ -129,7 +129,10 @@ Each line is one feature branch → one PR into `dev`.
   priorities, limitations; A/B session templates, splits for 2–6 days, exercise counts 4–6/6–8/6–10 fitted to
   the minutes, weekly per-muscle cap; day states (first, today, rest, done, missed, returning). Rules and
   sources: docs/training-programming.md; samples A–H: docs/program-samples.md (both generated/test-enforced)
-- [ ] `feature/calisthenics-programming`: progression families and equipment variants
+- [x] `feature/calisthenics-programming`: ladder steps worked out from logged sets (move up when every set
+  reaches the top; never more than one level above experience, never to missing equipment or a limitation),
+  equipment variants, "moved up"/"why it stops here" lines on the card, 12-week simulation in
+  docs/program-samples.md
 - [ ] `feature/adaptive-progression`: double progression, reps/variation progression, missed sessions, pain,
   returning after a break, explanations and overrides
 

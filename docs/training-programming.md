@@ -151,8 +151,28 @@ Sets per exercise, by level:
 - **Evidence:** progressive push-up variations improve upper-body strength (Kotarsky 2018). Push-ups at a
   load matched to the bench press gave similar strength gains (Calatayud 2015). Bodyweight training works
   when the variation gets harder.
-- **Product rule:** the ladders in `exercise-catalog.md` order the variations. This PR picks the step at the
-  athlete's level. Moving up the ladder by reps is `feature/calisthenics-programming`.
+- **Product rule:** the ladders in `exercise-catalog.md` order the variations (`ladder.ts`).
+  - **Starting step:** a new program starts at the step that fits the athlete's level.
+  - **Reps first:** reps climb inside the range.
+  - **Moving up:** once every set (at least two) reaches the top of the main-work range for their level
+    (10 reps beginner, 15 intermediate, 20 advanced; holds and hard moves use their own ranges), the next
+    step takes over. The reps start low again.
+  - **The bar is the same in every role,** whether the step led the session or was lighter supporting work.
+    So a step never drops back because it was last done lighter.
+  - **Nothing is stored.** The step is worked out each time from the person's own logged sets, so it
+    follows what they really did, on any device.
+  - **"Moved up from …" shows once,** the first time the new step comes up.
+  - **Which variant:** where a step has several (ring dip or weighted dip), it's the one their equipment
+    allows. Weighted variants then progress by weight, like gym lifts.
+  - **Limits:** a move up never goes more than one level above the athlete's experience, never to
+    equipment they don't have, and never to something their limitations rule out.
+  - **When the ladder stops, the card says why and how to keep it hard:** the next step is above their
+    experience (change it in "Change setup"), it needs equipment (named), or this is the top. To keep it
+    hard: lower slowly, pause, or hold longer. Bodyweight moves that aren't on a ladder (plank, glute bridge)
+    get the same line at the top of their range.
+  - **Not handled yet:** stepping back down after repeated misses, and pain. Those are adaptive
+    progression (`feature/adaptive-progression`).
+  - A simulated 12 weeks for profile D is at the end of `program-samples.md`.
 - **Product rule:** when the equipment makes a balanced program impossible, the program says so instead of
   hiding it. For example, with no bar or rings there is no vertical pull. Equipment someone doesn't have is
   never prescribed.
