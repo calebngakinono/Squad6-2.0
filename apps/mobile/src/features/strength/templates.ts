@@ -1,5 +1,6 @@
 import type { StrengthPrefsPayload } from "@squad-six/shared";
 import { canDo, EXERCISES, type Exercise, type ExerciseLevel, type Kit, type Measure, type Method, type Pattern } from "./library";
+import { climb } from "./ladder";
 import { planSeconds, type LastTime, type NewId, type Plan, type PlanItem, type PlanSet } from "./plan";
 import { fromKg, toKg, weightStep, type WeightUnit } from "./units";
 
@@ -326,14 +327,19 @@ export function buildSession(
   const items: PlanItem[] = [];
   for (const slot of slots) {
     if (items.length >= max) break;
-    const e = pickExercise(slot.patterns, kit, ctx, taken, opts.usedElsewhere, slot.role);
-    if (!e) continue;
+    const picked = pickExercise(slot.patterns, kit, ctx, taken, opts.usedElsewhere, slot.role);
+    if (!picked) continue;
+    // A bodyweight step the person has outgrown hands over to the next one on its ladder.
+    const up = climb(picked, kit, ctx, taken);
+    const e = up.exercise;
     let item = buildItem(e, slot.role, ctx);
+    if (up.note) item = { ...item, ladderNote: up.note };
     const extra = opts.extraSets?.(e) ?? 0;
     if (extra > 0) item = { ...item, sets: [...item.sets, ...Array.from({ length: extra }, () => ({ ...item.sets[item.sets.length - 1], id: ctx.newId() }))] };
     if (items.length >= min && slot.role === "accessory" && opts.skip?.(e, item.sets.length)) continue;
     if (items.length >= min && planSeconds({ title, focus, items: [...items, item] }) > budget) break;
     taken.add(e.id);
+    if (up.from) taken.add(picked.id);
     items.push(item);
     opts.added?.(e, item.sets.length);
   }
