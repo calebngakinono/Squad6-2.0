@@ -1,4 +1,4 @@
-import { localDateIn, MIN_RANKED_SQUAD_MEMBERS, SEP } from "@squad-six/shared";
+import { localDateIn, MIN_RANKED_SQUAD_MEMBERS, periodById, periodFinalAt, resultsStatus, SEP } from "@squad-six/shared";
 import type { LeaderboardRow, LeaderboardScope, StandingsPlace } from "@squad-six/shared";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useState } from "react";
@@ -20,7 +20,7 @@ import { Segmented } from "@/components/segmented";
 import { FilterChip } from "@/components/filter-chip";
 import { Button } from "@/components/button";
 import { loadSquadHome } from "@/features/squads/api";
-import { loadLeaderboard, loadMyAthletePlace, loadMyStandingsPlace } from "@/features/standings/api";
+import { loadLeaderboard, loadMyAthletePlace, loadMyStandingsPlace, loadPeriodFinalized } from "@/features/standings/api";
 import { useSquadPhotoPaths } from "@/features/photos/avatars";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { Podium } from "@/features/standings/podium";
@@ -125,6 +125,25 @@ export default function StandingsScreen() {
   }
 
   const periodName = rows[0]?.period_name ?? periods.find((p) => p.value === period)?.label ?? "";
+  // A finished month or season: provisional until the server closes it, then final.
+  const periodId = rows[0]?.period_id ?? null;
+  const [finalized, setFinalized] = useState<{ id: string; final: boolean } | null>(null);
+  useEffect(() => {
+    if (!periodId) return;
+    let live = true;
+    loadPeriodFinalized(periodId).then(
+      (final) => live && setFinalized({ id: periodId, final }),
+      () => undefined,
+    );
+    return () => {
+      live = false;
+    };
+  }, [periodId]);
+  const today = localDateIn(Intl.DateTimeFormat().resolvedOptions().timeZone);
+  const status =
+    periodId && finalized?.id === periodId
+      ? resultsStatus(periodById(periodId), periodFinalAt(periodById(periodId)), finalized.final, today)
+      : null;
   const ranked = rankedRows.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
   const unranked = board === "squads" ? rows.filter((r) => !r.is_ranked) : [];
   const squadPhotos = useSquadPhotoPaths(board === "squads" ? rows.map((r) => r.subject_id) : []);
@@ -261,6 +280,14 @@ export default function StandingsScreen() {
         </View>
       )}
 
+      {status && current && (
+        <T variant="small" tone="textMuted">
+          {status === "Final results"
+            ? `${periodName}: final results.`
+            : `${periodName}: ${status.toLowerCase()}, while late workouts and reviews are settled.`}
+        </T>
+      )}
+
       {current && !empty && (
         <T variant="small" tone="textMuted">
           {board === "squads"
@@ -268,6 +295,13 @@ export default function StandingsScreen() {
             : `${periodName}: counted points from workouts and challenges. Months and seasons start from zero; all time never resets.`}
         </T>
       )}
+      <ListGroup>
+        <ListRow
+          title="Hall of Fame"
+          subtitle="Every season's champions in your city and country"
+          onPress={() => router.push("/hall-of-fame")}
+        />
+      </ListGroup>
     </Screen>
   );
 }

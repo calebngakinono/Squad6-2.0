@@ -1,5 +1,7 @@
 import {
   athleteStandingSchema,
+  hallOfFameRowSchema,
+  type HallOfFameRow,
   leaderboardRowSchema,
   type LeaderboardBoard,
   type LeaderboardPeriod,
@@ -77,4 +79,21 @@ export async function loadLeaderboard(
     const parsed = leaderboardRowSchema.safeParse(row);
     return parsed.success ? [parsed.data] : [];
   });
+}
+
+/** A season's champions in my city or my country, newest season first (hall_of_fame). */
+export async function loadHallOfFame(scope: "city" | "country"): Promise<HallOfFameRow[]> {
+  const { data, error } = await supabase.rpc("hall_of_fame", { scope });
+  if (error) throw error;
+  return (data ?? []).flatMap((row) => {
+    const parsed = hallOfFameRowSchema.safeParse(row);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+/** Whether a month's or season's results are final (closed by the server). */
+export async function loadPeriodFinalized(periodId: string): Promise<boolean> {
+  const { data, error } = await supabase.from("competition_periods").select("finalized_at").eq("id", periodId).maybeSingle();
+  if (error) throw error;
+  return !!data?.finalized_at;
 }

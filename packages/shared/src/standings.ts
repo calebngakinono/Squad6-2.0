@@ -86,3 +86,43 @@ export const leaderboardRowSchema = z.object({
   period_kind: z.enum(["month", "season", "all_time"]),
 });
 export type LeaderboardRow = z.infer<typeof leaderboardRowSchema>;
+
+/** hall_of_fame(scope): a season's champions (1st to 3rd) in my city or my country. */
+export const hallOfFameRowSchema = z.object({
+  period_id: z.string(),
+  period_name: z.string(),
+  board: z.enum(["athletes", "squads"]),
+  place_rank: z.number().int().min(1).max(3),
+  subject_id: z.string(),
+  name: z.string().nullable(),
+  avatar_path: z.string().nullable().catch(null),
+  points: z.number().int().nullable(),
+  place: z.string().nullable(),
+});
+export type HallOfFameRow = z.infer<typeof hallOfFameRowSchema>;
+
+export type HallOfFameSeason = { periodId: string; name: string; squads: HallOfFameRow[]; athletes: HallOfFameRow[] };
+
+/** Rows (newest season first, as the server orders them) grouped by season, keeping that order. */
+export function groupHallOfFame(rows: readonly HallOfFameRow[]): HallOfFameSeason[] {
+  const seasons: HallOfFameSeason[] = [];
+  for (const r of rows) {
+    let s = seasons.find((x) => x.periodId === r.period_id);
+    if (!s) seasons.push((s = { periodId: r.period_id, name: r.period_name, squads: [], athletes: [] }));
+    (r.board === "squads" ? s.squads : s.athletes).push(r);
+  }
+  return seasons;
+}
+
+export const PLACE_WORDS = { 1: "Champion", 2: "Runner-up", 3: "Third" } as const;
+
+/**
+ * Whether a finished month's or season's results are final yet, in words: "Final results" once closed,
+ * otherwise "Provisional until Dec 15" (late imports and reviews can still change them). Null while the
+ * period is still running.
+ */
+export function resultsStatus(period: { kind: "month" | "season"; endsOn: string }, finalAt: Date, finalized: boolean, today: string): string | null {
+  if (today <= period.endsOn) return null;
+  if (finalized) return "Final results";
+  return `Provisional until ${finalAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`;
+}
