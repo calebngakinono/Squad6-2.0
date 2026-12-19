@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { nextAchievement, statLines, type AchievementDefinition } from "./achievements";
+import { awardContext, nextAchievement, statLines, type AchievementDefinition } from "./achievements";
 
 const def = (key: string, kind: AchievementDefinition["kind"], criteria: Record<string, number>): AchievementDefinition => ({
   key, kind, subject: "athlete", exclusive: false, name: key, description: "", criteria, criteria_version: 1, artwork: "", sort: 0,
@@ -29,5 +29,27 @@ describe("statLines", () => {
   it("says the numbers in words, ignoring unknown ones", () => {
     expect(statLines({ weeks_in_a_row: 4, workouts_per_week: 2, week_of: "2026-12-21", other: 3 })).toEqual(["4 weeks in a row", "at least 2 workouts each week"]);
     expect(statLines({ number: 12, limit: 1000 })).toEqual(["Number 12", "of the first 1,000"]);
+  });
+});
+
+describe("monthly awards", () => {
+  it("says the numbers behind an award", () => {
+    expect(statLines({ place: "Denver", points: 1000, competitors: 10, co_winners: 2 })).toEqual([
+      "1,000 points",
+      "10 ranked competitors",
+      "Shared by 2 winners (an exact tie)",
+    ]);
+    expect(statLines({ weeks: 4, workouts_per_week: 3, workouts: 15 })).toEqual([
+      "at least 3 workouts each week",
+      "every week of the month (4)",
+      "15 workouts that counted",
+    ]);
+  });
+  it("says when and where it was won", () => {
+    expect(awardContext({ period_id: "2026-10", scope: "city", stats: { place: "Denver" } })).toBe("October 2026 · Denver");
+    expect(awardContext({ period_id: "2026-10", scope: "country", stats: { place: "United States" } })).toBe("October 2026 · United States (national)");
+    expect(awardContext({ period_id: "2026-10", scope: null, stats: {} })).toBe("October 2026");
+    expect(awardContext({ period_id: null, scope: null, stats: {} })).toBeNull();
+    expect(awardContext({ period_id: "nonsense", scope: null, stats: {} })).toBeNull();
   });
 });

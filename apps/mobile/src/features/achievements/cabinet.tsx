@@ -1,4 +1,4 @@
-import { CABINET_SECTIONS, type AchievementDefinition, type EarnedAchievement } from "@squad-six/shared";
+import { awardContext, CABINET_SECTIONS, type AchievementDefinition, type EarnedAchievement } from "@squad-six/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -85,7 +85,7 @@ export function TrophyCabinet({ owner, cabinet, failed, title = "Trophy cabinet"
                 leading={<Icon name="medal.fill" size={22} color={featured ? t.color.accentText : t.color.textMuted} />}
                 title={d.name}
                 titleLines={1}
-                subtitle={`${featured ? "Shown next to your name · " : ""}Earned ${earnedDate(e.earned_at)}`}
+                subtitle={`${featured ? "Shown next to your name · " : ""}${awardContext(e) ?? `Earned ${earnedDate(e.earned_at)}`}`}
                 onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: e.id, kind: owner.kind } })}
               />
             );

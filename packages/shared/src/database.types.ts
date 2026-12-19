@@ -469,14 +469,14 @@ isOneToOne: false
                   ]
                 },"notification_preferences": {
                   Row: {
-                    "auto_import": boolean,"challenges": boolean,"commitments": boolean,"direct_messages": boolean,"goal_progress": boolean,"moderation": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
+                    "auto_import": boolean,"awards": boolean,"challenges": boolean,"commitments": boolean,"direct_messages": boolean,"goal_progress": boolean,"moderation": boolean,"quiet_end": string,"quiet_start": string,"reminders": boolean,"scoring": boolean,"squad_activity": boolean,"squad_messages": boolean,"updated_at": string,"user_id": string,"workout_detection": boolean
                   }
                   ComputedFields: never
                   Insert: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"commitments"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"awards"?: boolean,"challenges"?: boolean,"commitments"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id": string,"workout_detection"?: boolean
                   }
                   Update: {
-                    "auto_import"?: boolean,"challenges"?: boolean,"commitments"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
+                    "auto_import"?: boolean,"awards"?: boolean,"challenges"?: boolean,"commitments"?: boolean,"direct_messages"?: boolean,"goal_progress"?: boolean,"moderation"?: boolean,"quiet_end"?: string,"quiet_start"?: string,"reminders"?: boolean,"scoring"?: boolean,"squad_activity"?: boolean,"squad_messages"?: boolean,"updated_at"?: string,"user_id"?: string,"workout_detection"?: boolean
                   }
                   Relationships: [
                     {
@@ -1918,6 +1918,12 @@ isOneToOne: true
               "achievement_id": string,"artwork": string,"definition_key": string,"name": string,"user_id": string
             }[]
                            },
+"finalize_due_months":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
+"finalize_month":
+{ Args: { "announce"?: boolean,"target": string }; Returns: number
+                           },
 "finish_workout":
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
               "active_seconds": number | null,
@@ -2133,6 +2139,9 @@ isOneToOne: true
                            },
 "month_id_of":
 { Args: { "d": string }; Returns: string
+                           },
+"month_weeks":
+{ Args: { "ends_on": string,"starts_on": string }; Returns: string[]
                            },
 "my_athlete_place":
 { Args: Record<PropertyKey, never>; Returns: {

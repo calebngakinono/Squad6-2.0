@@ -19,6 +19,8 @@ export type NotificationPrefs = {
   reminders: boolean;
   /** Squad commitment reminders and change notices (when the squad turned reminders on). */
   commitments: boolean;
+  /** Monthly awards won by me or my squad. */
+  awards: boolean;
   quiet_start: string;
   quiet_end: string;
 };
@@ -34,6 +36,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   challenges: true,
   reminders: false,
   commitments: true,
+  awards: true,
   quiet_start: "21:30",
   quiet_end: "07:30",
 };

@@ -109,7 +109,7 @@ set local role authenticated;
 select pg_temp.act_as(2);
 select is((select count(*)::int from public.featured_badges(array[pg_temp.uid(1)])), 0, 'a revoked award is never shown as a badge');
 select pg_temp.act_as(5);
-select is((select count(*)::int from public.achievement_definitions where active), 21, 'every signed-in athlete can read what can be earned');
+select ok((select count(*) from public.achievement_definitions where active and key in ('workouts_1', 'founding_athlete', 'squad_workouts_50')) = 3, 'every signed-in athlete can read what can be earned');
 
 select * from finish();
 rollback;

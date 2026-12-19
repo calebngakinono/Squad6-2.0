@@ -309,3 +309,44 @@ or writes points, scores, eligibility, rankings or achievements, and there are n
   - a Thursday 17:00 note to anyone below the weekly expectation.
 
   Reminders never mention the consequence.
+
+### Monthly awards (2026-12-19)
+
+`20261219040000_monthly_awards.sql`, pgTAP `monthly_awards.test.sql`. Adds no table: monthly awards are rows in
+`athlete_achievements` and `squad_achievements` with `kind = 'monthly_award'`, `period_id` (e.g. `2026-10`),
+and for exclusive awards `scope` (`city` or `country`), `city_id`, `country_code` and `stats.place` (the city or
+country name, never anything more precise). Never touches points.
+
+- **The eight awards** (definitions; thresholds in `criteria`, changed only by a migration with a new
+  `criteria_version`):
+
+  | Key | Subject | Exclusive | Rule |
+  |---|---|---|---|
+  | `athlete_of_the_month` | athlete | per city and country | most points |
+  | `most_consistent` | athlete | per city and country | most days with an accepted workout, at least 12 |
+  | `most_improved` | athlete | per city and country | biggest rise in points over the month before (which needed ≥ 200) |
+  | `rookie_of_the_month` | athlete | per city and country | most points among athletes whose first accepted workout was this month |
+  | `perfect_month` | athlete | no | at least 3 accepted workouts in every week ending in the month |
+  | `squad_of_the_month` | squad (4+ members) | per city and country | most squad points |
+  | `most_improved_squad` | squad (4+ members) | per city and country | biggest rise over the month before (which needed ≥ 800) |
+  | `unbroken_squad` | squad (4+ members) | no | every member: at least 2 accepted workouts in every week ending in the month |
+
+  A week is Monday to Sunday by `local_date`; "weeks ending in the month" are 4 or 5 per month. Members are
+  counted on the month's last day, as on the boards.
+- **Fair play:**
+  - Exclusive awards need ranked competitors in the place (`criteria.min_competitors`): 5 athletes in a city
+    and 10 nationally; 3 squads in a city and 5 nationally.
+  - Athletes hidden from rankings neither win nor count. Squads closed before the month ended don't compete.
+  - Ties go to the award's measure, then points, then the earlier last day with points. If still equal, the
+    award goes to co-winners (`stats.co_winners`).
+- **Closing a month:** `finalize_month(month, announce)` (internal).
+  - Runs only once the month is final (`period_final_at`, 8 days after it ends). Otherwise it raises
+    `period_not_over`.
+  - Gives the awards, dated at that moment, and sets `competition_periods.finalized_at`, in one transaction.
+  - A month that's already final returns 0, and `award_key` is unique, so nothing is given twice.
+- **Running it:** `finalize_due_months()` runs hourly (pg_cron `squadsix-finalize-months`) and closes every due
+  month, oldest first.
+  - Winners are notified (kind `awards`, preference `notification_preferences.awards`, default on). For squad
+    awards, every current member is notified.
+  - Months that became final more than 7 days earlier are closed without notifications. This covers the first
+    run on a database with old data.
