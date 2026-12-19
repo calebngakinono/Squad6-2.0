@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ActionSheetIOS, Alert, FlatList, Image, Modal, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/avatar";
+import { NameMarks } from "@/components/name-marks";
 import { Icon } from "@/components/icon";
 import { choosePhoto, deleteMyChatPhoto, photoErrorMessage, sendChatPhoto } from "@/features/photos/api";
 import { useAvatarPaths, usePhotoUrl } from "@/features/photos/avatars";
@@ -343,6 +344,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
           <T variant="heading" tone={mine ? "accent" : "textMuted"} style={styles.senderName} numberOfLines={1}>
             {mine ? "You" : name}
           </T>
+          <NameMarks userId={m.user_id} size={13} />
         </View>
       ) : null}
       <Pressable

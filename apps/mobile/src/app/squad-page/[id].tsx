@@ -15,6 +15,7 @@ import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
 import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { SquadAvatar } from "@/features/squads/squad-photo";
+import { TrophyCabinet, useCabinet } from "@/features/achievements/cabinet";
 import { useFeed } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
@@ -26,6 +27,7 @@ export default function SquadPageScreen() {
   const [squad, setSquad] = useState<SocialSquad | null | undefined>(undefined);
   const [error, setError] = useState<string | null>(null);
   const feed = useFeed({ kind: "squad", id });
+  const cabinet = useCabinet({ kind: "squad", id });
 
   const load = useCallback(async () => {
     try {
@@ -81,6 +83,7 @@ export default function SquadPageScreen() {
           onChange={(now) => setSquad({ ...squad, i_follow: now, followers: Math.max(0, squad.followers + (now ? 1 : -1)) })}
         />
       )}
+      <TrophyCabinet owner={{ kind: "squad", id }} {...cabinet} emptyText="Nothing yet. Squads earn achievements from the workouts their athletes finish as the squad." />
     </HeadField>
   ) : error ? (
     <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />

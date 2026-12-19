@@ -49,6 +49,46 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"achievement_definitions": {
+                  Row: {
+                    "active": boolean,"artwork": string,"criteria": NonNullable<Json>,"criteria_version": number,"description": string,"exclusive": boolean,"key": string,"kind": string,"name": string,"sort": number,"subject": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"artwork": string,"criteria"?: NonNullable<Json>,"criteria_version"?: number,"description": string,"exclusive"?: boolean,"key": string,"kind": string,"name": string,"sort"?: number,"subject": string
+                  }
+                  Update: {
+                    "active"?: boolean,"artwork"?: string,"criteria"?: NonNullable<Json>,"criteria_version"?: number,"description"?: string,"exclusive"?: boolean,"key"?: string,"kind"?: string,"name"?: string,"sort"?: number,"subject"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"athlete_achievements": {
+                  Row: {
+                    "award_key": string,"city_id": number | null,"country_code": string | null,"created_at": string,"criteria_version": number,"definition_key": string,"earned_at": string,"id": string,"period_id": string | null,"revoked_at": string | null,"revoked_reason": string | null,"scope": string | null,"source": NonNullable<Json>,"stats": NonNullable<Json>,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "award_key": string,"city_id"?: number | null,"country_code"?: string | null,"created_at"?: string,"criteria_version": number,"definition_key": string,"earned_at": string,"id"?: string,"period_id"?: string | null,"revoked_at"?: string | null,"revoked_reason"?: string | null,"scope"?: string | null,"source"?: NonNullable<Json>,"stats"?: NonNullable<Json>,"user_id": string
+                  }
+                  Update: {
+                    "award_key"?: string,"city_id"?: number | null,"country_code"?: string | null,"created_at"?: string,"criteria_version"?: number,"definition_key"?: string,"earned_at"?: string,"id"?: string,"period_id"?: string | null,"revoked_at"?: string | null,"revoked_reason"?: string | null,"scope"?: string | null,"source"?: NonNullable<Json>,"stats"?: NonNullable<Json>,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "athlete_achievements_definition_key_fkey"
+      columns: ["definition_key"]
+isOneToOne: false
+      referencedRelation: "achievement_definitions"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "athlete_achievements_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"athlete_home_cities": {
                   Row: {
                     "city_id": number,"from_date": string,"from_season": number,"set_at": string,"user_id": string
@@ -575,14 +615,14 @@ isOneToOne: false
                   ]
                 },"profile_private": {
                   Row: {
-                    "created_at": string,"hide_from_rankings": boolean,"home_timezone": string | null,"home_timezone_changed_at": string | null,"onboarding_answers": NonNullable<Json>,"onboarding_completed_at": string | null,"onboarding_flow_version": number | null,"onboarding_step": string | null,"updated_at": string,"user_id": string,"weekly_commitment": number | null
+                    "created_at": string,"hide_achievements": boolean,"hide_from_rankings": boolean,"home_timezone": string | null,"home_timezone_changed_at": string | null,"onboarding_answers": NonNullable<Json>,"onboarding_completed_at": string | null,"onboarding_flow_version": number | null,"onboarding_step": string | null,"updated_at": string,"user_id": string,"weekly_commitment": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id": string,"weekly_commitment"?: number | null
+                    "created_at"?: string,"hide_achievements"?: boolean,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id": string,"weekly_commitment"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_commitment"?: number | null
+                    "created_at"?: string,"hide_achievements"?: boolean,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_commitment"?: number | null
                   }
                   Relationships: [
                     {
@@ -601,14 +641,14 @@ isOneToOne: true
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"certified_at": string | null,"city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"id": string,"updated_at": string
+                    "avatar_path": string | null,"certified_at": string | null,"city": string | null,"city_id": number | null,"created_at": string,"display_name": string | null,"featured_achievement_id": string | null,"id": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id": string,"updated_at"?: string
+                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"featured_achievement_id"?: string | null,"id": string,"updated_at"?: string
                   }
                   Update: {
-                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"id"?: string,"updated_at"?: string
+                    "avatar_path"?: string | null,"certified_at"?: string | null,"city"?: string | null,"city_id"?: number | null,"created_at"?: string,"display_name"?: string | null,"featured_achievement_id"?: string | null,"id"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -616,6 +656,12 @@ isOneToOne: true
       columns: ["city_id"]
 isOneToOne: false
       referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "profiles_featured_achievement_id_fkey"
+      columns: ["featured_achievement_id"]
+isOneToOne: false
+      referencedRelation: "athlete_achievements"
       referencedColumns: ["id"]
     }
                   ]
@@ -812,6 +858,32 @@ isOneToOne: false
       columns: ["reporter_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"squad_achievements": {
+                  Row: {
+                    "award_key": string,"city_id": number | null,"country_code": string | null,"created_at": string,"criteria_version": number,"definition_key": string,"earned_at": string,"id": string,"period_id": string | null,"revoked_at": string | null,"revoked_reason": string | null,"scope": string | null,"source": NonNullable<Json>,"squad_id": string,"stats": NonNullable<Json>
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "award_key": string,"city_id"?: number | null,"country_code"?: string | null,"created_at"?: string,"criteria_version": number,"definition_key": string,"earned_at": string,"id"?: string,"period_id"?: string | null,"revoked_at"?: string | null,"revoked_reason"?: string | null,"scope"?: string | null,"source"?: NonNullable<Json>,"squad_id": string,"stats"?: NonNullable<Json>
+                  }
+                  Update: {
+                    "award_key"?: string,"city_id"?: number | null,"country_code"?: string | null,"created_at"?: string,"criteria_version"?: number,"definition_key"?: string,"earned_at"?: string,"id"?: string,"period_id"?: string | null,"revoked_at"?: string | null,"revoked_reason"?: string | null,"scope"?: string | null,"source"?: NonNullable<Json>,"squad_id"?: string,"stats"?: NonNullable<Json>
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "squad_achievements_definition_key_fkey"
+      columns: ["definition_key"]
+isOneToOne: false
+      referencedRelation: "achievement_definitions"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "squad_achievements_squad_id_fkey"
+      columns: ["squad_id"]
+isOneToOne: false
+      referencedRelation: "squads"
       referencedColumns: ["id"]
     }
                   ]
@@ -1529,7 +1601,15 @@ isOneToOne: true
                 }
           }
           Functions: {
-            "add_motion_samples":
+            "achievement_progress":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "accepted_workouts": number,"weeks_in_a_row": number
+            }[]
+                           },
+"achievements_visible":
+{ Args: { "target": string }; Returns: boolean
+                           },
+"add_motion_samples":
 { Args: { "samples": Json,"session_id": string }; Returns: number
                            },
 "add_route_points":
@@ -1577,6 +1657,12 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"award_athlete_achievements":
+{ Args: { "target": string }; Returns: undefined
+                           },
+"award_squad_achievements":
+{ Args: { "target": string }; Returns: undefined
+                           },
 "begin_food_scan":
 { Args: { "kind": string }; Returns: number
                            },
@@ -1745,6 +1831,11 @@ isOneToOne: true
                            },
 "expire_stale_workouts":
 { Args: { "target_user": string }; Returns: undefined
+                           },
+"featured_badges":
+{ Args: { "ids": (string)[] }; Returns: {
+              "achievement_id": string,"artwork": string,"definition_key": string,"name": string,"user_id": string
+            }[]
                            },
 "finish_workout":
 { Args: { "client_at"?: string,"client_event_id": string,"device_id"?: string,"expected_version": number,"session_id": string }; Returns: {
@@ -2342,6 +2433,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_featured_achievement":
+{ Args: { "achievement": string }; Returns: undefined
+                           },
 "set_home_timezone":
 { Args: { "tz": string }; Returns: undefined
                            },
@@ -2461,6 +2555,9 @@ isOneToOne: true
 { Args: { "max_rows"?: number,"scope"?: string,"season": number }; Returns: {
               "city": string,"country": string,"is_mine": boolean,"is_ranked": boolean,"members": number,"name": string,"points": number,"rank": number,"squad_id": string
             }[]
+                           },
+"squad_switch_wait":
+{ Args: Record<PropertyKey, never>; Returns: string
                            },
 "squad_week_goals":
 { Args: Record<PropertyKey, never>; Returns: {

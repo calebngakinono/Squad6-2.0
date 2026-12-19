@@ -2,7 +2,7 @@ import type { SocialFollowRow } from "@squad-six/shared";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Avatar } from "@/components/avatar";
-import { CertifiedMark } from "@/components/certified-mark";
+import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 import { EmptyState } from "@/components/empty-state";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -10,7 +10,6 @@ import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { loadErrorMessage } from "@/lib/errors";
-import { useCertified } from "@/features/photos/avatars";
 import { loadFollowList } from "@/features/social/api";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 
@@ -19,7 +18,7 @@ export default function FollowListScreen() {
   const { id, which, name } = useLocalSearchParams<{ id: string; which: "followers" | "following"; name?: string }>();
   const [rows, setRows] = useState<SocialFollowRow[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const certified = useCertified(rows?.filter((r) => r.kind === "person").map((r) => r.id) ?? []);
+  const marks = useNameMarkLabels(rows?.filter((r) => r.kind === "person").map((r) => r.id) ?? []);
 
   const load = useCallback(async () => {
     try {
@@ -50,8 +49,8 @@ export default function FollowListScreen() {
               key={`${r.kind}:${r.id}`}
               leading={r.kind === "squad" ? <SquadAvatar squadId={r.id} name={r.name} size={36} /> : <Avatar name={r.name} path={r.avatar_path} size={36} />}
               title={r.name || (r.kind === "squad" ? "Squad" : "Squad Six athlete")}
-              titleAccessory={r.kind === "person" && certified[r.id] ? <CertifiedMark /> : undefined}
-              titleAccessoryLabel="certified"
+              titleAccessory={r.kind === "person" && marks[r.id] ? <NameMarks userId={r.id} /> : undefined}
+              titleAccessoryLabel={marks[r.id] || undefined}
               subtitle={[r.kind === "squad" ? "Squad" : null, r.city, r.i_follow ? "You follow" : null].filter(Boolean).join(" · ")}
               divider={i < rows.length - 1}
               onPress={() =>

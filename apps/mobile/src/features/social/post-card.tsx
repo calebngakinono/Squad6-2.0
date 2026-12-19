@@ -10,12 +10,12 @@ import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { ResultCard, shareCardImage, type CardHandle } from "@/features/workout/result-card";
-import { useCertified, usePhotoUrl } from "@/features/photos/avatars";
+import { usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
 import { layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
-import { CertifiedMark } from "@/components/certified-mark";
+import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 
 type Props = {
   post: SocialPost;
@@ -38,7 +38,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const [expanded, setExpanded] = useState(full);
   const open = () => router.push({ pathname: "/social-post/[id]", params: { id: post.id } });
   const name = post.author_name || "Squad Six athlete";
-  const certified = useCertified([post.author_id])[post.author_id] ?? false;
+  const marks = useNameMarkLabels([post.author_id])[post.author_id];
 
   const workout = post.workout;
   // The result card, captured as a picture when I share my own workout.
@@ -59,7 +59,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       <View style={[styles.head, styles.inset]}>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`${name}${certified ? ", certified" : ""}, profile`}
+          accessibilityLabel={`${name}${marks ? `, ${marks}` : ""}, profile`}
           onPress={() => router.push({ pathname: "/athlete/[id]", params: { id: post.author_id } })}
           style={styles.author}
           hitSlop={4}
@@ -70,7 +70,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
               <T variant="label" tone={post.mine ? "accent" : "text"} numberOfLines={1} style={styles.nameShrink}>
                 {name}
               </T>
-              {certified ? <CertifiedMark /> : null}
+              <NameMarks userId={post.author_id} />
             </View>
             <T variant="caption" tone="textMuted" numberOfLines={1}>
               {[timeAgo(post.created_at, new Date()), post.author_city].filter(Boolean).join(" · ")}

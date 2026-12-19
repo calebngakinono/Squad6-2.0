@@ -222,3 +222,50 @@ or Social, and nothing here awards points.
   ml, 0–10,000; owner CRUD, never shared), `nutrition_goals.water_ml` (optional, 500–6,000), and `label` as a
   third `nutrition_scans` kind (reading a nutrition label photo), counted in the same 40-a-day allowance.
   Weight uses the existing `weight_entries`. Meal photos are deleted when their meal is deleted.
+
+### Achievements and trophy cabinet (2026-12-19)
+
+`20261219020000_achievements.sql`, pgTAP `achievements.test.sql`. Replaces the milestones the app worked out on
+the phone (`reachedMilestones` / `nextMilestone` in `packages/shared/src/progress.ts`, removed).
+
+- `achievement_definitions`: what can be earned. Columns:
+  - `key`;
+  - `kind`: `milestone`, `consistency` or `special`, and later `monthly_award`, `season_trophy`,
+    `championship`;
+  - `subject`: `athlete` or `squad`;
+  - `exclusive`;
+  - `name`, `description`;
+  - `criteria` (JSON) and `criteria_version`;
+  - `artwork`: a reference the app maps to art later;
+  - `sort`, `active`.
+
+  Signed-in users read it; it changes only through migrations. Seeded with:
+  - workouts 1, 5, 10, 25, 50, 100, 250, 500 and 1,000;
+  - 4, 8, 12, 26, 52 and 104 weeks in a row with at least two workouts;
+  - Founding Athlete (`criteria.limit`, 1,000);
+  - squad workouts 50, 100, 250, 500 and 1,000.
+- `athlete_achievements` and `squad_achievements`: one permanent row per award. Columns:
+  - `award_key`, unique, so an award is never given twice;
+  - `earned_at`, the time of the workout that reached it;
+  - `criteria_version`;
+  - `period_id`, `scope`, `city_id`, `country_code`, for monthly awards and championships later;
+  - `stats`: the numbers behind it;
+  - `source`: e.g. the session;
+  - `revoked_at` and `revoked_reason`, set by an operator only.
+
+  No client writes. Athletes read their own; others read them unless the owner hides them or the award was
+  revoked. Squad awards are readable by anyone signed in, except revoked ones.
+- **Awarding:** `award_athlete_achievements(user)` and `award_squad_achievements(squad)`.
+  - Both are internal and idempotent.
+  - They run from the `workout_scores_achievements` trigger when a score is inserted or becomes `accepted`.
+  - Only **accepted** workouts count, which are the ones that earn points.
+  - Thresholds are fixed and never use the athlete's own weekly goal.
+  - Weeks run Monday to Sunday by `local_date`.
+  - Squad counts use the squad a workout was done in.
+  - **Founding Athlete** is numbered in the order it's given, under an advisory lock, so the limit is never
+    passed. The migration backfills existing athletes in the order of their first accepted workout.
+- `profile_private.hide_achievements`: owner-editable. When it's on, others see no cabinet and no badge.
+- `profiles.featured_achievement_id`: set only with `set_featured_achievement(id or null)`, which accepts only
+  one of the caller's own unrevoked awards.
+- `featured_badges(ids)`: at most 100 ids. Hidden athletes and revoked awards are left out.
+- `achievement_progress()`: my accepted workouts and current run of weeks with two or more workouts.

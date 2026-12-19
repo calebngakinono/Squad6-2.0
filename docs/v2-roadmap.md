@@ -91,10 +91,19 @@ Each line is one feature branch → one PR into `dev`.
       Decisions A (squad size) and B (partial overlaps) are open for Caleb
 
 ### 5. Achievements and trophy cabinet — `feature/achievements`
-- [ ] `achievement_definitions`, `athlete_achievements`, `squad_achievements` (idempotent keys, criteria version,
+- [x] `achievement_definitions`, `athlete_achievements`, `squad_achievements` (idempotent keys, criteria version,
       scope, period, stats snapshot), featured badge on profile, privacy setting
-- [ ] Trophy Cabinet on profile and squad page; badge next to names (profile, members, leaderboards, feed, chat)
-- [ ] Milestones and Founding Athlete (first 1,000 qualifying, configurable)
+- [x] Trophy Cabinet on profile and squad page; badge next to names (profile, members, leaderboards, feed, chat)
+- [x] Milestones and Founding Athlete (first 1,000 qualifying, configurable)
+      Done 2026-12-19:
+      - Awarded by the server when a workout is accepted, never by the phone. Replaces the phone-side milestones.
+      - Existing athletes were backfilled.
+      - The cabinet is on your profile, athlete pages and squad pages, and each award opens a "how and when"
+        screen.
+      - The badge shows next to names in Social, comments, follower lists, athlete rankings, squad lanes and
+        chat.
+      - "Show my achievements" is in Settings.
+      - Monthly awards (7) and championships and the Hall of Fame (8) will write into these same tables.
 
 ### 6. Squad commitments and custom rules — `feature/squad-commitments`
 - [ ] Squad weekly expectation, preferred days, group days, rest days, up to 5 rules, voluntary social consequence

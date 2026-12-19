@@ -96,6 +96,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="social-post/[id]" />
           <Stack.Screen name="social-new" options={{ presentation: "modal" }} />
           <Stack.Screen name="athlete/[id]" />
+          <Stack.Screen name="achievement/[id]" />
           <Stack.Screen name="squad-page/[id]" />
           <Stack.Screen name="follow-list" />
           <Stack.Screen name="media-viewer" options={{ presentation: "fullScreenModal" }} />
