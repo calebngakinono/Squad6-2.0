@@ -24,6 +24,7 @@ import { loadWeekGoals } from "@/features/goals/api";
 import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { SquadLanes } from "@/features/squads/squad-lanes";
+import { CommitmentsSection } from "@/features/squads/commitments-card";
 import { inviteFirst, RequestsRow, SquadPanel } from "@/features/squads/squad-panel";
 import { useUnread } from "@/features/chat/unread";
 import { useAvatarPaths } from "@/features/photos/avatars";
@@ -170,6 +171,10 @@ export default function SquadScreen() {
           <SectionHeader title="This week" subtitle={`${trained} of ${week.length} have trained${SEP}weeks start Monday`} />
           <SquadLanes week={week} avatars={avatars} />
         </View>
+      )}
+
+      {view === "activity" && squad && (
+        <CommitmentsSection squadId={squad.id} as={squad.myRole === "captain" ? "captain" : "member"} userId={userId} />
       )}
 
       {view === "activity" && squad && rows && (

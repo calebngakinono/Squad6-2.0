@@ -13,6 +13,7 @@ export * from "./squads";
 export * from "./text";
 export * from "./outcome";
 export * from "./achievements";
+export * from "./commitments";
 export * from "./progress";
 export * from "./chat";
 export * from "./social";

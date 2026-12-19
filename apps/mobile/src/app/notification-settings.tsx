@@ -112,6 +112,12 @@ export default function NotificationSettingsScreen() {
         <Toggle label="Challenges" detail="When you reach a tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
         <Toggle label="Weekly goal" detail="When one more workout hits your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />
         <Toggle label="Reminders" detail="After three quiet days." value={prefs.reminders} onChange={(v) => change({ reminders: v })} />
+        <Toggle
+          label="Squad commitments"
+          detail="When your squad's commitments change, and its reminders if your captain turned them on."
+          value={prefs.commitments}
+          onChange={(v) => change({ commitments: v })}
+        />
         </Lanes>
       </View>
 
