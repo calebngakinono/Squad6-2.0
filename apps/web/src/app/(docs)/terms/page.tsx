@@ -60,7 +60,7 @@ export default function TermsPage() {
       <h2 id="fair-play">Fair play</h2>
       <p>Standings only mean something if every workout is real. So:</p>
       <ul>
-        <li>Record only workouts you actually did, while you do them.</li>
+        <li>Record or add only workouts you actually did. Record gym workouts in the app while you do them.</li>
         <li>
           Do not fake evidence: no mock-location apps, borrowed devices, workouts recorded by someone else,
           hand-entered health records presented as recorded ones, or modified versions of the app.

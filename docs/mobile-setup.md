@@ -1,7 +1,7 @@
 # Mobile setup
 
 The app is an Expo **development build**: a version of the app with our native code (keychain, later
-HealthKit and GPS) that loads JavaScript from your Mac while you develop. Expo Go cannot run it.
+HealthKit and location) that loads JavaScript from your Mac while you develop. Expo Go cannot run it.
 
 ## One-time setup
 

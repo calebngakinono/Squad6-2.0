@@ -13,10 +13,10 @@ Revised 2026-11-10 for the Squad Six pivot. Status: **proposed — approved when
   web app → health check. Mobile builds go through EAS (Expo's build service).
 
 ```
-iPhone / Android (Expo app)                    Browser
- ├─ HealthKit / Health Connect (read)           └─ Marketing site
- ├─ GPS, pedometer, BLE heart-rate (optional)            │
- └─ RevenueCat SDK (purchases)                            │
+iPhone (Expo app; Android on hold)             Browser
+ ├─ HealthKit (read)                            └─ Marketing site
+ ├─ Location once at workout start (opt-in gym check)    │
+ └─ RevenueCat SDK (purchases, not added yet)             │
         │ supabase-js: auth, RLS reads, RPC calls          │
         ▼                                                  ▼
  Supabase (Auth, Postgres + RLS, RPC functions)  ◄── Next.js on Railway
@@ -118,7 +118,7 @@ camera), never device brands, so phone-only users can reach most of it. Details 
 | Phone GPS / pedometer | — | removed 2026-12-18 (see below); kept only for workouts recorded by older builds |
 | Strength set/rep logging | manual | ✅ labeled manual |
 | HealthKit (iPhone) | **no**, after sync | ✅ after finish, look for an overlapping workout recorded by Apple Watch, Garmin, Strava etc. and attach it as evidence |
-| Health Connect (Android) | **no**, after sync | ✅ same matching approach |
+| Health Connect (Android) | **no**, after sync | on hold until the Android app is built (Caleb, 2026-12-19) |
 | Bluetooth heart-rate strap | yes | stretch: standard BLE heart-rate profile (cheap path to the HR evidence category) |
 | Apple Watch / Wear OS live data | yes | ❌ later: needs a native watch app |
 | Garmin / Fitbit / Whoop / Oura / Polar cloud APIs | no | ❌ later: partner approval and webhooks |
@@ -147,9 +147,10 @@ their measurements; remove them once no supported build sends them.
   unique key `(source_type, source_id, rule_version, kind, revision)` makes double-awarding impossible (one
   `award` per source and version; each correction is a numbered `adjustment` row, never an edit).
 - Athlete, squad and city totals are derived from the ledger, never stored as an editable number on a profile.
-  Today squad standings are computed on request by `squad_standings()` (squads only: city, country, world) and an
-  athlete's own total by `my_season_points()`; materialize per season when volume requires it.
-- Seasons run January 1 – December 31 **in the user's home timezone, locked at the moment a session starts**.
+  Boards are computed on request by `leaderboard(board, scope, period)` for squads and athletes, by city and
+  country, per month or season; a closed season reads its frozen `season_standings`.
+- Months and the four seasons (Winter Dec–Feb, Spring, Summer, Fall; `competition_periods`) follow the user's
+  **home timezone, locked at the moment a session starts**.
   Daily caps use the same rule.
 - Approved formula (rule v1, 2026-11-10, see scoring-proposal.md): `Base 170 (eligible only) + Verification 0–30 + Performance 0–50`, maximum
   250. Weekly-goal points were dropped on 2026-11-10. Switching on production competitive scoring still needs

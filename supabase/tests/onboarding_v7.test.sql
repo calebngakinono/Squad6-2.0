@@ -5,7 +5,7 @@ insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000007a1', 'v7a@example.com'),
   ('00000000-0000-0000-0000-0000000007b1', 'v7b@example.com');
 
-select is((select version from public.onboarding_flows where active), 7, 'flow v7 is the active flow');
+select is((select version from public.onboarding_flows where active), 8, 'flow v8 (v7 with updated copy) is the active flow');
 select ok((select definition->'steps' @> '[{"id":"training_environment"},{"id":"commitments"},{"id":"nutrition"}]'
   from public.onboarding_flows where version = 7), 'v7 asks where you train and shows commitments and Nutrition');
 

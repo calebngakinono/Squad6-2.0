@@ -216,8 +216,8 @@ matter more, raise the tier values; the simulation script is the place to test i
 Squad score = every point its members earned while in the squad (plain total)
 ```
 
-- **Only squads are ranked**, on three boards: their city, their country, and the world. There is no ranking of
-  individual athletes; each athlete sees their own season total.
+- **Squads and athletes are ranked** on city and country boards, per month and per season (athletes added
+  2026-11-22; the world board dropped 2026-12-17; see §11).
 - **Everyone counts.** Every workout by every member adds to the squad. Nothing is averaged, weighted or added
   for empty seats, so a squad of four has to earn more per person to match a full squad of six.
 - **Ranked from 4 members.** A smaller squad earns points normally and is listed without a rank; when its
@@ -228,8 +228,7 @@ Squad score = every point its members earned while in the squad (plain total)
 
 ## 6. Rewards
 
-**A. Season prizes (top 3 squads per participating city).** These are planned, not promised. A city
-participates only when it has enough squads (e.g. 10). There is a 14-day review period after each season ends
+**A. Season titles.** Physical prizes are on hold (Caleb, 2026-12-19). There is a 14-day review period after each season ends
 before champions are final. Squads with unresolved fraud flags are not eligible. Champions are archived per season.
 Built 2026-12-19 (`season_archive.sql`):
 - Titles (1st to 3rd) go to squads and athletes, per city and nationally.
@@ -328,7 +327,8 @@ days in §3 exactly.
 the caller's squad's city (or their own city if they have no squad). `my_season_points(season)` gives an athlete
 their own total. Cities come from the fixed list (`public.cities`), so a city or country board is exact.
 
-Not built: the season archive and champions (14-day review after December 31), and paging beyond the top 50
+Built since: the season archive and champions (14-day review after each season, `season_archive.sql`). Not built:
+paging beyond the top 50
 (a squad always sees its own row). For past seasons, "ranked" uses the squad's size today, not its size when
 that season ended.
 

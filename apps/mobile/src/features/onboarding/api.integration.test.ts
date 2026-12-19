@@ -26,7 +26,7 @@ describe.skipIf(!isLocal)("onboarding API against local Supabase", () => {
     // A visitor (not signed in) can read the flow: onboarding runs before the account exists.
     current.client = createClient<Database>(url!, key!, { auth: { persistSession: false } });
     const flow = await api.loadFlow();
-    expect(flow.version).toBe(7);
+    expect(flow.version).toBe(8);
 
     const client = createClient<Database>(url!, key!, { auth: { persistSession: false } });
     const { data } = await client.auth.signUp({ email: `onb-${Date.now()}@example.com`, password: "test-password-123" });

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { INFO_LAYOUTS, onboardingFlowSchema, pathFor, PROFILE_FIELDS } from "./onboarding";
 import { TRAINING_ENVIRONMENTS } from "./places";
 
-// Flow v7 (the active one, 2026-12-19): training environment, commitments, any watch or tracker, Nutrition intro.
+// Flow v7 (2026-12-19): training environment, commitments, any watch or tracker, Nutrition intro.
 const dir = path.join(import.meta.dirname, "../../../supabase/migrations");
 const sql = readFileSync(path.join(dir, readdirSync(dir).find((f) => f.endsWith("_onboarding_v7.sql"))!), "utf8");
 const block = sql.slice(sql.indexOf("-- ONBOARDING_V7_START"), sql.indexOf("-- ONBOARDING_V7_END"));
