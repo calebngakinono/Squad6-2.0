@@ -119,8 +119,17 @@ Each line is one feature branch → one PR into `dev`.
       - No payments, debts or point effects anywhere (pgTAP checks scores are untouched).
 
 ### 7. Monthly recognition engine — `feature/monthly-awards`
-- [ ] Eight awards with configurable qualification (versioned), finalize job, duplicate prevention, co-winners
-- [ ] Shown in cabinet, notifications
+- [x] Eight awards with configurable qualification (versioned), finalize job, duplicate prevention, co-winners
+- [x] Shown in cabinet, notifications
+      Done 2026-12-19:
+      - The eight are Athlete of the Month, Most Consistent, Most Improved, Rookie of the Month, Perfect Month,
+        Squad of the Month, Most Improved Squad and Unbroken Squad.
+      - They are defaults chosen in this PR, because the brief's list wasn't saved; Caleb can rename or retune
+        them. Rules and thresholds are in docs/database-schema.md.
+      - Each month closes 8 days after it ends (hourly job). The competitive ones are won per city and nationally,
+        with a minimum number of competitors. Exact ties give co-winners.
+      - They show in the cabinet as "October 2026 · Denver". Winners get an "Awards" notification, which can be
+        turned off in Settings.
 
 ### 8. Season close, Hall of Fame and archives — `feature/season-archive`
 - [ ] Transactional idempotent finalize: snapshot standings, championships (city/national 1–3), archive

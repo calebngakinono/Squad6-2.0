@@ -1,4 +1,4 @@
-import { statLines, type AchievementDefinition, type EarnedAchievement } from "@squad-six/shared";
+import { awardContext, statLines, type AchievementDefinition, type EarnedAchievement } from "@squad-six/shared";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
@@ -85,10 +85,9 @@ export default function AchievementScreen() {
 
   const facts = data
     ? [
-        { title: "Earned", value: earnedDate(data.earned.earned_at) },
+        ...(awardContext(data.earned) ? [{ title: "Won", value: awardContext(data.earned)! }] : []),
+        { title: data.earned.period_id ? "Final on" : "Earned", value: earnedDate(data.earned.earned_at) },
         ...statLines(data.earned.stats).map((line) => ({ title: line, value: "" })),
-        ...(data.earned.period_id ? [{ title: "Period", value: data.earned.period_id }] : []),
-        ...(data.earned.scope ? [{ title: "Competition", value: data.earned.scope }] : []),
         { title: "Rules", value: `Version ${data.earned.criteria_version}` },
       ]
     : [];
@@ -104,7 +103,7 @@ export default function AchievementScreen() {
             <Icon name="medal.fill" size={56} color={data.featured ? t.color.accentText : t.color.text} />
             <T variant="caption" tone="textMuted">
               {KIND_WORDS[data.def.kind]}
-              {data.def.exclusive ? " · one winner" : ""}
+              {data.def.exclusive ? (data.def.kind === "monthly_award" ? " · one winner per city or country" : " · one winner") : ""}
             </T>
             <T variant="sign" accessibilityRole="header" align="center">
               {data.def.name}

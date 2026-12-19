@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { periodById } from "./seasons";
 
 // Achievements and the trophy cabinet (v2 workstream 5). The server awards them (award_athlete_achievements,
 // award_squad_achievements); the app only reads them. These replace the milestones the app used to work out
@@ -87,6 +88,16 @@ const STAT_LABELS: Record<string, (v: number) => string> = {
   workouts_per_week: (v) => `at least ${v} workouts each week`,
   number: (v) => `Number ${v.toLocaleString("en-US")}`,
   limit: (v) => `of the first ${v.toLocaleString("en-US")}`,
+  // Monthly awards
+  points: (v) => `${v.toLocaleString("en-US")} points`,
+  improvement: (v) => `${v.toLocaleString("en-US")} more points than the month before`,
+  previous_points: (v) => `${v.toLocaleString("en-US")} points the month before`,
+  active_days: (v) => `${v} ${v === 1 ? "day" : "days"} with a workout that counted`,
+  weeks: (v) => `every week of the month (${v})`,
+  workouts: (v) => `${v.toLocaleString("en-US")} ${v === 1 ? "workout" : "workouts"} that counted`,
+  members: (v) => `${v} members`,
+  competitors: (v) => `${v.toLocaleString("en-US")} ranked competitors`,
+  co_winners: (v) => `Shared by ${v} winners (an exact tie)`,
 };
 
 /** The numbers behind an award as plain lines ("10 workouts that counted"), in a fixed order; unknown stats are left out. */
@@ -95,6 +106,23 @@ export function statLines(stats: Record<string, unknown>): string[] {
     const v = num(stats[k]);
     return v === null ? [] : [STAT_LABELS[k](v)];
   });
+}
+
+/**
+ * Where and when a monthly award (or later a championship) was won: "October 2026 · Denver",
+ * "October 2026 · United States (national)", or just the month. Null for achievements without a period.
+ */
+export function awardContext(e: Pick<EarnedAchievement, "period_id" | "scope" | "stats">): string | null {
+  if (!e.period_id) return null;
+  let when: string;
+  try {
+    when = periodById(e.period_id).name;
+  } catch {
+    return null;
+  }
+  const place = typeof e.stats.place === "string" && e.stats.place ? e.stats.place : null;
+  if (!place) return when;
+  return `${when} · ${place}${e.scope === "country" ? " (national)" : ""}`;
 }
 
 /** Cabinet sections, in display order. */
