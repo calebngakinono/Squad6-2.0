@@ -210,7 +210,14 @@ Each line is one feature branch → one PR into `dev`.
         the app update.
 
 ### 16. Squad Six Nutrition subscription — `feature/nutrition-subscription`
-- [ ] Entitlements, configurable price display, AI scan gating, RevenueCat webhook (inactive until keys/products)
+- [x] Entitlements, configurable price display, AI scan gating, RevenueCat webhook (inactive until keys/products)
+      Done 2026-12-19, all **off**:
+      - Tables `entitlements`, `revenuecat_events` and `nutrition_settings`.
+      - `POST /api/revenuecat` answers 503 until `REVENUECAT_WEBHOOK_AUTH` and `SUPABASE_SECRET_KEY` are set.
+      - The scan allowance comes from the settings: 40 for everyone while off, as before.
+      - Nutrition goals shows the status line.
+      - Still needed to go live, all Caleb's: store products, the RevenueCat project, the free and member
+        allowances, the price, then the in-app purchase screen (RevenueCat SDK) and sign-off.
 
 ### 17. Marketing site and pricing — `feature/site-v2`
 - [ ] Seasons, free core, Nutrition pricing, wearables wording, FAQ

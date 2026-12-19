@@ -172,6 +172,32 @@ not on the phone. Nothing competitive ever reads an entitlement: scoring, standi
 reward eligibility are the same for everyone. Live purchases stay off until App Store / Play products and
 sandbox testing are set up.
 
+What is built (2026-12-19, `20261219100000_nutrition_subscription.sql`), all switched **off**:
+- **`POST /api/revenuecat`** (`apps/web/src/app/api/revenuecat/route.ts`):
+  - checks the Authorization header in constant time against `REVENUECAT_WEBHOOK_AUTH`;
+  - validates the event with Zod;
+  - calls `apply_revenuecat_event` with `SUPABASE_SECRET_KEY` (server-only);
+  - answers 503 until both are set.
+- **`apply_revenuecat_event`** (server key only) is idempotent by event id and ignores events older than the
+  last one applied. Its outcomes:
+  - purchase, renewal and similar events: on until the expiry date;
+  - cancellation or billing problem: on until expiry, but won't renew;
+  - expiration: off;
+  - transfer: access moves to the new account;
+  - an id that isn't a Squad Six user: ignored.
+
+  Each event is also stored once in `revenuecat_events`, which clients can't read.
+- **`nutrition_settings`** (one row, operator-only):
+  - `subscriptions_live` (off);
+  - `free_daily_scans` and `member_daily_scans` (40 and 40);
+  - `price_label` (the text the app shows);
+  - `accept_sandbox`: off in production, on for staging tests.
+- **`begin_food_scan`** takes its daily allowance from these settings. While off, everyone keeps 40 a day,
+  exactly as before.
+- **The app** shows status and today's estimates in Nutrition goals (`nutrition_access()`) and never offers a
+  purchase. Purchases in the app (RevenueCat SDK, paywall) come once store products exist; the app must
+  identify people to RevenueCat by their Squad Six user id.
+
 ## Food estimates (Nutrition)
 
 `POST /api/food-scan` in `apps/web` (server-only, on Railway with the rest of the website) takes a shrunk

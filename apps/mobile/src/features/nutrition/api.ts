@@ -1,4 +1,4 @@
-import { foodRowSchema, labelResultSchema, offProductSchema, savedMealRowSchema, scanResultSchema, type FoodRow, type LabelResult, type MealItem, type OffProduct, type SavedMealRow, type ScanResult } from "@squad-six/shared";
+import { foodRowSchema, labelResultSchema, nutritionAccessSchema, type NutritionAccess, offProductSchema, savedMealRowSchema, scanResultSchema, type FoodRow, type LabelResult, type MealItem, type OffProduct, type SavedMealRow, type ScanResult } from "@squad-six/shared";
 import { preparePhoto, upload } from "@/features/photos/api";
 import { getWebsiteUrl } from "@/lib/env";
 import { supabase } from "@/lib/supabase";
@@ -51,7 +51,7 @@ export async function lookupBarcode(code: string): Promise<Barcode> {
 
 // Food estimates ----------------------------------------------------------------------------------
 
-export type ScanError = "scanning_off" | "scan_limit" | "offline" | "unavailable" | "not_signed_in";
+export type ScanError = "scanning_off" | "scan_limit" | "nutrition_required" | "offline" | "unavailable" | "not_signed_in";
 export type ScanAnswer = { ok: true; result: ScanResult; left: number | null } | { ok: false; error: ScanError };
 
 type ScanBody = { kind: "photo"; image_base64: string; note?: string } | { kind: "text"; text: string } | { kind: "label"; image_base64: string };
@@ -75,6 +75,7 @@ async function postScan(body: ScanBody): Promise<{ ok: true; result: unknown; le
   }
   if (res.status === 503) return { ok: false, error: "scanning_off" };
   if (res.status === 429) return { ok: false, error: "scan_limit" };
+  if (res.status === 402) return { ok: false, error: "nutrition_required" };
   if (res.status === 401) return { ok: false, error: "not_signed_in" };
   if (!res.ok) return { ok: false, error: "unavailable" };
   const json = (await res.json().catch(() => null)) as { result?: unknown; left?: unknown } | null;
@@ -102,6 +103,7 @@ export async function requestLabel(image_base64: string): Promise<{ ok: true; re
 export const SCAN_ERROR_TEXT: Record<ScanError, string> = {
   scanning_off: "Photo reading isn't switched on yet. Add the foods yourself: search, barcode or type them in.",
   scan_limit: "That's today's limit for estimates. Search or type it in for now.",
+  nutrition_required: "Photo estimates come with Squad Six Nutrition. Search, barcode and typed entries are always free.",
   offline: "No connection. Try again when you're back online.",
   unavailable: "Couldn't get an estimate right now. Try again, or log it another way.",
   not_signed_in: "Sign in again to get estimates.",
@@ -143,4 +145,14 @@ export async function deleteSavedMeal(id: string): Promise<void> {
 export async function uploadMealPhoto(userId: string, uri: string): Promise<string> {
   const photo = await preparePhoto(uri, "meal-photos");
   return upload("meal-photos", userId, photo);
+}
+
+// Squad Six Nutrition --------------------------------------------------------------------------------
+
+/** Whether the subscription is on sale, whether I have it, and today's photo estimates (nutrition_access()). */
+export async function loadNutritionAccess(): Promise<NutritionAccess | null> {
+  const { data, error } = await supabase.rpc("nutrition_access");
+  if (error) return null;
+  const parsed = nutritionAccessSchema.safeParse(data);
+  return parsed.success ? parsed.data : null;
 }
