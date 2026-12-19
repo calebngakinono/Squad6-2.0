@@ -23,7 +23,8 @@ import { useNow, useWorkout } from "@/features/workout/use-workout";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
 import { Icon } from "@/components/icon";
-import { ResultCard, shareCardImage, type CardHandle } from "@/features/workout/result-card";
+import { ResultCard } from "@/features/workout/result-card";
+import { shareCardImage, type CardHandle } from "@/lib/share-image";
 import type { SocialWorkoutCard } from "@squad-six/shared";
 import { minTouch, radius, space, state as pressState } from "@/theme/tokens";
 

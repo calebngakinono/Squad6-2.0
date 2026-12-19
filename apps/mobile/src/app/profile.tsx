@@ -110,6 +110,7 @@ export default function ProfileScreen() {
         emptyText="Nothing yet. Your first workout that counts for points earns your first achievement."
       />
       <ListGroup>
+        <ListRow title="Season recap" subtitle="Your season in numbers, to share" onPress={() => router.push("/recap")} />
         <ListRow
           title="Your Social profile"
           subtitle="Your posts, followers and who you follow"

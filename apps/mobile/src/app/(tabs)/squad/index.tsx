@@ -8,6 +8,7 @@ import { EmptyState } from "@/components/empty-state";
 import { HERO_PHOTOS } from "@/theme/photos";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
+import { ListRow } from "@/components/list-row";
 import { ShowMoreRow } from "@/components/show-more-row";
 import { needsToggle, previewRows } from "@/lib/preview";
 import { Loading } from "@/components/loading";
@@ -175,6 +176,16 @@ export default function SquadScreen() {
 
       {view === "activity" && squad && (
         <CommitmentsSection squadId={squad.id} as={squad.myRole === "captain" ? "captain" : "member"} userId={userId} />
+      )}
+
+      {view === "activity" && squad && (
+        <ListGroup>
+          <ListRow
+            title="Squad season recap"
+            subtitle="The squad's season in numbers, to share"
+            onPress={() => router.push({ pathname: "/recap", params: { kind: "squad" } })}
+          />
+        </ListGroup>
       )}
 
       {view === "activity" && squad && rows && (

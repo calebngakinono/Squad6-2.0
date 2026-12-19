@@ -143,7 +143,13 @@ Each line is one feature branch → one PR into `dev`.
       - Past months and seasons say "provisional until …" or "final results".
 
 ### 9. Season recaps and sharing — `feature/recaps-sharing`
-- [ ] Individual + squad recap data, share cards with user-chosen fields, invite links, no private data
+- [x] Individual + squad recap data, share cards with user-chosen fields, invite links, no private data
+      Done 2026-12-19:
+      - `season_recap` and `squad_season_recap` (squad totals only). The Season recap screen opens from Profile
+        and from the squad's Activity view.
+      - Choose a season, switch each number on or off (ranks start off), then share the card as a picture.
+      - The squad recap has an "Invite someone" button that sends the squad's invite link.
+      - Moved `shareCardImage` to `lib/share-image.ts`, so workout cards and recaps share one copy.
 
 ### 10. Sponsored reward infrastructure — `feature/sponsored-rewards`
 - [ ] Operator-only tables, published/confirmed gates, hierarchy allocation separate from rankings, disabled by default
