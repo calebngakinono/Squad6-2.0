@@ -1,4 +1,6 @@
 -- Squad commitments and custom rules (v2 workstream 6, 2026-12-19). Removes no existing data.
+-- destructive-ok: the only delete is the unchanged copy of mod_remove_content's "likes on a removed post" (a
+-- moderator-only action, logged), carried over when the function gains squad rules. Applying this deletes nothing.
 --
 -- An optional, social accountability layer a squad's captain can set up: a weekly workout expectation,
 -- preferred days and schedule, group days, rest days, up to five rules and one optional voluntary social
