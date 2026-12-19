@@ -1,6 +1,16 @@
 begin;
 select plan(34);
 
+-- Start from periods nobody has closed. The hourly job (squadsix-finalize-periods) closes past months and seasons
+-- on its own, so on a database that has been up past :17 they are already closed and the results would depend on
+-- the clock. Undone with the rest of the test (rollback).
+update public.competition_periods set finalized_at = null;
+delete from public.season_standings;
+delete from public.athlete_achievements a using public.achievement_definitions d
+where d.key = a.definition_key and d.kind in ('monthly_award', 'championship');
+delete from public.squad_achievements a using public.achievement_definitions d
+where d.key = a.definition_key and d.kind in ('monthly_award', 'championship');
+
 -- Cities: Denver 5419384, Boulder 5574991 (US), Toronto 6167865 (CA).
 insert into auth.users (id, email)
 select ('00000000-0000-0000-0000-0000000000' || lpad(n::text, 2, '0'))::uuid, 'b' || n || '@example.com' from generate_series(1, 9) n;

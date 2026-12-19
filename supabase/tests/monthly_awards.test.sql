@@ -1,6 +1,16 @@
 begin;
 select plan(31);
 
+-- Start from periods nobody has closed. The hourly job (squadsix-finalize-periods) closes past months and seasons
+-- on its own, so on a database that has been up past :17 they are already closed and the results would depend on
+-- the clock. Undone with the rest of the test (rollback).
+update public.competition_periods set finalized_at = null;
+delete from public.season_standings;
+delete from public.athlete_achievements a using public.achievement_definitions d
+where d.key = a.definition_key and d.kind in ('monthly_award', 'championship');
+delete from public.squad_achievements a using public.achievement_definitions d
+where d.key = a.definition_key and d.kind in ('monthly_award', 'championship');
+
 -- Monthly awards (supabase/migrations/*_monthly_awards.sql). October 2026: weeks ending in the month start on
 -- Sep 28, Oct 5, 12 and 19. Users 1-11 compete in Denver (7 hides from rankings), 12 in Boston; 13-27 are in
 -- squads A, B, C (4 members each) and D (3 members), all in Denver.

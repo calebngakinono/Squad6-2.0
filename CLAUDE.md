@@ -1,8 +1,8 @@
 # Squad Six — engineering instructions
 
 Squad Six is a mobile-first social fitness accountability app. People join squads of up to six, start and
-finish **live workout sessions**, earn server-calculated points, and compete with their squad through annual
-seasons (January 1 – December 31). Everything competitive is free (decided 2026-12-17); the only paid product
+finish **live workout sessions**, earn server-calculated points, and compete with their squad through four
+seasons a year (Winter Dec–Feb, Spring, Summer, Fall) plus monthly standings. Everything competitive is free (decided 2026-12-17); the only paid product
 is the optional **Squad Six Nutrition** subscription (AI food recognition), and paying never changes points,
 eligibility or rankings. Target date for the first complete release: **2026-12-09** (see `docs/mvp-plan.md`).
 **v2 work in progress (2026-12-17): read `docs/v2-roadmap.md` first**; it is the persistent checklist.
@@ -30,7 +30,7 @@ before renaming anything outside the repo.
 
 | Part | Tech |
 |---|---|
-| Mobile app (`apps/mobile`) | Expo SDK 58 (React Native, TypeScript, Expo Router), development builds via EAS. Expo Go is not supported (HealthKit, Health Connect, background GPS need native code). |
+| Mobile app (`apps/mobile`) | Expo SDK 58 (React Native, TypeScript, Expo Router), development builds via EAS. Expo Go is not supported (HealthKit and location need native code). |
 | Web (`apps/web`) | Next.js 16 App Router (React 19, Cache Components on), Tailwind v4, shadcn/ui. Public marketing site plus server-only endpoints (webhooks). Account deletion is the `delete_my_account()` database function. |
 | Data and auth | Supabase (Auth, Postgres, RLS). Business rules live in Postgres functions. |
 | Subscriptions | RevenueCat, for the Squad Six Nutrition subscription only (not live until store products and sandbox testing are set up). |

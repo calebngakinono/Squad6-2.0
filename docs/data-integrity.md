@@ -25,7 +25,8 @@ about their fitness. Squad Six only works if people trust the standings and trus
 - The server calculates every award from the session, its evidence and the active scoring-rule version.
 - One session can be awarded once. Corrections are reversing ledger rows with a reason.
 - Evidence can add a small verification bonus, judged by data quality and independent evidence categories,
-  never by device brand. Every activity must have a realistic phone-only path to most of that bonus.
+  never by device brand. Gym workouts reach it through the live set log; imported sports through the
+  watch's heart rate (since phone GPS and steps were removed, 2026-12-18).
 - Performance rewards validated, activity-specific measurements. It never rewards calories, heart rate above
   safe zones, or duration beyond the cap.
 - No pay-to-win: competing is free for everyone. The Squad Six Nutrition subscription never changes points,
@@ -65,7 +66,8 @@ about their fitness. Squad Six only works if people trust the standings and trus
 
 - Precise coordinates and GPS routes are visible to their owner only. Teammates, feeds and leaderboards show
   city at most.
-- Location is collected only during a workout that uses it, and only with permission.
+- Location is read only for the opt-in gym check, while the app is in use, and only with permission. Older
+  builds recorded GPS during outdoor workouts; that stopped on 2026-12-18.
 - **Gym check (2026-12-19, `home_gyms.sql`):** opt-in per saved place. The app asks for location only when the
   athlete saves a place's spot ("I'm here now"), and only while in use: no background location, no motion
   permission. The spot is stored in the phone's keychain, never on the server. At workout start (only when the
@@ -88,7 +90,7 @@ about their fitness. Squad Six only works if people trust the standings and trus
 
 ## 5. Prizes and rewards
 
-- Physical prizes and drawings are planned, not promised. Copy must not imply they exist at launch.
+- Sponsored physical prizes are on hold (Caleb, 2026-12-19). Copy must not imply they exist.
 - There are no drawings, cash prizes or guaranteed physical rewards. Digital achievements and championship
   titles are the rewards. Physical rewards may only come from a confirmed sponsor, with published official rules,
   and subscribers never get extra chances.

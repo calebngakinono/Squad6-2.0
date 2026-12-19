@@ -13,7 +13,7 @@ anything depends on them.
 | Apple Watch HR, energy, distance | ❌ not reliably on the phone **during** the workout without our own watch app | Arrives in HealthKit after the watch syncs |
 | Wear OS / Garmin / Fitbit / Samsung data | ❌ | Arrives in Health Connect when the source app writes it (minutes to hours) |
 
-So the live screen shows timer, GPS and motion metrics (plus BLE heart rate if connected). Wearable data is
+So the live screen shows the timer and logged sets (plus BLE heart rate if connected). Wearable data is
 attached **after** the workout as evidence and shown in the summary, labeled "synced from Apple Health" or
 "synced from Health Connect". It is never shown as if it were live.
 
@@ -47,6 +47,8 @@ how often, so the 24-hour evidence window also re-checks whenever the app opens.
   personal health data must not be stored in iCloud. Our database keeps only derived summaries, with consent.
 
 ## Android Health Connect
+
+**On hold (Caleb, 2026-12-19):** not built until the Android app is. The plan below stays for then.
 
 **Setup:** an Expo development build and a Health Connect library with a config plugin (candidates:
 `react-native-health-connect` + `expo-health-connect` **(verify)**). Health Connect is built into Android 14+.

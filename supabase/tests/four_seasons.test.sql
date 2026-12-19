@@ -1,6 +1,16 @@
 begin;
 select plan(44);
 
+-- Start from periods nobody has closed. The hourly job (squadsix-finalize-periods) closes past months and seasons
+-- on its own, so on a database that has been up past :17 they are already closed and the results would depend on
+-- the clock. Undone with the rest of the test (rollback).
+update public.competition_periods set finalized_at = null;
+delete from public.season_standings;
+delete from public.athlete_achievements a using public.achievement_definitions d
+where d.key = a.definition_key and d.kind in ('monthly_award', 'championship');
+delete from public.squad_achievements a using public.achievement_definitions d
+where d.key = a.definition_key and d.kind in ('monthly_award', 'championship');
+
 -- Season of a date: every boundary, Winter across the year change, leap years.
 select is(public.season_id_of('2026-11-30'), '2026-fall', 'Nov 30 is the last day of Fall');
 select is(public.season_id_of('2026-12-01'), '2027-winter', 'Dec 1 starts Winter, named by the year it ends');

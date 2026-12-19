@@ -193,8 +193,8 @@ export default function PrivacyPage() {
 
       <h2 id="health">Apple Health</h2>
       <p>
-        Connecting Apple Health is optional. Squad Six asks for permission only when you choose to connect it on
-        the screen after a workout.
+        Connecting Apple Health is optional. Squad Six asks for permission only when you choose to connect it,
+        during setup or later in the app.
       </p>
       <ul>
         <li>
@@ -202,12 +202,13 @@ export default function PrivacyPage() {
           Apple Health.
         </li>
         <li>
-          <strong>Why:</strong> only to check a workout you recorded in Squad Six. After you finish, the app looks
-          for an Apple Health workout recorded at the same time (for example by an Apple Watch) and attaches it as
-          evidence.
+          <strong>Why:</strong> to add workouts your watch or another fitness app recorded, and to check workouts
+          you record in Squad Six. The app shows the workouts it finds and adds only the ones you choose; after a
+          workout you record in the app, it attaches an Apple Health workout from the same time (for example from
+          an Apple Watch) as evidence.
         </li>
         <li>
-          <strong>What we store:</strong> a summary of the matched workout: its start and end time, the app and
+          <strong>What we store:</strong> a summary of each workout you add or that is matched: its start and end time, the app and
           device that recorded it, and, when available, distance, active energy and a heart-rate summary (such as
           average and maximum). We do not store raw heart-rate samples or Apple Health routes.
         </li>

@@ -1,8 +1,8 @@
 # Squad Six
 
 Fitness consistency is easier when five people are counting on you. Squad Six puts you in a squad of up to
-six, turns every workout into a live session, and keeps an honest, auditable score across a season that runs
-from January 1 to December 31.
+six, counts gym sessions logged live and sports recorded by your watch, and keeps an honest, auditable score
+across four seasons a year and every month.
 
 Status: early development. The mobile app is being built; this repo contains the mobile app (sign-in so far),
 the web app, database and deploy pipeline. See [the MVP plan](docs/mvp-plan.md).

@@ -231,7 +231,21 @@ Each line is one feature branch → one PR into `dev`.
       - Open for Caleb: the Google Play "coming soon" badges and the Android FAQ answer while Android is on hold.
 
 ### 18. Integration and regression — `feature/v2-integration`
-- [ ] Full journeys, docs sweep for conflicting references
+- [x] Full journeys, docs sweep for conflicting references
+      Done 2026-12-19:
+      - `supabase/tests/v2_journey.test.sql`: onboarding v7 → squad by invite → scored gym workouts → boards →
+        month and season closed → awards, Hall of Fame and recaps agree. It also checks that Nutrition and
+        training places never change points.
+      - Found and fixed:
+        - recap titles listed a city and a national monthly award as the same line twice (now "(national)");
+        - five pgTAP files depended on the hourly close job not having run yet (they now reopen periods inside
+          the test);
+        - onboarding's "How Squad Six works" still promised GPS, a world board and a Jan–Dec season (flow v8,
+          copy only).
+      - Docs sweep: CLAUDE.md, README, PRODUCT.md, architecture, schema, data-integrity, health, MVP plan,
+        scoring and nutrition proposals, testing and setup docs, the privacy policy (Apple Health imports) and
+        the terms.
+      - Left for Caleb: the Android / Google Play wording on the site, support page and terms.
 
 ## External dependencies (cannot be finished in this environment)
 
