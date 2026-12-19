@@ -13,7 +13,8 @@ import { mailto, site } from "@/lib/site";
   - hero: what it is, the store badges (placeholders: no store links yet), the Home screen in a phone. 1 screen.
   - #how: three steps, squad / score / standings, each with its real app screen (pinned-chapters). 2 screens.
   - #points: the scoring rules beside a diagram of the evidence the server reads. 1 screen.
-  - #features: challenges, chat, nutrition, Apple Watch: two app screens, two live cards. 2 screens.
+  - #features: challenges, chat, nutrition, watches and trackers: two app screens, two live cards. 2 screens.
+  - #pricing: free to compete, Squad Six Nutrition optional (price from site.nutritionPrice). 1 screen.
   - #faq: the questions people ask first. 1 screen.
   - footer.closing (#get): the badges again, the links. 1 screen.
   Every app screen shows the app's labelled demo data ("Demo ·"), never invented results.
@@ -86,8 +87,8 @@ const pageCss = `
 
 /* the points rules beside the diagram */
 @media (min-width: 1024px) { #points { display: flex; flex-direction: column; justify-content: center; } }
-#points .rows__name { font-weight: 600; }
-#points .rows > li p { grid-column: 1 / -1; color: var(--muted); margin: 0; }
+#points .rows__name, #pricing .rows__name { font-weight: 600; }
+#points .rows > li p, #pricing .rows > li p { grid-column: 1 / -1; color: var(--muted); margin: 0; }
 #points .points__visual { display: flex; align-self: stretch; }
 #points .points__visual .panel { flex: 1; border-radius: var(--r-lg); display: grid; align-items: center; }
 
@@ -183,6 +184,7 @@ export function homePage({ year }: { year: number }) {
       <div class="nav__item"><a class="nav__link" href="#how">How it works</a></div>
       <div class="nav__item"><a class="nav__link" href="#points">Points</a></div>
       <div class="nav__item"><a class="nav__link" href="#features">In the app</a></div>
+      <div class="nav__item"><a class="nav__link" href="#pricing">Pricing</a></div>
       <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
     </nav>
     <div class="nav__actions">
@@ -200,7 +202,7 @@ export function homePage({ year }: { year: number }) {
       <div class="hero__text span-5">
         <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Four seasons a year. Free to compete.</p>
         <h1 id="hero-h">The fitness app for squads of up to six</h1>
-        <p class="hero__lead">Train on your own schedule and record each workout live. Our server turns real evidence into points, and your squad's total climbs the standings in your city.</p>
+        <p class="hero__lead">Train on your own schedule: log gym sessions live, or bring in runs, rides and sports from your watch. Our server turns real evidence into points, and your squad's total climbs the standings in your city.</p>
         <div class="btn-row">${badges()}</div>
       </div>
       <div class="hero__media hero__media--phone span-6 start-7">
@@ -240,7 +242,7 @@ export function homePage({ year }: { year: number }) {
       <div class="span-5">
         <div class="section-head">
           <h2 id="points-h">Points come from evidence, not a timer</h2>
-          <p>Our server scores every workout from what your phone and watch measured. You never type in points, and nobody else can either.</p>
+          <p>Our server scores every workout from what was really recorded: sets you log live, and workouts and heart rate from Apple Health. You never type in points, and nobody else can either.</p>
         </div>
         <ul class="rows">
           <li><span class="rows__name">170 for showing up</span><span class="rows__value">20 min</span><p>Any workout of 20 minutes or more with evidence (15 for HIIT).</p></li>
@@ -251,7 +253,7 @@ export function homePage({ year }: { year: number }) {
       </div>
       <div class="span-6 start-7 points__visual">
         <div class="panel panel--diagram">
-          <div class="dg" data-diagram><script type="application/json">{"layout":"fanin","alt":"Route, steps, heart rate and logged sets reach the Squad Six server, which scores the workout and adds the points to your squad.","sources":[{"label":"GPS route","icon":"ui:map-pin","sub":"Outdoor workouts"},{"label":"Phone motion","icon":"ui:footprints","sub":"Steps"},{"label":"Apple Watch","icon":"ui:heart-pulse","sub":"Heart rate"},{"label":"Gym sets","icon":"ui:dumbbell","sub":"Logged live"}],"target":{"label":"Scoring","icon":"ui:shield-check"},"then":{"label":"Squad total","icon":"ui:trophy"}}</script></div>
+          <div class="dg" data-diagram><script type="application/json">{"layout":"fanin","alt":"Sets logged live, workouts from Apple Health and watch heart rate reach the Squad Six server, which scores the workout and adds the points to your squad.","sources":[{"label":"Gym sets","icon":"ui:dumbbell","sub":"Logged live"},{"label":"Runs, rides, sports","icon":"ui:footprints","sub":"From Apple Health"},{"label":"Heart rate","icon":"ui:heart-pulse","sub":"From your watch"}],"target":{"label":"Scoring","icon":"ui:shield-check"},"then":{"label":"Squad total","icon":"ui:trophy"}}</script></div>
         </div>
       </div>
     </div>
@@ -293,8 +295,8 @@ export function homePage({ year }: { year: number }) {
           <div class="panel panel--screen"><figure class="phone"><img src="/screens/nutrition.webp" alt="The nutrition setup: daily calories, protein, carbs and fat from six questions" width="640" height="1392" loading="lazy" data-source="client" data-subject="the nutrition screen"></figure></div>
         </article>
         <article class="card card--row card--open span-6">
-          <h3>Apple Watch workouts</h3>
-          <p>Workouts your watch records show up in the app. You choose which to add, and watch heart rate verifies them.</p>
+          <h3>Your watch or tracker</h3>
+          <p>Workouts your Apple Watch records show up in the app, and so do Garmin, Oura, WHOOP and others that sync to Apple Health. You choose which to add; heart rate verifies them.</p>
           <div class="panel"><div class="stage" style="display:grid;place-items:center;height:100%;padding:24px">
             <div class="mini" role="img" aria-label="An example prompt to add a soccer workout recorded on Apple Watch">
               <div class="mini__label">Example · found in Apple Health</div>
@@ -309,13 +311,24 @@ export function homePage({ year }: { year: number }) {
     </div>
   </section>
 
+  <section class="section" id="pricing" aria-labelledby="pricing-h">
+    <div class="wrap grid grid--top">
+      <div class="span-5"><div class="section-head"><h2 id="pricing-h">Free to compete. Always.</h2><p>Everyone competes on equal terms. Paying never changes points, rankings or awards.</p></div></div>
+      <ul class="rows span-6 start-7">
+        <li><span class="rows__name">Squad Six</span><span class="rows__value">Free</span><p>Squads, live workouts, points, monthly and seasonal standings, challenges, achievements, chat and the food diary.</p></li>
+        <li><span class="rows__name">Squad Six Nutrition</span><span class="rows__value">${site.nutritionPrice ?? "Coming soon"}</span><p>Optional. AI food recognition from a photo or a few words, which helps cover what it costs to run. Search, barcode and typed entries stay free.</p></li>
+      </ul>
+    </div>
+  </section>
+
   <section class="section" id="faq" aria-labelledby="faq-h">
     <div class="wrap grid grid--top">
       <div class="span-5"><div class="section-head"><h2 id="faq-h">Questions before you join</h2></div></div>
       <div class="faq span-6 start-7">
-        <div class="faq__item"><h3>Is Squad Six free?</h3><p>Yes. Squads, workouts, points, standings, challenges, achievements and chat are free, and everyone competes under the same rules. The only paid extra planned is Squad Six Nutrition, an optional food tracker with AI food recognition. It never affects points.</p></div>
-        <div class="faq__item"><h3>Do I need an Apple Watch?</h3><p>No. Your phone's GPS and step count are evidence too. A watch adds heart rate, which verifies more workouts.</p></div>
-        <div class="faq__item"><h3>Who sees where I trained?</h3><p>Only you. Your route is never shown to anyone else; teammates see your city at most.</p></div>
+        <div class="faq__item"><h3>Is Squad Six free?</h3><p>Yes. Squads, workouts, points, standings, challenges, achievements and chat are free, and everyone competes under the same rules. The only paid extra is Squad Six Nutrition, optional AI food recognition, and it isn't on sale yet. It never affects points.</p></div>
+        <div class="faq__item"><h3>Do I need a watch?</h3><p>No. Gym workouts count from the sets you log live on your phone. Runs, rides and other sports come in from Apple Health, recorded by an Apple Watch or another watch or tracker that syncs to it, and their heart rate is what earns points.</p></div>
+        <div class="faq__item"><h3>When do seasons start?</h3><p>There are four a year: Winter (December to February), Spring (March to May), Summer (June to August) and Fall (September to November). Each month has its own standings and awards too, and every finished season has its champions.</p></div>
+        <div class="faq__item"><h3>Who sees where I trained?</h3><p>Only you. Teammates see your city at most. If you turn on the gym check, your gym's location stays on your phone.</p></div>
         <div class="faq__item"><h3>Why would a workout earn 0 points?</h3><p>The summary tells you. Usually it was under 20 minutes, had no evidence, or was your third workout that day.</p></div>
         <div class="faq__item"><h3>Can I leave and delete my data?</h3><p>Yes. Settings, then Delete account removes your profile and workouts. <a class="link" href="/support#delete-account">How deletion works</a></p></div>
         <div class="btn-row faq__more"><a class="btn btn--secondary" href="/support">Read the support page</a></div>
@@ -339,7 +352,7 @@ export function homePage({ year }: { year: number }) {
           <a class="nav__logo" href="#top"><img src="/logo.webp" alt="" width="32" height="32">Squad Six</a>
           <p class="footer__lede">Fitness accountability in squads of up to six.</p>
         </div>
-        <nav class="span-2 footer__col" aria-label="Footer"><h3>Squad Six</h3><ul><li><a href="#how">How it works</a></li><li><a href="#points">Points</a></li><li><a href="#faq">Questions</a></li></ul></nav>
+        <nav class="span-2 footer__col" aria-label="Footer"><h3>Squad Six</h3><ul><li><a href="#how">How it works</a></li><li><a href="#points">Points</a></li><li><a href="#pricing">Pricing</a></li><li><a href="#faq">Questions</a></li></ul></nav>
         <div class="span-3 footer__col"><h3>Help</h3><ul><li><a href="/support">Support</a></li><li><a href="/privacy">Privacy policy</a></li><li><a href="/terms">Terms of use</a></li></ul></div>
         <div class="span-3 footer__col"><h3>Contact</h3><ul><li><a href="${mailto()}">${site.contactEmail}</a></li></ul></div>
       </div>

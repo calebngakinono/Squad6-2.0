@@ -220,7 +220,15 @@ Each line is one feature branch → one PR into `dev`.
         allowances, the price, then the in-app purchase screen (RevenueCat SDK) and sign-off.
 
 ### 17. Marketing site and pricing — `feature/site-v2`
-- [ ] Seasons, free core, Nutrition pricing, wearables wording, FAQ
+- [x] Seasons, free core, Nutrition pricing, wearables wording, FAQ
+      Done 2026-12-19 (copy only, no redesign):
+      - Home page: a new Pricing section ("Free to compete. Always."; Nutrition shows `site.nutritionPrice`,
+        "Coming soon" until set) and a "When do seasons start?" answer.
+      - Evidence diagram and copy: gym sets, Apple Health workouts and heart rate. Phone GPS and steps were removed
+        on 2026-12-18.
+      - The watch card and FAQ cover any tracker that syncs to Apple Health.
+      - Support: the location answer and the deletion list are updated.
+      - Open for Caleb: the Google Play "coming soon" badges and the Android FAQ answer while Android is on hold.
 
 ### 18. Integration and regression — `feature/v2-integration`
 - [ ] Full journeys, docs sweep for conflicting references

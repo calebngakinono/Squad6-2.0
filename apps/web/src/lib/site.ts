@@ -12,6 +12,8 @@ export const site = {
   minimumAge: 13,
   maxSquadSize: 6,
   rankedFromMembers: 4,
+  /** Squad Six Nutrition's price as the website prints it (e.g. "$4.99 a month"). Null until Caleb sets it: "Coming soon". */
+  nutritionPrice: null as string | null,
 } as const;
 
 export const navLinks = [
