@@ -410,3 +410,28 @@ written. `period`: `this_season`, `last_season` or a season id; anything else ra
   - No member's own numbers.
 - Neither returns times, places, routes, heart rate, body or food data. On the phone the athlete switches on
   each number that goes on the shared picture; ranks start off, because they name the city.
+
+### Home gyms and training places (2026-12-19)
+
+`20261219080000_home_gyms.sql`, pgTAP `home_gyms.test.sql`. **Owner-only**; never shown to others; never
+points.
+
+- `profile_private.training_environment`: `gym`, `home`, `outdoors` or `mixed`. Owner-editable.
+- `training_places`: up to 5 per athlete (the trigger raises `too_many_places`). Columns:
+  - `name` (1–40, trimmed);
+  - `kind`: `gym`, `home` or `outdoors`;
+  - `location_check`.
+
+  Owner select, insert, update and delete through RLS and column grants. **No coordinates:** a place's spot is
+  kept in the phone's keychain (`features/places/spots.ts`).
+- `workout_places`: which place a workout was at. Columns:
+  - `session_id` (primary key);
+  - `place_id`: null once the place is removed;
+  - `place_name`, `place_kind`: kept so past workouts keep the name;
+  - `location_checked`.
+
+  The owner can read it; writes go only through `set_workout_place(session, place or null, location_checked)`.
+  - Only my own workout and my own place (`workout_not_found`, `place_not_found`).
+  - `location_checked` is stored only when the place has the check on and it's within 2 hours of the workout's
+    start.
+  - Nothing in scoring, challenges or awards reads it.

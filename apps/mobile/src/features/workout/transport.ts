@@ -28,18 +28,28 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return data;
 }
 
+/** How soon after tapping Start the workout must reach the server for the gym check to run. */
+const GYM_CHECK_WINDOW_MS = 5 * 60_000;
+
 const SESSION_COLUMNS = "id, version, state, active_seconds, started_at, ended_at";
 
 export function createTransport(deviceId: string): Transport {
   return {
-    start: (cmd) =>
-      rpc<ServerSession>("start_workout", {
+    start: async (cmd) => {
+      const session = await rpc<ServerSession>("start_workout", {
         client_session_id: cmd.clientSessionId,
         activity: cmd.activity,
         client_started_at: new Date(cmd.at).toISOString(),
         device_id: deviceId,
         ...(cmd.variant ? { variant: cmd.variant } : {}),
-      }),
+      });
+      // The gym check, if turned on: only for a start sent as it happened. One replayed later from the offline
+      // queue would read wherever the phone is by then. Loaded on use; it never holds up the workout.
+      if (Date.now() - cmd.at < GYM_CHECK_WINDOW_MS) {
+        void import("@/features/places/check").then((m) => m.checkPlaceAtStart(session.id)).catch(() => undefined);
+      }
+      return session;
+    },
     transition: (session, cmd) =>
       rpc<ServerSession>(`${cmd.kind}_workout`, {
         session_id: session.id,

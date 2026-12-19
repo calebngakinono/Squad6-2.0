@@ -615,14 +615,14 @@ isOneToOne: false
                   ]
                 },"profile_private": {
                   Row: {
-                    "created_at": string,"hide_achievements": boolean,"hide_from_rankings": boolean,"home_timezone": string | null,"home_timezone_changed_at": string | null,"onboarding_answers": NonNullable<Json>,"onboarding_completed_at": string | null,"onboarding_flow_version": number | null,"onboarding_step": string | null,"updated_at": string,"user_id": string,"weekly_commitment": number | null
+                    "created_at": string,"hide_achievements": boolean,"hide_from_rankings": boolean,"home_timezone": string | null,"home_timezone_changed_at": string | null,"onboarding_answers": NonNullable<Json>,"onboarding_completed_at": string | null,"onboarding_flow_version": number | null,"onboarding_step": string | null,"training_environment": string | null,"updated_at": string,"user_id": string,"weekly_commitment": number | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"hide_achievements"?: boolean,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id": string,"weekly_commitment"?: number | null
+                    "created_at"?: string,"hide_achievements"?: boolean,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"training_environment"?: string | null,"updated_at"?: string,"user_id": string,"weekly_commitment"?: number | null
                   }
                   Update: {
-                    "created_at"?: string,"hide_achievements"?: boolean,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_commitment"?: number | null
+                    "created_at"?: string,"hide_achievements"?: boolean,"hide_from_rankings"?: boolean,"home_timezone"?: string | null,"home_timezone_changed_at"?: string | null,"onboarding_answers"?: NonNullable<Json>,"onboarding_completed_at"?: string | null,"onboarding_flow_version"?: number | null,"onboarding_step"?: string | null,"training_environment"?: string | null,"updated_at"?: string,"user_id"?: string,"weekly_commitment"?: number | null
                   }
                   Relationships: [
                     {
@@ -1353,6 +1353,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"training_places": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"location_check": boolean,"name": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"location_check"?: boolean,"name": string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"location_check"?: boolean,"name"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "training_places_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"user_blocks": {
                   Row: {
                     "blocked_id": string,"blocker_id": string,"created_at": string
@@ -1502,6 +1522,38 @@ isOneToOne: false
       columns: ["session_id"]
 isOneToOne: false
       referencedRelation: "workout_sessions"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"workout_places": {
+                  Row: {
+                    "created_at": string,"location_checked": boolean,"place_id": string | null,"place_kind": string,"place_name": string,"session_id": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"location_checked"?: boolean,"place_id"?: string | null,"place_kind": string,"place_name": string,"session_id": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"location_checked"?: boolean,"place_id"?: string | null,"place_kind"?: string,"place_name"?: string,"session_id"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "workout_places_place_id_fkey"
+      columns: ["place_id"]
+isOneToOne: false
+      referencedRelation: "training_places"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workout_places_session_id_fkey"
+      columns: ["session_id"]
+isOneToOne: true
+      referencedRelation: "workout_sessions"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "workout_places_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -2599,6 +2651,9 @@ isOneToOne: true
                            },
 "set_squad_photo":
 { Args: { "path": string }; Returns: string
+                           },
+"set_workout_place":
+{ Args: { "location_checked"?: boolean,"place": string,"session": string }; Returns: undefined
                            },
 "share_award_to_social":
 { Args: { "body"?: string,"target": string,"visibility"?: string }; Returns: string

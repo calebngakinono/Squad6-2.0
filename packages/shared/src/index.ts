@@ -22,3 +22,4 @@ export * from "./nutrition";
 export * from "./messages";
 export * from "./seasons";
 export * from "./recaps";
+export * from "./places";

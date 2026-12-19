@@ -184,6 +184,12 @@ export default function SettingsScreen() {
                 value={settings.homeTimezone ?? "Not set"}
               />
               <ListRow
+                title="Where you train"
+                subtitle="Your gym, home gym and other places, and the gym check"
+                chevron
+                onPress={() => router.push("/training-places")}
+              />
+              <ListRow
                 title="Units"
                 value={unitPick === "auto" ? `Automatic · ${units === "us" ? "US" : "Metric"}` : units === "us" ? "US" : "Metric"}
                 onPress={() => void pickUnits()}

@@ -22,6 +22,7 @@ import { formatDistance } from "@/features/workout/result-format";
 import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
 import type { LoggedRow } from "@/features/strength/history";
 import { PastSets } from "@/features/strength/past-sets";
+import { WorkoutPlaceRow } from "@/features/places/workout-place";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useWorkout } from "@/features/workout/use-workout";
 import { canRecheckHeartRate } from "@/features/workout/evidence/heart-rate";
@@ -204,6 +205,7 @@ export default function PastWorkoutScreen() {
           )}
 
           {loaded.sets.length > 0 && <PastSets rows={loaded.sets} />}
+          <WorkoutPlaceRow sessionId={loaded.workout.id} />
         </>
       )}
     </Screen>
