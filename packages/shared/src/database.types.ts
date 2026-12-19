@@ -347,6 +347,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"entitlements": {
+                  Row: {
+                    "active": boolean,"entitlement": string,"environment": string,"expires_at": string | null,"last_event_at": string,"product_id": string | null,"store": string | null,"updated_at": string,"user_id": string,"will_renew": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"entitlement": string,"environment"?: string,"expires_at"?: string | null,"last_event_at": string,"product_id"?: string | null,"store"?: string | null,"updated_at"?: string,"user_id": string,"will_renew"?: boolean
+                  }
+                  Update: {
+                    "active"?: boolean,"entitlement"?: string,"environment"?: string,"expires_at"?: string | null,"last_event_at"?: string,"product_id"?: string | null,"store"?: string | null,"updated_at"?: string,"user_id"?: string,"will_renew"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"foods": {
                   Row: {
                     "carbs_100g": number,"category": string | null,"fat_100g": number,"fiber_100g": number | null,"id": number,"kcal_100g": number,"name": string,"portions": NonNullable<Json>,"protein_100g": number,"source": string,"source_id": string
@@ -527,6 +541,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"nutrition_settings": {
+                  Row: {
+                    "accept_sandbox": boolean,"free_daily_scans": number,"id": boolean,"member_daily_scans": number,"price_label": string | null,"subscriptions_live": boolean,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accept_sandbox"?: boolean,"free_daily_scans"?: number,"id"?: boolean,"member_daily_scans"?: number,"price_label"?: string | null,"subscriptions_live"?: boolean,"updated_at"?: string
+                  }
+                  Update: {
+                    "accept_sandbox"?: boolean,"free_daily_scans"?: number,"id"?: boolean,"member_daily_scans"?: number,"price_label"?: string | null,"subscriptions_live"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"onboarding_flows": {
                   Row: {
                     "active": boolean,"created_at": string,"definition": NonNullable<Json>,"version": number
@@ -698,6 +726,20 @@ isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
+                  ]
+                },"revenuecat_events": {
+                  Row: {
+                    "app_user_id": string | null,"event_at": string | null,"id": string,"outcome": string,"payload": NonNullable<Json>,"received_at": string,"type": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "app_user_id"?: string | null,"event_at"?: string | null,"id": string,"outcome": string,"payload": NonNullable<Json>,"received_at"?: string,"type": string
+                  }
+                  Update: {
+                    "app_user_id"?: string | null,"event_at"?: string | null,"id"?: string,"outcome"?: string,"payload"?: NonNullable<Json>,"received_at"?: string,"type"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"saved_meals": {
                   Row: {
@@ -1783,6 +1825,9 @@ isOneToOne: true
 "add_social_comment":
 { Args: { "body": string,"target": string }; Returns: string
                            },
+"apply_revenuecat_event":
+{ Args: { "event": Json }; Returns: string
+                           },
 "athlete_city_for":
 { Args: { "season": number,"target": string }; Returns: number
                            },
@@ -2082,6 +2127,9 @@ isOneToOne: true
               "avatar_path": string,"board": string,"name": string,"period_id": string,"period_name": string,"place": string,"place_rank": number,"points": number,"subject_id": string
             }[]
                            },
+"has_nutrition":
+{ Args: { "who": string }; Returns: boolean
+                           },
 "health_records_removed":
 { Args: { "record_ids": (string)[] }; Returns: number
                            },
@@ -2302,6 +2350,9 @@ isOneToOne: true
                            },
 "notification_send_time":
 { Args: { "at"?: string,"target": string }; Returns: string
+                           },
+"nutrition_access":
+{ Args: Record<PropertyKey, never>; Returns: Json
                            },
 "open_dm":
 { Args: { "target": string }; Returns: string
