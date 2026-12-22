@@ -92,7 +92,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
             styles.footer,
             {
               backgroundColor: t.color.background,
-              paddingBottom: Math.max(insets.bottom, space.md) + (aboveTabBar ? space.md : 0),
+              paddingBottom: Math.max(insets.bottom, space.md) + (aboveTabBar ? layout.tabGap : 0),
               paddingLeft: insets.left + layout.gutter,
               paddingRight: insets.right + layout.gutter,
             },

@@ -12,6 +12,10 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ...surfaces.flatMap((bg): [ColorRole, ColorRole, number][] => [
     ["text", bg, TEXT],
     ["textMuted", bg, TEXT],
+    ["textSecondary", bg, TEXT],
+    ["disabled", bg, TEXT],
+    ["info", bg, TEXT],
+    ["achievement", bg, TEXT],
     ["accentText", bg, TEXT],
     ["danger", bg, TEXT],
     ["success", bg, TEXT],
@@ -42,6 +46,7 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ["text", "accentSoft", TEXT],
   // Highlighted list rows ("your squad") put secondary text on accentSoft.
   ["textMuted", "accentSoft", TEXT],
+  ["info", "infoSoft", TEXT],
   ["success", "successSoft", TEXT],
   ["warning", "warningSoft", TEXT],
   ["danger", "dangerSoft", TEXT],

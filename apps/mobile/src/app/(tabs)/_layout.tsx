@@ -3,7 +3,7 @@ import { useUnread } from "@/features/chat/unread";
 import { useTheme } from "@/theme/theme";
 
 // The five places in the app: Home, Squad (activity, challenges, members), Standings, Nutrition, Social
-// (your profile opens from the avatar on Home), on the native iOS tab bar (Liquid Glass on iOS 26): accent tint, Inter
+// (your profile opens from the avatar on Home), on the native iOS tab bar (Liquid Glass on iOS 26): accent tint, Figtree
 // labels, SF Symbols. Screens that cover the tab bar (live workout, join, settings…) live in the root
 // Stack instead.
 export default function TabsLayout() {
@@ -16,7 +16,7 @@ export default function TabsLayout() {
   const shared = { disableAutomaticContentInsets: true, contentStyle: { backgroundColor: t.color.background } } as const;
 
   return (
-    <NativeTabs tintColor={t.color.text} labelStyle={{ fontFamily: label.fontFamily, fontWeight: label.fontWeight }}>
+    <NativeTabs tintColor={t.color.accentText} labelStyle={{ fontFamily: label.fontFamily, fontWeight: label.fontWeight }}>
       <NativeTabs.Trigger name="index" {...shared}>
         <NativeTabs.Trigger.Label>Home</NativeTabs.Trigger.Label>
         <NativeTabs.Trigger.Icon sf={{ default: "house", selected: "house.fill" }} md="home" />

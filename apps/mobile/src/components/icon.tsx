@@ -5,6 +5,14 @@ import type { AndroidSymbol } from "expo-symbols";
 // by expo-symbols). Only names in this table can be used, so a new icon can't ship without its Android
 // match: add a row here first.
 const ICONS = {
+  snowflake: "ac_unit",
+  "leaf.fill": "eco",
+  "sun.max.fill": "sunny",
+  "mountain.2.fill": "landscape",
+  stopwatch: "timer",
+  trophy: "trophy",
+  "arrow.up.right": "north_east",
+  magnifyingglass: "search",
   "arrow.right": "arrow_forward",
   "arrow.up": "arrow_upward",
   "barcode.viewfinder": "barcode_scanner",
