@@ -135,6 +135,7 @@ export const type = {
   workoutTitle: { family: "athletic", fontSize: 46, lineHeight: 52, fontWeight: "800", letterSpacing: -0.6, textTransform: "uppercase" },
   workoutCompact: { family: "athletic", fontSize: 36, lineHeight: 42, fontWeight: "800", letterSpacing: -0.3, textTransform: "uppercase" },
   rank: { family: "athletic", fontSize: 36, lineHeight: 42, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  meta: { family: "text", fontSize: 14, lineHeight: 20, fontWeight: "600" },
   eyebrow: { family: "text", fontSize: 13, lineHeight: 18, fontWeight: "700", letterSpacing: 1.1, textTransform: "uppercase" },
   instruction: { family: "text", fontSize: 18, lineHeight: 26, fontWeight: "500" },
   /** The live workout timer only: readable at arm's length, mid-run. */
@@ -197,6 +198,7 @@ export const layout = {
   modalWidth: 480,
   safeGap: space.sm,
   tabGap: space.md,
+  tabClearance: space.xxxl + space.lg,
   compactWidth: 375,
   largeText: 1.25,
   /** Gap between blocks on a screen. */

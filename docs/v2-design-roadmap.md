@@ -8,8 +8,8 @@ Baseline `origin/dev@0ee3d45`. Keep the original worktree and Claude's integrati
 
 | Phase and branch suffix | Status / PR | Depends on and exit criteria |
 |---|---|---|
-| 1 · design-system | In review · [PR lookup](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-design-system) | D approval. Tokens, prints, controls, preview, inventory and version prep |
-| 2 · home | Next | System. Present integrated Home to Caleb and pause for visual review before repeating these patterns |
+| 1 · design-system | In review · [#218](https://github.com/calebngakinono/Squad6-2.0/pull/218) | D approval. Tokens, prints, controls, preview, inventory and version prep |
+| 2 · home | [Visual review](v2-review/README.md) · [PR lookup](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-home) | Depends on #218 at `8784bf0`. Await Caleb’s Home review before applying the patterns elsewhere |
 | 3 · navigation | Decision open | Home review, two rendered alternatives, tab persistence, keyboard, deep links, android back, settings and Nutrition access |
 | 4 · authentication | Queued | Reviewed shell, preserve authentication, recovery and verification |
 | 4 · onboarding | Queued | Auth, server flow and saved progress, all optional paths |
@@ -58,6 +58,14 @@ Keep Home / Squad / Standings / Nutrition / Social in production. It preserves o
 - [Gallery](v2-review/system.png) · [Trophies, ranks and workout](v2-review/controls.png) · [Sheet](v2-review/sheet.png). Responsive QA uses React Native Web with platform adapters for symbols, insets and motion. Checked 360×800, 375×812, 390×844, 393×852, 430×932, 412×915 and 360 at simulated 1.5×. Checked season switch, open/close and width. Retested title scrims and collisions between initials and status labels. The existing 40 pt exercise icon has 8 pt native hit slop.
 - Local CI for system — lint, typecheck, 697 unit tests passed, 27 skipped, Next build and 22 web E2E passed. Mobile E2E, hardware performance, VoiceOver and TalkBack remain separate checks.
 - Open product dependencies include shared live/rest status, Android Health Connect on device, store products and RevenueCat, deployed recognition credentials for Nutrition, production scoring sign-off and authorized sponsor terms. Follow the functional ledger. Never infer a teammate's health or activity from missing data.
+
+### Home handoff · 22 December 2026
+
+- [Before and after, state gallery, launch instructions and known limits](v2-review/README.md). [Home changes only](https://github.com/calebngakinono/Squad6-2.0/compare/feature/v2-design-system...feature/v2-home). Both PRs target dev. Parent changes appear in the dependent diff until integrated. Reconcile and retest first if the parent lands by squash.
+- Replaced the existing route presentation. Kept saved invite priority, profile, history, settings, personalized planning and edits, session recovery, imported activity, join requests, refresh, city standings and the five current tabs. The shared period and leaderboard readers control season and gap. Quiet portraits never infer rest. A failed read cannot turn a missing team into open seats.
+- Lint, typecheck, tests (715 passed, 27 skipped), Next build and all 22 browser E2E passed locally. Metro bundled the isolated iOS Home. Responsive checks passed with 21 fixture scenarios, the six sizes and additional large-text configurations. The visual review is based on rendered React Native Web. The native test driver timed out and simulator migration failed. Native sign-off is pending.
+- **Integration blocker** · [GitHub App checks](https://github.com/calebngakinono/Squad6-2.0/actions/runs/51092987259/job/157767629166) stopped at `pnpm audit --audit-level=high` on the unmodified dev dependency graph. The log identifies `plist` through Expo tooling and `parse5` through jsdom. Review these in a separate tooling change with Claude, then rerun the audit and required checks. No dependency exceptions, lockfile changes or branch bypass. Other GitHub checks passed on #218.
+- Next decision belongs to Caleb. Review the normal training day, scrolled competition section and alternate navigation study. Keep pending routes in the queue and gate rollout on review.
 
 ## Version and exit gate
 

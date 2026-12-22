@@ -13,7 +13,7 @@ type Props = { monday: string; today: string; completed: readonly string[] };
 export function WeekCalendar({ monday, today, completed }: Props) {
   const { color } = useTheme();
   const { width, fontScale } = useWindowDimensions();
-  const compact = width < layout.compactWidth || fontScale > layout.largeText;
+  const compact = width < 350 || fontScale > layout.largeText;
   return (
     <View style={styles.week}>
       {days.map((name, i) => {
@@ -24,7 +24,7 @@ export function WeekCalendar({ monday, today, completed }: Props) {
         return (
           <View key={iso} accessible accessibilityLabel={`${name} ${day}${current ? ", today" : ""}${checked ? ", trained" : ""}`} style={styles.column}>
             <T variant="caption" tone={current ? "accent" : "textMuted"} maxFontSizeMultiplier={1.3}>
-              {current && !compact ? "Today" : name}
+              {current && !compact ? "Today" : fontScale > 1.6 ? name.slice(0, 2) : name}
             </T>
             <View style={[styles.date, {
               borderColor: current ? color.accentText : "transparent",
