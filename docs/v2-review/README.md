@@ -1,6 +1,6 @@
 # Squad Six 2.0.0 • Home review
 
-[Rollout and screen inventory](../v2-design-roadmap.md) · [Component system](../../apps/mobile/DESIGN.md) · [Design system PR](https://github.com/calebngakinono/Squad6-2.0/pull/218)
+[Rollout and screen inventory](../v2-design-roadmap.md) · [Component system](../../apps/mobile/DESIGN.md) · [Design system PR](https://github.com/calebngakinono/Squad6-2.0/pull/218) · [Home PR](https://github.com/calebngakinono/Squad6-2.0/pull/219)
 
 ## Daily use
 
@@ -62,4 +62,4 @@ Keep the native five-tab structure for this PR. The current arrangement gives Nu
 - An approved workout comes from the training store. The app shows the server's points only when a score is accepted. The weekly RPC supplies the goal and number of days. Date marks require matching history. If the most recent 28 records cannot establish a week, the count remains and dates are marked unavailable. A scheduled rest day, an active session and a completed score are different signals.
 - The squad feed contains completed summaries. It does not grant access to private teammate schedules or live sessions. Live and Rest on Home are shown for the signed-in athlete only. A completion check uses the recorded local date compared with today's device calendar label. Home-zone boundaries remain server-owned. The health link describes the actual iOS connection setting, without inferring device ownership.
 - The app has no parallel navigation or score calculation. The old Home visual panel, oval and lane implementation was removed. Existing tests and the pure historical helpers they exercise remain outside the app import graph.
-- Metro compiled the isolated iOS project. Simulator startup and the iOS test driver failed during this session. Native appearance, system font scaling, screen readers, deep links, keyboard behavior, device performance, signed-in data and full end-to-end workout persistence need independent verification. The screenshots here provide visual review evidence only.
+- Metro compiled the isolated iOS project. Expo exported both platform JavaScript bundles. Their asset map contains the four seasonal WebPs and no demo portraits. The simulator failed to migrate and the iOS test driver timed out. No Android emulator was available. Native appearance, system font scaling, screen readers, deep links, keyboard behavior, device performance, signed-in data and full end-to-end workout persistence need independent verification. The screenshots here provide visual review evidence only.
