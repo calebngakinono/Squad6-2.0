@@ -1,4 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
+import { Icon, type SFSymbol } from "@/components/icon";
 import { PressScale } from "@/components/press-scale";
 import { haptic } from "@/lib/haptics";
 import { elevationStyle, useTheme } from "@/theme/theme";
@@ -8,6 +9,8 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | 
 
 type Props = {
   label: string;
+  icon?: SFSymbol;
+  detail?: { icon: SFSymbol; text: string };
   onPress: () => void;
   /**
    * primary: the one main action on a screen. secondary: other actions. ghost: low-emphasis actions
@@ -31,7 +34,7 @@ const looks: Record<ButtonVariant, Look> = {
   primary: { bg: "accent", pressedBg: "accentPressed", fg: "onAccent", glow: true },
   // A mint-filled bar in plain sentence case (2026-12-10, was outlined caps): clearly something to tap,
   // in the action colour family, yet quieter than the teal primary beside it.
-  secondary: { bg: "accentSoft", pressedBg: "accentSoft", fg: "accentText" },
+  secondary: { bg: "accentSoft", pressedBg: "accentSoftPressed", fg: "accentText" },
   ghost: { bg: null, pressedBg: "surfacePressed", fg: "text" },
   destructive: { bg: "danger", pressedBg: "dangerPressed", fg: "onDanger" },
   destructiveGhost: { bg: null, pressedBg: "dangerSoft", fg: "danger" },
@@ -39,6 +42,8 @@ const looks: Record<ButtonVariant, Look> = {
 
 export function Button({
   label,
+  icon,
+  detail,
   onPress,
   variant = "primary",
   busy = false,
@@ -51,14 +56,13 @@ export function Button({
   const look = looks[variant];
   const inactive = disabled || busy;
   const fg = t.color[look.fg];
-  // Bars (primary, secondary, destructive) are full-size buttons; ghost links stay in the reading face,
-  // in body colour and underlined. Only primary and destructive speak in condensed caps.
+  // Keep the label and optional time estimate together as one accessible action.
   const bar = variant !== "ghost" && variant !== "destructiveGhost";
-  const caps = variant === "primary" || variant === "destructive";
+  const prominent = variant === "primary" || variant === "destructive";
   return (
     <PressScale
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel ?? label}
+      accessibilityLabel={accessibilityLabel ?? (detail ? `${label}, ${detail.text}` : label)}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy }}
       disabled={inactive}
@@ -79,7 +83,18 @@ export function Button({
       ]}
     >
       {/* The label stays in the layout while busy so the button does not change size. */}
-      <Text maxFontSizeMultiplier={bar ? 1.6 : undefined} style={[t.text(caps ? "action" : "button"), styles.label, { color: fg }, variant === "ghost" && { textDecorationLine: "underline", textDecorationColor: t.color.textMuted }, busy && styles.hidden]}>{label}</Text>
+      <View style={[styles.content, detail && styles.split, busy && styles.hidden]}>
+        <View style={styles.group}>
+          {icon ? <Icon name={icon} size={size.icon.action} color={fg} /> : null}
+          <Text maxFontSizeMultiplier={bar ? 1.6 : undefined} style={[t.text(prominent ? "action" : "button"), styles.label, { color: fg }, variant === "ghost" && { textDecorationLine: "underline", textDecorationColor: t.color.textMuted }]}>{label}</Text>
+        </View>
+        {detail ? (
+          <View style={styles.group}>
+            <Icon name={detail.icon} size={size.icon.detail} color={fg} />
+            <Text maxFontSizeMultiplier={1.6} style={[t.text("label"), styles.label, { color: fg }]}>{detail.text}</Text>
+          </View>
+        ) : null}
+      </View>
       {busy && (
         <View style={StyleSheet.absoluteFill} pointerEvents="none">
           <View style={styles.spinner}>
@@ -97,11 +112,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.bar,
     alignItems: "center",
     justifyContent: "center",
-    paddingHorizontal: space.lg,
+    paddingHorizontal: space.md,
     paddingVertical: space.sm,
     borderCurve: "continuous",
   },
-  label: { textAlign: "center" },
+  content: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, flexWrap: "wrap", alignSelf: "stretch" },
+  split: { justifyContent: "space-between" },
+  group: { flexDirection: "row", alignItems: "center", gap: space.sm, maxWidth: "100%" },
+  label: { textAlign: "center", flexShrink: 1 },
   // A text action: a pill-shaped pressed area that hugs the words.
   link: { borderRadius: radius.pill },
   hidden: { opacity: 0 },

@@ -1,10 +1,11 @@
 import { StatusBar } from "expo-status-bar";
-import { useContext, type ReactElement, type ReactNode } from "react";
+import { useContext, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
+  TextInput,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -48,6 +49,24 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   const insets = useSafeAreaInsets();
   // Undefined outside a navigator. Under a native header the keyboard offset must include it.
   const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
+  // On iOS the keyboard avoidance view lifts the footer. UIKit can still consider
+  // a field behind that footer visible. Measure the actual scroll viewport after
+  // it resizes and when focus moves between fields with the keyboard already up.
+  const revealField = Platform.OS === "ios" && footer && scrollEnabled ? () => {
+    requestAnimationFrame(() => {
+      const view = scroller.current?.getNativeScrollRef();
+      const input = TextInput.State.currentlyFocusedInput();
+      if (!view || !input || !view.contains(input)) return;
+      const bounds = view.getBoundingClientRect();
+      const field = input.getBoundingClientRect();
+      if (field.height + 2 * space.sm > bounds.height) return;
+      const below = field.bottom + space.sm - bounds.bottom;
+      const above = field.top - space.sm - bounds.top;
+      const delta = Math.max(0, below) + Math.min(0, above);
+      if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
+    });
+  } : undefined;
   const content: StyleProp<ViewStyle> = [
     styles.content,
     {
@@ -69,6 +88,9 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
     >
       {scroll ? (
         <ScrollView
+          ref={scroller}
+          onLayout={revealField}
+          onFocus={revealField}
           style={styles.fill}
           contentContainerStyle={content}
           keyboardShouldPersistTaps="handled"
@@ -92,7 +114,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
             styles.footer,
             {
               backgroundColor: t.color.background,
-              paddingBottom: Math.max(insets.bottom, space.md) + (aboveTabBar ? space.md : 0),
+              paddingBottom: Math.max(insets.bottom, space.md) + (aboveTabBar ? layout.tabGap : 0),
               paddingLeft: insets.left + layout.gutter,
               paddingRight: insets.right + layout.gutter,
             },

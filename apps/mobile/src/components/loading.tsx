@@ -27,3 +27,19 @@ const styles = StyleSheet.create({
   wrap: { alignItems: "center", gap: space.sm, paddingVertical: space.xl },
   fill: { flex: 1, justifyContent: "center" },
 });
+
+// Static placeholders reserve space without an endless shimmer in a scroll view.
+export function Skeleton({ label }: { label: string }) {
+  const { color } = useTheme();
+  return (
+    <View accessible accessibilityLabel={label} accessibilityRole="progressbar" accessibilityState={{ busy: true }} style={skeleton.wrap}>
+      <View style={[skeleton.line, { width: "44%", backgroundColor: color.surfaceRaised }]} />
+      <View style={[skeleton.line, { width: "84%", backgroundColor: color.surface }]} />
+    </View>
+  );
+}
+
+const skeleton = StyleSheet.create({
+  wrap: { gap: space.inset, paddingVertical: space.md },
+  line: { height: space.md, borderRadius: space.xs },
+});

@@ -1,14 +1,13 @@
 import { router, usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { AppState, Pressable, StyleSheet, View } from "react-native";
-import Animated, { FadeOutUp, SlideInUp } from "react-native-reanimated";
+import { AppState, StyleSheet, View } from "react-native";
+import Animated, { FadeOutUp, SlideInUp, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { T } from "@/components/screen-text";
+import { Toast } from "@/components/toast";
 import { notificationsModule } from "@/lib/notifications";
-import { elevationStyle, useTheme } from "@/theme/theme";
-import { layout, radius, space } from "@/theme/tokens";
+import { layout, space } from "@/theme/tokens";
 
-type Toast = { id: string; title: string; body: string; url: string };
+type Message = { id: string; title: string; body: string; url: string };
 
 const SHOW_MS = 4500;
 
@@ -16,14 +15,14 @@ const SHOW_MS = 4500;
 // this small card at the top instead, which opens what it's about. Not shown when you're already there
 // (a chat message while the chat is open).
 export function NotificationToasts() {
-  const t = useTheme();
+  const reduced = useReducedMotion();
   const insets = useSafeAreaInsets();
   const path = usePathname();
   const pathRef = useRef(path);
   useEffect(() => {
     pathRef.current = path;
   }, [path]);
-  const [toast, setToast] = useState<Toast | null>(null);
+  const [toast, setToast] = useState<Message | null>(null);
 
   useEffect(() => {
     const N = notificationsModule();
@@ -47,29 +46,11 @@ export function NotificationToasts() {
   if (!toast) return null;
   return (
     <View pointerEvents="box-none" style={[styles.layer, { top: insets.top + space.xs }]}>
-      <Animated.View key={toast.id} entering={SlideInUp.springify().damping(18)} exiting={FadeOutUp}>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={`${toast.title}. ${toast.body}`}
-          accessibilityHint="Opens it"
-          accessibilityLiveRegion="polite"
-          onPress={() => {
-            setToast(null);
-            router.push(toast.url as Parameters<typeof router.push>[0]);
-          }}
-          style={({ pressed }) => [
-            styles.card,
-            { backgroundColor: pressed ? t.color.surfacePressed : t.color.surfaceRaised },
-            elevationStyle(t.elevation.raised, t.color),
-          ]}
-        >
-          <T variant="label" numberOfLines={1}>
-            {toast.title}
-          </T>
-          <T variant="small" tone="textMuted" numberOfLines={2}>
-            {toast.body}
-          </T>
-        </Pressable>
+      <Animated.View key={toast.id} entering={reduced ? undefined : SlideInUp.springify().damping(18)} exiting={reduced ? undefined : FadeOutUp}>
+        <Toast title={toast.title} body={toast.body} onPress={() => {
+          setToast(null);
+          router.push(toast.url as Parameters<typeof router.push>[0]);
+        }} />
       </Animated.View>
     </View>
   );
@@ -77,5 +58,4 @@ export function NotificationToasts() {
 
 const styles = StyleSheet.create({
   layer: { position: "absolute", left: layout.gutter, right: layout.gutter, zIndex: 100 },
-  card: { borderRadius: radius.tile, borderCurve: "continuous", paddingHorizontal: space.md, paddingVertical: space.sm + space.xs, gap: 2 },
 });

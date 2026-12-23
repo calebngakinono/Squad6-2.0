@@ -27,6 +27,7 @@ export function TextField({ label, helper, error, onFocus, onBlur, editable = tr
     <View style={styles.wrap}>
       <Text style={[t.text("label"), { color: t.color.text }]}>{label}</Text>
       <TextInput
+        {...(input.inputMode === "search" ? { returnKeyType: "search", autoCorrect: false, clearButtonMode: "while-editing" } as const : {})}
         accessibilityLabel={label}
         accessibilityHint={message || undefined}
         accessibilityState={{ disabled: !editable }}

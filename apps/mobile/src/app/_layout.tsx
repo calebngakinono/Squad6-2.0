@@ -1,12 +1,4 @@
-// Per-weight imports, so only these five font files are bundled (each package index pulls in all 18).
-import { BarlowCondensed_600SemiBold } from "@expo-google-fonts/barlow-condensed/600SemiBold";
-import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
-import { BarlowCondensed_800ExtraBold } from "@expo-google-fonts/barlow-condensed/800ExtraBold";
-import { Figtree_400Regular } from "@expo-google-fonts/figtree/400Regular";
-import { Figtree_500Medium } from "@expo-google-fonts/figtree/500Medium";
-import { Figtree_600SemiBold } from "@expo-google-fonts/figtree/600SemiBold";
-import { Figtree_700Bold } from "@expo-google-fonts/figtree/700Bold";
-import { useFonts } from "expo-font";
+import { useBrandFonts } from "@/theme/fonts";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
@@ -14,7 +6,6 @@ import * as SystemUI from "expo-system-ui";
 import { useEffect, useState } from "react";
 import { ThemeProvider, useTheme } from "@/theme/theme";
 import { useStackOptions } from "@/theme/navigation";
-import { fontFaces } from "@/theme/tokens";
 import { OnboardingStatusProvider, useOnboardingStatus } from "@/features/onboarding/status";
 import { restoreAppearance } from "@/features/settings/appearance";
 import { SessionProvider, useSession } from "@/lib/session";
@@ -145,15 +136,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
 
 export default function RootLayout() {
   // The brand fonts load at runtime (no native rebuild). If they fail, the app uses the system font.
-  const [fontsLoaded, fontError] = useFonts({
-    [fontFaces.display["600"]]: BarlowCondensed_600SemiBold,
-    [fontFaces.display["700"]]: BarlowCondensed_700Bold,
-    [fontFaces.display["800"]]: BarlowCondensed_800ExtraBold,
-    [fontFaces.text["400"]]: Figtree_400Regular,
-    [fontFaces.text["500"]]: Figtree_500Medium,
-    [fontFaces.text["600"]]: Figtree_600SemiBold,
-    [fontFaces.text["700"]]: Figtree_700Bold,
-  });
+  const [fontsLoaded, fontError] = useBrandFonts();
   useEffect(() => {
     if (fontError) console.warn("Brand font failed to load; using the system font.", fontError);
   }, [fontError]);
