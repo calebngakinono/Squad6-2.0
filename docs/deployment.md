@@ -67,8 +67,11 @@ Deploying the scoring migration does **not** start scoring. Each environment's r
 select public.set_scoring_active('v1', now());
 ```
 
-Workouts that start after that moment are scored; earlier ones never are. To pause scoring again, set the time
-far in the future. Staging can be switched on for testing at any time. **Production needs Caleb's explicit
+Workouts that start after that moment are scored; earlier ones never are. The database refuses a date in the past when
+workouts exist since then, and refuses to move a version that has judged workouts. To switch scoring off:
+`select public.set_scoring_active('v1', null);`. Nothing is scored or re-scored while it is off, and workouts started in
+that time are never paid afterwards. Switch on again with `now()`. With a second version in force, switching one off is
+refused, because the older rules would silently take over. Staging can be switched on for testing at any time. **Production needs Caleb's explicit
 sign-off** (hard rule 10 in `CLAUDE.md`).
 
 ## Moderation

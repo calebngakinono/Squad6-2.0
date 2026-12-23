@@ -24,6 +24,14 @@ about their fitness. Squad Six only works if people trust the standings and trus
 
 - The server calculates every award from the session, its evidence and the active scoring-rule version.
 - One session can be awarded once. Corrections are reversing ledger rows with a reason.
+- **A workout keeps the rule version that judged it** (2026-12-23). The ledger holds one numbered history per workout or
+  challenge award whatever the version, enforced by a unique index, so a new version can never pay old workouts again.
+  An athlete's day is judged by one version: the one in force when that day began.
+- **Rule versions are permanent once used.** A version that has judged a workout can't be edited or moved, and no version
+  can start before workouts that already exist. Switching a version off is refused if an older one would take over.
+- **A closed season is closed.** Nothing re-scores it. Changing points afterwards takes `correct_workout_points()`: two
+  named people, a reason, and a new ledger row. Ledger rows can't be edited or deleted by anyone; deleting an account
+  only blanks the link to the person.
 - Evidence can add a small verification bonus, judged by data quality and independent evidence categories,
   never by device brand. Gym workouts reach it through the live set log; imported sports through the
   watch's heart rate (since phone GPS and steps were removed, 2026-12-18).

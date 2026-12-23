@@ -108,6 +108,9 @@ jobs:
         run: pnpm db:test
       - name: Schema lint
         run: pnpm exec supabase db lint --level warning --fail-on warning
+      # Last: it commits test data to this throwaway database.
+      - name: Parallel scoring check (nobody is paid twice)
+        run: scripts/scoring-concurrency.sh postgresql://postgres:postgres@127.0.0.1:25322/postgres
 
   codeql:
     name: CodeQL

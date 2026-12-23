@@ -144,8 +144,8 @@ their measurements; remove them once no supported build sends them.
   means a new version. Approved values are in [`scoring-proposal.md`](scoring-proposal.md); §9 there lists what the
   engine covers today. Scoring is off until `set_scoring_active()` is run for an environment.
 - `points_ledger`: append-only. Every row references a session (or other source) and a rule version, and a
-  unique key `(source_type, source_id, rule_version, kind, revision)` makes double-awarding impossible (one
-  `award` per source and version; each correction is a numbered `adjustment` row, never an edit).
+  unique key `(source_type, source_id, revision)` makes double-awarding impossible, also across versions (one
+  `award` per source; each correction is a numbered `adjustment` row, never an edit).
 - Athlete, squad and city totals are derived from the ledger, never stored as an editable number on a profile.
   Boards are computed on request by `leaderboard(board, scope, period)` for squads and athletes, by city and
   country, per month or season; a closed season reads its frozen `season_standings`.
