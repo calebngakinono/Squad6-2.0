@@ -96,10 +96,12 @@ Apple Health matching, phone side in `apps/mobile/src/features/workout/evidence/
 - **Opt-in.** The finished-workout screen offers "Connect Apple Health". Apple's permission sheet is shown only
   then, and only for workouts and heart rate (read-only; nothing is written to Apple Health).
 - **Matching.** After the finish the app reads Apple Health workouts around the session, drops hand-typed ones and
-  Squad Six's own, picks the one that overlaps most, summarizes heart rate for the shared time, and calls
+  Squad Six's own and those sharing less than half of the shorter one, picks the one that overlaps most, summarizes heart rate for the shared time, and calls
   `attach_workout_evidence`. The server re-checks everything it can and computes the overlap itself.
-- **Late syncs.** Each time the app opens it re-checks workouts finished in the last 24 hours that have no Apple
-  Health evidence. Background delivery (`HKObserverQuery`) is not built.
+- **Late syncs.** Each time the app opens it re-checks workouts finished in the last 7 days that have no Apple
+  Health evidence (24 hours until 2026-12-23). Background delivery (`HKObserverQuery`) is not built.
+- **Active time.** The record's own time without pauses is stored (`workout_evidence.active_seconds`) for scoring v2.
+  v1 doesn't use it. Null from app versions that don't send it.
 - **Honest labels.** The screen says "Synced from Apple Health after the workout" and, when nothing is found, "No
   matching Apple Health workout found yet" (never "denied": iOS does not tell us).
 - **Known limit.** The phone reports what Apple Health says; the server cannot verify HealthKit itself. A modified
@@ -142,10 +144,11 @@ People can train with Ladder, Apple Fitness or a watch and still have the workou
   also shows whether a watch recorded heart rate, so the person knows before adding whether it can earn
   points. Home lists waiting ones. An optional setting adds them without asking.
 - **Adding** (`import_health_workout`): creates a finished workout with `origin = 'imported'`, the record's
-  times and duration, the person's current squad, and the record attached as evidence (overlap 1). The
+  times and duration, **the squad the person was in when it started** (or none), and the record attached as evidence (overlap 1). The
   normal scorer runs; see the scoring decision of 2026-12-01 for the extra heart-rate condition.
 - **Duplicates.** A record id backs one workout ever (`workout_evidence` unique); an overlapping workout is
-  returned instead of creating one; a live workout still picks the watch record up as evidence at its finish.
+  returned instead of creating one, and takes the record as its evidence if it has none. Heart rate from outside the
+  workout doesn't count.
 - **Deletions.** The anchored query reports deleted records; `health_records_removed` withdraws imports made
   from them (state `abandoned`, points reversed in the ledger) and removes them as evidence from live
   workouts (rescored), within 7 days.

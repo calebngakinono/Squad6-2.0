@@ -23,6 +23,8 @@ export const platformEvidenceSchema = z
     start: z.iso.datetime(),
     end: z.iso.datetime(),
     user_entered: z.boolean(),
+    /** The record's own active time, without pauses. */
+    active_s: z.number().int().min(1).max(86_400).nullable(),
     distance_m: z.number().min(0).max(1_000_000).nullable(),
     energy_kcal: z.number().min(0).max(20_000).nullable(),
     hr_samples: z.number().int().min(0).nullable(),

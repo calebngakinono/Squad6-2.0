@@ -2,7 +2,8 @@
 // (workout_scores, written by the scorer); this only reads them, so it never calculates an award.
 // Every finished workout lands in exactly one outcome, so nothing waits on "Scoring…" forever.
 
-export const EVIDENCE_WINDOW_HOURS = 24;
+/** Watches can take days to sync: the server accepts a record this long after the finish. */
+export const EVIDENCE_WINDOW_HOURS = 7 * 24;
 /** How long a finished workout may go without a score before the app offers Try again. */
 export const SCORING_GRACE_SECONDS = 60;
 

@@ -328,7 +328,7 @@ export default function WorkoutScreen() {
             <>
               <T tone="textMuted" accessibilityLiveRegion="polite">
                 No matching Apple Health workout found yet. Watches can take a while to sync, so Squad Six looks again
-                each time you open the app for the next 24 hours.
+                each time you open the app for the next 7 days.
               </T>
               <Button label="Check again" variant="secondary" onPress={() => void checkHealthEvidence()} />
             </>

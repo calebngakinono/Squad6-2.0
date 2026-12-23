@@ -59,6 +59,7 @@ function toPlatformWorkout(w: HKWorkout): PlatformWorkout {
     userEntered: w.metadata?.HKWasUserEntered === true,
     distanceM: w.totalDistance ? toMetres(w.totalDistance.quantity, w.totalDistance.unit) : null,
     energyKcal: w.totalEnergyBurned ? toKcal(w.totalEnergyBurned.quantity, w.totalEnergyBurned.unit) : null,
+    activeS: w.duration.unit === "s" ? w.duration.quantity : null,
   };
 }
 

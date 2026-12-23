@@ -315,7 +315,7 @@ days in §3 exactly.
 **Mechanics:**
 
 - Scoring runs when a workout is finished and again whenever its measurements or evidence change (late uploads,
-  Apple Health sync, both limited to 24 hours). A change produces an `adjustment` ledger row for the difference.
+  Apple Health sync, limited to 24 hours and, since 2026-12-23, 7 days for Apple Health). A change produces an `adjustment` ledger row for the difference.
 - A workout's lifecycle state stays `submitted`; the scoring outcome (`accepted`, `recorded`, `needs_review`,
   `merged`) and the breakdown live in `workout_scores`.
 - **Scoring is off until switched on per environment:** `select public.set_scoring_active('v1', now());` (database
@@ -406,7 +406,7 @@ as the daily schedule). So:
 - athletes in different time zones each see "today" in their own home time zone.
 
 **When results are final.** A period is over everywhere once its last day has ended in the latest time zone
-(UTC−12). Late data can still arrive (imports up to 7 days, evidence rescoring for 24 hours, reviews), so
+(UTC−12). Late data can still arrive (imports up to 7 days, evidence rescoring for 7 days, reviews), so
 results are **provisional** until: month end + 8 days, season end + 14 days (`period_final_at`). Then the
 standings are frozen and awards are given once.
 

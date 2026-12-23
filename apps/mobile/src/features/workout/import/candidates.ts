@@ -1,5 +1,5 @@
 import type { Activity } from "../machine";
-import type { PlatformWorkout, Span } from "../evidence/match";
+import { sameSession, type PlatformWorkout, type Span } from "../evidence/match";
 import { appBundle } from "@/lib/variant";
 
 // Which Apple Health workouts Squad Six offers to add: recorded by another app (Ladder, Apple Fitness, a
@@ -59,12 +59,6 @@ export function activityTitle(hk: string | null): string {
   if (TITLES[hk]) return TITLES[hk];
   const words = hk.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
   return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/** At least half of the shorter of the two: the same rule the server uses. */
-export function sameSession(a: Span, b: Span): boolean {
-  const shared = Math.min(a.end, b.end) - Math.max(a.start, b.start);
-  return shared > 0 && shared >= 0.5 * Math.min(a.end - a.start, b.end - b.start);
 }
 
 export function findCandidates(
