@@ -7,9 +7,10 @@ insert into auth.users (id, email) values
 update public.profile_private set home_timezone = 'UTC'
   where user_id in ('00000000-0000-0000-0000-0000000008a1', '00000000-0000-0000-0000-0000000008b1');
 insert into public.squads (id, name, city) values ('8a000000-0000-0000-0000-000000000001', 'Names Test', 'x');
-insert into public.squad_members (squad_id, user_id, role) values
-  ('8a000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000008a1', 'captain'),
-  ('8a000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000008b1', 'member');
+-- Members since yesterday: a workout from before joining doesn't count for the squad (20261223030000).
+insert into public.squad_members (squad_id, user_id, role, joined_at) values
+  ('8a000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000008a1', 'captain', now() - interval '1 day'),
+  ('8a000000-0000-0000-0000-000000000001', '00000000-0000-0000-0000-0000000008b1', 'member', now() - interval '1 day');
 set constraints all immediate;
 
 create function pg_temp.rec(rid text, activity text, ago int) returns jsonb language sql as $$

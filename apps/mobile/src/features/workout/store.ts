@@ -210,7 +210,7 @@ export async function connectAppleHealth() {
 
 let rechecking = false;
 
-/** Watches can take hours to sync: when the app opens, re-check workouts from the last 24 hours. */
+/** Watches can take days to sync: when the app opens, re-check workouts from the last 7 days. */
 async function recheckRecentEvidence() {
   if (rechecking || !appleHealthAvailable() || !healthConnected()) return;
   rechecking = true;

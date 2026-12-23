@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PlatformWorkout } from "../evidence/match";
-import { activityTitle, findCandidates, sameSession, squadActivityFor } from "./candidates";
+import { sameSession } from "../evidence/match";
+import { activityTitle, findCandidates, squadActivityFor } from "./candidates";
 import { appBundle } from "@/lib/variant";
 
 const now = Date.parse("2026-12-01T18:00:00Z");

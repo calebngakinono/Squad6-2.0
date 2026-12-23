@@ -21,6 +21,10 @@ set local role authenticated;
 -- User A is in a squad, so the workout records it.
 select pg_temp.act_as('a');
 insert into ctx values ('squad', public.create_squad('Testers', 5419384));
+-- A member since yesterday: a workout started before joining doesn't count for the squad (20261223030000).
+reset role;
+update public.squad_members set joined_at = now() - interval '1 day' where squad_id = pg_temp.get('squad')::uuid;
+set local role authenticated;
 
 -- Start -------------------------------------------------------------------------------------------
 select pg_temp.act_as('c');

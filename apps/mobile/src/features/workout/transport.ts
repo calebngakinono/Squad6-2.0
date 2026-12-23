@@ -1,4 +1,5 @@
 import {
+  EVIDENCE_WINDOW_HOURS,
   attachedEvidenceSchema,
   heartRateRecheckSchema,
   scoringStart,
@@ -154,16 +155,16 @@ export async function fetchEvidence(serverSessionId: string): Promise<AttachedEv
   });
 }
 
-/** Workouts finished in the last 24 hours that have no Apple Health evidence yet (watches can sync late). */
+/** Workouts finished in the last 7 days that have no Apple Health evidence yet (watches can sync late). */
 export async function fetchWorkoutsAwaitingEvidence(): Promise<{ id: string; start: number; end: number }[]> {
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const since = new Date(Date.now() - EVIDENCE_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("workout_sessions")
     .select("id, started_at, ended_at, workout_evidence(provider)")
     .in("state", ["submitted", "accepted", "needs_review", "rejected"])
     .gt("ended_at", since)
     .order("ended_at", { ascending: false })
-    .limit(10);
+    .limit(50);
   if (error) throw classify(error);
   return data
     .filter((s) => s.ended_at !== null && !s.workout_evidence.some((e) => e.provider === "healthkit"))

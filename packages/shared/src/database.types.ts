@@ -1529,14 +1529,14 @@ isOneToOne: false
                   ]
                 },"workout_evidence": {
                   Row: {
-                    "activity": string | null,"device_name": string | null,"distance_m": number | null,"ended_at": string,"energy_kcal": number | null,"external_record_id": string,"hr_avg": number | null,"hr_max": number | null,"hr_min": number | null,"hr_minutes": number | null,"hr_samples": number | null,"id": string,"overlap": number,"provider": string,"received_at": string,"session_id": string,"source_bundle_id": string,"source_name": string | null,"started_at": string
+                    "active_seconds": number | null,"activity": string | null,"device_name": string | null,"distance_m": number | null,"ended_at": string,"energy_kcal": number | null,"external_record_id": string,"hr_avg": number | null,"hr_max": number | null,"hr_min": number | null,"hr_minutes": number | null,"hr_samples": number | null,"id": string,"overlap": number,"provider": string,"received_at": string,"session_id": string,"source_bundle_id": string,"source_name": string | null,"started_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "activity"?: string | null,"device_name"?: string | null,"distance_m"?: number | null,"ended_at": string,"energy_kcal"?: number | null,"external_record_id": string,"hr_avg"?: number | null,"hr_max"?: number | null,"hr_min"?: number | null,"hr_minutes"?: number | null,"hr_samples"?: number | null,"id"?: string,"overlap": number,"provider": string,"received_at"?: string,"session_id": string,"source_bundle_id": string,"source_name"?: string | null,"started_at": string
+                    "active_seconds"?: number | null,"activity"?: string | null,"device_name"?: string | null,"distance_m"?: number | null,"ended_at": string,"energy_kcal"?: number | null,"external_record_id": string,"hr_avg"?: number | null,"hr_max"?: number | null,"hr_min"?: number | null,"hr_minutes"?: number | null,"hr_samples"?: number | null,"id"?: string,"overlap": number,"provider": string,"received_at"?: string,"session_id": string,"source_bundle_id": string,"source_name"?: string | null,"started_at": string
                   }
                   Update: {
-                    "activity"?: string | null,"device_name"?: string | null,"distance_m"?: number | null,"ended_at"?: string,"energy_kcal"?: number | null,"external_record_id"?: string,"hr_avg"?: number | null,"hr_max"?: number | null,"hr_min"?: number | null,"hr_minutes"?: number | null,"hr_samples"?: number | null,"id"?: string,"overlap"?: number,"provider"?: string,"received_at"?: string,"session_id"?: string,"source_bundle_id"?: string,"source_name"?: string | null,"started_at"?: string
+                    "active_seconds"?: number | null,"activity"?: string | null,"device_name"?: string | null,"distance_m"?: number | null,"ended_at"?: string,"energy_kcal"?: number | null,"external_record_id"?: string,"hr_avg"?: number | null,"hr_max"?: number | null,"hr_min"?: number | null,"hr_minutes"?: number | null,"hr_samples"?: number | null,"id"?: string,"overlap"?: number,"provider"?: string,"received_at"?: string,"session_id"?: string,"source_bundle_id"?: string,"source_name"?: string | null,"started_at"?: string
                   }
                   Relationships: [
                     {
@@ -1861,7 +1861,8 @@ isOneToOne: true
                            },
 "attach_workout_evidence":
 { Args: { "evidence": Json,"session_id": string }; Returns: {
-              "activity": string | null,
+              "active_seconds": number | null,
+"activity": string | null,
 "device_name": string | null,
 "distance_m": number | null,
 "ended_at": string,
@@ -2448,7 +2449,8 @@ isOneToOne: true
                            },
 "recheck_workout_heart_rate":
 { Args: { "heart": Json,"session_id": string }; Returns: {
-              "activity": string | null,
+              "active_seconds": number | null,
+"activity": string | null,
 "device_name": string | null,
 "distance_m": number | null,
 "ended_at": string,
@@ -2474,6 +2476,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"record_active_seconds":
+{ Args: { "claimed": number,"ended": string,"started": string }; Returns: number
+                           },
 "refresh_workout_metrics":
 { Args: { "target": string }; Returns: undefined
                            },
@@ -2810,6 +2815,9 @@ isOneToOne: true
 { Args: { "days"?: number,"max_rows"?: number }; Returns: {
               "active_minutes": number,"activity": string,"activity_name": string,"display_name": string,"ended_at": string,"is_me": boolean,"local_date": string,"points": number,"session_id": string,"status": string,"user_id": string
             }[]
+                           },
+"squad_at":
+{ Args: { "at": string,"target_user": string }; Returns: string
                            },
 "squad_city_for":
 { Args: { "season": number,"target": string }; Returns: number

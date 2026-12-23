@@ -8,6 +8,7 @@ import { T } from "@/components/screen-text";
 import { space } from "@/theme/tokens";
 import { ASKS_PLACE, evidenceTips, tooShortTip, type TrainingPlace } from "./evidence-tips";
 import { Block } from "./lanes";
+import { until } from "./result-format";
 import { ScoreCard } from "./score-card";
 
 type Props = {
@@ -21,12 +22,6 @@ type Props = {
   /** Where it happened, when the workout already knows (chosen before starting); otherwise asked here. */
   knownPlace?: TrainingPlace | null;
 };
-
-/** "until 7:30 PM" today, or "until tomorrow at 7:30 PM". */
-function until(date: Date, now = new Date()): string {
-  const time = date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
-  return date.toDateString() === now.toDateString() ? `until ${time}` : `until tomorrow at ${time}`;
-}
 
 // What happened to one workout, and what to do next. Every outcome says why in plain words; nothing
 // waits on "Scoring…" for long, and a workout that earned no points still counts for the person's week.

@@ -4,10 +4,10 @@ import { useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { notifyNow } from "@/lib/notifications";
 import { cachedPrefs, quietNow } from "@/features/notifications/prefs";
-import { toEvidence, summarizeHeartRate, type Span } from "../evidence/match";
+import { sameSession, toEvidence, summarizeHeartRate, type Span } from "../evidence/match";
 import { appleHealth, appleHealthAvailable, watchWorkouts, workoutsSince } from "../evidence/healthkit";
 import { fetchWorkoutScore } from "../transport";
-import { findCandidates, IMPORT_WINDOW_MS, sameSession, sourceLabel, type Candidate } from "./candidates";
+import { findCandidates, IMPORT_WINDOW_MS, sourceLabel, type Candidate } from "./candidates";
 
 // Workouts from other apps (Ladder, Apple Fitness, a watch) found in Apple Health, waiting for the
 // athlete to add or dismiss them. Detection uses an anchored query, so each check sees only what changed

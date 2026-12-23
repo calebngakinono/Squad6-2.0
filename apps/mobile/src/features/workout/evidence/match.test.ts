@@ -19,6 +19,7 @@ const watch: PlatformWorkout = {
   userEntered: false,
   distanceM: 5010.44,
   energyKcal: 410.26,
+  activeS: 1500.4,
 };
 
 describe("overlapFraction", () => {
@@ -41,6 +42,11 @@ describe("pickEvidence", () => {
     const own = { ...watch, id: "own", start: min(0), end: min(30), bundleId: "com.SquadSix.app" };
     expect(pickEvidence(session, [typed, own])).toBeNull();
     expect(pickEvidence(session, [typed, own, watch])?.id).toBe("HK-1");
+  });
+
+  it("leaves a record that hardly overlaps free to be a workout of its own", () => {
+    expect(pickEvidence(session, [{ ...watch, start: min(20), end: min(80) }])).toBeNull();
+    expect(pickEvidence(session, [{ ...watch, start: min(15), end: min(75) }])?.id).toBe("HK-1");
   });
 
   it("finds nothing when no record overlaps", () => {
@@ -83,6 +89,14 @@ describe("toEvidence", () => {
     const evidence = toEvidence(watch, null);
     expect(platformEvidenceSchema.safeParse(evidence).success).toBe(true);
     expect(evidence).toMatchObject({ id: "HK-1", distance_m: 5010.4, energy_kcal: 410.3, hr_avg: null, hr_samples: null, user_entered: false });
+  });
+
+  it("sends the active time without pauses, never longer than the record", () => {
+    expect(toEvidence(watch, null).active_s).toBe(1500);
+    expect(toEvidence({ ...watch, activeS: 9999 }, null).active_s).toBe(28 * 60);
+    expect(toEvidence({ ...watch, activeS: 0 }, null).active_s).toBeNull();
+    // Waiting on the phone since before this was read.
+    expect(toEvidence({ ...watch, activeS: undefined }, null).active_s).toBeNull();
   });
 });
 
