@@ -106,8 +106,12 @@ build and updated App Store privacy answers. The version with PR 13 must be out 
 | v1, after PR 1 | 17,402 workouts | 17,402 | 0 |
 | v1, after PRs 1 and 2 | 4,258 workouts | 4,258 | 0 |
 | v1, after PRs 1 and 4 | 3,258 workouts | 3,258 | 0 |
+| v1, PRs 1 to 4 combined | 4,339 workouts | 4,339 | 0 |
 | Same, with one planted mistake | – | – | 21, noticed as intended |
 | v2 | **Not compared yet: the database code doesn't exist** | | |
+
+**PRs 1 to 4 and these documents merged together locally (2026-12-23):** no conflicts, 1,256 of 1,256 database tests on fresh and on
+closed periods, parallel script passed.
 
 Known quirk, left alone: v1 rounds some exact halves down when a workout is under an hour, because it cuts off decimals of a
 minute. v2 calculates in whole seconds.
