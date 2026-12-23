@@ -75,7 +75,7 @@ Above Basic, the level changes no points, so don't rank people by it or sell a w
 | Stuck | No score row, over 60 seconds, points on, not paused | Offer Try again (as today) |
 | **Paused** | No score row and `competition_now().points_paused` | "Saved. Points are paused right now; yours will be decided later." Don't promise points |
 | Scoring off | No rule version in force at the start | "Saved" and nothing about points |
-| Late evidence possible | Under 7 days old (24 hours until PR 4) and not at full evidence | "Your watch may still sync" |
+| Late evidence possible | Under 7 days old (24 hours until PR 4 is merged) and not at full evidence | "Your watch may still sync" |
 | On hold | `needs_review` | See `speed_check` |
 
 A day that waited stays unscored after the pause ends, until a person releases it. `points_paused` is then false and the

@@ -13,9 +13,9 @@ migrations are only added. Full checks: `pnpm lint`, `typecheck`, `test`, `build
 | 1 | A workout is paid under one version, once | `feature/scoring-one-history` | [#221](https://github.com/calebngakinono/Squad6-2.0/pull/221) | – | **In review**, CI passed |
 | 2 | Four switches and a real pause | `feature/competition-switches` | [#223](https://github.com/calebngakinono/Squad6-2.0/pull/223) | 1 | **Draft** until 1 is merged |
 | 3 | Reference model and comparison | `feature/scoring-reference` | [#222](https://github.com/calebngakinono/Squad6-2.0/pull/222) | – | **In review**, CI passed |
-| – | These documents | `feature/scoring-v2-docs` | see the branch | – | In review |
-| 4 | Import integrity | `feature/import-integrity` | – | 1 | Next |
-| 5 | Training days | `feature/training-days` | – | 1, 3 | Not started |
+| – | These documents | `feature/scoring-v2-docs` | [#224](https://github.com/calebngakinono/Squad6-2.0/pull/224) | – | In review |
+| 4 | Import integrity | `feature/import-integrity` | [#225](https://github.com/calebngakinono/Squad6-2.0/pull/225) | 1 | **Draft** until 1 is merged |
+| 5 | Training days | `feature/training-days` | – | 1, 2, 3 | **Next**, once those are merged: it changes `score_day`, as 1 and 2 do |
 | 6 | Evidence and counted minutes | `feature/evidence-v2` | – | 4, 5 | Not started |
 | 7 | Day score | `feature/day-score-v2` | – | 5, 6 | Not started. One rule to confirm (spec, section 2) |
 | 8 | Week | `feature/week-score-v2` | – | 7 | Not started. Highest technical risk |
@@ -55,11 +55,14 @@ migrations are only added. Full checks: `pnpm lint`, `typecheck`, `test`, `build
 - **Outstanding:** v2 has no database code yet, so **v2 in the database is unproven**. The model starts from counted minutes;
   turning evidence into minutes comes with PR 6.
 
-### 4. Import integrity
+### 4. Import integrity (#225)
 - **Scope:** an import counts for the squad at the time of the *workout*, not of the sync; the record's own active time is
   stored; a late record is attached to the session it overlaps for 7 days instead of 24 hours.
-- **Migration:** replaces three functions, adds one column. Existing rows don't change. **Undo:** restore the functions.
-- **Accept:** join, leave, then sync: points go to the right squad or to none. **Astra:** no screens.
+- **Also:** the same for a workout started offline; a record sharing less than half with a workout is left alone.
+- **Tests:** 25 new; 13 broken protections all caught.
+- **Migration:** `20261223030000`. Replaces three functions, adds one column. Existing rows don't change.
+- **Undo:** restore the functions. **Before production:** nothing beyond PR 1's checks.
+- **Outstanding:** not tried on a real iPhone and watch. **Astra:** two sentences say 7 days; no layout.
 
 ### 5. Training days
 - **Scope:** table `training_days`; each day goes to its version's engine; the ledger accepts `training_day` as a source;
@@ -102,6 +105,7 @@ build and updated App Store privacy answers. The version with PR 13 must be out 
 | v1, on `dev` | 8,692 workouts | 8,692 | 0 |
 | v1, after PR 1 | 17,402 workouts | 17,402 | 0 |
 | v1, after PRs 1 and 2 | 4,258 workouts | 4,258 | 0 |
+| v1, after PRs 1 and 4 | 3,258 workouts | 3,258 | 0 |
 | Same, with one planted mistake | – | – | 21, noticed as intended |
 | v2 | **Not compared yet: the database code doesn't exist** | | |
 
