@@ -6,7 +6,10 @@ import { fileURLToPath } from "node:url";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const app = join(root, "apps/mobile");
-const preview = join(root, "build/design");
+const scenario = process.argv[2];
+const choices = ["train", "first", "active", "paused", "done", "pending", "rest", "missed", "returning", "new", "solo", "partial", "disconnected", "names", "loading", "offline", "error", "opening", "closing", "spring", "summer", "fall"];
+if (scenario && !choices.includes(scenario)) throw Error("Choose " + choices.join(", "));
+const preview = join(root, scenario ? "build/home" : "build/design");
 const write = (file, data) => writeFileSync(join(preview, file), data);
 mkdirSync(join(preview, "app"), { recursive: true });
 if (!existsSync(join(preview, "node_modules"))) symlinkSync(join(app, "node_modules"), join(preview, "node_modules"), "dir");
@@ -37,7 +40,7 @@ export default function Preview() {
   return loaded || error ? <ThemeProvider fontsLoaded={loaded}><TabsLayout /></ThemeProvider> : null;
 }
 `);
-write("app/index.tsx", 'export { default } from "../../../apps/mobile/preview/Showcase";\n');
+write("app/index.tsx", scenario ? 'export { default } from "@/app/(tabs)/index";\n' : 'export { default } from "../../../apps/mobile/preview/Showcase";\n');
 for (const tab of ["squad", "standings", "nutrition", "social"]) {
   write(`app/${tab}.tsx`, `import { Screen } from "@/components/screen";
 import { SectionHeader } from "@/components/section-header";
@@ -47,5 +50,17 @@ export default function Destination() {
 }
 const sample = (file) => readFileSync(join(app, "preview", file), "utf8");
 write("metro.config.js", sample("metro.cjs"));
-write("adapters.js", sample("adapters.js"));
-console.log("Preview prepared. Run cd build/design && pnpm exec expo start --localhost --dev-client --port 8151");
+if (scenario) {
+  write("home-sample", scenario);
+  // Metro resolves native assets from the importing project's node_modules.
+  mkdirSync(join(preview, "portraits"), { recursive: true });
+  for (const number of [1, 2, 8, 7, 6, 4]) {
+    const name = `face-${number}.jpg`;
+    copyFileSync(join(root, "supabase/demo/media/avatars", name), join(preview, "portraits", name));
+  }
+  write("destinations.js", sample("destinations.js"));
+  write("adapters.js", sample("home.js").replace("TRAINING_SAMPLE", scenario).replaceAll("../../../supabase/demo/media/avatars", "./portraits"));
+} else {
+  write("adapters.js", sample("adapters.js"));
+}
+console.log(`Preview prepared. Run cd ${preview} && pnpm exec expo start --localhost --dev-client --port ${scenario ? 8150 : 8151}`);

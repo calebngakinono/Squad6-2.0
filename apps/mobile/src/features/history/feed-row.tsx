@@ -17,6 +17,7 @@ export function FeedRow(p: {
   earned: boolean;
   avatarPath: string | null;
   inset?: boolean;
+  reportable?: boolean;
   divider?: boolean;
   onPress?: () => void;
 }) {
@@ -30,7 +31,7 @@ export function FeedRow(p: {
       figure={p.earned}
       onPress={p.onPress}
       accessibilityLabel={`${p.name}, ${p.activity}, ${p.when}, ${p.minutes} minutes, ${p.outcome}`}
-      leading={<Avatar name={p.nameForInitials} path={p.avatarPath} size={36} tone={p.mine ? "accent" : "raised"} reportable={!p.mine} />}
+      leading={<Avatar name={p.nameForInitials} path={p.avatarPath} size={36} tone={p.mine ? "accent" : "raised"} reportable={!p.mine && (p.reportable ?? true)} />}
     />
   );
 }
