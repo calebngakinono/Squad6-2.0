@@ -211,14 +211,42 @@ isOneToOne: false
                   ]
                 },"competition_periods": {
                   Row: {
-                    "created_at": string,"ends_on": string,"finalized_at": string | null,"id": string,"kind": string,"season_type": string | null,"starts_on": string,"year": number
+                    "created_at": string,"ends_on": string,"finalized_at": string | null,"id": string,"kind": string,"ranked": boolean,"season_type": string | null,"starts_on": string,"titles": boolean,"year": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "created_at"?: string,"ends_on": string,"finalized_at"?: string | null,"id": string,"kind": string,"season_type"?: string | null,"starts_on": string,"year": number
+                    "created_at"?: string,"ends_on": string,"finalized_at"?: string | null,"id": string,"kind": string,"ranked"?: boolean,"season_type"?: string | null,"starts_on": string,"titles"?: boolean,"year": number
                   }
                   Update: {
-                    "created_at"?: string,"ends_on"?: string,"finalized_at"?: string | null,"id"?: string,"kind"?: string,"season_type"?: string | null,"starts_on"?: string,"year"?: number
+                    "created_at"?: string,"ends_on"?: string,"finalized_at"?: string | null,"id"?: string,"kind"?: string,"ranked"?: boolean,"season_type"?: string | null,"starts_on"?: string,"titles"?: boolean,"year"?: number
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"competition_settings": {
+                  Row: {
+                    "id": boolean,"points_paused": boolean,"ranked_from": string | null,"second_tier_enabled": boolean,"sponsored_enabled": boolean,"titles_from": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: boolean,"points_paused"?: boolean,"ranked_from"?: string | null,"second_tier_enabled"?: boolean,"sponsored_enabled"?: boolean,"titles_from"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "id"?: boolean,"points_paused"?: boolean,"ranked_from"?: string | null,"second_tier_enabled"?: boolean,"sponsored_enabled"?: boolean,"titles_from"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"competition_settings_log": {
+                  Row: {
+                    "changed_by": string,"created_at": string,"id": number,"name": string,"new_value": string | null,"old_value": string | null,"reason": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "changed_by": string,"created_at"?: string,"id"?: never,"name": string,"new_value"?: string | null,"old_value"?: string | null,"reason": string
+                  }
+                  Update: {
+                    "changed_by"?: string,"created_at"?: string,"id"?: never,"name"?: string,"new_value"?: string | null,"old_value"?: string | null,"reason"?: string
                   }
                   Relationships: [
                     
@@ -794,6 +822,26 @@ isOneToOne: false
                   }
                   Relationships: [
                     
+                  ]
+                },"scoring_waiting_days": {
+                  Row: {
+                    "local_date": string,"paid": boolean | null,"resolved_at": string | null,"user_id": string,"waiting_since": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "local_date": string,"paid"?: boolean | null,"resolved_at"?: string | null,"user_id": string,"waiting_since"?: string
+                  }
+                  Update: {
+                    "local_date"?: string,"paid"?: boolean | null,"resolved_at"?: string | null,"user_id"?: string,"waiting_since"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "scoring_waiting_days_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"season_standings": {
                   Row: {
@@ -1997,7 +2045,7 @@ isOneToOne: true
                            },
 "competition_now":
 { Args: { "on_date"?: string }; Returns: {
-              "days_left": number,"ends_on": string,"final_at": string,"id": string,"kind": string,"name": string,"progress": number,"season_type": string,"starts_on": string,"status": string,"today": string,"year": number
+              "days_left": number,"ends_on": string,"final_at": string,"id": string,"kind": string,"name": string,"points_paused": boolean,"progress": number,"ranked": boolean,"season_type": string,"starts_on": string,"status": string,"titles": boolean,"today": string,"year": number
             }[]
                            },
 "complete_onboarding":
@@ -2153,6 +2201,9 @@ isOneToOne: true
 "has_nutrition":
 { Args: { "who": string }; Returns: boolean
                            },
+"has_waiting_days":
+{ Args: { "first_day": string,"last_day": string }; Returns: boolean
+                           },
 "health_records_removed":
 { Args: { "record_ids": (string)[] }; Returns: number
                            },
@@ -2178,6 +2229,9 @@ isOneToOne: true
                            },
 "is_squad_member":
 { Args: { "target_squad": string }; Returns: boolean
+                           },
+"issue_championships":
+{ Args: { "announce": boolean,"target": string }; Returns: number
                            },
 "join_challenge":
 { Args: { "challenge": string,"week"?: string }; Returns: {
@@ -2483,6 +2537,9 @@ isOneToOne: true
 "register_push_token":
 { Args: { "platform": string,"token": string }; Returns: undefined
                            },
+"release_waiting_days":
+{ Args: { "changed_by": string,"max_days"?: number,"pay": boolean,"reason": string }; Returns: number
+                           },
 "remove_squad_member":
 { Args: { "member_user": string }; Returns: undefined
                            },
@@ -2709,6 +2766,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"set_competition_switch":
+{ Args: { "changed_by": string,"name": string,"reason": string,"value": string }; Returns: undefined
+                           },
 "set_featured_achievement":
 { Args: { "achievement": string }; Returns: undefined
                            },
@@ -2717,6 +2777,9 @@ isOneToOne: true
                            },
 "set_my_avatar":
 { Args: { "path": string }; Returns: string
+                           },
+"set_period_titles":
+{ Args: { "changed_by": string,"give": boolean,"reason": string,"target": string }; Returns: number
                            },
 "set_scoring_active":
 { Args: { "starting": string,"target_version": string }; Returns: undefined
