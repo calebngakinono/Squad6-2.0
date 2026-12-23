@@ -6,6 +6,7 @@ implementation.
 | Layer | Tool | Location | What it covers |
 |---|---|---|---|
 | Unit | Vitest | `**/*.test.ts` | Zod schemas, scoring-rule calculations (table of scenarios: activities, durations, schedules, evidence levels), offline event queue, timezone/season boundaries. |
+| Scoring reference | Vitest, Node + local database | `packages/shared/scoring-reference/` | The rules written a second time, from the specification. Every PR: properties on 500 random histories, and 500 random days through the database and the model with every field compared. Nightly: 20,000 with a new seed. |
 | Component | Vitest + Testing Library | `**/*.test.tsx` | Web components; mobile components once `apps/mobile` exists. |
 | Database | pgTAP via `supabase test db` | `supabase/tests/*.test.sql` | Every RLS policy (allowed and denied), column privileges, every workout state transition (valid and invalid), idempotency, one-active-session rule, no double awards, max-six squads. |
 | End-to-end (web) | Playwright | `apps/web/e2e/*.spec.ts` | Marketing site and server endpoints against the production build. |
