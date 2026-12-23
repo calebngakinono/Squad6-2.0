@@ -48,8 +48,11 @@ as $$
     -- began. That makes a day come out the same in whatever order its workouts arrive. Nothing was in force when the
     -- workout started: no version, no points.
     (select coalesce(
-       (select ws.rule_version from public.workout_scores ws join public.workout_sessions o on o.id = ws.session_id
-         where o.user_id = s.user_id and o.local_date = s.local_date order by o.started_at, o.id limit 1),
+       -- (Looked up one by one from the athlete's own day: as a join, Postgres may read every score there is.)
+       (select d.version from (
+          select (select ws.rule_version from public.workout_scores ws where ws.session_id = o.id) as version, o.started_at, o.id
+          from public.workout_sessions o where o.user_id = s.user_id and o.local_date = s.local_date) d
+         where d.version is not null order by d.started_at, d.id limit 1),
        (select d.version from public.scoring_rule_versions d
          where d.active_from <= s.local_date::timestamp at time zone s.home_timezone
          order by d.active_from desc limit 1),
