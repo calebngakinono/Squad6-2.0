@@ -72,3 +72,23 @@ Open the development client on the simulator. Use the season tabs, portrait acti
 - Nutrition keeps the selected day, logged-day marks, remaining or over target, meal slot, time and estimates. Unit overrides apply across gym, body weight and distances. Preserve swipe, tap and typed ruler entry.
 - Social keeps media failure fallbacks, readable counts, caption expansion and owner-only export. Respect the server's messaging permission. Keep mutual-follow checks, unread badges, conversation history after permission loss, long-press delete or report, deleted placeholders and the conditional composer.
 - Core training and competition stay free. Do not surface health evidence, routes or precise locations in squad or shared content.
+
+## Native gallery verification · 22 December 2026
+
+The isolated preview must set its own route context. Copying the monorepo's production entry into the generated project opened the [Expo welcome page](../../docs/v2-review/ios/system-before.png). The generated entry now registers ExpoRoot against the preview’s own app directory. Regenerate the gallery and restart Metro if an older generated project exists. The actual app entry is unchanged.
+
+| iOS gallery | Workout sheet | Ranking, trophies and timer |
+|---|---|---|
+| ![Winter gallery running on iOS](../../docs/v2-review/ios/system-winter.png) | ![Workout controls on iOS](../../docs/v2-review/ios/system-sheet.png) | ![Trophies and workout on iOS](../../docs/v2-review/ios/system-awards.png) |
+
+An iPhone 17 simulator running iOS 27.2 loaded S6 Dev with the proposed security lockfile and the source of #218 plus this entry fix. Maestro switched between all four landscapes, opened and dismissed the sheet, then scrolled to the awards and timer. These are scaled iOS screenshots with isolated records. The gallery is independent of the authenticated app. Physical devices and native Android are still outstanding.
+
+### Verify the pinned footer on iOS · 23 December 2026
+
+On the regular app entry, choose **I already have an account** with the software keyboard enabled. Tap Email, let the keyboard settle, then press Next without entering credentials. Check that both focused fields, the insertion point and the bottom border clear the pinned account link. A visibility assertion alone can pass when only a sliver of the field shows. Inspect the settled frames.
+
+| Email before | Email after | Next to Password |
+|---|---|---|
+| ![Only the top edge of Email was visible above the footer](../../docs/v2-review/ios/keyboard-before.png) | ![The email field clears the footer](../../docs/v2-review/ios/keyboard-after.png) | ![The password field stays in view when focus moves](../../docs/v2-review/ios/keyboard-next.png) |
+
+The iPhone 17 simulator reproduced this with the Home source and the candidate security lockfile. After the fix Maestro reached both fields and the captures show each full outline. On iOS, `Screen` now scrolls a focused input just inside its actual viewport after layout or a focus change when a pinned footer is present. The fix leaves Android keyboard handling and authentication behavior unchanged. Recheck with a small device, larger text and VoiceOver before release.

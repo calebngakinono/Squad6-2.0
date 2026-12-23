@@ -11,7 +11,15 @@ const write = (file, data) => writeFileSync(join(preview, file), data);
 mkdirSync(join(preview, "app"), { recursive: true });
 if (!existsSync(join(preview, "node_modules"))) symlinkSync(join(app, "node_modules"), join(preview, "node_modules"), "dir");
 copyFileSync(join(app, "package.json"), join(preview, "package.json"));
-copyFileSync(join(app, "index.ts"), join(preview, "index.ts"));
+// Point Expo Router at this generated project's app folder explicitly in the monorepo.
+write("index.ts", `import { registerRootComponent } from "expo";
+import { ExpoRoot } from "expo-router";
+import { createElement } from "react";
+export function App() {
+  return createElement(ExpoRoot, { context: require.context("./app") });
+}
+registerRootComponent(App);
+`);
 write("app.json", JSON.stringify({ expo: {
   name: "S6 Dev", slug: "squad-six", scheme: "squadsix-dev", ios: { bundleIdentifier: "com.squadsix.app.dev" }, plugins: ["expo-router"],
 } }));
