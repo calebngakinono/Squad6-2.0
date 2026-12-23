@@ -583,6 +583,26 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"points_corrections": {
+                  Row: {
+                    "after_points": number,"approved_by": string,"before_points": number,"created_at": string,"id": number,"ledger_id": number,"reason": string,"requested_by": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "after_points": number,"approved_by": string,"before_points": number,"created_at"?: string,"id"?: never,"ledger_id": number,"reason": string,"requested_by": string
+                  }
+                  Update: {
+                    "after_points"?: number,"approved_by"?: string,"before_points"?: number,"created_at"?: string,"id"?: never,"ledger_id"?: number,"reason"?: string,"requested_by"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "points_corrections_ledger_id_fkey"
+      columns: ["ledger_id"]
+isOneToOne: true
+      referencedRelation: "points_ledger"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"points_ledger": {
                   Row: {
                     "created_at": string,"id": number,"kind": string,"local_date": string,"month_id": string | null,"points": number,"reason": string,"revision": number,"rule_version": string,"season": number,"season_id": string | null,"source_id": string,"source_type": string,"squad_id": string | null,"user_id": string | null
@@ -1986,6 +2006,9 @@ isOneToOne: true
 "contains_blocked_term":
 { Args: { "t": string }; Returns: boolean
                            },
+"correct_workout_points":
+{ Args: { "approved_by": string,"new_total": number,"reason": string,"requested_by": string,"target": string }; Returns: undefined
+                           },
 "create_social_post":
 { Args: { "body"?: string,"kind": string,"media_height"?: number,"media_path"?: string,"media_seconds"?: number,"media_width"?: number,"poster_path"?: string,"visibility"?: string }; Returns: string
                            },
@@ -2570,6 +2593,9 @@ isOneToOne: true
 "scoring_ramp":
 { Args: { "full_at": number,"x": number,"zero": number }; Returns: number
                            },
+"scoring_version_for":
+{ Args: { "workout": string }; Returns: string
+                           },
 "search_cities":
 { Args: { "max_rows"?: number,"query": string }; Returns: {
               "country": string,"country_code": string,"id": number,"name": string,"population": number,"region": string
@@ -2600,6 +2626,9 @@ isOneToOne: true
                            },
 "season_id_of":
 { Args: { "d": string }; Returns: string
+                           },
+"season_is_closed":
+{ Args: { "on_date": string }; Returns: boolean
                            },
 "season_now":
 { Args: { "target_user": string }; Returns: number

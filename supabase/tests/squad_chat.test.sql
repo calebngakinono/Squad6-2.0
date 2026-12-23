@@ -1,6 +1,9 @@
 begin;
 select plan(26);
 
+-- The hourly job may already have closed the seasons used here. Reopened inside this test only (rolled back).
+update public.competition_periods set finalized_at = null;
+
 -- Squad with captain A and member B; C is in no squad; D left the squad.
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000000a3', 'a3@example.com'),

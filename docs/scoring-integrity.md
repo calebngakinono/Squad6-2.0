@@ -21,7 +21,7 @@ baseline, verification and performance bonuses, and the daily schedule (100 % / 
 
 | Threat | Protection today | Where | Result |
 |---|---|---|---|
-| **Duplicate workouts** (retries, double taps) | Starting is idempotent on `client_session_id`. Each ledger row has a unique key per session and rule version, so a workout is never paid twice | `workout_sessions.sql`, `scoring_engine.sql` | ✅ Protected |
+| **Duplicate workouts** (retries, double taps) | Starting is idempotent on `client_session_id`. The ledger holds one history per session whatever the rule version (2026-12-23; before that, a second version dated in the past would have paid old workouts again) | `workout_sessions.sql`, `scoring_engine.sql` | ✅ Protected |
 | **Repeated imports** of the same record | One Apple Health record backs one workout, ever, across all users. Importing it again returns the existing workout; another person's use is refused (`evidence_already_used`) | `import_workout` (`heart_rate_recheck.sql`) | ✅ Protected |
 | **Same workout from several sources** (watch + Strava copy, two phones) | An import that overlaps at least half of a workout the person already has is answered with that workout, not scored again. A per-person lock serializes imports, so two devices at once can't both get in | `import_workout`, advisory lock `workout:<user>` | ✅ Protected |
 | **Overlapping sessions** | One active live session per person. A live workout picks up the watch record as evidence (it can't also be imported). Overlap below half of the shorter workout is allowed: see decision B | `workout_sessions.sql`, `import_workout` | ✅ Protected (one decision noted) |
