@@ -21,6 +21,7 @@ before renaming anything outside the repo.
 - `docs/data-integrity.md` — **mandatory** for anything that touches points, workouts, metrics or location
 - `docs/mvp-plan.md` — scope for 2026-12-09 and what is deliberately deferred
 - `docs/scoring-proposal.md` — scoring rules v1, daily rules, challenges (**approved 2026-11-10**; production competitive scoring still needs Caleb's sign-off at release)
+- `docs/scoring-v2/` — scoring v2 (approved for implementation 2026-12-23, **not active**): rules, PR checklist, production checks, app contract
 - `docs/health-integrations.md` — HealthKit, Health Connect, evidence providers, future watch app
 - `docs/testing-strategy.md` — what to test where
 - `docs/workflow.md` — branches, PRs, releases, migrations in deploys
