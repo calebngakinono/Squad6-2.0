@@ -36,6 +36,16 @@ Try to find the next workout, change today's plan, see who has shown up, and che
 |---|---|
 | ![Simulated 150 percent text](home/large.png) | ![Long team and workout names](home/names.png) |
 
+## Native iOS follow-up · 22 December 2026
+
+| Home before training | In progress | Scrolled to end |
+|---|---|---|
+| ![Home with native tab icons and winter artwork](ios/home-top.png) | ![Live indicator and resume state](ios/home-active.png) | ![Season workouts clears the tab bar](ios/home-standings.png) |
+
+S6 Dev on an iPhone 17 simulator running iOS 27.2 rendered these screens with the proposed security lockfile. The samples load the real Home presentation and native tabs, with controlled responses and outbound actions. Maestro opened the [sample plan alert](ios/home-plan.png), verified a listed exercise, started the sample, verified Resume, scrolled through standings and returned from the Squad sample with scroll and workout state preserved. A first run matched the text of the squad ranking instead of its tab. A separate test targeted the visible native tab and verified both destinations. The seasonal artwork, condensed title, Figtree text, avatar photos, status marks and SVG crest rendered. The tab bar overlays content during scroll as expected on this OS. The last row and values are reachable above it.
+
+[Welcome](ios/app-welcome.png) and [sign in](ios/app-signin.png) use the actual mobile entry, local development configuration and the regular onboarding and authentication routes. No credentials were submitted. A separate 23 December test on the real sign-in route found the keyboard pushed the account link over the focused input. The local #218 correction passed native Email and Next to Password checks. See the parent branch’s `apps/mobile/DESIGN.md` for the before and after frames. These same-client captures do not establish signed-in data access or end-to-end workout persistence. There was no clean native recompilation. Browser images elsewhere on this page remain separate.
+
 ## How to inspect
 
 In this worktree install locked dependencies if needed, then run the following from the repo root.
@@ -62,4 +72,4 @@ Keep the native five-tab structure for this PR. The current arrangement gives Nu
 - An approved workout comes from the training store. The app shows the server's points only when a score is accepted. The weekly RPC supplies the goal and number of days. Date marks require matching history. If the most recent 28 records cannot establish a week, the count remains and dates are marked unavailable. A scheduled rest day, an active session and a completed score are different signals.
 - The squad feed contains completed summaries. It does not grant access to private teammate schedules or live sessions. Live and Rest on Home are shown for the signed-in athlete only. A completion check uses the recorded local date compared with today's device calendar label. Home-zone boundaries remain server-owned. The health link describes the actual iOS connection setting, without inferring device ownership.
 - The app has no parallel navigation or score calculation. The old Home visual panel, oval and lane implementation was removed. Existing tests and the pure historical helpers they exercise remain outside the app import graph.
-- Metro compiled the isolated iOS project. Expo exported both platform JavaScript bundles. Their asset map contains the four seasonal WebPs and no demo portraits. The simulator failed to migrate and the iOS test driver timed out. No Android emulator was available. Native appearance, system font scaling, screen readers, deep links, keyboard behavior, device performance, signed-in data and full end-to-end workout persistence need independent verification. The screenshots here provide visual review evidence only.
+- The first simulator failed migration and the original test driver timed out. A fresh simulator reproduced a MobileSafari migration watchdog event and a CoreLocation migration error before app installation. SpringBoard became usable later. Launching the dev client with its initial URL and waiting for XCTest allowed the iOS checks above. Android has no SDK or AVD on this host. Physical devices, Android, system text scaling, screen readers, deep links, performance, signed-in data and end-to-end workout persistence still need verification.
