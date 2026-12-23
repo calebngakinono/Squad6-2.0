@@ -74,6 +74,41 @@ that time are never paid afterwards. Switch on again with `now()`. With a second
 refused, because the older rules would silently take over. Staging can be switched on for testing at any time. **Production needs Caleb's explicit
 sign-off** (hard rule 10 in `CLAUDE.md`).
 
+## Competition switches
+
+Scoring points, official competition, titles and prizes are separate decisions (`20261223020000_competition_switches.sql`).
+All start **off**. An operator changes them in that environment's SQL editor, always with a reason and a name; every change
+is kept in `competition_settings_log`.
+
+| Switch | Off means | On |
+|---|---|---|
+| Points | Workouts are saved, nothing is scored | `set_scoring_active('v1', now())`, see above |
+| Pause points | | `select public.set_competition_switch('points_paused', 'true', '<why>', '<who>');` |
+| Ranked play | Boards and closed seasons are practice | `select public.set_competition_switch('ranked_from', '2027-03-01', '<why>', '<who>');` |
+| Titles | Months and seasons close without awards | `select public.set_competition_switch('titles_from', '2027-03-01', '<why>', '<who>');` |
+| Points for minutes 60 to 120 | No rule version may pay them | `second_tier_enabled`, plus a new rule version |
+| Sponsored rewards | They don't exist | Not possible without a new, reviewed migration |
+
+- **Order:** titles need ranked play, ranked play needs scoring. Turning one on never turns on the next.
+- **Dates must be ahead.** A period that has started keeps what it started with, so a practice season never becomes
+  official. `null` instead of a date switches off for the periods still to come.
+- **When this was first deployed,** months and seasons already under way with points in them stayed ranked with titles.
+  Look before relying on it: `select id, ranked, titles from public.competition_periods order by starts_on;`
+- **Hold titles back** before a period closes: `select public.set_period_titles('2027-spring', false, '<why>', '<who>');`.
+  A season's championships can be given after review with `true`, from its frozen standings. A month's awards can't.
+
+### If points look wrong: pause, don't switch off
+
+1. `set_competition_switch('points_paused', 'true', …)`. Nothing is scored or re-scored, under any version. Points already
+   given stay. Workouts are saved as always, and their days wait in `scoring_waiting_days`. A period with waiting days
+   doesn't close. Only two things still change points: an athlete deleting an Apple Health record (it takes its points
+   back at once) and `correct_workout_points()`.
+2. Fix the problem with a migration.
+3. `set_competition_switch('points_paused', 'false', …)`. New days are scored again. **The waiting days are not paid yet.**
+4. Decide about them. `select public.release_waiting_days(true, '<why>', '<who>');` pays them as if there had been no
+   pause, under the version they belong to. With `false` they stay unpaid for good. It works in batches of 1,000: repeat
+   until it returns 0. Do this soon after step 3, because an athlete's current day may be among them.
+
 ## Moderation
 
 Reports, flagged workouts, certified badges, suspensions and the word filter are handled on the website's

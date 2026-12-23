@@ -4,7 +4,8 @@ select plan(24);
 -- Start from periods nobody has closed. The hourly job (squadsix-finalize-periods) closes past months and seasons
 -- on its own, so on a database that has been up past :17 they are already closed and the results would depend on
 -- the clock. Undone with the rest of the test (rollback).
-update public.competition_periods set finalized_at = null;
+-- Ranked play and titles are switched on for them: that is what this file is about (off by default since 20261223020000).
+update public.competition_periods set finalized_at = null, ranked = true, titles = true;
 delete from public.season_standings;
 delete from public.athlete_achievements a using public.achievement_definitions d
 where d.key = a.definition_key and d.kind in ('monthly_award', 'championship');

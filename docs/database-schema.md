@@ -44,7 +44,10 @@ migration for the feature that needs it). The migration is the source of truth; 
 | `workout_scores` | ✅ | Scoring outcome per finished workout: status (`accepted`, `recorded`, `needs_review`, `merged`), evidence categories, base / verification / performance, daily factor, total, and a `detail` JSON with the facts and reasons shown to the athlete | Owner reads; written by the scorer only |
 | `points_ledger` | ✅ | Append-only awards and adjustments: user, squad (locked at workout start), season (legacy calendar year), `month_id` and `season_id` (derived from the scoring day, e.g. `2026-12`, `2027-winter`; indexed), scoring day, source, rule version, kind (`award` / `adjustment`), revision, points, reason. Unique per source + revision, whatever the rule version, so a workout is awarded once and each correction is its own row. A guard refuses every edit and delete, except blanking the person or squad link when that is deleted. `user_id` becomes null on account deletion (the row still counts for the squad) | Owner reads own; squad/leaderboards via views (later) |
 | `points_corrections` | ✅ | One row per correction made after a season closed: ledger row, before, after, reason, who asked, who approved. Written by `correct_workout_points()` | Operators only |
-| `competition_periods` | ✅ | One row per month (`2026-12`) and season (`2027-winter`): kind, season type, year, first and last day, `finalized_at` (set once when results are frozen). Created ahead daily by `ensure_competition_periods()` (pg_cron) | Read: signed in. Write: functions only |
+| `competition_settings` | ✅ | One row: the competition switches (`points_paused`, `ranked_from`, `titles_from`, `second_tier_enabled`; `sponsored_enabled` is locked to false). Changed with `set_competition_switch()` | Operators only; the app reads the outcome from `competition_now()` |
+| `competition_settings_log` | ✅ | Every change of a switch: old and new value, reason, who. Append-only | Operators only |
+| `scoring_waiting_days` | ✅ | Athlete and day that would have been scored during a pause, and whether they were paid afterwards (`release_waiting_days()`) | Operators only |
+| `competition_periods` | ✅ | One row per month (`2026-12`) and season (`2027-winter`): kind, season type, year, first and last day, `finalized_at` (set once when results are frozen), `ranked` (official or practice) and `titles` (whether closing gives awards), both fixed before the period starts. Created ahead daily by `ensure_competition_periods()` (pg_cron) | Read: signed in. Write: functions only |
 | `workout_reviews` | ✅ | Append-only review decisions (`accepted` / `rejected`, reason, reviewer name); the latest per workout wins. `accepted` clears a plausibility flag; `rejected` sets the score to `rejected` with 0 points. Written by `review_workout()` (operators only), which re-scores the day. View `workouts_awaiting_review` lists flagged workouts (summaries only, operators only) | Owner reads decision and reason; operators write |
 | `workout_evidence` | ✅ | Summary of a health-platform workout attached as evidence: provider (`healthkit`, later `health_connect`), platform record id, source app and device, times, server-computed `overlap`, optional distance, energy and heart-rate summary. A platform record backs one workout only (unique); one record per provider per workout. Summaries only: no raw samples, no routes | Owner reads; written by `attach_workout_evidence()` and `import_health_workout()`; heart rate added once to a record that arrived without any by `recheck_workout_heart_rate()` (same record, within 7 days, then rescored) |
 | `challenges` | ✅ | Official weekly challenge templates: `kind` (`individual_tiered`, `squad_participation`), title, description, `config` (tiers / squad rule), first and last week, sort order. Seeded: `weekly-tiers-v1`, `squad-week-v1`. A joined challenge's rules cannot be edited (trigger `challenge_locked`); a change is a new row | Read: signed in. Changed by migrations only |
@@ -342,7 +345,8 @@ country name, never anything more precise). Never touches points.
   - Athletes hidden from rankings neither win nor count. Squads closed before the month ended don't compete.
   - Ties go to the award's measure, then points, then the earlier last day with points. If still equal, the
     award goes to co-winners (`stats.co_winners`).
-- **Closing a month:** `finalize_month(month, announce)` (internal).
+- **Closing a month:** `finalize_month(month, announce)` (internal). Gives awards only if the month's `titles` is on, and
+  refuses while days wait for their points (`days_are_waiting`).
   - Runs only once the month is final (`period_final_at`, 8 days after it ends). Otherwise it raises
     `period_not_over`.
   - Gives the awards, dated at that moment, and sets `competition_periods.finalized_at`, in one transaction.
@@ -379,7 +383,8 @@ country name, never anything more precise). Never touches points.
   - Placing: points, then the earlier last day with points. An exact tie shares the place.
   - Anyone (athlete, or squad by its workouts) with a `needs_review` workout that season is not eligible;
     the next one moves up.
-- **Closing a season:** `finalize_season(season, announce)` (internal). It runs once the season is final,
+- **Closing a season:** `finalize_season(season, announce)` (internal). Standings are always frozen; championships are given
+  (`issue_championships()`) only if the season's `titles` is on. It runs once the season is final,
   14 days after it ends; otherwise it raises `period_not_over`. In one transaction it:
   - closes the season's open months;
   - freezes the standings;

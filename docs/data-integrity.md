@@ -32,6 +32,9 @@ about their fitness. Squad Six only works if people trust the standings and trus
 - **A closed season is closed.** Nothing re-scores it. Changing points afterwards takes `correct_workout_points()`: two
   named people, a reason, and a new ledger row. Ledger rows can't be edited or deleted by anyone; deleting an account
   only blanks the link to the person.
+- **Points, ranked play, titles and sponsored rewards are separate switches** (2026-12-23), all off until an operator turns
+  them on, in that order. Whether a period is official is fixed before it starts. During a pause nothing is scored under any
+  version; afterwards a person decides whether the days that waited are paid. See [deployment.md](deployment.md).
 - Evidence can add a small verification bonus, judged by data quality and independent evidence categories,
   never by device brand. Gym workouts reach it through the live set log; imported sports through the
   watch's heart rate (since phone GPS and steps were removed, 2026-12-18).

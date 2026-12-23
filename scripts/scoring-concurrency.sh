@@ -76,6 +76,26 @@ done; wait
 check "six phones withdraw one record" "0 points, 2 rows" \
   "$(q -c "select sum(points) || ' points, ' || count(*) || ' rows' from public.points_ledger where source_id = '00000000-0000-4000-8000-0000000c2001'")"
 
+# Points are paused, eight days are recorded, and afterwards several people release them while phones keep asking.
+q >/dev/null <<SQL
+select public.set_competition_switch('points_paused', 'true', 'Parallel check', 'Script');
+insert into public.workout_sessions (id, user_id, client_session_id, activity, state, started_at, ended_at, active_seconds, home_timezone, local_date, origin)
+  select ('00000000-0000-4000-8000-0000000c300' || n)::uuid, '$u', gen_random_uuid(), 'yoga', 'submitted', t, t + interval '1 hour', 3600, 'UTC', t::date, 'imported'
+  from generate_series(1, 8) n, lateral (select timestamptz '2026-08-01 10:00+00' + n * interval '1 day' as t) x;
+insert into public.workout_evidence (session_id, provider, external_record_id, source_bundle_id, started_at, ended_at, overlap, hr_samples, hr_minutes, hr_min, hr_avg, hr_max)
+  select id, 'healthkit', 'HK-' || id, 'com.example', started_at, ended_at, 1, 500, 58, 80, 110, 140 from public.workout_sessions where id::text like '%c300_';
+insert into public.workout_metrics (session_id, metric, value, source, provenance)
+  select id, m, v, 'healthkit', 'synced' from public.workout_sessions, (values ('platform_overlap', 1), ('hr_coverage', 0.97)) x (m, v) where id::text like '%c300_';
+SQL
+check "nothing is paid during a pause" "0 paid, 8 waiting" "$(q -c "select (select count(*) from public.points_ledger where source_id::text like '%c300_') || ' paid, ' || count(*) || ' waiting' from public.scoring_waiting_days")"
+q -c "select public.set_competition_switch('points_paused', 'false', 'Parallel check', 'Script')" >/dev/null
+for n in 1 2 3 4 5 6 7 8; do
+  q -c "select public.score_day('$u', date '2026-08-01' + $n)" >/dev/null 2>>"$errors" &
+  [ $((n % 2)) = 0 ] && q -c "select public.release_waiting_days(true, 'Parallel check', 'Script')" >/dev/null 2>>"$errors" &
+done; wait
+check "waiting days are released by several people at once" "8 workouts, 0 wrong" \
+  "$(q -c "select count(*) || ' workouts, ' || count(*) filter (where p <> 225 or n <> 1) || ' wrong' from (select sum(points) p, count(*) n from public.points_ledger where source_id::text like '%c300_' group by source_id) x")"
+
 # A season is being closed while evidence changes. Scoring waits for it, then leaves the closed season alone.
 q -c "begin" -c "select public.finalize_season('2026-summer', false)" -c "select pg_sleep(2)" -c "commit" >/dev/null 2>>"$errors" &
 sleep 0.7
