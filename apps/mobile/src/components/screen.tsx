@@ -15,6 +15,7 @@ import {
 } from "react-native";
 import { HeaderHeightContext } from "expo-router/react-navigation";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 
@@ -35,7 +36,7 @@ type Props = {
   refreshControl?: ReactElement<RefreshControlProps>;
   /** Extra styles for the content area (it already has the gutter and section gap). */
   contentStyle?: StyleProp<ViewStyle>;
-  /** On a tab screen: keeps the footer's buttons clear of the floating tab bar instead of touching it. */
+  /** On a tab screen: keep the last row or pinned actions above the floating tab bar. */
   aboveTabBar?: boolean;
   /** For scrolling screens that react to how far down they are (Home turns the status bar dark past its header). */
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
@@ -67,12 +68,13 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
       if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
     });
   } : undefined;
+  const bottom = tabBottomInset(insets.bottom, Platform.OS, aboveTabBar);
   const content: StyleProp<ViewStyle> = [
     styles.content,
     {
       paddingTop: header ? layout.gutter : insets.top + space.md,
       // Without a footer the content itself has to clear the home indicator.
-      paddingBottom: footer ? layout.gutter : insets.bottom + layout.gutter,
+      paddingBottom: footer ? layout.gutter : bottom + layout.gutter,
       paddingLeft: insets.left + layout.gutter,
       paddingRight: insets.right + layout.gutter,
     },
@@ -114,7 +116,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
             styles.footer,
             {
               backgroundColor: t.color.background,
-              paddingBottom: Math.max(insets.bottom, space.md) + (aboveTabBar ? layout.tabGap : 0),
+              paddingBottom: Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0),
               paddingLeft: insets.left + layout.gutter,
               paddingRight: insets.right + layout.gutter,
             },

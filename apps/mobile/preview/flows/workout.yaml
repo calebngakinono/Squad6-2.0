@@ -1,0 +1,32 @@
+appId: com.squadsix.app.dev
+---
+- assertVisible: ".*Start workout.*"
+- takeScreenshot: workout-option
+- tapOn:
+    id: tab-strength
+- assertVisible: ".*Personalized training program.*"
+- takeScreenshot: plan-tab
+- tapOn:
+    id: tab-standings
+- assertVisible: ".*Athletes and squads by city, country and season.*"
+- tapOn:
+    id: tab-index
+- tapOn: "Nutrition"
+- assertVisible: ".*Meal diary and nutrition goals.*"
+- tapOn: "Back"
+- tapOn: "Your profile, history and settings"
+- tapOn: "Settings"
+- assertVisible: ".*Account, devices and privacy.*"
+- tapOn: "Back"
+- tapOn: "Nutrition"
+- assertVisible: ".*Meal diary and nutrition goals.*"
+- tapOn: "Back"
+- tapOn: "Back"
+- tapOn: ".*Start workout.*"
+- assertVisible: ".*Resume workout.*"
+- tapOn:
+    id: tab-squad
+- tapOn:
+    id: tab-index
+- assertVisible: ".*Resume workout.*"
+- takeScreenshot: nav-resume

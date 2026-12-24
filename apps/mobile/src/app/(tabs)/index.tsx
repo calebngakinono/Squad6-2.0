@@ -80,10 +80,7 @@ function Home({ userId }: { userId: string }) {
   const retry = () => void refresh();
   return (
     <Screen aboveTabBar
-      contentStyle={[styles.content, Platform.OS === "ios" && {
-        // A floating tab bar may only report the home-indicator inset on first layout.
-        paddingBottom: Math.max(insets.bottom, layout.tabClearance) + layout.gutter,
-      }]}
+      contentStyle={styles.content}
       onScroll={appearance === "light" ? (event) => setPastHeader(event.nativeEvent.contentOffset.y > headerHeight.current - insets.top) : undefined}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={retry} tintColor={palette.field.accent}
         progressViewOffset={insets.top} />}

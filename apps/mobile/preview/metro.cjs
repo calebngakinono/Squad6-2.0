@@ -11,7 +11,14 @@ if (require("node:fs").existsSync(path.join(__dirname, "home-sample"))) {
     adapters.add("@/" + name);
   }
 }
+const workoutTab = require("node:fs").existsSync(path.join(__dirname, "workout-tabs.js"));
 config.resolver.resolveRequest = (context, name, platform) => {
+  if (workoutTab && name === "@/theme/tabs" && context.originModulePath.endsWith("app/(tabs)/_layout.tsx")) {
+    return { type: "sourceFile", filePath: path.join(__dirname, "workout-tabs.js") };
+  }
+  if (workoutTab && name === "@/features/home/training-header") {
+    return { type: "sourceFile", filePath: path.join(__dirname, "workout-header.jsx") };
+  }
   if (name === "expo-router" && (context.originModulePath.endsWith("app/(tabs)/index.tsx") || context.originModulePath.includes("/features/home/"))) {
     return { type: "sourceFile", filePath: path.join(__dirname, "destinations.js") };
   }

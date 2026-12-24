@@ -166,6 +166,7 @@ export default function StandingsScreen() {
   return (
     <Screen
       header
+      aboveTabBar
       refreshControl={
         <RefreshControl
           refreshing={refreshing}

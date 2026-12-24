@@ -4,12 +4,14 @@ import { ActivityIndicator, FlatList, Platform, RefreshControl, StyleSheet, View
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Notice } from "@/components/notice";
 import { SectionHeader } from "@/components/section-header";
+import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import { PostCard } from "./post-card";
 import type { useFeed } from "./use-feed";
 
 type Props = {
+  aboveTabBar?: boolean;
   feed: ReturnType<typeof useFeed>;
   /** Above the posts (a profile, the composer prompt, the feed switch). */
   header?: ReactElement;
@@ -20,7 +22,7 @@ type Props = {
 };
 
 // A long list of posts that only renders what's on screen and loads the next page near the end.
-export function FeedList({ feed, header, empty, trendingIntro }: Props) {
+export function FeedList({ feed, header, empty, trendingIntro, aboveTabBar = false }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const rows = feed.rows ?? [];
@@ -47,7 +49,7 @@ export function FeedList({ feed, header, empty, trendingIntro }: Props) {
       contentContainerStyle={[
         styles.content,
         // Posts run edge to edge, like an activity feed; the header and the empty state keep the gutter.
-        { paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: insets.bottom + layout.gutter },
+        { paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: tabBottomInset(insets.bottom, Platform.OS, aboveTabBar) + layout.gutter },
       ]}
       ListHeaderComponent={
         <View style={[styles.gap, styles.header, { paddingHorizontal: layout.gutter }]}>

@@ -83,9 +83,6 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="exercise-picker" options={{ presentation: "modal" }} />
           <Stack.Screen name="exercise" options={{ presentation: "modal" }} />
           <Stack.Screen name="reorder" options={{ presentation: "modal" }} />
-          <Stack.Screen name="plan-workout" />
-          <Stack.Screen name="plan-preview" />
-          <Stack.Screen name="guide-moves" options={{ presentation: "modal" }} />
           <Stack.Screen name="workout" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="profile" />
@@ -115,8 +112,6 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="read-label" options={{ presentation: "modal" }} />
           <Stack.Screen name="nutrition-week" />
           <Stack.Screen name="weight" />
-          <Stack.Protected guard={__DEV__}>
-          </Stack.Protected>
         </Stack.Protected>
         {/* Onboarding comes first for new people and creates the account near its end. */}
         <Stack.Protected guard={!signedIn || needsOnboarding}>
