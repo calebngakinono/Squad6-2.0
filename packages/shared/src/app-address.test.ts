@@ -21,7 +21,7 @@ it("every address the server sends opens a screen that exists", () => {
   const migrations = new URL("../../../supabase/migrations/", import.meta.url);
   const sent = new Set(
     readdirSync(migrations).flatMap((file) =>
-      [...readFileSync(new URL(file, migrations), "utf8").matchAll(/'(\/[a-z][a-z-]*)(?:\/[^']*)?'/g)].map((match) => match[1]),
+      [...readFileSync(new URL(file, migrations), "utf8").matchAll(/'(\/[a-z][a-z-]*)(?:[/?][^']*)?'/g)].map((match) => match[1]),
     ),
   );
   const app = new URL("../../../apps/mobile/src/app/", import.meta.url);
