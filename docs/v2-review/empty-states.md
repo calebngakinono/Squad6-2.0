@@ -25,7 +25,7 @@ Removed: both stock photos, and `Photo`, `Tile` and `Grid`, which nothing used a
 
 ## Checked
 
-- iOS simulator at 402 × 874 and 360 × 800 points, dark and light, large text, and with Reduce Motion.
+- iOS simulator at 360 × 800, 402 × 874 and 430 × 932 points, dark and light, large text, and with Reduce Motion.
 - A scene keeps the app's own thread busy for 14 ms when it appears, an empty box for 5 ms. Production code, simulator on an Apple M1.
 - Screen readers get the words, not the picture. The loader is one element that says what is loading.
 - Not checked: Android, VoiceOver and TalkBack, a physical phone.
