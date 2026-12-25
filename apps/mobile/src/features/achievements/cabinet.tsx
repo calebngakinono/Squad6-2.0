@@ -83,7 +83,6 @@ export function TrophyCabinet({ owner, cabinet, failed, title = "Trophy cabinet"
                 key={e.id}
                 leading={artwork ? <Print artwork={artwork} /> : undefined}
                 title={d.name}
-                titleLines={1}
                 subtitle={`${featured ? "Shown next to your name · " : ""}${awardContext(e) ?? `Earned ${earnedDate(e.earned_at)}`}`}
                 onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: e.id, kind: owner.kind } })}
               />

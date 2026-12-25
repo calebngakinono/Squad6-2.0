@@ -107,7 +107,7 @@ export default function AchievementScreen() {
         <>
           <View style={styles.head}>
             {artwork ? <Print artwork={artwork} width={PRINT} words={editionOf(data.earned.period_id) ?? number} style={styles.print} /> : null}
-            <T variant="caption" tone="textMuted">
+            <T variant="caption" tone="textMuted" align="center">
               {KIND_WORDS[data.def.kind]}
               {data.def.exclusive ? (data.def.kind === "monthly_award" || data.def.kind === "championship" ? " · per city or country" : " · one winner") : ""}
             </T>
