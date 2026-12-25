@@ -17,7 +17,7 @@ import { squadApi } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { readPendingInvite } from "@/features/squads/pending-invite";
 import { useGymToday } from "@/features/strength/today";
-import { DetectedWorkouts } from "@/features/workout/import/detected-card";
+import { FoundWorkouts } from "@/features/workout/import/found-workouts";
 import { usePendingImports } from "@/features/workout/import/store";
 import { stateOf } from "@/features/workout/machine";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -37,7 +37,7 @@ function Home({ userId }: { userId: string }) {
   const insets = useSafeAreaInsets();
   const gym = useGymToday(userId);
   const snapshot = useWorkout();
-  const detected = usePendingImports(userId);
+  const found = usePendingImports(userId);
   const { data, today, restored, refresh, refreshing } = useHome(userId);
   const [busy, setBusy] = useState(false);
   const [focused, setFocused] = useState(false);
@@ -93,7 +93,7 @@ function Home({ userId }: { userId: string }) {
             photo={avatars[userId]} inset={insets.top} today={today} />
         </View>
       </Field>
-      <DetectedWorkouts list={detected} />
+      <FoundWorkouts list={found} />
       {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: retry }} /> : null}
       {!data ? <Skeleton label="Loading goals, squad and standings" /> : null}
       {data && me ? <WeeklyGoal me={me} history={data.history} progress={data.progress} today={today} /> : null}

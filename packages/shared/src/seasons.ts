@@ -52,6 +52,12 @@ export function addDays(date: string, days: number): string {
   return iso(t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate());
 }
 
+/** The Monday of a date's week: weekly goals and Fuel count from there. */
+export function weekStart(date: string): string {
+  const [y, m, d] = parts(date);
+  return addDays(date, -((new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7));
+}
+
 /** Whole days from a to b (b − a). */
 export function daysBetween(a: string, b: string): number {
   const [ay, am, ad] = parts(a);

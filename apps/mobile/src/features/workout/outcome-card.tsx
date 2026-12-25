@@ -1,12 +1,11 @@
 import type { Outcome, WorkoutScore } from "@squad-six/shared";
-import { useState } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
-import { Pill } from "@/components/badge";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
 import { space } from "@/theme/tokens";
-import { ASKS_PLACE, evidenceTips, tooShortTip, type TrainingPlace } from "./evidence-tips";
+import { evidenceTips, tooShortTip } from "./evidence-tips";
 import { until } from "./result-format";
 import { ScoreCard } from "./score-card";
 
@@ -14,6 +13,12 @@ type Props = {
   outcome: Outcome;
   score: WorkoutScore | null;
   activity: string;
+  /** Recorded by another app or a watch, and not here. */
+  imported?: boolean;
+  /** It was added after its week had ended. */
+  lastWeek?: boolean;
+  /** What to do about a workout that nothing verified, where the page knows better than the usual tips. Null for nothing. */
+  help?: ReactNode;
   healthConnected: boolean;
   retry: () => void;
   retrying: boolean;
@@ -22,16 +27,16 @@ type Props = {
 
 // What happened to one workout, and what to do next. Every outcome says why in plain words; nothing
 // waits on "Scoring…" for long, and a workout that earned no points still counts for the person's week.
-export function OutcomeCard({ outcome, score, activity, healthConnected, retry, retrying, retryFailed }: Props) {
-  const [place, setPlace] = useState<TrainingPlace | null>(null);
-
+export function OutcomeCard({ outcome, score, activity, imported = false, lastWeek = false, help, healthConnected, retry, retrying, retryFailed }: Props) {
+  const saved = `Saved. It counts for ${lastWeek ? "last" : "your"} week.`;
   switch (outcome.kind) {
     case "counted":
       return score ? (
         <ScoreCard
           score={score}
           footnote={
-            outcome.evidenceOpenUntil
+            // One from another app came with all the evidence there is for it.
+            outcome.evidenceOpenUntil && !imported
               ? `Squad Six scoring, from what was measured. Apple Health can still add verification points ${until(outcome.evidenceOpenUntil)}.`
               : "Squad Six scoring, from what was measured."
           }
@@ -55,49 +60,47 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
       );
 
     case "unverified": {
-      const askPlace = ASKS_PLACE.has(activity);
+      // Scored as one with a workout close to it, which keeps only what verified both.
+      const together = (score?.detail.merged_workouts ?? 1) > 1;
       return (
         <View style={styles.wrap}>
           <T variant="heading" accessibilityRole="header">
-            Saved. It counts for your week.
+            {saved}
           </T>
           <T tone="textSecondary">
-            It didn&apos;t earn points: only the timer recorded it, and points need something that shows the workout itself.
+            {together
+              ? "It didn't earn points: it was scored together with the workout right after it, and nothing verified both of them."
+              : imported
+                ? "It didn't earn points: a workout from another app needs heart rate from a watch for most of it."
+                : "It didn't earn points: only the timer recorded it, and points need something that shows the workout itself."}
           </T>
-          {outcome.evidenceOpenUntil ? (
+          {outcome.evidenceOpenUntil && !imported ? (
             <T variant="small" tone="textSecondary">
               {`If a watch or another app saved this workout to Apple Health, it can still earn points ${until(outcome.evidenceOpenUntil)}.`}
             </T>
           ) : null}
-          {askPlace && (
-            <View style={styles.block}>
-              <T variant="label">Where did you train?</T>
-              <View style={styles.pills}>
-                <Pill label="Outside" selected={place === "outdoors"} onPress={() => setPlace("outdoors")} />
-                <Pill label="Indoors" selected={place === "indoors"} onPress={() => setPlace("indoors")} />
-              </View>
-            </View>
-          )}
-          {(!askPlace || place) && (
+          {together ? null : help === undefined ? (
             <View style={styles.block}>
               <T variant="label">To earn points next time</T>
-              {evidenceTips(activity, place, healthConnected).map((tip) => (
+              {evidenceTips({ activity, imported, healthConnected }).map((tip) => (
                 <T key={tip} variant="small">
                   {tip}
                 </T>
               ))}
             </View>
+          ) : (
+            help
           )}
         </View>
       );
     }
 
     case "not_counted": {
-      const tip = tooShortTip(outcome.reason);
+      const tip = tooShortTip(outcome.reason, imported);
       return (
         <View style={styles.wrap}>
           <T variant="heading" accessibilityRole="header">
-            Saved. It counts for your week.
+            {saved}
           </T>
           <T tone="textSecondary">{outcome.reason ?? "This workout didn't earn points."}</T>
           {tip && (
@@ -142,7 +145,7 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
       return (
         <View style={styles.wrap}>
           <T variant="heading" accessibilityRole="header">
-            Saved. It counts for your week.
+            {saved}
           </T>
           <T tone="textSecondary">It started before points were being awarded, so it isn&apos;t scored.</T>
         </View>
@@ -176,5 +179,4 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
 const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   block: { gap: space.xs, paddingTop: space.xs },
-  pills: { flexDirection: "row", gap: space.sm },
 });

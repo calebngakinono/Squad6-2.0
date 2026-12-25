@@ -1,4 +1,4 @@
-import { MIN_RANKED_SQUAD_MEMBERS, SEP, type Progress, type WeekGoalRow } from "@squad-six/shared";
+import { MIN_RANKED_SQUAD_MEMBERS, SEP, weekStart, type Progress, type WeekGoalRow } from "@squad-six/shared";
 import { router } from "expo-router";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
@@ -53,9 +53,10 @@ export function WeeklyGoal({ me, history, progress, today, landed }: {
   const goal = me.weekly_goal;
   const reached = goal != null && me.days_this_week >= goal;
   const completed = completedDates(me, history);
+  const past = me.week_start < weekStart(today);
   return (
     <View style={styles.block}>
-      <SectionLink title={reached ? "Goal reached" : "Weekly goal"} value={goal ? goalLabel(me.days_this_week, goal) : "Set a goal"}
+      <SectionLink title={past ? "Last week" : reached ? "Goal reached" : "Weekly goal"} value={goal ? goalLabel(me.days_this_week, goal) : "Set a goal"}
         emphasis onPress={goal ? profile : () => router.push("/settings")} hint={goal ? "See weekly progress on your profile" : "Open Settings"} />
       {completed ? <WeekCalendar monday={me.week_start} today={today} completed={completed} landed={landed} /> :
         <T variant="small" tone="textMuted">Workout dates unavailable. Pull to refresh.</T>}

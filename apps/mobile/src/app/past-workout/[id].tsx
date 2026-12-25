@@ -30,7 +30,7 @@ import { goalOf } from "@/features/strength/setup";
 import { newId, useStrength } from "@/features/strength/store";
 import { historyKey } from "@/features/strength/templates";
 import { WhatYouDid } from "@/features/strength/what-you-did";
-import { canRecheckHeartRate } from "@/features/workout/evidence/heart-rate";
+import { canRecheckHeartRate, fromWatch } from "@/features/workout/evidence/heart-rate";
 import { recheckWorkoutHeartRate } from "@/features/workout/evidence/recheck";
 import { HeartRateAccessNotice } from "@/features/workout/heart-rate-access";
 import { Measured, measuresOf } from "@/features/workout/measured";
@@ -150,11 +150,15 @@ export default function PastWorkoutScreen() {
   const large = fontScale > layout.largeText;
   const athlete = lifted && !large ? Math.round(Math.min(height * 0.27, 230)) : 0;
   const tall = insets.top + NAV + (athlete ? athlete + 2 * space.md : Math.round(Math.min(height * 0.2, 170)));
+  // A watch always measures heart rate: a record of one without any means that Squad Six isn't allowed to read it.
+  const hidden = !!loaded?.record && fromWatch(loaded.record) && loaded.record.hr_samples === null;
   const outcomeCard = workout && outcome && (
     <OutcomeCard
       outcome={outcome}
       score={result.score}
       activity={workout.activity}
+      imported={imported}
+      help={recheckable ? null : hidden ? <HeartRateAccessNotice /> : undefined}
       healthConnected={health.connected}
       retry={() => void result.retry()}
       retrying={result.retrying}

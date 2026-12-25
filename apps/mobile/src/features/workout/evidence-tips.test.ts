@@ -1,35 +1,39 @@
 import { describe, expect, it } from "vitest";
-import { ASKS_PLACE, evidenceTips, tooShortTip } from "./evidence-tips";
+import { evidenceTips, tooShortTip } from "./evidence-tips";
 
 describe("evidenceTips", () => {
-  it("gives each activity a way to count without a watch where one exists", () => {
-    expect(evidenceTips("strength", null, true)[0]).toMatch(/6 sets/);
-    expect(evidenceTips("hiit", null, true)[0]).toMatch(/pocket or armband/);
-    expect(evidenceTips("run", "indoors", true)[0]).toMatch(/treadmill/);
-    expect(evidenceTips("run", "outdoors", true)[0]).toMatch(/Location/);
+  it("asks for logged sets in the gym", () => {
+    expect(evidenceTips({ activity: "strength", imported: false, healthConnected: true })).toEqual(["Log at least 6 sets as you go, ticking each one off."]);
   });
 
-  it("points yoga, swimming and indoor rides at any app or device that saves to Apple Health", () => {
-    for (const [activity, place] of [["yoga", null], ["swim", null], ["cycle", "indoors"]] as const) {
-      expect(evidenceTips(activity, place, true)[0]).toMatch(/Apple Health/);
+  it("gives a gym workout from another app both ways to count", () => {
+    const [tip, ...more] = evidenceTips({ activity: "strength", imported: true, healthConnected: true });
+    expect(tip).toMatch(/heart rate/);
+    expect(tip).toMatch(/log your sets/);
+    expect(more).toEqual([]);
+  });
+
+  it("asks for a watch everywhere else, and never for steps or GPS, which this app doesn't record", () => {
+    for (const activity of ["run", "walk", "hike", "cycle", "swim", "hiit", "yoga", "indoor_cardio", "other"]) {
+      const tips = evidenceTips({ activity, imported: true, healthConnected: true });
+      expect(tips).toEqual(["Record it with a watch that measures your heart rate."]);
+      expect(tips.join()).not.toMatch(/step|GPS|location|pocket/i);
     }
   });
 
   it("adds Connect Apple Health only when it isn't connected", () => {
-    expect(evidenceTips("yoga", null, false)).toHaveLength(2);
-    expect(evidenceTips("yoga", null, true)).toHaveLength(1);
-  });
-
-  it("asks indoors or outdoors only where it changes the tip", () => {
-    expect([...ASKS_PLACE].sort()).toEqual(["cycle", "hike", "run", "walk"]);
+    expect(evidenceTips({ activity: "strength", imported: false, healthConnected: false })).toHaveLength(2);
+    expect(evidenceTips({ activity: "yoga", imported: false, healthConnected: false })[1]).toMatch(/Connect Apple Health/);
   });
 });
 
 describe("tooShortTip", () => {
   it("uses the minimum from the server's reason", () => {
-    expect(tooShortTip("Active time was under the 20-minute minimum.")).toBe(
-      "Workouts earn points from 20 minutes of active time. Pausing stops the clock.",
-    );
+    expect(tooShortTip("Active time was under the 20-minute minimum.")).toBe("Workouts earn points from 20 minutes of active time. Pausing stops the clock.");
+  });
+
+  it("doesn't speak of pausing when another app kept the time", () => {
+    expect(tooShortTip("Active time was under the 20-minute minimum.", true)).toBe("Workouts earn points from 20 minutes of active time.");
   });
 
   it("has nothing to add for other reasons", () => {

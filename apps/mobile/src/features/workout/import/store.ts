@@ -3,11 +3,12 @@ import { AppState } from "react-native";
 import { useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
 import { notifyNow } from "@/lib/notifications";
+import { minutesText } from "@/features/history/log";
 import { cachedPrefs, quietNow } from "@/features/notifications/prefs";
 import { sameSession, toEvidence, summarizeHeartRate, type Span } from "../evidence/match";
 import { appleHealth, appleHealthAvailable, watchWorkouts, workoutsSince } from "../evidence/healthkit";
 import { fetchWorkoutScore } from "../transport";
-import { findCandidates, IMPORT_WINDOW_MS, sourceLabel, type Candidate } from "./candidates";
+import { findCandidates, IMPORT_WINDOW_MS, recordedBy, type Candidate } from "./candidates";
 
 // Workouts from other apps (Ladder, Apple Fitness, a watch) found in Apple Health, waiting for the
 // athlete to add or dismiss them. Detection uses an anchored query, so each check sees only what changed
@@ -98,14 +99,16 @@ async function announce(uid: string, c: Candidate) {
   if (state.notified.includes(c.id)) return;
   write(uid, { ...state, notified: [...state.notified, c.id] });
   const prefs = cachedPrefs(uid);
-  const minutes = Math.round((c.end - c.start) / 60_000);
+  const length = minutesText(Math.round((c.end - c.start) / 60_000));
   if (prefs.auto_import) {
     const result = await importCandidate(uid, c).catch(() => null);
     if (!result || result.status !== "imported" || quietNow(prefs, null)) return;
+    const score = await fetchWorkoutScore(result.sessionId).catch(() => null);
+    const points = score?.status === "accepted" ? score.total : 0;
     await notifyNow({
       id: `import-${c.id}`,
-      title: result.points > 0 ? `Workout added: +${result.points} points` : "Workout added",
-      body: `${c.title}, ${minutes} min from ${sourceLabel(c)}.${result.points > 0 ? "" : " It counts toward your weekly goal."}`,
+      title: points > 0 ? `Workout added: +${points} points` : "Workout added",
+      body: `${c.title}, ${length} from ${recordedBy(c)}.${points > 0 ? "" : " It counts toward your weekly goal."}`,
       url: `/past-workout/${result.sessionId}`,
     });
     return;
@@ -114,17 +117,16 @@ async function announce(uid: string, c: Candidate) {
   await notifyNow({
     id: `detect-${c.id}`,
     title: "Workout detected",
-    body: `${c.title}, ${minutes} min from ${sourceLabel(c)}. Add it to Squad Six?`,
+    body: `${c.title}, ${length} from ${recordedBy(c)}. Add it to Squad Six?`,
     url: `/import-workout?id=${encodeURIComponent(c.id)}`,
   });
 }
 
-export type ImportResult = { sessionId: string; status: "imported" | "already_recorded"; points: number };
+export type ImportResult = { sessionId: string; status: "imported" | "already_recorded" };
 
 /**
  * Adds a detected workout: reads its heart rate from Apple Health, sends the summary, and returns the
- * workout (new, or the one already in Squad Six) with the points it earned (0 while unverified or
- * when scoring is off).
+ * workout (new, or the one already in Squad Six). The server scores it as it saves it.
  */
 export async function importCandidate(uid: string, c: Candidate): Promise<ImportResult> {
   const samples = await appleHealth.heartRate({ start: c.start, end: c.end }).catch(() => []);
@@ -136,8 +138,7 @@ export async function importCandidate(uid: string, c: Candidate): Promise<Import
   const status = row.status === "already_recorded" ? "already_recorded" : "imported";
   const state = read(uid);
   write(uid, { ...state, pending: state.pending.filter((p) => p.id !== c.id), handled: { ...state.handled, [c.id]: status === "imported" ? "imported" : "recorded" } });
-  const score = await fetchWorkoutScore(row.session_id).catch(() => null);
-  return { sessionId: row.session_id, status, points: score?.status === "accepted" ? score.total : 0 };
+  return { sessionId: row.session_id, status };
 }
 
 /** "Not mine": never asked about again. */

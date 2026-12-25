@@ -35,7 +35,7 @@ type Props = {
   top: number;
   /** Room below that for a large figure, before the first summit. */
   figure: number;
-  /** One mountain for each. Without any there are only the hills. */
+  /** One mountain for each. */
   climbs: readonly Climb[];
   /** The mountain whose light just came further down: the picture shows that happen. */
   fresh?: number;
@@ -82,6 +82,13 @@ export function Sunrise({ width, height, top, figure, climbs, fresh, glow, doing
     </View>
   );
 }
+
+/** Its night sky, for a picture of another place. */
+export const Stars = ({ width, height }: { width: number; height: number }) => (
+  <Svg width={width} height={height}>
+    <Wide part="stars" ink={daylight.night.ink} width={width} y={0} />
+  </Svg>
+);
 
 type Ink = Record<string, string>;
 
