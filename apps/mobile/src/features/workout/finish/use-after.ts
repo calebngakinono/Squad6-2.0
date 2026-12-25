@@ -22,12 +22,12 @@ async function readAfter(userId: string, workout: { id: string; ended_at: string
 export type After = Awaited<ReturnType<typeof readAfter>>;
 
 /**
- * What a finished workout changed: my week, the squad's day and total, and what it earned. Read once its result is known, and
- * again if it is only scored later.
+ * What a finished workout changed: my week, the squad's day and total, and what it earned. The server scores it as it saves it,
+ * so all of that is there from then on. It is read again after a score that came later (`waiting`).
  */
-export function useAfter(userId: string, workout: { id: string; ended_at: string | null } | null, result: "unknown" | "waiting" | "known"): After | null {
+export function useAfter(userId: string, workout: { id: string; ended_at: string | null } | null, waiting: boolean): After | null {
   const [after, setAfter] = useState<{ of: string; what: After } | null>(null);
-  const id = result === "unknown" ? null : (workout?.id ?? null);
+  const id = workout?.id ?? null;
   const endedAt = workout?.ended_at ?? null;
   useEffect(() => {
     if (!id || !endedAt) return;
@@ -36,6 +36,6 @@ export function useAfter(userId: string, workout: { id: string; ended_at: string
     return () => {
       live = false;
     };
-  }, [userId, id, endedAt, result]);
+  }, [userId, id, endedAt, waiting]);
   return after && after.of === id ? after.what : null;
 }

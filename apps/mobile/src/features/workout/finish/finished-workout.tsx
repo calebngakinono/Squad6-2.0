@@ -50,6 +50,8 @@ import { dayAdded, squadTodayLine } from "./lines";
 import { useAfter } from "./use-after";
 
 const NAV = 44;
+/** The picture and what the workout was: the views before the first section. */
+const HEAD = 2;
 /** Finished this recently, the page is the end of the workout and not a look back at it. */
 const JUST_NOW = 8000;
 /** Longer than this nobody waits for the rest of the page: what this phone knows shows without it. */
@@ -90,10 +92,10 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
   const said = step === "points" || step === "page";
 
   const saved = pending === 0 && !!server && !["active", "paused"].includes(server.state);
-  const result = useOutcome(saved ? server : null, score);
+  const result = useOutcome(saved ? server : null, score ?? undefined);
   const { outcome } = result;
   const waiting = outcome?.kind === "scoring";
-  const after = useAfter(userId, saved ? server : null, !outcome ? "unknown" : waiting ? "waiting" : "known");
+  const after = useAfter(userId, saved ? server : null, waiting);
   // A watch's record can raise the score after the first read of it.
   const reread = useEffectEvent(() => void result.refresh());
   const matched = health.status === "attached";
@@ -107,7 +109,7 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
     return () => clearTimeout(timer);
   }, []);
   const waits = !saved && !offline && !late;
-  const ready = step === "page" && !waits && (!saved || late || (!!after && !waiting));
+  const ready = step === "page" && !waits && (!saved || late || (!!after && !!outcome && !waiting));
 
   // Left running for half a day, or turned down in a review: nothing to celebrate.
   const dark = outcome?.kind === "expired" || outcome?.kind === "rejected";
@@ -165,6 +167,8 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
       retrying={result.retrying}
       retryFailed={result.retryFailed}
     />
+  ) : saved ? (
+    <Loading line label="Scoring your workout" />
   ) : null;
   const leave = (
     <Button
@@ -244,6 +248,8 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
   return (
     <Screen
       header="picture"
+      // With a slow connection the sections arrive one after another. Once the picture has gone by, that doesn't move the page.
+      steadyFrom={past ? HEAD : undefined}
       onScroll={({ nativeEvent: { contentOffset } }) => {
         setAway(contentOffset.y > AWAY);
         setPast(contentOffset.y > tall - top);
@@ -262,14 +268,14 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
     >
       <Stack.Screen options={{ ...pictureHeader(t, past), title: past ? name : "", headerTitle: undefined, headerRight: undefined }} />
       <PictureStatusBar past={past} />
-      <View style={styles.picture}>
+      <View style={styles.picture} collapsable={false}>
         <Dawn
           {...{ width, height: tall, top, points, opening, dark, away }}
           climbs={plan.items.map((i) => ({ sets: i.sets.length, done: doneCount(i) }))}
           season={seasonTypeOf(day)}
         />
       </View>
-      <View style={styles.head}>
+      <View style={styles.head} collapsable={false}>
         <View>
           <T variant={name.length > 17 || width < layout.compactWidth || fontScale > layout.largeText ? "workoutCompact" : "workoutTitle"} accessibilityRole="header">
             {name}
@@ -281,7 +287,7 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
         <Facts facts={facts} arrange="scoreboard" label={facts.map((f) => f.spoken ?? `${f.value} ${f.label}`).join(", ")} />
       </View>
       {notice ? <Notice message={notice} /> : null}
-      {ready || step !== "page" ? null : <Loading label={saved ? "Scoring your workout" : "Saving your workout"} />}
+      {ready || step !== "page" ? null : <Loading line label={saved ? "Scoring your workout" : "Saving your workout"} />}
       {sections.map((section, k) => (section ? <Enter key={k} index={k}>{section}</Enter> : null))}
       {sharing && shared && server ? <ShareSheet {...shared} sessionId={server.id} onDismiss={() => setSharing(false)} /> : null}
     </Screen>

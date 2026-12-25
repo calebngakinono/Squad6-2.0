@@ -39,7 +39,7 @@ export function OutcomeCard({ outcome, score, activity, healthConnected, retry, 
       ) : null;
 
     case "scoring":
-      return <Loading label="Scoring your workout" />;
+      return <Loading line label="Scoring your workout" />;
 
     case "stuck":
       return (

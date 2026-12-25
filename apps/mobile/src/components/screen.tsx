@@ -54,6 +54,11 @@ type Props = {
   aboveTabBar?: boolean;
   /** For scrolling screens that react to how far down they are (Home turns the status bar dark past its header). */
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /**
+   * Parts can come in later, above what is being read already. From this child on, the first one in sight stays where it is
+   * then. Counts views, so the ones before it must not be layout only (`collapsable={false}`).
+   */
+  steadyFrom?: number;
   /** For a screen that shows one step after another: a new value starts at the top again. */
   page?: string;
   testID?: string;
@@ -64,7 +69,7 @@ const FADE = layout.gutter;
 
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
-export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, page, testID }: Props) {
+export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, steadyFrom, page, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
@@ -156,6 +161,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
           scrollEnabled={scrollEnabled}
           onScroll={onScroll}
           scrollEventThrottle={onScroll ? 32 : undefined}
+          maintainVisibleContentPosition={steadyFrom === undefined ? undefined : { minIndexForVisible: steadyFrom }}
         >
           <InSightContext value={inSight}>{children}</InSightContext>
         </ScrollView>

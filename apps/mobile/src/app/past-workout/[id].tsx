@@ -23,7 +23,7 @@ import { useUnitSystem } from "@/features/settings/units";
 import { previewPlan } from "@/features/strength/actions";
 import { Athlete, athleteWidth } from "@/features/strength/athlete/athlete";
 import { workedBy, workedLine } from "@/features/strength/athlete/worked";
-import { repeatPlan, summarize, trainedName, type PastWorkout } from "@/features/strength/history";
+import { repeatPlan, summarize, type PastWorkout } from "@/features/strength/history";
 import { exerciseByName } from "@/features/strength/library";
 import { recordsBySession } from "@/features/strength/records";
 import { goalOf } from "@/features/strength/setup";
