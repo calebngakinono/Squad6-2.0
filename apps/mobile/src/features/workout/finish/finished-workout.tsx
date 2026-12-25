@@ -289,7 +289,9 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
       {notice ? <Notice message={notice} /> : null}
       {ready || step !== "page" ? null : <Loading line label={saved ? "Scoring your workout" : "Saving your workout"} />}
       {sections.map((section, k) => (section ? <Enter key={k} index={k}>{section}</Enter> : null))}
-      {sharing && shared && server ? <ShareSheet {...shared} sessionId={server.id} onDismiss={() => setSharing(false)} /> : null}
+      {sharing && shared && server ? (
+        <ShareSheet card={shared} done={{ sets: plan.items.map((i) => i.sets.length), bests: count.bests }} name={name} sessionId={server.id} onDismiss={() => setSharing(false)} />
+      ) : null}
     </Screen>
   );
 }

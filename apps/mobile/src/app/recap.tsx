@@ -150,7 +150,7 @@ export default function RecapScreen() {
               </T>
             ))}
           </View>
-          <Button label="Share as image" onPress={() => void shareCardImage(cardRef)} accessibilityHint="Opens the share sheet with this card as a picture" />
+          <Button label="Share picture" icon="square.and.arrow.up" onPress={() => void shareCardImage(cardRef, `${r.period_name} recap`)} />
           {invite && (
             <Button
               label="Invite someone to the squad"

@@ -56,7 +56,7 @@ export function Sunrise({ width, height, top, figure, climbs, fresh, glow, doing
   const floor = height - (GROUND - FEET) * scale;
   const tall = Math.max(24, floor - top - figure);
   const radius = Math.round(width * RADIUS);
-  const high = top + space.sm;
+  const high = top + space.sm * scale;
   // From just below the ground, a little faster at first: a range hides it for a while, and most of a rest should see it.
   const sun = useAnimatedStyle(() => ({ transform: [{ translateY: floor + (high - floor) * up.get() ** 0.8 }] }));
   // Its colours come up from behind the mountains, the deep ones first. Mixed with the night in place, blue and gold give mud.
@@ -70,7 +70,7 @@ export function Sunrise({ width, height, top, figure, climbs, fresh, glow, doing
       </Sky>
       <Animated.View style={[styles.morning, morning]}>
         <Sky width={width} height={height * (1 + BELOW)} stops={day.sky.map(([at, color]) => [(at + BELOW) / (1 + BELOW), color] as const)}>
-          <Wide part="cloud" ink={day.ink} width={width} y={height * BELOW + top - 90} />
+          <Wide part="cloud" ink={day.ink} width={width} y={height * BELOW + top - 90 * scale} />
         </Sky>
       </Animated.View>
       <Animated.View style={[styles.sun, { left: width * EAST - radius, width: 2 * radius, height: 2 * radius, borderRadius: radius, backgroundColor: day.sun }, sun]} />

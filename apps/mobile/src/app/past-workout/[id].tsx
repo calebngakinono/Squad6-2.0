@@ -250,7 +250,9 @@ export default function PastWorkoutScreen() {
 
       {loaded ? <Measured seconds={loaded.workout.active_seconds ?? 0} metrics={loaded.metrics} app={loaded.source} imported={imported} /> : null}
       {workout ? <WorkoutPlaceRow sessionId={workout.id} /> : null}
-      {sharing && shared ? <ShareSheet {...shared} sessionId={id} onDismiss={() => setSharing(false)} /> : null}
+      {sharing && shared ? (
+        <ShareSheet card={shared} done={{ sets: lifted?.exercises.map((e) => e.sets.length), bests: records?.size }} name={name} sessionId={id} onDismiss={() => setSharing(false)} />
+      ) : null}
     </Screen>
   );
 }

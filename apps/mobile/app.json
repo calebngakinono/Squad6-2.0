@@ -11,7 +11,8 @@
       "bundleIdentifier": "com.squadsix.app",
       "supportsTablet": false,
       "infoPlist": {
-        "ITSAppUsesNonExemptEncryption": false
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSPhotoLibraryAddUsageDescription": "Squad Six adds the picture of your workout or season to your photos when you save it."
       },
       "usesAppleSignIn": true
     },
