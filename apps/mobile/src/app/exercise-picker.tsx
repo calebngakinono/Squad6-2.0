@@ -8,6 +8,7 @@ import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
+import { SheetClose } from "@/components/sheet-close";
 import { SectionHeader } from "@/components/section-header";
 import { TextField } from "@/components/text-field";
 import { chooseAction } from "@/lib/action-sheet";
@@ -60,7 +61,7 @@ export default function ExercisePickerScreen() {
   if (!plan && !browse) {
     return (
       <Screen header>
-        <Stack.Screen options={{ headerShown: true, title: "Add exercise" }} />
+        <Stack.Screen options={{ title: "Add exercise" }} />
         <T tone="textMuted">There is no workout plan open.</T>
       </Screen>
     );
@@ -109,7 +110,12 @@ export default function ExercisePickerScreen() {
 
   return (
     <Screen header>
-      <Stack.Screen options={{ headerShown: true, title: browse ? "Exercise library" : swapping ? `Swap ${swapping.name}` : "Add exercise", presentation: "modal" }} />
+      <Stack.Screen
+        options={{
+          title: browse ? "Exercise library" : swapping ? `Swap ${swapping.name}` : "Add exercise",
+          headerLeft: () => <SheetClose label={browse ? "Close" : "Cancel"} />,
+        }}
+      />
       {keep && (
         <T variant="small" tone="textMuted">
           {`Your pick replaces ${swapFrom.name} in your program from now on. You can undo it there.`}

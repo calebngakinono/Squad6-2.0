@@ -73,6 +73,7 @@ Open the development client on the simulator. Use the season tabs, portrait acti
 
 ## Existing feature behavior to preserve
 
+- A sheet over the tabs takes the `sheet` options (`components/sheet-close`) in the root layout. They give it a header and a way out from the start. A screen that turns its own header on later gets neither: iOS rebuilds it and leaves them out. Set only the title in the screen, and `SheetClose` with "Close" or "Done" when there is nothing to cancel.
 - Nutrition keeps the selected day, logged-day marks, remaining or over target, meal slot, time and estimates. Unit overrides apply across gym, body weight and distances. Preserve swipe, tap and typed ruler entry.
 - Social keeps media failure fallbacks, readable counts, caption expansion and owner-only export. Respect the server's messaging permission. Keep mutual-follow checks, unread badges, conversation history after permission loss, long-press delete or report, deleted placeholders and the conditional composer.
 - Core training and competition stay free. Do not surface health evidence, routes or precise locations in squad or shared content.

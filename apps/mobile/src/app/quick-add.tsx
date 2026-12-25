@@ -9,7 +9,6 @@ import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
 import { macroCalories } from "@/features/nutrition/model";
 import { addToPlate, newKey, replaceItem, startPlate, type PlateItem } from "@/features/nutrition/plate";
-import { SheetCancel } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
 import { space } from "@/theme/tokens";
 
@@ -84,7 +83,7 @@ export default function QuickAddScreen() {
 
   return (
     <Screen header footer={<Button label={params.replace || params.add ? "Add to meal" : "Next"} onPress={add} />}>
-      <Stack.Screen options={{ headerShown: true, title: "Enter the numbers", headerLeft: () => <SheetCancel /> }} />
+      <Stack.Screen options={{ title: "Enter the numbers" }} />
       {fromPhoto ? <Notice tone="info" message="Read from your photo of the label. Check each number against the pack before adding." /> : null}
       <TextField label="Food" value={name} onChangeText={setName} placeholder="Protein bar, pad thai…" maxLength={80} />
       <TextField label="Calories" value={kcal} onChangeText={setKcal} keyboardType="decimal-pad" placeholder="kcal" />
