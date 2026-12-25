@@ -63,16 +63,17 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 
 ## Performance
 
-Measured on December 25, 2026 in a debug build on the iPhone simulator (Apple M1). Phones still need their own measurement.
+Measured on December 25, 2026 on the iPhone simulator (Apple M1), with the app's code in production mode. The times say how long
+the app's own thread is busy until the picture is on the page. An empty box takes 5 ms. Phones still need their own measurement.
 
 | | Drawn live | Ready-made picture |
 |---|---|---|
-| Time on the main thread per print | 6 ms | under 1 ms, decoded in the background |
-| Memory | 2.2 MB at 224 points, one at a time | 138 KB each |
-| Size in the app, all prints | 520 KB of paths | 274 KB |
+| One print | 17 to 19 ms at 224 points | 6 ms at 44 points |
+| Fifty emblems | 124 ms | 28 ms, the same as fifty round portraits |
+| Memory for one print | 2.2 MB at 224 points | 138 KB |
+| Size in the app, all prints | 533 KB of paths | 281 KB |
 
-So a print is a ready-made picture up to 56 points wide, and a drawing above that. The drawing stays sharp at any size, can
-be recolored for a proof, exported at 1,080 pixels for sharing, and moved. Each file is read only when it is first shown.
-Twelve cup pictures and four places make all 48 titles.
-
-An emblem is always drawn live: 60 of them on one screen take 19 to 31 ms together.
+So what is small or stands in a list is a ready-made picture: prints up to 56 points wide, emblems up to 40 points tall, and
+medals always. Everything larger is drawn. A drawing stays sharp at any size, can be recolored for a proof, exported at 1,080
+pixels for sharing, and moved. Each file is read only when it is first shown. Twelve cup pictures and four places make all 48
+titles. A medal's proof is one extra picture that holds only how light the coin is, and the app prints it in the theme's own ink.

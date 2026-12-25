@@ -210,8 +210,8 @@ export const groups = [
     purpose: "Gives every squad a face from its first day, before anyone uploads a photo. People are round, squads are shields. Twelve scenes in eight color sets make 96 emblems, and the squad's id decides, so an emblem never changes.",
     placement: "Home, standings, Hall of Fame, followers, squad pages, the squad's own page",
     ...drawn,
-    dimensions: "Drawing at any size, 9:10. Shown at 32 to 76 points",
-    format: "Drawing as JSON paths for `react-native-svg`. Colors come from the set, so there are no ready-made pictures",
+    dimensions: "Drawing at any size, 9:10. Small picture 108 × 120 px, for up to 40 points tall",
+    format: "Drawing as JSON paths for `react-native-svg`, colored by the set. Small pictures as WebP, one per color set",
     transparency: "Yes, outside the shield",
     items: [
       { name: "Summit", art: "emblems:summit", description: "One mountain, the sun at its shoulder." },
@@ -233,7 +233,7 @@ export const groups = [
     purpose: "Struck coins in the three metals of the cups. More peaks, higher honor, so the level doesn't rest on color.",
     placement: "Challenge levels, shared challenge results",
     ...drawn,
-    dimensions: "Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points",
+    dimensions: "Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and a second one for the proof",
     transparency: "Yes, outside the coin",
     items: [
       { name: "Bronze", art: "medals:bronze", description: "One peak." },

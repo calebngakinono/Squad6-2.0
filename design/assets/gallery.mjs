@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import { families, picture, sign, tabs } from "./build.mjs";
 import { inks } from "./kit/ink.mjs";
 import { sets } from "./prints/emblems.mjs";
+import { metals as cupInks } from "./prints/titles.mjs";
 import { groups, prompts, statuses } from "./manifest.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -23,7 +24,7 @@ function add(id, svg) {
 for (const [family, all] of Object.entries(families))
   for (const name of Object.keys(all))
     if (family === "emblems") for (const [set, colors] of Object.entries(sets)) add(`emblems-${name}-${set}`, picture(family, name, { colors }));
-    else if (family === "cups") for (const metal of [1, 2, 3]) add(`cups-${name}-${metal}`, picture(family, name, { metal }));
+    else if (family === "cups") for (const metal of [1, 2, 3]) add(`cups-${name}-${metal}`, picture(family, name, { colors: cupInks[metal] }));
     else add(`${family}-${name}`, picture(family, name));
 
 // The app's first proof, on dark and on light.

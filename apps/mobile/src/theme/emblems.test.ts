@@ -5,8 +5,8 @@ import { emblems, emblemSets } from "./print-files";
 // Ids as the database makes them, but the same in every run.
 const ids = Array.from({ length: 2400 }, (_, i) => `${(i * 2654435761 >>> 0).toString(16).padStart(8, "0")}-0000-4000-8000-${i.toString(16).padStart(12, "0")}`);
 const key = (id: string) => {
-  const { scene, colors } = emblemOf(id);
-  return `${scene}/${colors.rim}/${colors.sky}`;
+  const { scene, set } = emblemOf(id);
+  return `${scene}/${set}`;
 };
 
 describe("a squad's emblem", () => {
@@ -16,9 +16,9 @@ describe("a squad's emblem", () => {
     // Changing the lists or the hash gives every squad a new emblem. If this fails, that is what happened.
     expect([id, "00000000-0000-4000-8000-000000000000", "ffffffff-ffff-4fff-bfff-ffffffffffff"].map(key)).toMatchInlineSnapshot(`
       [
-        "cairn/#BBEF98/#2F8E9C",
-        "river/#F5CD77/#7A2E3E",
-        "fire/#9ADFFA/#14406B",
+        "cairn/meadow",
+        "river/gold",
+        "fire/frost",
       ]
     `);
   });

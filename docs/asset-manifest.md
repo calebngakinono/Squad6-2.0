@@ -277,8 +277,8 @@ Gives every squad a face from its first day, before anyone uploads a photo. Peop
 |  |  |
 | --- | --- |
 | **Placement** | Home, standings, Hall of Fame, followers, squad pages, the squad's own page |
-| **Dimensions** | Drawing at any size, 9:10. Shown at 32 to 76 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`. Colors come from the set, so there are no ready-made pictures |
+| **Dimensions** | Drawing at any size, 9:10. Small picture 108 × 120 px, for up to 40 points tall |
+| **Format** | Drawing as JSON paths for `react-native-svg`, colored by the set. Small pictures as WebP, one per color set |
 | **Transparency** | Yes, outside the shield |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -304,7 +304,7 @@ Struck coins in the three metals of the cups. More peaks, higher honor, so the l
 |  |  |
 | --- | --- |
 | **Placement** | Challenge levels, shared challenge results |
-| **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points |
+| **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and a second one for the proof |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
 | **Transparency** | Yes, outside the coin |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
