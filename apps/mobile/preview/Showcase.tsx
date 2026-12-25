@@ -18,7 +18,6 @@ import { T } from "@/components/screen-text";
 import { SeasonArt } from "@/components/season-art";
 import { SectionHeader } from "@/components/section-header";
 import { Segmented } from "@/components/segmented";
-import { Sheet } from "@/components/sheet";
 import { SquadRoster, type Portrait } from "@/components/squad-roster";
 import { SquadShield } from "@/components/squad-shield";
 import { TextField } from "@/components/text-field";
@@ -50,11 +49,11 @@ export default function Showcase() {
   const { color } = useTheme();
   const [season, setSeason] = useState<(typeof SEASON_TYPES)[number]>("winter");
   const [step, setStep] = useState(1);
-  const [sheet, setSheet] = useState<string>();
   const [query, setQuery] = useState("");
   const [enabled, enable] = useState(true);
   const [reps, setReps] = useState<number | null>(10);
   const print = seasonPrint(`2027-${season}`);
+  const sample = (title: string) => Alert.alert(title, "Design system sample. No changes are saved.");
   const next = () => setStep(step === 3 ? 1 : step + 1);
   const reset = () => Alert.alert("Reset samples?", "This only changes the preview.", [
     { text: "Cancel", style: "cancel" },
@@ -73,18 +72,18 @@ export default function Showcase() {
         </View>
       </Field>
       <Segmented label="Season artwork" options={options} value={season} onChange={setSeason} />
-      <Button label="Workout controls" icon="play.fill" detail={{ icon: "timer", text: "~35 min" }} onPress={() => setSheet("Workout controls")} />
+      <Button label="Workout controls" icon="play.fill" detail={{ icon: "timer", text: "~35 min" }} onPress={() => sample("Workout controls")} />
       <View style={styles.group}>
-        <SectionHeader title="Weekly goal" action={{ label: "2 of 3 days", onPress: () => setSheet("Weekly goal") }} />
+        <SectionHeader title="Weekly goal" action={{ label: "2 of 3 days", onPress: () => sample("Weekly goal") }} />
         <WeekCalendar monday="2027-01-11" today="2027-01-15" completed={["2027-01-11", "2027-01-13"]} />
       </View>
       <View style={styles.group}>
         <View style={styles.row}>
           <SquadShield squadId="early-birds" size={40} />
           <T variant="heading" style={styles.title}>Early Birds</T>
-          <IconButton icon="person.badge.plus" label="Invite" onPress={() => setSheet("Open place")} />
+          <IconButton icon="person.badge.plus" label="Invite" onPress={() => sample("Open place")} />
         </View>
-        <SquadRoster members={people} onMember={(p) => setSheet(p.name ?? "Member")} onOpenSeat={() => setSheet("Open place")} />
+        <SquadRoster members={people} onMember={(p) => sample(p.name ?? "Member")} onOpenSeat={() => sample("Open place")} />
         <FeedRow name="Jules" nameForInitials="Jules Li" mine={false} activity="Gym" when="Today" minutes={50} outcome="+218 pts" earned avatarPath={null} />
       </View>
       <SectionHeader title="City standings" subtitle={print.period.name} />
@@ -106,18 +105,14 @@ export default function Showcase() {
       <Choice label="Workout reminders" selected={enabled} onPress={() => enable(!enabled)} />
       <ListRow title="Reminders" trailing={<Switch accessibilityLabel="Reminders" trackColor={{ true: color.accentText }} value={enabled} onValueChange={enable} />} />
       <SectionHeader title="Feedback" />
-      <Toast title="New workout" body="Jules finished a gym session." onPress={() => setSheet("Jules Li")} />
+      <Toast title="New workout" body="Jules finished a gym session." onPress={() => sample("Jules Li")} />
       <Skeleton label="Loading squad" />
       <Loading label="Loading plan" />
       <Notice message="Workout saved." tone="success" />
       <Notice message="Verification is pending." tone="warning" />
       <Notice message="You’re offline. Recent results may be missing." tone="info" />
-      <Notice message="Couldn’t load standings." action={{ label: "Retry sample", onPress: () => setSheet("Standings") }} />
+      <Notice message="Couldn’t load standings." action={{ label: "Retry sample", onPress: () => sample("Standings") }} />
       <EmptyState title="No completed workouts" message="Your first session will appear here." />
-      {sheet ? <Sheet title={sheet} onDismiss={() => setSheet(undefined)}>
-        <T>Design system sample. No changes are saved.</T>
-        <Button label="Done" variant="secondary" onPress={() => setSheet(undefined)} />
-      </Sheet> : null}
     </Screen>
   );
 }

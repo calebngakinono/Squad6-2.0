@@ -9,7 +9,7 @@ import { SquadAvatar } from "@/features/squads/squad-photo";
 import { Sunrise } from "@/features/workout/sunrise";
 import type { CardHandle } from "@/lib/share-image";
 import { seasonPrint } from "@/theme/seasons";
-import { Field } from "@/theme/theme";
+import { Field, useTheme } from "@/theme/theme";
 import { palette } from "@/theme/tokens";
 import { posterWords, type Done } from "./share-card";
 
@@ -37,6 +37,7 @@ type Props = {
 // A finished workout as the picture that leaves the app. It says what the server counted and what the person logged, and
 // never where they were, their route or their heart rate. An image for other people: its words don't follow this phone's text size.
 export function WorkoutPoster({ card, done, name, squad, width, picture }: Props) {
+  const { color } = useTheme();
   const miles = useUnitSystem() === "us";
   const up = useSharedValue(1);
   const { figure, facts } = posterWords(card, done, miles);
@@ -110,6 +111,8 @@ export function WorkoutPoster({ card, done, name, squad, width, picture }: Props
           </View>
         </View>
       </Field>
+      {/* Only here: on a dark page its lower half would have no edge. The picture that goes out is drawn without it. */}
+      <View pointerEvents="none" style={[StyleSheet.absoluteFill, styles.edge, { borderColor: color.border }]} />
     </View>
   );
 }
@@ -142,4 +145,5 @@ const styles = StyleSheet.create({
   brand: { fontSize: px(18), lineHeight: px(22) },
   squad: { flexShrink: 1 },
   squadName: { flexShrink: 1 },
+  edge: { borderWidth: 1 },
 });

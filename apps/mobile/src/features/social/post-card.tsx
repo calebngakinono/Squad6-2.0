@@ -10,7 +10,7 @@ import { Medal } from "@/components/medal";
 import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
-import { ShareSheet } from "@/features/history/share-sheet";
+import { openShare } from "@/features/history/share";
 import { activityLabel } from "@/features/history/view";
 import { deviceToday } from "@/lib/today";
 import { usePhotoUrl } from "@/features/photos/avatars";
@@ -45,7 +45,6 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const marks = useNameMarkLabels([post.author_id])[post.author_id];
 
   const workout = post.workout;
-  const [sharing, setSharing] = useState(false);
   const hasMedia = (post.kind === "photo" || post.kind === "video") && !!post.media_path;
   const body = post.body ? (
     <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
@@ -104,10 +103,9 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       {workout ? <PostedWorkout card={workout} postedOn={deviceToday(new Date(post.created_at))} /> : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
-      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => setSharing(true) : undefined} />
+      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => openShare({ card: workout, done: {}, name: activityLabel(workout.activity, workout.name) }) : undefined} />
       {/* On a photo the words are its caption, under the likes, like any photo feed. */}
       {hasMedia ? body : null}
-      {workout && sharing ? <ShareSheet card={workout} done={{}} name={activityLabel(workout.activity, workout.name)} onDismiss={() => setSharing(false)} /> : null}
     </View>
   );
 });
