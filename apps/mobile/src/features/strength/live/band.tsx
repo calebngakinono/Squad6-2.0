@@ -1,7 +1,7 @@
 import { seasonTypeOf } from "@squad-six/shared";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeOut, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeOut, LayoutAnimationConfig, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import type { LocalWorkout } from "@/features/workout/store";
@@ -46,14 +46,17 @@ export function WorkoutBand(props: Props) {
   const { width, height, top, item, moment } = props;
   return (
     <Field>
-      <View style={[styles.band, { height }]}>
-        {item ? <Exercise key={item.id} item={item} frame={{ width, height, top }} hidden={moment !== null} /> : null}
-        {moment ? (
-          <Animated.View entering={FadeIn.duration(motion.duration.reveal)} exiting={FadeOut.duration(motion.duration.reveal)} style={StyleSheet.absoluteFill}>
-            <Scene {...props} moment={moment} />
-          </Animated.View>
-        ) : null}
-      </View>
+      {/* When the workout is finished, its page goes at once. A part still fading out would keep all of it in place. */}
+      <LayoutAnimationConfig skipExiting>
+        <View style={[styles.band, { height }]}>
+          {item ? <Exercise key={item.id} item={item} frame={{ width, height, top }} hidden={moment !== null} /> : null}
+          {moment ? (
+            <Animated.View entering={FadeIn.duration(motion.duration.reveal)} exiting={FadeOut.duration(motion.duration.reveal)} style={StyleSheet.absoluteFill}>
+              <Scene {...props} moment={moment} />
+            </Animated.View>
+          ) : null}
+        </View>
+      </LayoutAnimationConfig>
     </Field>
   );
 }

@@ -7,8 +7,9 @@ import { countable, formatCount as format } from "./countable";
  * The text of a number that counts up from zero the first time it appears, and from its old value when
  * it changes. It lands exactly on the formatted value it was given (the count is presentation only; the
  * number itself always comes from the caller). Under Reduce Motion the final value shows at once.
+ * `after`: how long it waits first, for a number that is still coming into view.
  */
-export function useCountUp(formatted: string): string {
+export function useCountUp(formatted: string, { after = 0, duration = motion.duration.count }: { after?: number; duration?: number } = {}): string {
   const reduced = useReducedMotion();
   const target = countable(formatted);
   const [shown, setShown] = useState(() => (target && !reduced ? format(0, target.decimals, target.grouped) : formatted));
@@ -21,10 +22,10 @@ export function useCountUp(formatted: string): string {
       return;
     }
     const start = from.current;
-    const began = Date.now();
+    const began = Date.now() + after;
     let frame = 0;
     const tick = () => {
-      const p = Math.min(1, (Date.now() - began) / motion.duration.count);
+      const p = Math.min(1, Math.max(0, Date.now() - began) / duration);
       const eased = 1 - (1 - p) ** 3;
       if (p >= 1) {
         setShown(formatted);

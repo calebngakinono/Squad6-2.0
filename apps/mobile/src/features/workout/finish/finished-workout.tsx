@@ -85,6 +85,9 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
   const [fresh] = useState(() => Date.now() - endedAt < JUST_NOW);
   const [today] = useState(() => deviceToday());
   const opening = useOpening(fresh);
+  const { step } = opening;
+  // "Done" stood in the sky long enough to be read.
+  const said = step === "points" || step === "page";
 
   const saved = pending === 0 && !!server && !["active", "paused"].includes(server.state);
   const result = useOutcome(saved ? server : null, score);
@@ -104,17 +107,17 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
     return () => clearTimeout(timer);
   }, []);
   const waits = !saved && !offline && !late;
-  const ready = opening === "page" && !waits && (!saved || late || (!!after && !waiting));
+  const ready = step === "page" && !waits && (!saved || late || (!!after && !waiting));
 
   // Left running for half a day, or turned down in a review: nothing to celebrate.
   const dark = outcome?.kind === "expired" || outcome?.kind === "rejected";
-  const points = outcome?.kind === "counted" && opening !== "sun" ? outcome.points : null;
+  const points = outcome?.kind === "counted" && said ? outcome.points : null;
   const land = useEffectEvent(() => {
     if (!fresh || dark) return;
     haptic.success();
     AccessibilityInfo.announceForAccessibility(points === null ? "Workout saved" : `Workout done. ${points} points.`);
   });
-  const landed = saved && !!outcome && !waiting && opening !== "sun";
+  const landed = saved && !!outcome && !waiting && said;
   useEffect(() => {
     if (landed) land();
   }, [landed]);
@@ -261,7 +264,7 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
       <PictureStatusBar past={past} />
       <View style={styles.picture}>
         <Dawn
-          {...{ width, height: tall, top, points, fresh, dark, away }}
+          {...{ width, height: tall, top, points, opening, dark, away }}
           climbs={plan.items.map((i) => ({ sets: i.sets.length, done: doneCount(i) }))}
           season={seasonTypeOf(day)}
         />
@@ -278,7 +281,7 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
         <Facts facts={facts} arrange="scoreboard" label={facts.map((f) => f.spoken ?? `${f.value} ${f.label}`).join(", ")} />
       </View>
       {notice ? <Notice message={notice} /> : null}
-      {ready || opening !== "page" ? null : <Loading label={saved ? "Scoring your workout" : "Saving your workout"} />}
+      {ready || step !== "page" ? null : <Loading label={saved ? "Scoring your workout" : "Saving your workout"} />}
       {sections.map((section, k) => (section ? <Enter key={k} index={k}>{section}</Enter> : null))}
       {sharing && shared && server ? <ShareSheet {...shared} sessionId={server.id} onDismiss={() => setSharing(false)} /> : null}
     </Screen>
