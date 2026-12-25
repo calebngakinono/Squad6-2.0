@@ -21,7 +21,7 @@ All PRs below target `dev`. Head and integration commits are distinct. `origin/d
 | 3 · Award notification address | `feature/award-notification-link` from `98a2803` | [#229](https://github.com/calebngakinono/Squad6-2.0/pull/229) · database migration only |
 | 9 · Entrance motion | `feature/entrance-motion` from `98a2803` | [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) |
 | 4 · Authentication | `feature/v2-authentication`, contains #228 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) |
-| 4 · Onboarding | `feature/v2-onboarding`, contains #228 and #231 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) |
+| 4 · Onboarding | `feature/v2-onboarding`, contains #228, #230 and #231 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) |
 | 9 · Sheet headers | `feature/sheet-headers` from `98a2803` | [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232) |
 | Transfer notes only | `feature/v2-design-handoff` | [#227](https://github.com/calebngakinono/Squad6-2.0/pull/227) · merged `d77852f` |
 
