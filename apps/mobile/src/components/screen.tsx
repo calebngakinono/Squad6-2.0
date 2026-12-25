@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useId, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   Platform,
   ScrollView,
@@ -13,6 +13,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useKeyboardHeight } from "@/lib/keyboard";
 import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
@@ -57,6 +58,9 @@ type Props = {
   testID?: string;
 };
 
+/** How far above a pinned area the content fades out: the room the last row keeps from it, so that one never fades. */
+const FADE = layout.gutter;
+
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
 export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, page, testID }: Props) {
@@ -77,12 +81,12 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
       const input = TextInput.State.currentlyFocusedInput();
       if (!view || !input || !view.contains(input)) return;
       const bounds = view.getBoundingClientRect();
-      const fits = (box: DOMRect | undefined) => box && box.height + 2 * space.sm <= bounds.height;
+      const fits = (box: DOMRect | undefined) => box && box.height + space.sm + FADE <= bounds.height;
       // The whole field if there is room, so an error under the input is not left behind the footer.
       const whole = typingIn.current?.contains(input) ? typingIn.current.getBoundingClientRect() : undefined;
       const field = whole && fits(whole) ? whole : input.getBoundingClientRect();
       if (!fits(field)) return;
-      const below = field.bottom + space.sm - bounds.bottom;
+      const below = field.bottom + FADE - bounds.bottom;
       const above = field.top - space.sm - bounds.top;
       const delta = Math.max(0, below) + Math.min(0, above);
       if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
@@ -100,7 +104,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
         const bounds = view.getBoundingClientRect();
         const box = part.getBoundingClientRect();
         const above = box.top - space.sm - bounds.top;
-        const below = box.bottom + space.sm - bounds.bottom;
+        const below = box.bottom + (footer ? FADE : space.sm) - bounds.bottom;
         const delta = above < 0 ? above : Math.max(0, Math.min(above, below));
         if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta) });
       });
@@ -164,9 +168,29 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
             },
           ]}
         >
+          {scroll ? <Fade color={t.color.background} /> : null}
           {footer}
         </View>
       ) : null}
+    </View>
+  );
+}
+
+/** Lets what scrolls out below fade away, so no line of text is cut in half above a pinned button. */
+function Fade({ color }: { color: string }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
+  return (
+    // A view of its own: a width in percent would leave out the footer's side padding.
+    <View pointerEvents="none" style={styles.fade} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Svg width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">
+        <Defs>
+          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0" stopColor={color} stopOpacity={0} />
+            <Stop offset="1" stopColor={color} />
+          </LinearGradient>
+        </Defs>
+        <Rect width={1} height={1} fill={`url(#${id})`} />
+      </Svg>
     </View>
   );
 }
@@ -175,4 +199,5 @@ const styles = StyleSheet.create({
   fill: { flex: 1 },
   content: { flexGrow: 1, gap: layout.sectionGap },
   footer: { gap: space.sm, paddingTop: space.md },
+  fade: { position: "absolute", left: 0, right: 0, top: -FADE, height: FADE },
 });
