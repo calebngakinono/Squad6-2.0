@@ -40,7 +40,7 @@ export function SquadLanes({ week, avatars }: { week: WeekGoalRow[]; avatars: Re
                   {name}
                 </T>
                 <NameMarks userId={m.user_id} size={13} />
-                <T variant="small" tone={reached ? "accent" : "textMuted"} numeric>
+                <T variant="small" tone={reached ? "accent" : "textMuted"} numeric style={styles.days}>
                   {reached ? "Goal reached" : goal === null ? `${label}, no goal` : label}
                 </T>
               </View>
@@ -87,8 +87,9 @@ const styles = StyleSheet.create({
   lane: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: size.row, paddingHorizontal: space.sm, paddingVertical: space.sm },
   openSeat: { width: 36, height: 36, borderRadius: radius.pill, borderWidth: 1.5, borderStyle: "dashed" },
   body: { flex: 1, gap: space.xs },
-  nameRow: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
-  name: { flex: 1 },
+  nameRow: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  name: { flexShrink: 1 },
+  days: { flexGrow: 1, textAlign: "right" },
   segments: { flexDirection: "row", gap: 3 },
   segment: { flex: 1, height: 8, borderRadius: radius.pill, overflow: "hidden" },
   fill: { borderRadius: radius.pill },

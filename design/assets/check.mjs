@@ -3,6 +3,7 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { families, files } from "./build.mjs";
+import { icons } from "./icons.mjs";
 import * as manifest from "./docs.mjs";
 import { groups, prompts } from "./manifest.mjs";
 
@@ -19,9 +20,10 @@ export function unlisted() {
   const real = [
     ...Object.entries(families).flatMap(([family, all]) => Object.keys(all).map((name) => `${family}:${name}`)),
     ...["photos", "seasons/first-light"].flatMap((folder) => list(`apps/mobile/assets/images/${folder}`)).filter((path) => /\.(webp|png|jpe?g)$/.test(path)),
+    ...Object.keys(icons).map((name) => `sign:${name}`),
     ...Object.keys(prompts),
   ];
-  const named = items.flatMap(({ art, file, prompt }) => [art, file, prompt].filter(Boolean));
+  const named = items.flatMap(({ art, sign, file, prompt }) => [art, sign && `sign:${sign}`, file, prompt].filter(Boolean));
   return [...real.filter((x) => !named.includes(x)), ...named.filter((x) => !real.includes(x) && !existsSync(join(root, x)))];
 }
 

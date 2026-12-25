@@ -3,7 +3,7 @@ import type { AndroidSymbol } from "expo-symbols";
 import Svg, { Path } from "react-native-svg";
 import { LINE, signs } from "@/theme/sign-files";
 
-// Two kinds of icon. What belongs to Squad Six (tabs, activities, seasons, cup and medal) has its own sign, drawn in
+// Two kinds of icon. What belongs to Squad Six (tabs, activities, seasons, the cup) has its own sign, drawn in
 // design/assets/icons.mjs. What people know from their phone (close, share, search, a chevron) stays the platform's:
 // its SF Symbol on iPhone and the closest Material Symbol on Android, both drawn by expo-symbols. Only names in this
 // table can be used, so a new one can't ship without its Android match: add a row here first.
