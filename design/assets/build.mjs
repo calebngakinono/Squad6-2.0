@@ -18,6 +18,7 @@ import { months, special } from "./prints/moon.mjs";
 import { squads } from "./prints/range.mjs";
 import { scenes } from "./prints/scenes.mjs";
 import { cup, metals, place } from "./prints/titles.mjs";
+import { daylight, workout } from "./prints/workout.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const out = "apps/mobile/assets/art";
@@ -98,12 +99,13 @@ export const families = {
   emblems,
   scenes,
   loader,
+  workout,
 };
 /** Width of a small picture in pixels, for a phone with three pixels to the point: 56 points, or a shield 40 points tall. */
 const widthOf = (family) => (family === "emblems" ? 108 : 168);
 
-/** Families that are always drawn: a scene stands alone and large, and the loader moves. */
-const live = ["scenes", "loader"];
+/** Families that are always drawn: a scene stands alone and large, and the loader and a workout's picture move. */
+const live = ["scenes", "loader", "workout"];
 
 /**
  * The small pictures of one drawing. A cup has one per metal and an emblem one per color set. A medal also has a proof:
@@ -138,6 +140,16 @@ const list = () => {
     "/** What an emblem's tones are in each color set. */",
     "export const emblemSets: Record<string, Record<string, string>> = {",
     ...tones(sets),
+    "};",
+    "/** A workout's picture before sunrise, and in each season's light: its sun, its sky from top to bottom, and its inks. */",
+    `export const daylight: Record<${Object.keys(daylight).map((name) => `"${name}"`).join(" | ")}, { sun: string; sky: [at: number, color: string][]; ink: Record<string, string> }> = {`,
+    ...Object.entries(daylight).flatMap(([name, { sun, sky, ink }]) => [
+      `  ${name}: {`,
+      `    sun: "${sun}",`,
+      `    sky: [${sky.map(([at, color]) => `[${at}, "${color}"]`).join(", ")}],`,
+      `    ink: { ${Object.entries(ink).map(([tone, color]) => `${tone}: "${color}"`).join(", ")} },`,
+      "  },",
+    ]),
     "};",
     "",
   ].join("\n");

@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 89 |
+| In the app | 101 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 7 |
@@ -366,6 +366,33 @@ Says that something is on its way without a generic spinner.
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
 | Sun behind the ridge | The sun goes behind a ridge over still water and comes up again. | In the app | `assets/art/loader/ridge` |
+
+## The workout's mountains
+
+A workout draws its own picture. Every exercise is a mountain, as high as it has sets, and each logged set brings the light further down it. The sun comes up during a rest and stands in the sky when it is over.
+
+|  |  |
+| --- | --- |
+| **Placement** | Top of a live gym workout: every rest, timed sets, a pause and the end |
+| **Dimensions** | Full width, about 393 × 286 points. A mountain is 120 × 100 units, the other parts are 400 wide |
+| **Format** | Parts as JSON paths in tones, put together, inked by night or in the season's light, and moved by the app (`features/workout/sunrise.tsx`). It is never the same twice, so there are no ready-made pictures |
+| **Transparency** | Yes, every part |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Mountain 1 | One summit. | In the app | `assets/art/workout/mountain_1` |
+| Mountain 2 | A lower summit on the left. | In the app | `assets/art/workout/mountain_2` |
+| Mountain 3 | A lower summit on the right. | In the app | `assets/art/workout/mountain_3` |
+| Mountain 4 | One summit, steeper on the right. | In the app | `assets/art/workout/mountain_4` |
+| Mountain 5 | Two summits, the right one higher. | In the app | `assets/art/workout/mountain_5` |
+| Mountain 6 | A summit between two lower ones. | In the app | `assets/art/workout/mountain_6` |
+| Mountain 7 | A low shoulder on the right. | In the app | `assets/art/workout/mountain_7` |
+| Mountain 8 | A lower summit on the left, the main one steep. | In the app | `assets/art/workout/mountain_8` |
+| Ground | Dark ground with firs at both sides. A line of words stands on it. | In the app | `assets/art/workout/ground` |
+| Hills | Low hills far behind, for a workout with one or two exercises. | In the app | `assets/art/workout/hills` |
+| Stars | The sky before sunrise. None where the phone's clock and the countdown stand. | In the app | `assets/art/workout/stars` |
+| Clouds | Morning streaks, rising to the right. | In the app | `assets/art/workout/cloud` |
 
 ## Workout completion
 
