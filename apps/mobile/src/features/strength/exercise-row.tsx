@@ -7,8 +7,7 @@ import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
 import { minTouch, motion, radius, size, space, state } from "@/theme/tokens";
-import { showHowTo } from "./actions";
-import { MusclePicture } from "./athlete/athlete";
+import { ExercisePicture, PICTURE } from "./exercise-line";
 import { exerciseById } from "./library";
 import { lastTimeLine, notesOf, targetLine, weightLine } from "./lines";
 import type { PlanItem, SetPatch } from "./plan";
@@ -26,20 +25,17 @@ type Props = {
   onAddSet: () => void;
   onRemoveSet: (setId: string) => void;
   onSwap: () => void;
+  onHowTo: () => void;
   /** Everything else that can be done with it. */
   onMenu: () => void;
 };
 
-/** The square picture in front of an exercise. */
-export const PICTURE = 56;
 const easing = LinearTransition.duration(motion.duration.base).easing(Easing.out(Easing.cubic));
 
 // One exercise of a session that hasn't started: what it trains, what to do and today's weight. The picture opens the
 // exercise (video, how to, your numbers); the rest of the row opens its sets, to change them here.
-export function ExerciseRow({ item, unit, open, divider, onToggle, onEditSet, onAddSet, onRemoveSet, onSwap, onMenu }: Props) {
+export function ExerciseRow({ item, unit, open, divider, onToggle, onEditSet, onAddSet, onRemoveSet, onSwap, onHowTo, onMenu }: Props) {
   const t = useTheme();
-  const exercise = exerciseById(item.exerciseId);
-  const video = videoFor(item.exerciseId);
   const target = targetLine(item) ?? `${item.sets.length} ${item.sets.length === 1 ? "set" : "sets"}`;
   const weight = weightLine(item, unit);
   const notes = notesOf(item, unit);
@@ -58,16 +54,11 @@ export function ExerciseRow({ item, unit, open, divider, onToggle, onEditSet, on
         <View style={styles.row}>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={`How to do ${item.name}${video ? ", with a video" : ""}`}
-            onPress={() => showHowTo(item)}
+            accessibilityLabel={`How to do ${item.name}${videoFor(item.exerciseId) ? ", with a video" : ""}`}
+            onPress={onHowTo}
             style={({ pressed }) => [styles.picture, pressed && styles.pressed]}
           >
-            <MusclePicture muscles={exercise?.muscles ?? []} side={PICTURE} />
-            {video ? (
-              <View style={[styles.play, { backgroundColor: t.color.background }]}>
-                <Icon name="play.fill" size={10} color={t.color.text} />
-              </View>
-            ) : null}
+            <ExercisePicture exercise={exerciseById(item.exerciseId)} />
           </Pressable>
           <Pressable
             accessibilityRole="button"
@@ -166,7 +157,6 @@ const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center" },
   picture: { paddingVertical: space.inset, paddingRight: space.inset },
   pressed: { opacity: state.pressedOpacity },
-  play: { position: "absolute", right: space.inset - 5, bottom: space.inset - 5, width: 22, height: 22, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   main: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.inset, minHeight: PICTURE + 2 * space.inset, paddingVertical: space.sm },
   words: { flex: 1, gap: space.xxs },
   weight: { flexDirection: "row", alignItems: "baseline", gap: space.xs },

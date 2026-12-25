@@ -1,13 +1,29 @@
 import { router } from "expo-router";
-import { Pressable, StyleSheet } from "react-native";
+import { Platform, Pressable, StyleSheet } from "react-native";
 import { T } from "@/components/screen-text";
-import { minTouch, space, state } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
+import { minTouch, radius, size, space, state } from "@/theme/tokens";
 
-/** The way out in a sheet's header. "Cancel" when something would be given up, "Close" or "Done" when nothing is. */
-export function SheetClose({ label = "Cancel" }: { label?: string }) {
+/** From iOS 26 on, the system puts a capsule behind the buttons in a header. */
+const CAPSULE = Platform.OS === "ios" && parseInt(Platform.Version, 10) >= 26;
+
+/**
+ * The way out in a sheet's header. "Cancel" when something would be given up, "Close" or "Done" when nothing is. Over a
+ * picture it brings its own ground, where the system doesn't.
+ */
+export function SheetClose({ label = "Cancel", overPicture = false }: { label?: string; overPicture?: boolean }) {
+  const t = useTheme();
+  const pill = overPicture && !CAPSULE;
   return (
-    <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={({ pressed }) => [styles.close, pressed && styles.pressed]}>
-      <T variant="label">{label}</T>
+    <Pressable
+      accessibilityRole="button"
+      onPress={() => router.back()}
+      hitSlop={space.sm}
+      style={({ pressed }) => [styles.close, pill && [styles.pill, { backgroundColor: t.color.board }], pressed && styles.pressed]}
+    >
+      <T variant="label" tone={pill ? "onBoard" : "text"}>
+        {label}
+      </T>
     </Pressable>
   );
 }
@@ -20,5 +36,6 @@ export const sheet = { presentation: "modal", headerShown: true, headerLeft: () 
 
 const styles = StyleSheet.create({
   close: { minHeight: minTouch, justifyContent: "center", paddingHorizontal: space.sm },
+  pill: { minHeight: size.controlCompact, paddingHorizontal: space.md, borderRadius: radius.pill },
   pressed: { opacity: state.pressedOpacity },
 });

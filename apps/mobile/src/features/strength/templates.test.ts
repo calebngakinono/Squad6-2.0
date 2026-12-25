@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ACCESS, alternativesFor, canDo, exerciseById, EXERCISES, searchExercises, type Access } from "./library";
+import { ACCESS, alternativesFor, canDo, exerciseById, EXERCISES, needsLine, type Access } from "./library";
 import { avoidedBy, avoidedIds, buildItem, EXERCISE_RANGE, FOCUSES, focusById, levelFromHistory, prescribe, suggestWorkout, type BuildContext } from "./templates";
 import { estimateMinutes } from "./plan";
 
@@ -27,9 +27,11 @@ describe("exercise library", () => {
     expect(alts.map((e) => e.id)).not.toContain("bench_press");
   });
 
-  it("searches names and muscles", () => {
-    expect(searchExercises("curl").map((e) => e.id)).toContain("hammer_curl");
-    expect(searchExercises("calv").map((e) => e.id)).toContain("calf_raise");
+  it("names the equipment of every exercise", () => {
+    expect(needsLine(exerciseById("bench_press")!)).toBe("Barbell and bench");
+    expect(needsLine(exerciseById("pull_up")!)).toBe("Pull-up bar");
+    expect(needsLine(exerciseById("push_up")!)).toBe("No equipment");
+    for (const e of EXERCISES) expect(needsLine(e), e.name).toMatch(/^[A-Z][a-z -]+( and [a-z -]+)?$/);
   });
 });
 

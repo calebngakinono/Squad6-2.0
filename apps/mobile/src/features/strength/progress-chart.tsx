@@ -1,14 +1,24 @@
+import { joinParts } from "@squad-six/shared";
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import Svg, { Circle, Line, Polyline } from "react-native-svg";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
-import { space } from "@/theme/tokens";
-import type { ProgressSeries } from "./records";
+import { space, type } from "@/theme/tokens";
+import { plot, type ProgressSeries } from "./records";
 import { formatSeconds, formatWeight, type WeightUnit } from "./units";
 
-const HEIGHT = 112;
-const BAR = 24; // never wider: the rest of each slot is air
+const HEIGHT = 96;
+const DOT = 4.5;
+/** Room for the ring around the first and last dot. */
+const EDGE = 8;
+const TALL = HEIGHT + 2 * EDGE;
+/** The box a number is centred in over its dot; nearer to a side than SIDE, it lines up with that side instead. */
+const VALUE = 120;
+const SIDE = 36;
+/** Closer than this, two numbers above the line would touch. */
+const APART = 72;
 
 const TITLE: Record<ProgressSeries["kind"], string> = {
   e1rm: "Estimated 1-rep max",
@@ -17,62 +27,75 @@ const TITLE: Record<ProgressSeries["kind"], string> = {
   time: "Longest hold",
 };
 
-const day = (at: number) => new Date(at).toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const day = (at: number) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-// One exercise's progress over its last workouts: a bar per workout from a zero baseline, so heights
-// compare honestly. Only the latest and the best carry a number; tap any bar to read its value and day.
-// The sessions listed under the chart are the table view of the same numbers. One series, so no legend:
-// the title says what is plotted. It sits bare under its heading, drawn on a lane line, with no card.
-// The bars are volt: it is the person's own progress. Entered by the person (manual), never used for points.
+// One exercise over its last workouts, as a line by date. The best and the latest carry their number; tapping anywhere
+// reads the nearest workout. The sessions listed under it say the same in words. Entered by the person, never used for
+// points.
 export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: WeightUnit }) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
   const { points, kind } = series;
+  const [width, setWidth] = useState(0);
   const [picked, setPicked] = useState<number | null>(null);
-  const max = Math.max(...points.map((p) => p.value), 1);
-  const bestIndex = points.reduce((b, p, i) => (p.value > points[b].value ? i : b), 0);
-  const last = points.length - 1;
   const text = (v: number) => (kind === "time" ? formatSeconds(Math.round(v)) : kind === "reps" ? `${Math.round(v)}` : formatWeight(Math.round(v * 2) / 2, unit));
-  const first = points[0];
-  const summary = `${TITLE[kind]} over your last ${points.length} workouts: ${text(first.value)} on ${day(first.at)}, ${text(points[last].value)} on ${day(points[last].at)}, best ${text(points[bestIndex].value)}.`;
-  const shown = picked ?? last;
+  const last = points.length - 1;
+  const best = points.reduce((b, p, i) => (p.value > points[b].value ? i : b), 0);
+  const at = plot(points, Math.max(0, width - 2 * EDGE), HEIGHT).map((p) => ({ x: p.x + EDGE, y: p.y + EDGE }));
+  const named = picked !== null ? [picked] : best !== last && at[last].x - at[best].x >= APART * fontScale ? [best, last] : [last];
+  const summary = `${TITLE[kind]}, last ${points.length} workouts: ${text(points[0].value)} on ${day(points[0].at)}, ${text(points[last].value)} on ${day(points[last].at)}, best ${text(points[best].value)}.`;
+
+  const over = (x: number) => (x < SIDE * fontScale ? styles.start : width - x < SIDE * fontScale ? styles.end : { left: x - VALUE / 2 });
+
+  const pick = (x: number) => {
+    haptic.select();
+    const near = at.reduce((b, p, i) => (Math.abs(p.x - x) < Math.abs(at[b].x - x) ? i : b), 0);
+    setPicked(near === picked ? null : near);
+  };
 
   return (
     <View style={styles.wrap}>
       <View style={styles.head}>
         <T variant="label">{TITLE[kind]}</T>
         <T variant="small" tone="textMuted" numeric accessibilityLiveRegion="polite">
-          {`${day(points[shown].at)} · ${text(points[shown].value)}`}
+          {picked === null ? `Last ${points.length} workouts` : joinParts(day(points[picked].at), text(points[picked].value))}
         </T>
       </View>
-      <View style={[styles.plot, { borderBottomColor: t.color.borderStrong }]} accessible accessibilityRole="image" accessibilityLabel={summary}>
-        {points.map((p, i) => {
-          const h = Math.max(4, (p.value / max) * (HEIGHT - 22));
-          const labelled = i === last || i === bestIndex;
-          return (
-            <Pressable
-              key={p.at}
-              style={styles.slot}
-              hitSlop={{ top: HEIGHT }}
-              onPress={() => {
-                haptic.select();
-                setPicked(i === picked ? null : i);
-              }}
-              importantForAccessibility="no-hide-descendants"
-              accessibilityElementsHidden
-            >
-              {labelled ? (
-                <T variant="caption" tone="textMuted" numeric numberOfLines={1} style={styles.value}>
-                  {text(p.value)}
-                </T>
-              ) : null}
-              <View style={[styles.bar, { height: h, backgroundColor: t.color.accentText, opacity: picked === null || picked === i ? 1 : 0.45 }]} />
-            </Pressable>
-          );
-        })}
-      </View>
+      <Pressable
+        accessibilityRole="image"
+        accessibilityLabel={summary}
+        onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
+        onPress={(e) => pick(e.nativeEvent.locationX)}
+        // The numbers sit above their dots, so there is a line of text free on top.
+        style={{ paddingTop: type.caption.lineHeight * fontScale, minHeight: TALL + type.caption.lineHeight * fontScale }}
+      >
+        {width > 0 ? (
+          <View pointerEvents="none">
+            <Svg width={width} height={TALL}>
+              <Line x1={0} x2={width} y1={TALL - 0.5} y2={TALL - 0.5} stroke={t.color.border} />
+              {picked !== null ? <Line x1={at[picked].x} x2={at[picked].x} y1={at[picked].y} y2={TALL} stroke={t.color.borderStrong} /> : null}
+              <Polyline points={at.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={t.color.accentText} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
+              {at.map((p, i) => (
+                <Circle key={points[i].at} cx={p.x} cy={p.y} r={picked === i ? DOT + 1.5 : DOT} fill={t.color.accentText} stroke={t.color.background} strokeWidth={2} />
+              ))}
+            </Svg>
+            {named.map((i) => (
+              <T
+                key={i}
+                variant="caption"
+                numeric
+                numberOfLines={1}
+                style={[styles.value, { bottom: TALL - at[i].y + EDGE }, over(at[i].x)]}
+              >
+                {text(points[i].value)}
+              </T>
+            ))}
+          </View>
+        ) : null}
+      </Pressable>
       <View style={styles.axis} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <T variant="caption" tone="textMuted">
-          {day(first.at)}
+          {day(points[0].at)}
         </T>
         <T variant="caption" tone="textMuted">
           {day(points[last].at)}
@@ -83,11 +106,10 @@ export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: 
 }
 
 const styles = StyleSheet.create({
-  wrap: { gap: space.sm },
-  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: space.sm, flexWrap: "wrap" },
-  plot: { height: HEIGHT, flexDirection: "row", alignItems: "flex-end", gap: 2, borderBottomWidth: 2 },
-  slot: { flex: 1, alignItems: "center", justifyContent: "flex-end", gap: space.xxs },
-  value: { textAlign: "center" },
-  bar: { width: "100%", maxWidth: BAR, borderTopLeftRadius: 2, borderTopRightRadius: 2 },
+  wrap: { gap: space.xs },
+  head: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", columnGap: space.md, flexWrap: "wrap" },
+  value: { position: "absolute", width: VALUE, textAlign: "center" },
+  start: { left: 0, textAlign: "left" },
+  end: { right: 0, textAlign: "right" },
   axis: { flexDirection: "row", justifyContent: "space-between" },
 });

@@ -32,6 +32,16 @@ export function workedLine(worked: Worked): string {
   return names.length > 0 ? `Trains ${andList(names)}.` : "";
 }
 
+/** What one exercise trains, in words: "Trains chest. Triceps and shoulders help." */
+export function worksLine(muscles: readonly Muscle[]): string {
+  const [main, ...help] = muscles.map((m) => MUSCLE_LABEL[m]);
+  if (!main) return "";
+  const names = andList([...help.slice(0, 1), ...help.slice(1).map((m) => m.toLowerCase())]);
+  // These three read as one thing, the others as several: "Core helps", "Glutes help".
+  const one = help.length === 1 && ["Chest", "Back", "Core"].includes(help[0]);
+  return help.length > 0 ? `Trains ${main.toLowerCase()}. ${names} ${one ? "helps" : "help"}.` : `Trains ${main.toLowerCase()}.`;
+}
+
 /** Some muscles, all trained directly. */
 export const working = (muscles: readonly Muscle[]): Worked => Object.fromEntries(muscles.map((m) => [m, "main"]));
 
@@ -67,6 +77,26 @@ export function cropFor(muscle: Muscle | undefined): { x: number; y: number; siz
       return { x: 130, y: 690, size: 270 };
     default:
       return { x: 75, y: 125, size: 370 };
+  }
+}
+
+/** Wide enough for a video: the hero of an exercise, with the muscles it trains in the middle. */
+export const CLOSE_UP = 16 / 9;
+export function closeUpFor(muscle: Muscle | undefined): { x: number; y: number; width: number; height: number } {
+  const around = (y: number, width: number) => ({ x: (ATHLETE_BOX.width - width) / 2, y: y - width / CLOSE_UP / 2, width, height: width / CLOSE_UP });
+  switch (muscle) {
+    case "core":
+      return around(345, 340);
+    case "quads":
+      return around(565, 420);
+    case "hamstrings":
+      return around(600, 400);
+    case "glutes":
+      return around(505, 380);
+    case "calves":
+      return around(792, 370);
+    default:
+      return around(262, 380);
   }
 }
 

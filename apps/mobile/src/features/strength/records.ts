@@ -23,7 +23,7 @@ export type Best = {
 
 export type RecordKind = "weight" | "e1rm" | "reps" | "time";
 
-type SetValues = { reps: number | null; seconds: number | null; weightKg: number | null };
+export type SetValues = { reps: number | null; seconds: number | null; weightKg: number | null };
 
 /** Estimated one-rep max (Epley): weight × (1 + reps / 30), only for 1–12 reps, where it is reasonable. */
 export function e1rm(weightKg: number | null, reps: number | null): number | null {
@@ -112,10 +112,38 @@ export function sessionsOf(workouts: readonly PastWorkout[], name: string, limit
   return out;
 }
 
+/** The exercises done most recently, each once with its last sets, newest first. */
+export function latelyDone(workouts: readonly PastWorkout[], limit: number, leaveOut: ReadonlySet<string> = new Set()): { name: string; at: number; sets: SetValues[] }[] {
+  const seen = new Set([...leaveOut].map(historyKey));
+  const out: { name: string; at: number; sets: SetValues[] }[] = [];
+  for (const w of workouts) {
+    for (const e of w.exercises) {
+      if (out.length >= limit) return out;
+      const k = historyKey(e.name);
+      if (seen.has(k)) continue;
+      seen.add(k);
+      out.push({ name: e.name, at: w.at, sets: e.sets });
+    }
+  }
+  return out;
+}
+
 /** The heaviest set of a session ("60 kg × 8"), or the most reps / longest hold without weight. */
 export function topSet(sets: readonly SetValues[]): SetValues | null {
   if (sets.length === 0) return null;
   return [...sets].sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0) || (b.reps ?? 0) - (a.reps ?? 0) || (b.seconds ?? 0) - (a.seconds ?? 0))[0];
+}
+
+/** Where each point goes in a chart this size: across by date, up by value, with a small change never drawn as a big one. */
+export function plot(points: readonly ProgressPoint[], width: number, height: number): { x: number; y: number }[] {
+  const values = points.map((p) => p.value);
+  const lo = Math.min(...values);
+  const hi = Math.max(...values);
+  const span = Math.max(hi - lo, hi * 0.12, 1);
+  const floor = (hi + lo - span) / 2;
+  const from = points[0]?.at ?? 0;
+  const time = (points.at(-1)?.at ?? 0) - from;
+  return points.map((p, i) => ({ x: (time > 0 ? (p.at - from) / time : i / Math.max(1, points.length - 1)) * width, y: height - ((p.value - floor) / span) * height }));
 }
 
 export type ProgressPoint = { at: number; value: number };

@@ -294,8 +294,11 @@ The clip should play. Storage → `exercise-videos` in the dashboard should list
 
 **5. Delete the temporary key** if you made one (API Keys → the key's menu → Delete).
 
-When the clip list or the encoding changes, bump `VIDEO_VERSION` in `apps/mobile/src/features/strength/videos.ts`,
-run `--encode`, commit `videos.json`, and upload to both projects again.
+When the encoding changes, or an exercise gets a different clip, bump `VIDEO_VERSION` in
+`apps/mobile/src/features/strength/videos.ts`, run `--encode`, commit `videos.json`, and upload to both projects
+again. A clip that is added, or moved to another exercise, has a new file name: encode and upload again, no bump
+(until then the app plays that one from wger.de). The last such change was on 2026-12-25: the Romanian deadlift clip
+shows dumbbells, so it moved to `db_romanian_deadlift`.
 
 ## TestFlight builds
 

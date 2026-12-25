@@ -61,7 +61,7 @@ export function ExerciseCard({ item, unit, mode, onEditSet, onComplete, onUndo, 
           accessibilityRole="button"
           accessibilityLabel={`How to do ${item.name}${videoFor(item.exerciseId) ? ", with a video" : ""}`}
           hitSlop={8}
-          onPress={() => showHowTo(item)}
+          onPress={() => showHowTo(item, editable ? "live" : undefined)}
           style={({ pressed }) => [styles.menu, pressed && { backgroundColor: t.color.surfacePressed }]}
         >
           <Icon name={videoFor(item.exerciseId) ? "play.circle" : "info.circle"} size={22} color={t.color.text} />

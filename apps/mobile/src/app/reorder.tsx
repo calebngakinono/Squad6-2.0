@@ -1,6 +1,6 @@
 import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
 import { Icon } from "@/components/icon";
@@ -13,23 +13,22 @@ import { useDraft } from "@/features/strength/draft";
 import { doneCount, moveTo, reorderItems, type PlanItem } from "@/features/strength/plan";
 import { currentPlan } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
-import { useTheme } from "@/theme/theme";
-import { motion, space } from "@/theme/tokens";
+import { elevationStyle, useTheme } from "@/theme/theme";
+import { motion, radius, space } from "@/theme/tokens";
 
-const ROW = 68; // every row is the same height, so a drag maps straight to a place in the list
-const SLOT = ROW; // lanes sit edge to edge, divided by hairlines
+/** Every row is the same height, so a drag maps straight to a place in the list. It grows with the text size. */
+const ROW = 68;
 
-// Reorder the exercises by dragging the handle on the right. They are numbered lanes between two lane
-// lines; the dragged one lifts onto a raised surface. Every other row slides out of the way as
-// you go, and the new order is saved the moment you let go (to the plan before starting, or to the open
-// workout, where sets already done stay with their exercise). VoiceOver users get Move up / Move down
-// actions on each row instead.
+// Reorder the exercises by dragging the handle on the right. The dragged one lifts off the list and every
+// other row slides out of the way as you go. The new order is saved the moment you let go (to the plan before
+// starting, or to the open workout, where sets already done stay with their exercise). VoiceOver users get
+// Move up / Move down actions on each row instead.
 export default function ReorderScreen() {
-  const t = useTheme();
   const { target: raw } = useLocalSearchParams<{ target?: string }>();
   const target: Target = raw === "live" ? "live" : "draft";
   const draft = useDraft();
   const { workout } = useWorkout();
+  const slot = Math.round(ROW * Math.max(1, useWindowDimensions().fontScale));
   const plan = target === "draft" ? draft?.plan : workout ? currentPlan(workout) : null;
   const items = useMemo(() => plan?.items ?? [], [plan]);
   const [order, setOrder] = useState(() => items.map((i) => i.id));
@@ -64,13 +63,14 @@ export default function ReorderScreen() {
       <T variant="small" tone="textMuted">
         Drag the handle to move an exercise.
       </T>
-      <View style={[styles.lanes, { height: rows.length * SLOT + 4, borderColor: t.color.borderStrong }]}>
+      <View style={[styles.rows, { height: rows.length * slot }]}>
         {rows.map((item, index) => (
           <Row
             key={item.id}
             item={item}
             index={index}
             count={rows.length}
+            slot={slot}
             dragging={dragging === item.id}
             dragTop={dragTop}
             onStart={() => {
@@ -103,6 +103,8 @@ type RowProps = {
   item: PlanItem;
   index: number;
   count: number;
+  /** The height of a row. */
+  slot: number;
   dragging: boolean;
   dragTop: SharedValue<number>;
   onStart: () => void;
@@ -112,14 +114,14 @@ type RowProps = {
   onMove: (by: -1 | 1) => void;
 };
 
-function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, onMove }: RowProps) {
+function Row({ item, index, count, slot, dragging, dragTop, onStart, onHover, onEnd, onMove }: RowProps) {
   const t = useTheme();
   const reduced = useReducedMotion();
-  const top = useSharedValue(index * SLOT);
+  const top = useSharedValue(index * slot);
   useEffect(() => {
     if (dragging) return;
-    top.set(reduced ? index * SLOT : withSpring(index * SLOT, motion.spring.settle));
-  }, [index, dragging, reduced, top]);
+    top.set(reduced ? index * slot : withSpring(index * slot, motion.spring.settle));
+  }, [index, slot, dragging, reduced, top]);
 
   // The drag, on the handle. A native pan gesture, so once it starts the list's scroll view and the
   // sheet can't take the touch away. Callbacks run on the JS thread (the list order is React state).
@@ -128,14 +130,14 @@ function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, o
     runOnJS: true,
     minDistance: 0,
     onActivate: () => {
-      start.current = index * SLOT;
+      start.current = index * slot;
       dragTop.set(start.current);
       onStart();
     },
     onUpdate: (e) => {
-      const y = Math.max(-SLOT / 2, Math.min((count - 0.5) * SLOT, start.current + e.translationY));
+      const y = Math.max(-slot / 2, Math.min((count - 0.5) * slot, start.current + e.translationY));
       dragTop.set(y);
-      onHover(Math.max(0, Math.min(count - 1, Math.round(y / SLOT))));
+      onHover(Math.max(0, Math.min(count - 1, Math.round(y / slot))));
     },
     onDeactivate: () => {
       // Spring into its slot from where it was let go.
@@ -154,7 +156,8 @@ function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, o
     <Animated.View
       style={[
         styles.row,
-        dragging ? { backgroundColor: t.color.surfaceRaised, borderColor: t.color.borderStrong, borderWidth: 2 } : { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth },
+        { height: slot },
+        dragging ? [styles.lifted, { backgroundColor: t.color.surfaceRaised }, elevationStyle(t.elevation.overlay, t.color)] : index < count - 1 && { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth },
         style,
       ]}
       accessible
@@ -166,7 +169,7 @@ function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, o
         {index + 1}
       </T>
       <View style={styles.text}>
-        <T variant="label" numberOfLines={1}>
+        <T variant="headline" numberOfLines={1}>
           {item.name}
         </T>
         <T variant="small" tone="textMuted" numberOfLines={1}>
@@ -174,7 +177,7 @@ function Row({ item, index, count, dragging, dragTop, onStart, onHover, onEnd, o
         </T>
       </View>
       <GestureDetector gesture={pan}>
-        <View style={styles.handle} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <View style={[styles.handle, { height: slot }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Icon name="line.3.horizontal" size={22} color={t.color.textMuted} />
         </View>
       </GestureDetector>
@@ -188,15 +191,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     left: 0,
     right: 0,
-    height: ROW,
     flexDirection: "row",
     alignItems: "center",
     gap: space.md,
     paddingLeft: space.sm,
   },
-  // Rows reach a little past the gutter (like a ListGroup) so the lifted row has room.
-  lanes: { borderTopWidth: 2, borderBottomWidth: 2, marginHorizontal: -space.sm },
-  number: { minWidth: 32 },
+  // Rows reach a little past the gutter so the lifted one has room.
+  rows: { marginHorizontal: -space.sm },
+  lifted: { borderRadius: radius.field, borderCurve: "continuous" },
+  number: { minWidth: 28 },
   text: { flex: 1, gap: space.xxs },
-  handle: { width: 56, height: ROW, alignItems: "center", justifyContent: "center" },
+  handle: { width: 56, alignItems: "center", justifyContent: "center" },
 });

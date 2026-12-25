@@ -35,7 +35,7 @@
     "sourceMb": 19.8,
     "hostedMb": 2.08
   },
-  "romanian_deadlift": {
+  "db_romanian_deadlift": {
     "source": "https://wger.de/media/exercise-video/507/b683ff23-5eb7-4631-bd82-12ca7cd61165.mp4",
     "author": "Goulart",
     "wgerName": "Romanian Deadlift",

@@ -2,7 +2,7 @@ import { STRENGTH_LIMITATIONS, STRENGTH_PRIORITIES } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
 import { exerciseById, EXERCISES, MUSCLE_LABEL, type Muscle } from "../library";
 import { ATHLETE_BOX, ATHLETE_PARTS } from "./paths";
-import { AREA_POINTS, cropFor, JOINT_POINTS, litParts, nearest, workedBy, workedLine } from "./worked";
+import { AREA_POINTS, CLOSE_UP, closeUpFor, cropFor, JOINT_POINTS, litParts, nearest, workedBy, workedLine, worksLine } from "./worked";
 
 const share = (x: number, y: number) => ({ x: x / ATHLETE_BOX.width, y: y / ATHLETE_BOX.height });
 
@@ -14,6 +14,11 @@ describe("what lights up", () => {
   it("says the same in words, for people who can't see it", () => {
     expect(workedLine(workedBy([exerciseById("bench_press"), exerciseById("back_squat"), exerciseById("barbell_row")]))).toBe("Trains chest, back and quads.");
     expect(workedLine({})).toBe("");
+    expect(worksLine(exerciseById("bench_press")!.muscles)).toBe("Trains chest. Triceps and shoulders help.");
+    expect(worksLine(exerciseById("front_squat")!.muscles)).toBe("Trains quads. Core helps.");
+    expect(worksLine(exerciseById("back_squat")!.muscles)).toBe("Trains quads. Glutes help.");
+    expect(worksLine(exerciseById("db_curl")!.muscles)).toBe("Trains biceps.");
+    expect(worksLine([])).toBe("");
   });
 
   it("counts a muscle as trained when any exercise is for it, whatever the order", () => {
@@ -38,14 +43,20 @@ describe("what lights up", () => {
   });
 });
 
-describe("the small picture of an exercise", () => {
-  it("stays inside the drawing", () => {
+describe("the pictures of an exercise", () => {
+  const inside = ({ x, y, width, height }: { x: number; y: number; width: number; height: number }) =>
+    x >= 0 && y >= 0 && x + width <= ATHLETE_BOX.width && y + height <= ATHLETE_BOX.height;
+
+  it("stay inside the drawing", () => {
     for (const m of Object.keys(MUSCLE_LABEL) as Muscle[]) {
       const { x, y, size } = cropFor(m);
-      expect(x).toBeGreaterThanOrEqual(0);
-      expect(x + size).toBeLessThanOrEqual(ATHLETE_BOX.width);
-      expect(y + size).toBeLessThanOrEqual(ATHLETE_BOX.height);
+      expect(inside({ x, y, width: size, height: size }), m).toBe(true);
+      expect(inside(closeUpFor(m)), m).toBe(true);
     }
+  });
+
+  it("have the shape of the video that plays over them", () => {
+    for (const m of [undefined, ...(Object.keys(MUSCLE_LABEL) as Muscle[])]) expect(closeUpFor(m).width / closeUpFor(m).height).toBeCloseTo(CLOSE_UP);
   });
 });
 
