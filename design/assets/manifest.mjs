@@ -1,0 +1,356 @@
+// Every piece of artwork Squad Six has or still needs. docs/asset-manifest.md and the gallery are written from this list:
+//   node design/assets/docs.mjs
+//   node design/assets/gallery.mjs
+//
+// What a group shares (purpose, placement, size, format, transparency, provenance, status) stands on the group; an item
+// repeats a field only where it differs. `art` names the drawing in build.mjs, `file` a picture in the repo.
+
+export const statuses = {
+  use: "In the app",
+  ready: "Drawn, not shown yet",
+  replace: "In the app, to be replaced",
+  next: "To be drawn in code",
+  generate: "Needs an image generator or illustrator",
+};
+
+const own = "Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source.";
+const drawn = {
+  dimensions: "Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points",
+  format: "Drawing as JSON paths for `react-native-svg`, small picture as WebP",
+  transparency: "Yes, outside the uneven block edge",
+  provenance: own,
+  status: "use",
+};
+const planned = { provenance: "Will be original, drawn in code in `design/assets`.", status: "next" };
+
+export const groups = [
+  {
+    title: "Seasonal landscapes",
+    purpose: "The face of a season. The first collection, First Light, is approved and is the reference for everything below.",
+    placement: "Home, onboarding, the training program, training history, season headers and archives",
+    dimensions: "1,320 × 660 px in the app. Originals 1,774 × 887 px",
+    format: "WebP. Near-lossless originals in `design/assets/originals/first-light`",
+    transparency: "No",
+    provenance: "Original. Made with OpenAI's image generator for the Concept D study in December 2026, from our own prompts, and approved by Caleb.",
+    status: "use",
+    items: [
+      { name: "Winter", file: "apps/mobile/assets/images/seasons/first-light/alpine.webp", description: "A glaciated summit with snow blowing off the top, a vermilion sun behind it, small firs in the dark foreground." },
+      { name: "Spring", file: "apps/mobile/assets/images/seasons/first-light/spring.webp", description: "Fresh green hills around a turquoise stream, an apricot sun over the ridge, blossom at the right edge." },
+      { name: "Summer", file: "apps/mobile/assets/images/seasons/first-light/summer.webp", description: "A sandstone headland over a deep blue ocean, coral sun, breakers and a windswept tree." },
+      { name: "Fall", file: "apps/mobile/assets/images/seasons/first-light/fall.webp", description: "A trail through red maples and orange aspens, violet peaks under a honey-gold sun." },
+    ],
+  },
+  {
+    title: "Seasonal landscapes, upright",
+    purpose: "The same four places composed for a phone held upright. The wide originals lose their subject when cropped that narrow.",
+    placement: "Season opening and recap (competition phase), 9:16 share pictures (social phase), store pictures (website phase)",
+    dimensions: "Master 2,160 × 3,840 px, 9:16. Subject inside the middle 4:5, lower third quiet for words",
+    format: "PNG master, WebP in the app at 1,290 px wide",
+    transparency: "No",
+    provenance: "None yet. Use the prompts below with the approved prints as the style reference.",
+    status: "generate",
+    items: ["Winter", "Spring", "Summer", "Fall"].map((season) => ({ name: `${season}, upright`, prompt: `upright-${season.toLowerCase()}`, description: `${season}'s place seen from lower down, with the sun in the upper half.` })),
+  },
+  {
+    title: "Achievement badges: workouts",
+    purpose: "One mountain, seen from further up at every milestone. The number is part of the print.",
+    placement: "Trophy cabinet, achievement screen, next achievement in the profile",
+    ...drawn,
+    items: [
+      { name: "1 workout", art: "prints:workouts_1", description: "The valley before sunrise. The sun's edge shows behind the hills and stars are still out." },
+      { name: "5 workouts", art: "prints:workouts_5", description: "A trail leads toward the mountain in the first warm light." },
+      { name: "10 workouts", art: "prints:workouts_10", description: "A river winds through the firs below the snow." },
+      { name: "25 workouts", art: "prints:workouts_25", description: "The tree line. Two tall firs frame the summit." },
+      { name: "50 workouts", art: "prints:workouts_50", description: "A still lake that mirrors the summit and the sun." },
+      { name: "100 workouts", art: "prints:workouts_100", description: "The foot of the face. The summit fills the sky." },
+      { name: "250 workouts", art: "prints:workouts_250", description: "On the ridge, in rose and plum evening light." },
+      { name: "500 workouts", art: "prints:workouts_500", description: "Above the clouds. Only summits show." },
+      { name: "1,000 workouts", art: "prints:workouts_1000", description: "The top: six stacked stones in front of the whole sun." },
+    ],
+  },
+  {
+    title: "Achievement badges: weeks in a row",
+    purpose: "One fir for every week. Thirteen weeks fill a season's ridge, and four ridges make a year.",
+    placement: "Trophy cabinet, achievement screen, next achievement in the profile",
+    ...drawn,
+    items: [
+      { name: "4 weeks strong", art: "prints:streak_4", description: "Four firs in the snow at dusk." },
+      { name: "8 weeks strong", art: "prints:streak_8", description: "Eight firs on a spring meadow." },
+      { name: "12 weeks strong", art: "prints:streak_12", description: "Twelve firs above a summer sea." },
+      { name: "26 weeks strong", art: "prints:streak_26", description: "Half a year: 26 firs on a winter and a spring ridge." },
+      { name: "52 weeks strong", art: "prints:streak_52", description: "A year: 52 firs on four ridges, one in each season's color." },
+      { name: "104 weeks strong", art: "prints:streak_104", description: "Two years: 104 firs on eight ridges." },
+    ],
+  },
+  {
+    title: "Achievement badges: the squad",
+    purpose: "Six summits for six people. The same range every time, with daylight coming further down.",
+    placement: "The squad's trophy cabinet, achievement screen",
+    ...drawn,
+    items: [
+      { name: "50 squad workouts", art: "prints:squad_workouts_50", description: "First light on the two highest summits." },
+      { name: "100 squad workouts", art: "prints:squad_workouts_100", description: "Light reaches all the high summits, under a violet sky." },
+      { name: "250 squad workouts", art: "prints:squad_workouts_250", description: "Daylight is halfway down the range." },
+      { name: "500 squad workouts", art: "prints:squad_workouts_500", description: "The whole range in the light, the sun between the summits." },
+      { name: "1,000 squad workouts", art: "prints:squad_workouts_1000", description: "Six golden summits under a full sun." },
+    ],
+  },
+  {
+    title: "Achievement badges: special",
+    purpose: "Marks something that can't be earned again. The only print in the app's own mint.",
+    placement: "Trophy cabinet, achievement screen (with the athlete's number)",
+    ...drawn,
+    items: [{ name: "Founding athlete", art: "prints:founding_athlete", description: "One line of footprints across untouched snow, in mint." }],
+  },
+  {
+    title: "Monthly awards",
+    purpose: "A month is a moon. The month and year are set into the print on the achievement screen.",
+    placement: "Trophy cabinet, achievement screen",
+    ...drawn,
+    items: [
+      { name: "Athlete of the month", art: "prints:athlete_of_the_month", description: "One lamp near the summit, in front of the full moon." },
+      { name: "Squad of the month", art: "prints:squad_of_the_month", description: "Six lamps in a line up the ridge." },
+      { name: "Most consistent", art: "prints:most_consistent", description: "Every phase of the moon in an arc over the mountain." },
+      { name: "Most improved", art: "prints:most_improved", description: "The moon grows as the ridge climbs." },
+      { name: "Most improved squad", art: "prints:most_improved_squad", description: "Six geese rise across the moon." },
+      { name: "Unbroken squad", art: "prints:unbroken_squad", description: "Six lanterns on one line, all lit." },
+      { name: "Rookie of the month", art: "prints:rookie_of_the_month", description: "A young fir under the first crescent." },
+      { name: "Perfect month", art: "prints:perfect_month", description: "The full moon and its reflection, both whole." },
+    ],
+  },
+  {
+    title: "Championship trophies: the place",
+    purpose: "Where a season's cup stands. A title won in fall always stands in fall.",
+    placement: "Behind every cup: trophy cabinet, achievement screen",
+    ...drawn,
+    items: [
+      { name: "Winter", art: "places:winter", description: "Between two snow peaks, in front of the vermilion sun." },
+      { name: "Spring", art: "places:spring", description: "On a green hill under blossom, with an apricot sun." },
+      { name: "Summer", art: "places:summer", description: "On a headland over the sea, with a coral sun." },
+      { name: "Fall", art: "places:fall", description: "Above red and orange trees, with maple leaves in the wind and a gold sun." },
+    ],
+  },
+  {
+    title: "Championship trophies: the cup",
+    purpose: "Tells the title at a glance: open or with a summit lid, plain or fluted, in gold, silver or bronze.",
+    placement: "In front of the season's place: trophy cabinet, achievement screen. Alone: a season's announcement",
+    ...drawn,
+    transparency: "Yes, everything but the cup",
+    items: [
+      { name: "City", art: "cups:city", description: "An open cup. First, second and third place in gold, silver and bronze." },
+      { name: "City, squad", art: "cups:city-squad", description: "An open cup with fluted sides." },
+      { name: "National", art: "cups:national", description: "A taller cup whose lid ends in a summit." },
+      { name: "National, squad", art: "cups:national-squad", description: "The tall cup with fluted sides." },
+    ],
+  },
+  {
+    title: "Icons",
+    purpose: "Our own signs for what is ours: training, the squad, competition and the seasons. The phone's own symbols stay for what every app has (close, share, search, camera).",
+    placement: "Tab bar, activities, rows, tiles",
+    dimensions: "24 × 24 grid, shown at 16 to 28 points",
+    format: "JSON paths for `react-native-svg`. PNG templates at 1×, 2× and 3× where the tab bar needs pictures",
+    transparency: "Yes",
+    ...planned,
+    items: [
+      { name: "Tabs", description: "Home, squad, standings, nutrition, social. One line weight, and the sun as the one solid shape." },
+      { name: "Activities", description: "Gym, run, walk, ride, swim, hike, yoga, intervals, functional training, other cardio." },
+      { name: "Seasons", description: "Winter, spring, summer, fall: the four places reduced to a sign." },
+      { name: "Competition", description: "Cup, medal, streak, points, challenge, city, country." },
+    ],
+  },
+  {
+    title: "Squad emblems",
+    purpose: "Gives every squad a face from its first day, before anyone uploads a picture.",
+    placement: "Squad, standings, invitations, squad pages, share pictures",
+    dimensions: "36 × 40 to 120 × 133 points",
+    format: "JSON paths for `react-native-svg`, WebP for lists",
+    transparency: "Yes, outside the shield",
+    ...planned,
+    items: [{ name: "Twelve emblems in eight color sets", description: "The approved shield with a simple scene: summit, river, fir, lantern, goose, wave, moon, sun, cairn, trail, leaf, star. The squad's name decides which one it gets." }],
+  },
+  {
+    title: "Rank insignias",
+    purpose: "First, second and third in the same three metals as the cups.",
+    placement: "Podium, standings, challenge medals, shared posts",
+    dimensions: "20 to 72 points",
+    format: "JSON paths for `react-native-svg`",
+    transparency: "Yes",
+    ...planned,
+    items: [{ name: "Gold, silver and bronze medals", description: "A struck disc with one, two or three carved peaks, so place reads without color." }],
+  },
+  {
+    title: "Onboarding illustrations",
+    purpose: "Show what Squad Six is before it asks for anything.",
+    placement: "Welcome and onboarding",
+    dimensions: "Master 2,160 × 3,840 px, 9:16. Lower half quiet for words and buttons",
+    format: "PNG master, WebP in the app at 1,290 px wide",
+    transparency: "No",
+    provenance: "None yet. Onboarding uses the season's landscape today, which moves with every answer and works well.",
+    status: "generate",
+    items: [{ name: "Six on the ridge", prompt: "six-on-the-ridge", description: "Six people walk a snow ridge in a line at sunrise, small against the sun. Also for the recruitment poster and the website." }],
+  },
+  {
+    title: "Empty states",
+    purpose: "Give a first day its own quiet picture instead of a blank list or a stock photograph.",
+    placement: "Lists with nothing in them yet",
+    dimensions: "3:2, up to 353 × 235 points",
+    format: "JSON paths for `react-native-svg`",
+    transparency: "Yes, outside the uneven block edge",
+    ...planned,
+    items: [
+      { name: "No squad yet", description: "Six lanterns on a line. One is lit." },
+      { name: "No posts yet", description: "A dark valley with one lit window." },
+      { name: "No workouts yet", description: "A snow slope without a track." },
+      { name: "No messages yet", description: "Two summits and one goose on its way between them." },
+      { name: "No standings yet", description: "Three flat stones before sunrise." },
+      { name: "Offline", description: "Clouds in front of the sun." },
+    ],
+  },
+  {
+    title: "Loading",
+    purpose: "Say that something is on its way without a generic spinner.",
+    placement: "Wherever a screen or block waits",
+    dimensions: "64 × 40 points",
+    format: "Paths moved with Reanimated. Stands still when the phone asks for less motion",
+    transparency: "Yes",
+    ...planned,
+    items: [{ name: "Sun behind the ridge", description: "The disc passes behind a ridge line and comes up again." }],
+  },
+  {
+    title: "Workout completion",
+    purpose: "Makes showing up feel like something, in the two seconds after Finish.",
+    placement: "Finished workout, imported workout",
+    dimensions: "Full width, about 393 × 300 points",
+    format: "This season's place with separate layers, moved with Reanimated",
+    transparency: "No",
+    ...planned,
+    items: [{ name: "The sun comes up", description: "Dark hills, then the season's sun rises behind them and the sky warms. Belongs to the active workout phase." }],
+  },
+  {
+    title: "Progress",
+    purpose: "Show real numbers in the product's own shapes. Every value comes from the server or the person's own log.",
+    placement: "Profile, training history, exercise screens, goals",
+    dimensions: "Drawn to the space they get",
+    format: "Drawn live from the person's data",
+    transparency: "Yes",
+    provenance: "Original, except the muscle outlines: react-native-body-highlighter 3.2.0, MIT License, © 2022 ELABBASSI Hicham. The license stands in the file.",
+    status: "use",
+    items: [
+      { name: "Last twelve weeks", description: "One bar per week, as tall as the days trained (`components/week-bars.tsx`)." },
+      { name: "Exercise progress", description: "One exercise by date, with its best and latest numbers (`features/strength/progress-chart.tsx`)." },
+      { name: "Worked muscles", description: "One athlete, front and back, with today's muscles lit (`features/strength/athlete`)." },
+      { name: "The climb", description: "The way to the next badge as a line up its mountain.", status: "next" },
+    ],
+  },
+  {
+    title: "Share pictures",
+    purpose: "Let a workout, a badge or a season leave the app looking like Squad Six.",
+    placement: "Share sheets, invitations, Social",
+    dimensions: "1,080 × 1,350 and 1,080 × 1,920 px",
+    format: "Composed in the app from prints and type, exported as PNG",
+    transparency: "No",
+    ...planned,
+    items: [
+      { name: "Workout", description: "The season's print, the workout and its real numbers." },
+      { name: "Achievement", description: "The print at full size with name and date." },
+      { name: "Squad season", description: "Six names, the squad's place and the season's print." },
+      { name: "Open place", description: "A recruitment poster: the squad, its city and the free places." },
+    ],
+  },
+  {
+    title: "Season recap",
+    purpose: "Closes a season like the last page of a book.",
+    placement: "Recap, previous seasons",
+    dimensions: "9:16, the phone's full screen",
+    format: "Upright landscapes, prints and type, composed in the app",
+    transparency: "No",
+    ...planned,
+    items: [{ name: "Recap pages", description: "The season's upright landscape, the person's numbers and the prints earned. Needs the upright landscapes above." }],
+  },
+  {
+    title: "Scenes for competition history",
+    purpose: "Gives past seasons and champions a place of their own.",
+    placement: "Hall of Fame, previous seasons",
+    dimensions: "Master 2,640 × 1,320 px, 2:1. Left 43% quiet for words",
+    format: "PNG master, WebP in the app at 1,320 px wide",
+    transparency: "No",
+    provenance: "None yet. Use the prompt below with the approved prints as the style reference.",
+    status: "generate",
+    items: [{ name: "The summit hut", prompt: "summit-hut", description: "A mountain hut at dusk, one window lit, cups on the sill." }],
+  },
+  {
+    title: "Brand elements",
+    purpose: "Small parts of the prints that hold the rest of the app together.",
+    placement: "Dividers, headers, share pictures, website",
+    dimensions: "Drawn to the space they get",
+    format: "JSON paths for `react-native-svg`, SVG on the web",
+    transparency: "Yes",
+    provenance: own,
+    status: "ready",
+    items: [
+      { name: "Block edge", description: "The uneven, rounded edge every print is cut with (`plate` in `kit/ink.mjs`)." },
+      { name: "Swept cuts", description: "Thin strokes that rise to the right at about 21 degrees (`sweep` in `kit/ink.mjs`)." },
+      { name: "Ridge line", description: "A cut skyline for dividers and the foot of a header (`ridge` in `kit/ink.mjs`)." },
+      {
+        name: "S6 mark",
+        file: "apps/mobile/assets/images/icon.png",
+        description: "S6 inside an open mint ring. App icon, splash screen and Android layers.",
+        dimensions: "1,024 × 1,024 px, Android layers 512 and 432 px",
+        format: "PNG",
+        transparency: "Icon no, splash and Android foreground yes",
+        provenance: "Original, made for this project in November 2026.",
+        status: "use",
+      },
+    ],
+  },
+  {
+    title: "Photographs",
+    purpose: "Stand above two empty states today.",
+    placement: "Squad without a squad, Social without posts",
+    dimensions: "1,080 × 720 px",
+    format: "JPEG",
+    transparency: "No",
+    provenance: "StockSnap via Openverse, CC0. Sources in `apps/mobile/assets/images/photos/PHOTO_CREDITS.md`.",
+    status: "replace",
+    items: [
+      { name: "Runners on a park road", file: "apps/mobile/assets/images/photos/hero-squad.jpg", description: "Stock photograph. The empty state \u201cNo squad yet\u201d takes its place." },
+      { name: "Runners on a bridge", file: "apps/mobile/assets/images/photos/hero-social.jpg", description: "Stock photograph. The empty state \u201cNo posts yet\u201d takes its place." },
+    ],
+  },
+  {
+    title: "Licensed material",
+    purpose: "Things we use with permission rather than draw.",
+    placement: "Exercise screens, type everywhere, store badges on the website",
+    dimensions: "See the linked documents",
+    format: "MP4, TTF, SVG",
+    transparency: "Does not apply",
+    provenance: "As stated for each.",
+    status: "use",
+    items: [
+      { name: "Exercise clips", description: "Demonstrations from wger.de, re-encoded for phones and credited in the app.", provenance: "wger.de, CC BY-SA 4.0. See `docs/exercise-catalog.md`. A move to YMove was chosen on December 7 and postponed." },
+      { name: "Barlow Condensed and Figtree", description: "Display and text type. The numbers on the prints are outlines of Barlow Condensed ExtraBold Italic.", provenance: "SIL Open Font License 1.1. Licenses in `apps/mobile/assets/licenses`." },
+      { name: "Apple and Google Play marks", description: "On the website's store links only.", provenance: "Trademarks of Apple and Google. Files listed in `apps/web/public/assets/icons/icons-credits.json`." },
+    ],
+  },
+];
+
+const style = `Original illustration for a collectible series in a premium athletic mobile app. Image only: no people unless named below, no text, no lettering, no numbers, no frame, no border, no logos, no interface, no mockup.
+Art direction: an expertly screen-printed alpine travel poster with incisive, angular carved marks and calm atmospheric layers. Rich flat spot colors with directional hatching and very fine ink grain. One prominent, perfectly round, unoutlined sun disc, always a plain disc without rays. Mountains are faceted: warm cream light on the side that faces the sun, ultramarine and icy turquoise on the other. Thin streaks of cloud rise to the right at about twenty degrees. Foregrounds are near-black navy silhouettes. Crisp and dynamic. Not a cartoon, not low-poly, not 3D, no gradient mesh, no lens flare, no glow.`;
+const upright = `Composition: one full-bleed vertical picture, aspect ratio 9:16. The sun sits in the upper half, slightly right of center, partly hidden by the subject. The main subject stays inside the middle 60% of the height, so a 4:5 crop also works. The lowest third falls away into quiet, almost solid deep navy (about #091522), because white text will be set there. The top 12% stays calm for a phone's status bar.
+Reference: match palette, light, line and texture of the attached approved landscape of the same season exactly. It must look like the same place, seen from lower down.`;
+
+/** Prompts for what code can't draw well enough. Attach the approved seasonal originals as the style reference each time. */
+export const prompts = {
+  "upright-winter": `${style}\n${upright}\nWINTER. A jagged, glaciated summit rises to the right of center and tears streamers of white spindrift off its top. A big vermilion-orange early sun stands behind its left shoulder. Carved ultramarine and turquoise shadows on luminous snow, peach-gold light on the sunny faces. A frozen lake lies below, then a dark forest of small, sharp firs. A few stars remain in the ink-navy and teal sky.`,
+  "upright-spring": `${style}\n${upright}\nSPRING. Sunlit, undulating green hills open like an amphitheater and a glinting turquoise stream winds down through them toward the viewer. A big golden-apricot sun breaks over the ridge. Chartreuse, fresh grass green and jade against deep teal shadow. One pale snow peak far away. A branch of peach blossom reaches in from the upper right. Three small birds, far off.`,
+  "upright-summer": `${style}\n${upright}\nSUMMER. A rugged sandstone headland stands over a deep marine and turquoise ocean. A big coral-red sun sinks behind it and lays a broken path of gold across the water. One windswept tree on top as a dark silhouette. Carved white breakers curl along the shore below. The foreground is a dark, inky cliff edge.`,
+  "upright-fall": `${style}\n${upright}\nFALL. Mid-October in the high country. A narrow trail climbs through dense red maples and orange aspens with pale trunks, toward a line of jagged violet peaks under a honey-gold sun. Scarlet, amber, persimmon and plum against midnight-blue shadow. Two or three loose maple leaves in the wind, upper right.`,
+  "six-on-the-ridge": `${style}
+Composition: one full-bleed vertical picture, aspect ratio 9:16. A sharp snow ridge climbs from the lower left to the upper right at about twenty-five degrees across the middle of the picture. A very large vermilion-orange sun stands behind it, a little right of center.
+Subject: exactly SIX adults walk up the ridge in one line, evenly spaced, small (each about 5% of the picture's height), as dark navy silhouettes against the sun and sky. Seen from the side and slightly behind, no faces. Their builds and heights clearly differ. Ordinary winter running and hiking clothes, one small backpack, no ropes, no weapons, no uniforms, no flags, no poles held up. The last person has almost caught up. Their footprints lead back down the ridge.
+Mood: early, cold, quiet and glad to be out together. Not heroic, not military. The lower half falls away into quiet, almost solid deep navy (about #091522), because white text will be set there.
+Count the people before you finish. There must be six.`,
+  "summit-hut": `${style}
+Composition: one full-bleed wide picture, aspect ratio 2:1. The left 43% is very dark, near-solid ink navy sky and shadowed slope for white text. All light and detail sits on the right.
+Subject: a small wooden mountain hut on a shoulder of rock at the last light of dusk, right of center. One window glows warm amber. On its sill stand three simple cups in gold, silver and bronze, small but clear. Behind the hut a row of violet peaks, and above them a large, pale, full moon as a plain disc. Snow on the roof, a line of footprints to the door. No people.`,
+};

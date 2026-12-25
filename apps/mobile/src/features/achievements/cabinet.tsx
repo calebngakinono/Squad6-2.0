@@ -2,13 +2,13 @@ import { awardContext, CABINET_SECTIONS, type AchievementDefinition, type Earned
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
-import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { Print } from "@/components/print";
 import { ShowMoreRow } from "@/components/show-more-row";
 import { SectionHeader } from "@/components/section-header";
 import { T } from "@/components/screen-text";
-import { useTheme } from "@/theme/theme";
+import { artworkFor } from "@/theme/prints";
 import { layout } from "@/theme/tokens";
 import { loadAthleteAchievements, loadDefinitions, loadSquadAchievements } from "./api";
 
@@ -56,9 +56,7 @@ type Props = {
 
 // The trophy cabinet: everything earned, best kinds first (championships, monthly awards, special,
 // consistency, milestones), newest first within a kind. Tap one to see how and when it was earned.
-// Artwork per badge comes later from the design work.
 export function TrophyCabinet({ owner, cabinet, failed, title = "Trophy cabinet", emptyText, featuredId }: Props) {
-  const t = useTheme();
   const [all, setAll] = useState(false);
   if (failed && !cabinet) return null;
   const order = (e: EarnedAchievement) => {
@@ -79,10 +77,11 @@ export function TrophyCabinet({ owner, cabinet, failed, title = "Trophy cabinet"
           {shown.map((e) => {
             const d = cabinet.defs.get(e.definition_key)!;
             const featured = e.id === featuredId;
+            const artwork = artworkFor(d.artwork, e.period_id);
             return (
               <ListRow
                 key={e.id}
-                leading={<Icon name="medal.fill" size={22} color={featured ? t.color.accentText : t.color.textMuted} />}
+                leading={artwork ? <Print artwork={artwork} /> : undefined}
                 title={d.name}
                 titleLines={1}
                 subtitle={`${featured ? "Shown next to your name · " : ""}${awardContext(e) ?? `Earned ${earnedDate(e.earned_at)}`}`}
