@@ -1,9 +1,9 @@
 import { joinParts, spoken } from "@squad-six/shared";
-import { Pressable, StyleSheet, View } from "react-native";
-import { Icon, type SFSymbol } from "@/components/icon";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { Icon, type IconName } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
-import { radius, size, space, state } from "@/theme/tokens";
+import { layout, radius, size, space, state } from "@/theme/tokens";
 import { MusclePicture } from "./athlete/athlete";
 import { MUSCLE_LABEL, type Exercise } from "./library";
 import { videoFor } from "./videos";
@@ -33,12 +33,12 @@ type Props = {
   detail?: string;
   /** Writes the main muscle in front of the detail, in a list that isn't sorted by muscle. (Read aloud either way.) */
   showMuscle?: boolean;
-  /** Something about it for this person, in words: "In this workout". Good news stands in the accent colour. */
+  /** Something about it for this person, in words: "In this workout". A new best stands in gold. */
   note?: string;
-  news?: boolean;
+  best?: boolean;
   /** A number to read down the list by, and its unit. */
   value?: readonly [figure: string, unit?: string];
-  icon: Extract<SFSymbol, "plus" | "checkmark.circle.fill" | "chevron.right" | "arrow.left.arrow.right">;
+  icon: Extract<IconName, "plus" | "checkmark.circle.fill" | "chevron.right" | "arrow.left.arrow.right">;
   onPress: () => void;
   hint: string;
   /** Picked already, in a list where several can be. */
@@ -49,11 +49,24 @@ type Props = {
 };
 
 // One exercise in a list to look through or choose from: the library, a swap, what is similar to another.
-export function ExerciseLine({ name, exercise, detail, showMuscle, note, news, value, icon, onPress, hint, selected, onPicture, divider = true }: Props) {
+export function ExerciseLine({ name, exercise, detail, showMuscle, note, best, value, icon, onPress, hint, selected, onPicture, divider = true }: Props) {
   const t = useTheme();
+  const large = useWindowDimensions().fontScale > layout.largeText;
   const muscles = exercise?.muscles.map((m) => MUSCLE_LABEL[m]) ?? [];
   const below = joinParts(showMuscle && muscles[0], detail);
   const picture = <ExercisePicture exercise={exercise} />;
+  const figure = value ? (
+    <View style={styles.value}>
+      <T variant="metric" numeric>
+        {value[0]}
+      </T>
+      {value[1] ? (
+        <T variant="caption" tone="textMuted">
+          {value[1]}
+        </T>
+      ) : null}
+    </View>
+  ) : null;
   return (
     <View style={[styles.row, divider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.color.border }]}>
       {onPicture ? (
@@ -78,23 +91,14 @@ export function ExerciseLine({ name, exercise, detail, showMuscle, note, news, v
             </T>
           ) : null}
           {note ? (
-            <T variant="small" tone={news ? "accent" : "textSecondary"}>
+            <T variant="small" tone={best ? "achievement" : "textSecondary"}>
               {note}
             </T>
           ) : null}
+          {/* Beside large words it would leave them so little room that they break in the middle. */}
+          {large ? figure : null}
         </View>
-        {value ? (
-          <View style={styles.value}>
-            <T variant="metric" numeric>
-              {value[0]}
-            </T>
-            {value[1] ? (
-              <T variant="caption" tone="textMuted">
-                {value[1]}
-              </T>
-            ) : null}
-          </View>
-        ) : null}
+        {large ? null : figure}
         <View style={styles.icon}>
           <Icon name={icon} size={ICON[icon]} color={icon === "chevron.right" ? t.color.textMuted : t.color.accentText} />
         </View>

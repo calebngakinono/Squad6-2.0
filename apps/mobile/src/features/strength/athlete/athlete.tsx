@@ -7,7 +7,7 @@ import { useTheme } from "@/theme/theme";
 import { motion, radius } from "@/theme/tokens";
 import type { Muscle } from "../library";
 import { ATHLETE_BOX, ATHLETE_PARTS, ATHLETE_REST } from "./paths";
-import { closeUpFor, cropFor, litParts, workedBy, type AthletePart, type Effort, type LitParts, type Worked } from "./worked";
+import { closeUpBelow, closeUpFor, cropFor, litParts, workedBy, type AthletePart, type Effort, type LitParts, type Worked } from "./worked";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PARTS = Object.entries(ATHLETE_PARTS) as [AthletePart, string][];
@@ -103,10 +103,16 @@ export function MusclePicture({ muscles, side }: { muscles: readonly Muscle[]; s
   );
 }
 
+type CloseUp = {
+  muscles: readonly Muscle[];
+  /** Its size, where a header lies over the top of it: the muscles then fit in between that and its foot. */
+  frame?: { width: number; height: number; top: number };
+};
+
 /** The same across a whole screen, where an exercise's video plays: the picture until it does, or when there is none. */
-export function MuscleCloseUp({ muscles }: { muscles: readonly Muscle[] }) {
+export function MuscleCloseUp({ muscles, frame }: CloseUp) {
   const t = useTheme();
-  const { x, y, width, height } = closeUpFor(muscles[0]);
+  const { x, y, width, height } = frame ? closeUpBelow(frame, muscles[0]) : closeUpFor(muscles[0]);
   const ground = t.color.background;
   return (
     <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.color.surface }]}>

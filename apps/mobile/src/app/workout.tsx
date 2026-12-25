@@ -1,32 +1,31 @@
 import { router, Stack } from "expo-router";
 import { useEffect, useRef } from "react";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { Badge, type BadgeTone } from "@/components/badge";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
 import { EmptyState } from "@/components/empty-state";
+import { IconButton } from "@/components/icon-button";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { FinishTrail } from "@/features/goals/finish-trail";
 import { activityInfo, formatDuration, stateOf } from "@/features/workout/machine";
 import { ShareWorkoutButton } from "@/features/chat/share-workout-button";
-import { Block, Lane, LaneGroup, MinuteLine } from "@/features/workout/lanes";
+import { Block, Lane, LaneGroup } from "@/features/workout/lanes";
 import { OutcomeCard } from "@/features/workout/outcome-card";
-import { GymDock } from "@/features/strength/gym-dock";
+import { LiveWorkout } from "@/features/strength/live/live-workout";
 import { StrengthSession } from "@/features/strength/strength-session";
-import { useStrength } from "@/features/strength/store";
-import { useSession } from "@/lib/session";
 import { checkHealthEvidence, clearFinishedWorkout, connectAppleHealth, liveSeconds, transitionWorkout } from "@/features/workout/store";
 import { useOutcome } from "@/features/workout/use-outcome";
 import { useNow, useWorkout } from "@/features/workout/use-workout";
 import { haptic } from "@/lib/haptics";
-import { useTheme } from "@/theme/theme";
-import { Icon } from "@/components/icon";
 import { ResultCard } from "@/features/workout/result-card";
 import { shareCardImage, type CardHandle } from "@/lib/share-image";
 import type { SocialWorkoutCard } from "@squad-six/shared";
-import { minTouch, radius, space, state as pressState } from "@/theme/tokens";
+import { plainHeader } from "@/theme/navigation";
+import { useTheme } from "@/theme/theme";
+import { space } from "@/theme/tokens";
 
 const STATE_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
   active: { label: "Recording", tone: "success" },
@@ -34,20 +33,18 @@ const STATE_BADGE: Record<string, { label: string; tone: BadgeTone }> = {
   finished: { label: "Finished", tone: "neutral" },
 };
 
-// The live workout, and its summary once finished. Glanceable mid-workout: the timer and the sets
-// (Gym and Calisthenics), Pause and Finish in reach. Once
-// finished, the result leads: the ring, the points, where the week stands, then the details.
+// The live workout, and its summary once finished: the result leads, the ring, the points, where the week stands, then the
+// details. In the gym that is a screen of its own (LiveWorkout). Anything else can only be one that another phone started,
+// before those came from health records: its time, Pause and Finish.
 export default function WorkoutScreen() {
-  const { workout, server, pending, syncing, notice, metrics, health, score } = useWorkout();
+  const { workout, server, pending, offline, notice, metrics, health, score } = useWorkout();
   const state = workout ? stateOf(workout.events) : null;
   const now = useNow(state === "active");
   // What happened to the workout once it is on the server (read again while it is being scored).
   const finishedOnServer = state === "finished" && pending === 0 && server && server.state !== "active" && server.state !== "paused";
   const result = useOutcome(finishedOnServer ? server : null, score);
-  const { session } = useSession();
-  const { unit } = useStrength(session!.user.id);
-  const t = useTheme();
   const cardRef = useRef<CardHandle>(null);
+  const t = useTheme();
 
   // The "you did it" buzz, once, when a finished workout is safely on the server.
   const landed = state === "finished" && pending === 0;
@@ -58,7 +55,7 @@ export default function WorkoutScreen() {
   if (!workout || !state) {
     return (
       <Screen header>
-        <Stack.Screen options={{ headerShown: true, title: "Workout" }} />
+        <Stack.Screen options={{ ...plainHeader(t), title: "Workout" }} />
         <EmptyState
           title="No workout in progress"
           message="Start one from Home."
@@ -69,19 +66,14 @@ export default function WorkoutScreen() {
   }
 
   const info = activityInfo(workout.activity);
+  if (info.sets && (state === "active" || state === "paused")) return <LiveWorkout workout={workout} />;
   const title = workout.variant === "calisthenics" ? "Calisthenics" : info.label;
   const open = state === "active" || state === "paused";
   const synced = pending === 0;
   // After finishing, show the server's official active time once it has it.
   const seconds = !open && synced && server?.active_seconds != null ? server.active_seconds : liveSeconds(workout, now);
 
-  const syncLabel = synced
-    ? "Saved"
-    : syncing
-      ? "Saving…"
-      : pending > 0
-        ? `${pending} change${pending === 1 ? "" : "s"} saved on this phone, will sync when online`
-        : "Saved";
+  const syncLabel = synced ? "Saved" : offline ? `${pending} change${pending === 1 ? "" : "s"} saved on this phone, will sync when online` : "Saving…";
 
   // A distance only when the server has one (an attached watch or app record), never measured here.
   const official = Object.fromEntries((metrics ?? []).map((m) => [m.metric, m.value]));
@@ -126,13 +118,7 @@ export default function WorkoutScreen() {
       { text: "Keep going", style: "cancel" },
       { text: "Finish", onPress: () => transitionWorkout("finish") },
     ]);
-  // The gym keeps the thumb on the sets: the next set and Log set sit at the bottom, Pause beside the
-  // timer at the top and Finish in the top corner, where it is out of the way until it is wanted.
-  const gym = info.sets && open;
-
-  const footer = gym ? (
-    <GymDock workout={workout} running={state === "active"} unit={unit} onFinish={confirmFinish} />
-  ) : open ? (
+  const footer = open ? (
     <ButtonRow>
       {state === "active" ? (
         <Button label="Pause" variant="secondary" onPress={() => transitionWorkout("pause")} />
@@ -161,61 +147,18 @@ export default function WorkoutScreen() {
   return (
     // One ground throughout (2026-12-10: the black "floodlit" result screen went; no black blocks in light).
     // While recording, the content stretches so the timer can sit in the middle of the screen.
-    <Screen header footer={footer} contentStyle={open && !gym ? styles.stretch : undefined}>
+    <Screen header footer={footer} contentStyle={open ? styles.stretch : undefined}>
       <Stack.Screen
         options={{
-          headerShown: true,
+          ...plainHeader(t),
           title,
-          headerBackVisible: !open,
-          gestureEnabled: !open,
-          headerRight: gym
-            ? () => (
-                <Pressable accessibilityRole="button" onPress={confirmFinish} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: pressState.pressedOpacity }]}>
-                  <T variant="label" tone="text">
-                    Finish
-                  </T>
-                </Pressable>
-              )
-            : open
-              ? () => (
-                  // Rare and destructive: a small icon up top, away from Pause and Finish, and it asks first.
-                  <Pressable accessibilityRole="button" accessibilityLabel="Discard workout" onPress={confirmDiscard} hitSlop={space.sm} style={({ pressed }) => [styles.headerButton, pressed && { opacity: pressState.pressedOpacity }]}>
-                    <Icon name="trash" size={20} color={t.color.text} />
-                  </Pressable>
-                )
-              : undefined,
+          // Rare and destructive: a small icon up top, away from Pause and Finish, and it asks first.
+          headerRight: open ? () => <IconButton icon="trash" label="Discard workout" onPress={confirmDiscard} /> : undefined,
         }}
       />
 
-      {gym ? (
-        <View style={styles.gymBar}>
-          <View style={styles.gymTime}>
-            <T variant="display" numeric numberOfLines={1} style={styles.gymTimer} accessibilityRole="timer" accessibilityLabel={`Active time ${Math.floor(seconds / 60)} minutes ${seconds % 60} seconds`}>
-              {formatDuration(seconds)}
-            </T>
-            <T variant="caption" tone={synced ? "textMuted" : "warning"} accessibilityLiveRegion="polite">
-              {state === "paused" ? "Paused" : syncLabel}
-            </T>
-          </View>
-          {state === "active" && (
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel="Pause workout"
-              onPress={() => transitionWorkout("pause")}
-              style={({ pressed }) => [styles.pause, { backgroundColor: t.color.surfaceRaised }, pressed && { opacity: pressState.pressedOpacity }]}
-            >
-              <T variant="action">Pause</T>
-            </Pressable>
-          )}
-        </View>
-      ) : open ? (
+      {open ? (
         <View style={styles.live}>
-          <View style={styles.status} accessible accessibilityLabel={state === "paused" ? "Paused" : "Recording"}>
-            <View style={[styles.dot, { backgroundColor: state === "paused" ? t.color.textMuted : t.color.accent }]} />
-            <T variant="label" tone={state === "paused" ? "textMuted" : "accent"}>
-              {state === "paused" ? "Paused" : "Recording"}
-            </T>
-          </View>
           <T
             variant="timer"
             align="center"
@@ -229,12 +172,9 @@ export default function WorkoutScreen() {
           >
             {formatDuration(seconds)}
           </T>
-          <T variant="heading" tone="textMuted" align="center">
-            Active time
+          <T variant="heading" tone={state === "paused" ? "warning" : "textMuted"} align="center">
+            {state === "paused" ? "Paused" : "Active time"}
           </T>
-          <View style={styles.minute}>
-            <MinuteLine seconds={seconds} paused={state === "paused"} />
-          </View>
           <T variant="caption" tone={synced ? "textMuted" : "warning"} align="center" accessibilityLiveRegion="polite">
             {syncLabel}
           </T>
@@ -299,10 +239,7 @@ export default function WorkoutScreen() {
         </>
       )}
 
-      {info.sets && <StrengthSession workout={workout} open={open} running={state === "active"} />}
-
-      {/* Rare and destructive, so it sits at the end of the page, away from Pause and Finish. */}
-      {gym && <Button label="Discard workout" variant="destructiveGhost" onPress={confirmDiscard} />}
+      {info.sets && <StrengthSession workout={workout} />}
 
       {finished && synced && health.available && (
         <Block gap={space.md}>
@@ -345,17 +282,9 @@ const styles = StyleSheet.create({
   stretch: { flexGrow: 1 },
   // The timer in the middle of the screen, readable at arm's length mid-run.
   live: { flexGrow: 1, minHeight: 360, justifyContent: "center", alignItems: "stretch", gap: space.sm },
-  status: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.xs },
-  dot: { width: 10, height: 10, borderRadius: 5 },
-  minute: { alignSelf: "center", width: "40%" },
   resultTop: { gap: space.xxs },
   // The one huge figure, readable at arm's length mid-run.
   timerFigure: { fontSize: 120, lineHeight: 120, letterSpacing: -1 },
-  gymBar: { flexDirection: "row", alignItems: "center", gap: space.md },
-  gymTime: { flex: 1, gap: space.xxs },
-  gymTimer: { fontSize: 64, lineHeight: 64 },
-  pause: { minHeight: minTouch + 8, paddingHorizontal: space.lg, borderRadius: radius.bar, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
-  headerButton: { minHeight: minTouch, minWidth: minTouch, alignItems: "center", justifyContent: "center" },
   done: { alignItems: "flex-start", gap: space.xs },
 });
 

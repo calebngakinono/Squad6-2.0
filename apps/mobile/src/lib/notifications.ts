@@ -6,16 +6,25 @@ import { AppState, Platform } from "react-native";
 // defensively, like haptics, so a development build without the native module simply has none.
 //
 // While the app is open, banners are not shown on top of it: the screen itself (and an in-app card)
-// says what happened.
+// says what happened. The clocks of a gym workout are the exception: their end makes its sound either way, for a phone
+// that lies on a bench, and shows its banner to someone who is on another screen.
 
 let N: typeof NotificationsModule | null = null;
+let watching = false;
+/** Whether the workout and its countdown are in sight, so the end of it needs no banner. */
+export const watchWorkout = (inSight: boolean) => {
+  watching = inSight;
+};
+/** What marks the end of a rest or of a timed set among the notifications. */
+export const WORKOUT_CUE = "workout";
 try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   N = require("expo-notifications");
   N?.setNotificationHandler({
-    handleNotification: async () => {
+    handleNotification: async ({ request }) => {
       const open = AppState.currentState === "active";
-      return { shouldShowBanner: !open, shouldShowList: !open, shouldPlaySound: !open, shouldSetBadge: false };
+      const clock = request.content.data?.cue === WORKOUT_CUE;
+      return { shouldShowBanner: !open || (clock && !watching), shouldShowList: !open, shouldPlaySound: !open || clock, shouldSetBadge: false };
     },
   });
 } catch {

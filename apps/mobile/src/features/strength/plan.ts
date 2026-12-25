@@ -71,6 +71,26 @@ const mapItem = (plan: Plan, itemId: string, fn: (item: PlanItem) => PlanItem): 
 
 export const isDone = (s: PlanSet) => s.doneId !== null;
 export const doneCount = (item: PlanItem) => item.sets.filter(isDone).length;
+/** Has sets, and every one of them is logged. */
+export const isFinished = (item: PlanItem) => item.sets.length > 0 && item.sets.every(isDone);
+
+/**
+ * The set to do next: the rest of the exercise the person went to (`current`), then the first one not done in the order of
+ * the plan, which brings back an exercise they skipped because its machine was taken. Null when every set is done.
+ */
+export function nextSet(plan: Plan, current?: string | null): { item: PlanItem; index: number } | null {
+  for (const item of [...plan.items.filter((i) => i.id === current), ...plan.items]) {
+    const index = item.sets.findIndex((s) => !isDone(s));
+    if (index >= 0) return { item, index };
+  }
+  return null;
+}
+
+/** Only what was done, for the summary after the finish. */
+export const donePart = (plan: Plan): Plan => ({
+  ...plan,
+  items: plan.items.map((i) => ({ ...i, sets: i.sets.filter(isDone) })).filter((i) => i.sets.length > 0),
+});
 
 export function addItem(plan: Plan, item: PlanItem): Plan {
   return { ...plan, items: [...plan.items, item] };

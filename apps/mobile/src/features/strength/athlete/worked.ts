@@ -100,6 +100,14 @@ export function closeUpFor(muscle: Muscle | undefined): { x: number; y: number; 
   }
 }
 
+/** The same for a picture with a header over its top: all of it fits below that, and the body goes on behind it. */
+export function closeUpBelow({ width, height, top }: { width: number; height: number; top: number }, muscle: Muscle | undefined) {
+  const crop = closeUpFor(muscle);
+  const scale = Math.min(width / crop.width, (height - top) / crop.height);
+  const middle = crop.y + crop.height / 2;
+  return { x: crop.x + (crop.width - width / scale) / 2, y: middle - (top + (height - top) / 2) / scale, width: width / scale, height: height / scale };
+}
+
 type Point = readonly [x: number, y: number];
 export type Area = NonNullable<NonNullable<StrengthPrefsPayload["setup"]>["priorities"]>[number];
 export type Joint = NonNullable<NonNullable<StrengthPrefsPayload["setup"]>["limitations"]>[number];

@@ -139,7 +139,7 @@ export function TrainingHeader(props: Props) {
           </View>
           <Button label={item.label} icon={item.play ? "play.fill" : undefined}
             accessibilityHint={item.minutes ? `Starts the timer. About ${item.minutes} minutes.` : undefined}
-            detail={item.minutes ? { icon: "stopwatch", text: `~${item.minutes} min` } : undefined}
+            detail={item.minutes ? { icon: "timer", text: `~${item.minutes} min` } : undefined}
             onPress={item.onPress} />
         </>
       )}

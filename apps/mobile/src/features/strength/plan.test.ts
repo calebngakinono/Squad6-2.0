@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { EXERCISES } from "./library";
-import { addSet, asRoutine, estimateMinutes, markDone, moveItem, moveTo, reconcile, removeItem, removeSet, reorderItems, replaceItem, sessionLine, setProblem, setsFollowing, updateSet, type Plan, type PlanItem } from "./plan";
+import { addSet, asRoutine, estimateMinutes, markDone, moveItem, moveTo, nextSet, reconcile, removeItem, removeSet, reorderItems, replaceItem, sessionLine, setProblem, setsFollowing, updateSet, type Plan, type PlanItem } from "./plan";
 import { formatSeconds, formatWeight, fromKg, parseNumber, toKg } from "./units";
 
 let n = 0;
@@ -21,6 +21,34 @@ const item = (id: string, name: string, sets = 3): PlanItem => ({
 
 const plan = (...items: PlanItem[]): Plan => ({ title: "Test", focus: null, items });
 const describeName = (s: { exercise: string }) => ({ exerciseId: null, name: s.exercise, measure: "reps" as const, loaded: true, target: null, restS: 90 });
+
+describe("the set to do next", () => {
+  const at = (p: Plan, on?: string | null) => {
+    const next = nextSet(p, on);
+    return next && [next.item.id, next.index];
+  };
+  const p = plan(item("a", "A", 2), item("b", "B", 2), item("c", "C", 2));
+
+  it("goes down the plan, set by set", () => {
+    expect(at(p)).toEqual(["a", 0]);
+    expect(at(markDone(p, "a", "as0", "l1"))).toEqual(["a", 1]);
+    expect(at(markDone(markDone(p, "a", "as0", "l1"), "a", "as1", "l2"))).toEqual(["b", 0]);
+  });
+
+  it("stays on the exercise the person went to, until it is done, and then returns to what was skipped", () => {
+    expect(at(p, "b")).toEqual(["b", 0]);
+    const half = markDone(p, "b", "bs0", "l1");
+    expect(at(half, "b")).toEqual(["b", 1]);
+    expect(at(markDone(half, "b", "bs1", "l2"), "b")).toEqual(["a", 0]);
+  });
+
+  it("falls back to the plan when that exercise is gone, and ends when every set is done", () => {
+    expect(at(p, "gone")).toEqual(["a", 0]);
+    expect(at(p, null)).toEqual(["a", 0]);
+    expect(at(plan(), "a")).toBeNull();
+    expect(at(markDone(plan(item("a", "A", 1)), "a", "as0", "l1"), "a")).toBeNull();
+  });
+});
 
 describe("editing a plan", () => {
   it("reorders exercises and ignores moves off the ends", () => {
