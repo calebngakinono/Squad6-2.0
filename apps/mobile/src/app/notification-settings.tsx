@@ -15,7 +15,7 @@ import { appleHealthOn, syncImports } from "@/features/workout/import/store";
 import { connectAppleHealth } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { radius, size, space } from "@/theme/tokens";
 
 const QUIET: readonly { label: string; start: string; end: string }[] = [
   { label: "9:30 PM to 7:30 AM", start: "21:30", end: "07:30" },
@@ -170,7 +170,7 @@ function Toggle({ label, detail, value, onChange }: { label: string; detail: str
 const styles = StyleSheet.create({
   section: { gap: space.sm },
   block: { gap: space.sm },
-  toggle: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 8, paddingVertical: space.xs },
+  toggle: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: size.row, paddingVertical: space.sm + space.xs },
   card: { borderRadius: radius.card, borderCurve: "continuous", paddingHorizontal: space.md },
   toggleText: { flex: 1, gap: 2 },
 });

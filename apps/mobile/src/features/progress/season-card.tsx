@@ -77,11 +77,12 @@ export function SeasonCard({ progress: p, season, next }: Props) {
 }
 
 // The next achievement, from the server's own counts (workouts that counted, weeks in a row with two or more).
-function NextRow({ achievement: a, progress: p }: NonNullable<Props["next"]>) {
+function NextRow({ achievement: a, progress: p, ...group }: NonNullable<Props["next"]> & { inset?: boolean; divider?: boolean }) {
   const weeks = (n: number) => `${n} ${n === 1 ? "week" : "weeks"}`;
-  if (!a) return <ListRow title="Every achievement so far earned" subtitle={`${p.accepted_workouts} workouts that counted`} />;
+  if (!a) return <ListRow {...group} title="Every achievement so far earned" subtitle={`${p.accepted_workouts} workouts that counted`} />;
   return (
     <ListRow
+      {...group}
       title={`Next: ${a.name}`}
       subtitle={
         a.unit === "weeks"
