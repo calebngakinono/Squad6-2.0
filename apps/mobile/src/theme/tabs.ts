@@ -2,11 +2,11 @@ import { layout } from "./tokens";
 
 // Route names are shared with deep links and notifications. Only labels are presentation.
 export const primaryTabs = [
-  { name: "index", label: "Home", sf: { default: "house", selected: "house.fill" }, md: "home" },
-  { name: "squad", label: "Squad", sf: { default: "person.3", selected: "person.3.fill" }, md: "group" },
-  { name: "standings", label: "Standings", sf: { default: "trophy", selected: "trophy.fill" }, md: "trophy" },
-  { name: "nutrition", label: "Nutrition", sf: { default: "fork.knife.circle", selected: "fork.knife.circle.fill" }, md: "restaurant" },
-  { name: "social", label: "Social", sf: { default: "bubble.left.and.bubble.right", selected: "bubble.left.and.bubble.right.fill" }, md: "forum" },
+  { name: "index", label: "Home", sign: "home" },
+  { name: "squad", label: "Squad", sign: "squad" },
+  { name: "standings", label: "Standings", sign: "standings" },
+  { name: "nutrition", label: "Nutrition", sign: "nutrition" },
+  { name: "social", label: "Social", sign: "social" },
 ] as const;
 
 /** Whether an address ("/squad?view=members", "squadsix://squad") is one of the tabs, not a screen over them. */

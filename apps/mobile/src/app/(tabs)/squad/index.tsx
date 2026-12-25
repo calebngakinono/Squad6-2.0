@@ -5,7 +5,6 @@ import { useCallback, useState } from "react";
 import { Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { HERO_PHOTOS } from "@/theme/photos";
 import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
@@ -145,7 +144,7 @@ export default function SquadScreen() {
         <View style={styles.section}>
           <EmptyState
             title="Not in a squad yet"
-            image={HERO_PHOTOS.squad}
+            scene="no_squad"
             message="Train with up to five athletes counting on you. Your weekly challenges carry on either way."
             action={{ label: "Join with an invite code", onPress: () => router.push("/join") }}
           />

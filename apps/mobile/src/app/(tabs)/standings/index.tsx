@@ -21,7 +21,6 @@ import { FilterChip } from "@/components/filter-chip";
 import { Button } from "@/components/button";
 import { loadSquadHome } from "@/features/squads/api";
 import { loadLeaderboard, loadMyAthletePlace, loadMyStandingsPlace, loadPeriodFinalized } from "@/features/standings/api";
-import { useSquadPhotoPaths } from "@/features/photos/avatars";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { Podium } from "@/features/standings/podium";
 import { formatPoints, movement, myPlace, periodOptions, squadLine, squadSubtitle, type MyPlace } from "@/features/standings/view";
@@ -144,7 +143,6 @@ export default function StandingsScreen() {
       : null;
   const ranked = rankedRows.sort((a, b) => (a.rank ?? 0) - (b.rank ?? 0));
   const unranked = board === "squads" ? rows.filter((r) => !r.is_ranked) : [];
-  const squadPhotos = useSquadPhotoPaths(board === "squads" ? rows.map((r) => r.subject_id) : []);
   // The top three stand on a podium once there are three to show; the list carries on below it.
   const podium = ranked.length >= 3 ? ranked.filter((r) => r.rank !== null && r.rank <= 3) : [];
   const rest =
@@ -214,6 +212,7 @@ export default function StandingsScreen() {
 
       {empty && (
         <EmptyState
+          scene="no_standings"
           title={board === "squads" ? "No squad has points here yet" : "No one has points here yet"}
           message={
             board === "squads"
@@ -235,8 +234,8 @@ export default function StandingsScreen() {
             points: formatPoints(r.points),
             mine: r.is_me,
             subtitle: board === "squads" ? squadSubtitle(r) : (r.city ?? undefined),
-            avatarPath: board === "squads" ? (squadPhotos[r.subject_id] ?? null) : r.avatar_path,
-            ...(board === "squads" ? { avatarKind: "squad" as const } : {}),
+            avatarPath: r.avatar_path,
+            squad: board === "squads",
             onPress: () => (board === "squads" ? openSquad(r.subject_id) : openPerson(r.subject_id)),
           }))}
         />

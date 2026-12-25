@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSeque
 import { Avatar } from "@/components/avatar";
 import { Badge } from "@/components/badge";
 import { Icon } from "@/components/icon";
+import { Medal } from "@/components/medal";
 import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
@@ -13,7 +14,7 @@ import { ResultCard } from "@/features/workout/result-card";
 import { shareCardImage, type CardHandle } from "@/lib/share-image";
 import { usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
-import { layout, medal, minTouch, motion, radius, space } from "@/theme/tokens";
+import { layout, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
 import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
@@ -227,18 +228,13 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
 
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
-const TIER_METAL: Record<string, (typeof medal)[1 | 2 | 3]> = { gold: medal[1], silver: medal[2], bronze: medal[3] };
-
-/** A challenge tier reached, in the podium's metal for that tier. */
+/** A challenge level reached, with its medal. */
 function AchievementTile({ card }: { card: SocialAchievementCard }) {
   const t = useTheme();
-  const metal = TIER_METAL[card.tier] ?? medal[1];
   const tier = card.tier.charAt(0).toUpperCase() + card.tier.slice(1);
   return (
     <View style={[styles.board, { backgroundColor: t.color.board }]} accessible accessibilityLabel={`${tier} in ${card.challenge}, ${card.points} points`}>
-      <View style={[styles.medal, { backgroundColor: metal.mid, borderColor: metal.top, boxShadow: metal.glow }]}>
-        <Icon name="medal.fill" size={22} color={metal.ink} />
-      </View>
+      <Medal level={card.tier} size={48} />
       <View style={styles.boardText}>
         <T variant="headline" tone="onBoard">{`${tier} reached`}</T>
         <T variant="small" tone="onBoardMuted" numberOfLines={2}>
@@ -319,7 +315,6 @@ const styles = StyleSheet.create({
   bigHeart: { position: "absolute" },
   board: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, paddingHorizontal: layout.gutter },
   boardText: { flex: 1, gap: 2 },
-  medal: { width: 44, height: 44, borderRadius: 22, borderWidth: 2, alignItems: "center", justifyContent: "center" },
   actions: { flexDirection: "row", gap: space.sm, marginLeft: layout.gutter - space.xs, marginVertical: -space.xs },
   share: { marginLeft: "auto", marginRight: layout.gutter - space.xs },
   action: { flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: minTouch, minWidth: minTouch, paddingHorizontal: space.xs },

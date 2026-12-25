@@ -4,18 +4,18 @@ import { useCallback, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
-import { Icon } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { Print } from "@/components/print";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { loadAchievement, loadDefinitions, loadMyFeatured, setFeatured } from "@/features/achievements/api";
 import { earnedDate } from "@/features/achievements/cabinet";
 import { loadErrorMessage } from "@/lib/errors";
 import { useSession } from "@/lib/session";
-import { useTheme } from "@/theme/theme";
+import { artworkFor, editionOf } from "@/theme/prints";
 import { layout, space } from "@/theme/tokens";
 
 type Loaded = { earned: EarnedAchievement & { owner: string }; def: AchievementDefinition; featured: boolean };
@@ -29,10 +29,12 @@ const KIND_WORDS: Record<AchievementDefinition["kind"], string> = {
   championship: "Championship",
 };
 
-// One achievement: what it is, when it was earned and the numbers behind it, exactly as the server
+/** Width of the print, in points. */
+const PRINT = 224;
+
+// One achievement: its print, what it is, when it was earned and the numbers behind it, exactly as the server
 // recorded them. My own can be shown next to my name.
 export default function AchievementScreen() {
-  const t = useTheme();
   const { id, kind } = useLocalSearchParams<{ id: string; kind?: string }>();
   const subject = kind === "squad" ? "squad" : "athlete";
   const { session } = useSession();
@@ -92,6 +94,10 @@ export default function AchievementScreen() {
       ]
     : [];
 
+  const artwork = data ? artworkFor(data.def.artwork, data.earned.period_id) : null;
+  // Only the first athletes have a number of their own.
+  const number = typeof data?.earned.stats.number === "number" ? `No. ${data.earned.stats.number.toLocaleString("en-US")}`.toUpperCase() : null;
+
   return (
     <Screen header>
       <Stack.Screen options={{ headerShown: true, title: "" }} />
@@ -100,8 +106,8 @@ export default function AchievementScreen() {
       {data ? (
         <>
           <View style={styles.head}>
-            <Icon name="medal.fill" size={56} color={data.featured ? t.color.accentText : t.color.text} />
-            <T variant="caption" tone="textMuted">
+            {artwork ? <Print artwork={artwork} width={PRINT} words={editionOf(data.earned.period_id) ?? number} style={styles.print} /> : null}
+            <T variant="caption" tone="textMuted" align="center">
               {KIND_WORDS[data.def.kind]}
               {data.def.exclusive ? (data.def.kind === "monthly_award" || data.def.kind === "championship" ? " · per city or country" : " · one winner") : ""}
             </T>
@@ -135,5 +141,6 @@ export default function AchievementScreen() {
 }
 
 const styles = StyleSheet.create({
-  head: { alignItems: "center", gap: space.sm, paddingVertical: layout.headingGap },
+  head: { alignItems: "center", gap: space.sm, paddingBottom: layout.headingGap },
+  print: { marginBottom: space.md },
 });

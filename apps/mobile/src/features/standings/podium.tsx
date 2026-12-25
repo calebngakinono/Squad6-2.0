@@ -4,9 +4,10 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Avatar } from "@/components/avatar";
 import { landing } from "@/components/enter";
 import { T } from "@/components/screen-text";
+import { SquadAvatar } from "@/features/squads/squad-photo";
 import { medal, motion, radius, space } from "@/theme/tokens";
 
-export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null; avatarKind?: "person" | "squad"; onPress?: () => void };
+export type PodiumEntry = { key: string; rank: number; name: string; points: string; mine: boolean; subtitle?: string; avatarPath?: string | null; /** A squad's shield instead of a round picture; `key` is its id. */ squad?: boolean; onPress?: () => void };
 
 // Front-face heights. The gaps between them are what make it read as a podium (2026-12-15: the old 112/84/64
 // steps, spaced apart, looked like three tiles).
@@ -48,16 +49,15 @@ export function Podium({ entries, title }: { entries: PodiumEntry[]; title?: str
               onPress={e.onPress}
               style={styles.placeInner}
             >
-            <Avatar
+            {e.squad ? <SquadAvatar squadId={e.key} name={e.name} size={e.rank === 1 ? 72 : 58} /> : <Avatar
               name={e.name}
               path={e.avatarPath}
-              kind={e.avatarKind}
               size={e.rank === 1 ? 64 : 52}
               tone={e.mine ? "accent" : "raised"}
               ringColor={m.mid}
               ringWidth={e.rank === 1 ? 3 : 2.5}
               reportable={!e.mine && !e.onPress}
-            />
+            />}
             <T variant="label" numberOfLines={2} align="center" tone={e.mine ? "accent" : "text"} style={styles.name}>
               {e.name}
             </T>

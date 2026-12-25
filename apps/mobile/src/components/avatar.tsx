@@ -1,9 +1,10 @@
 import { useState } from "react";
-import { Alert, Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
+import { Image, Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from "react-native";
 import { T } from "@/components/screen-text";
 import { initials as initialsOf } from "@/features/goals/view";
-import { reportProfilePhoto, reportSquadPhoto } from "@/features/photos/api";
+import { reportProfilePhoto } from "@/features/photos/api";
 import { usePhotoUrl } from "@/features/photos/avatars";
+import { offerPhotoReport } from "@/features/photos/report";
 import { useTheme } from "@/theme/theme";
 import { radius } from "@/theme/tokens";
 
@@ -13,8 +14,6 @@ type Props = {
   letters?: string;
   /** Picture path; initials show without one, or until it loads. */
   path?: string | null;
-  /** Whose picture: a person's (default) or a squad's. */
-  kind?: "person" | "squad";
   size: number;
   /** Fill behind the initials: a soft teal with teal letters (accent), or raised graphite. Not the solid
    * teal of the action bar, which would make a picture look like a button. */
@@ -30,13 +29,12 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
-// A person's round picture, or their initials on a filled circle. Pictures are decorative for screen
+// A person's round picture, or their initials on a filled circle. Squads have a shield (squad-shield.tsx). Pictures are decorative for screen
 // readers (the row around them already says who it is), except where they can be reported.
-export function Avatar({ name, letters: given, path, kind = "person", size, tone = "raised", ringColor, ringWidth = 0, reportable = false, style }: Props) {
+export function Avatar({ name, letters: given, path, size, tone = "raised", ringColor, ringWidth = 0, reportable = false, style }: Props) {
   const t = useTheme();
-  const url = usePhotoUrl(kind === "squad" ? "squad-avatars" : "avatars", path);
-  const what = kind === "squad" ? "squad photo" : "profile photo";
-  const report = kind === "squad" ? reportSquadPhoto : reportProfilePhoto;
+  const url = usePhotoUrl("avatars", path);
+  const what = `${name ?? "Their"} profile photo`;
   const [failed, setFailed] = useState<string | null>(null);
   const showPhoto = !!url && failed !== url;
   const letters = given ?? initialsOf(name);
@@ -65,30 +63,9 @@ export function Avatar({ name, letters: given, path, kind = "person", size, tone
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${name ?? "Their"} ${what}`}
+      accessibilityLabel={what}
       accessibilityHint="Options for this photo, including report"
-      onPress={() =>
-        Alert.alert(`${name ?? "Their"} ${what}`, undefined, [
-          {
-            text: "Report photo",
-            style: "destructive",
-            onPress: () =>
-              Alert.alert("Report this photo?", "Squad Six reviews reported photos and removes anything that breaks the rules. They aren't told who reported it.", [
-                { text: "Cancel", style: "cancel" },
-                {
-                  text: "Report",
-                  style: "destructive",
-                  onPress: () =>
-                    report(path).then(
-                      () => Alert.alert("Thanks for reporting", "We'll take a look."),
-                      () => Alert.alert("Couldn't report it", "Try again in a minute."),
-                    ),
-                },
-              ]),
-          },
-          { text: "Cancel", style: "cancel" },
-        ])
-      }
+      onPress={() => offerPhotoReport(what, () => reportProfilePhoto(path))}
     >
       {body}
     </Pressable>

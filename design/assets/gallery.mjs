@@ -1,0 +1,179 @@
+// The whole collection on one page, to look at together:  node design/assets/gallery.mjs  →  build/gallery/index.html
+// For us only. The page is written outside the app and the website, and `build/` is not committed.
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { families, picture, sign, tabs } from "./build.mjs";
+import { inks } from "./kit/ink.mjs";
+import { sets } from "./prints/emblems.mjs";
+import { metals as cupInks } from "./prints/titles.mjs";
+import { groups, prompts, statuses } from "./manifest.mjs";
+
+const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
+const data = (path, type) => `data:${type};base64,${readFileSync(join(root, path)).toString("base64")}`;
+const text = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]).replace(/`([^`]+)`/g, "<code>$1</code>");
+const font = (family, weight, file) => `@font-face{font-family:${family};font-weight:${weight};src:url(${data(`apps/web/public/fonts/${file}`, "font/ttf")})}`;
+
+// Every drawing once, as a symbol. The page then shows it at any size.
+const symbols = [];
+function add(id, svg) {
+  const [, box, inside] = svg.match(/^<svg[^>]*viewBox="([^"]+)"[^>]*>(.*)<\/svg>$/s);
+  // Two symbols can hold the same drawing, so their masks and gradients need names of their own.
+  symbols.push(`<symbol id="${id}" viewBox="${box}">${inside.replace(/(id="|url\(#)/g, `$1${id}-`)}</symbol>`);
+}
+for (const [family, all] of Object.entries(families))
+  for (const name of Object.keys(all))
+    if (family === "emblems") for (const [set, colors] of Object.entries(sets)) add(`emblems-${name}-${set}`, picture(family, name, { colors }));
+    else if (family === "cups") for (const metal of [1, 2, 3]) add(`cups-${name}-${metal}`, picture(family, name, { colors: cupInks[metal] }));
+    else if (family !== "loader") add(`${family}-${name}`, picture(family, name));
+
+// The app's first proof, on dark and on light.
+const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+const mix = (a, b, share) => `#${channels(a).map((v, i) => Math.round(v + (channels(b)[i] - v) * share).toString(16).padStart(2, "0")).join("")}`;
+const light = (hex) => channels(hex).reduce((sum, v, i) => sum + v * [0.299, 0.587, 0.114][i], 0) / 255;
+const proofs = ["streak_12", "workouts_250", "squad_workouts_500", "perfect_month"];
+for (const name of proofs)
+  for (const [theme, low, high] of [["dark", "#192F45", "#AFC1D1"], ["light", mix("#4A443E", "#FFFFFF", 0.35), "#FFFFFF"]])
+    add(`proof-${theme}-${name}`, picture("prints", name).replace(/#[0-9A-Fa-f]{6}/g, (hex) => mix(low, high, Math.min(1, Math.max(0, light(hex) - 0.1) * 1.1))));
+
+const shapes = { medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
+const shape = (id) => shapes[id.split("-")[0]] ?? [1200, 1500];
+const use = (...ids) => `<svg viewBox="0 0 ${shape(ids[0]).join(" ")}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
+const item = (i, ids, note = "") =>
+  `<li><button type="button" data-art="${ids.join(" ")}" data-shape="${shape(ids[0]).join(" ")}" data-name="${text(i.name)}" data-text="${text(i.description)}" data-note="${text(note)}">${use(...ids)}</button><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`;
+const wall = (g) => `<ul class="wall">${g.items.map((i) => item(i, [i.art.replace(":", "-")], i.art.replace(":", "/"))).join("")}</ul>`;
+const section = (id, title, words, body) => `<section id="${id}"><h2>${text(title)}</h2><p class="lead">${text(words)}</p>${body}</section>`;
+const group = (title) => groups.find((g) => g.title === title);
+
+const seasons = ["winter", "spring", "summer", "fall"], metals = ["Gold", "Silver", "Bronze"], cups = Object.keys(families.cups);
+const title = (cup, season, metal) => ({
+  name: `${cup.startsWith("city") ? "City" : "National"} ${["champion", "second place", "third place"][metal - 1]}${cup.endsWith("squad") ? ", squad" : ""}`,
+  description: `${metals[metal - 1]}, won in ${season}.`,
+});
+const small = (family, name) => `<img src="${data(`apps/mobile/assets/art/${family}/${name}.webp`, "image/webp")}" alt="" width="44" height="55">`;
+const lists = ["dark", "light"]
+  .map((theme) => `<div class="list ${theme}">${["workouts_1", "workouts_25", "workouts_100", "workouts_1000", "streak_4", "streak_52", "squad_workouts_100", "athlete_of_the_month", "unbroken_squad", "founding_athlete"].map((n) => {
+    const i = groups.flatMap((g) => g.items).find((x) => x.art === `prints:${n}`);
+    return `<div>${small("prints", n)}<span>${text(i.name)}</span></div>`;
+  }).join("")}${seasons.map((s, i) => `<div><span class="stack">${small("places", s)}${small("cups", `${cups[i]}-${(i % 3) + 1}`)}</span><span>${title(cups[i], s, (i % 3) + 1).name}</span></div>`).join("")}</div>`)
+  .join("");
+// The signs: large, and as they look in the app, on dark and on light.
+const plain = (name, on) => sign(name, { on, color: "currentColor" }).replace("<svg ", '<svg aria-hidden="true" ');
+const signs = groups
+  .filter((g) => g.title.startsWith("Signs: "))
+  .map((g) => `<h3 class="row">${text(g.title.slice(7).replace(/^./, (c) => c.toUpperCase()))}</h3><ul class="signs">${g.items.map((i) => `<li>${plain(i.sign)}<div><span class="dark">${plain(i.sign, tabs.includes(i.sign))}</span><span class="light">${plain(i.sign)}</span></div><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`).join("")}</ul>`)
+  .join("");
+// The loader moves as in the app (components/loading.tsx): the sun is up for one half turn, and rests where it hangs
+// between the summits when less motion is wanted.
+const sunAt = (t) => `translate(${(11 + 50 * t).toFixed(2)}px,${(40 - 29 * Math.sin(Math.PI * t)).toFixed(2)}px)`;
+const loaders = Object.entries({ dark: { lit: "#AFC1D1", shade: "#2B4A68" }, light: { lit: "#D9D2C8", shade: "#6E665D" } })
+  .map(([theme, colors]) => `<div class="${theme}">${picture("loader", "ridge", { colors }).replace(/^(<svg[^>]*?)( width="[^"]*")?( height="[^"]*")?(>)/, `$1 aria-hidden="true"$4<clipPath id="shore-${theme}"><path d="M0 0H72V34H0Z"/></clipPath><g transform="scale(10)" clip-path="url(#shore-${theme})"><circle class="sun" r="7.5" fill="#FF8250"/></g>`)}<p>Loading standings</p></div>`)
+  .join("");
+const all = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g, status: i.status ?? g.status })));
+const count = (status) => all.filter((i) => i.status === status).length;
+const landscapes = group("Seasonal landscapes").items;
+const badges = groups.filter((g) => g.title.startsWith("Achievement badges"));
+
+const sections = [
+  ["workouts", "Workouts", section("workouts", badges[0].title.split(": ")[1].replace(/^./, (c) => c.toUpperCase()), badges[0].purpose, wall(badges[0]))],
+  ["weeks", "Weeks in a row", section("weeks", "Weeks in a row", badges[1].purpose, wall(badges[1]))],
+  ["squad", "The squad", section("squad", "The squad", badges[2].purpose, wall(badges[2]))],
+  ["months", "Monthly awards", section("months", "Monthly awards and Founding Athlete", `${group("Monthly awards").purpose} Founding Athlete is the only print in the app's own mint.`, wall({ items: [...group("Monthly awards").items, ...badges[3].items] }))],
+  ["titles", "Titles", section("titles", "Championship titles", "A cup stands in the season it was won in. Four places, four cups and three metals make 48 titles.", seasons.map((s) => `<h3 class="row">${s[0].toUpperCase()}${s.slice(1)}</h3><ul class="titles">${cups.flatMap((c) => [1, 2, 3].map((m) => item(title(c, s, m), [`places-${s}`, `cups-${c}-${m}`], `cups/${c}`))).join("")}</ul>`).join(""))],
+  ["emblems", "Squad emblems", section("emblems", "Squad emblems", group("Squad emblems").purpose, Object.keys(sets).map((set) => `<ul class="shields" aria-label="${set}">${group("Squad emblems").items.map((i) => item(i, [`${i.art.replace(":", "-")}-${set}`], `${i.art.replace(":", "/")}, ${set}`)).join("")}</ul>`).join(""))],
+  ["empty", "Empty pages", section("empty", "Empty pages", group("Empty states").purpose, `<ul class="wide">${group("Empty states").items.map((i) => item(i, [i.art.replace(":", "-")], i.art.replace(":", "/"))).join("")}</ul>`)],
+  ["loading", "Loading", section("loading", "Loading", `${group("Loading").purpose} It rests between the two summits when the phone asks for less motion.`, `<div class="proofs loaders">${loaders}</div>`)],
+  ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
+  ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
+  ["sizes", "In lists", section("sizes", "At the size of a list", "The small ready-made pictures, exactly as large as in the app.", `<div class="lists">${lists}</div>`)],
+  ["proofs", "Not earned yet", section("proofs", "Not earned yet", "A first proof: the same print in one ink, until somebody earns its colors.", `<div class="proofs">${["dark", "light"].map((t) => `<div class="${t}">${proofs.map((n) => use(`proof-${t}-${n}`)).join("")}</div>`).join("")}</div>`)],
+  ["seasons", "Seasons", section("seasons", "Seasonal landscapes", group("Seasonal landscapes").purpose, `<ul class="wide">${landscapes.map((i) => `<li><img src="${data(i.file, "image/webp")}" alt="${text(i.description)}"><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`).join("")}</ul>`)],
+  ["inks", "Inks", section("inks", "Inks", "Mountains come in five sets of ink, from first light to the last. Faces toward the sun take the warm end.", `<div class="inks">${Object.entries(inks).map(([name, set]) => `<div><div>${[...new Set(Object.values(set))].map((c) => `<i style="background:${c}"></i>`).join("")}</div><h3>${name[0].toUpperCase()}${name.slice(1)}</h3></div>`).join("")}</div>`)],
+  ["missing", "Still missing", section("missing", "Still missing", "What the manifest lists but nobody has drawn yet. Prompts are ready for the pictures that code can't draw well enough.", `<dl>${["generate", "next", "replace"].map((s) => `<div><dt>${text(statuses[s])}</dt>${all.filter((i) => i.status === s).map((i) => `<dd><h3>${text(i.name)}</h3><p>${text(i.description)}</p>${i.prompt ? `<details><summary>Prompt</summary><button type="button" class="copy">Copy</button><pre>${text(prompts[i.prompt])}</pre></details>` : ""}</dd>`).join("")}</div>`).join("")}</dl>`)],
+];
+
+const css = `
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{background:#071421;color:#E8EFF5;font:16px/1.5 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Barlow Condensed",Impact,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance}
+h1{font-size:clamp(40px,6vw,60px)}h2{font-size:clamp(32px,4vw,40px)}h3{font-size:16px;line-height:1.35;font-weight:600}
+p{color:#CAD7E3;text-wrap:pretty}code{font:0.9em ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+ul,dl{list-style:none;padding:0}button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #3BE9C9;outline-offset:3px;border-radius:6px}
+header{min-height:min(62vh,560px);display:grid;align-items:end;background:linear-gradient(#07142100 55%,#071421),var(--print) center/cover}
+@media(max-width:700px){header{background:linear-gradient(#07142100 15%,#071421e0 48%,#071421),var(--print) 68% 0/auto 88%}}
+header>div,section,nav>div{width:min(1240px,100% - 40px);margin-inline:auto}
+header>div{padding-block:120px 40px}header p{max-width:44ch;margin-top:12px}
+header ul{display:flex;flex-wrap:wrap;gap:8px 32px;margin-top:24px}header b{font:700 32px/1 "Barlow Condensed",Impact,sans-serif;margin-right:8px}
+nav{position:sticky;top:0;z-index:1;background:#071421}
+nav>div{display:flex;gap:24px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;color:#CAD7E3;text-decoration:none;font-weight:600;font-size:15px;padding:16px 0}nav a:hover{color:#fff}
+section{padding-block:56px 24px}.lead{max-width:62ch;margin-top:8px}
+.wall,.titles,.wide,.inks,dl{display:grid;gap:32px 20px;margin-top:28px;grid-template-columns:repeat(auto-fill,minmax(min(168px,44%),1fr))}
+.wall svg,.titles svg{display:block;width:100%}.wall p,.titles p{font-size:14px;margin-top:2px}li>h3{margin-top:12px}
+li>button{display:block;width:100%;padding:0;border:0;background:none;transition:transform .2s cubic-bezier(.2,.7,.2,1)}li>button:hover{transform:translateY(-4px)}
+.row{margin-top:32px;font-size:18px}.titles{grid-template-columns:repeat(auto-fill,minmax(min(92px,29%),1fr));gap:20px 12px;margin-top:12px}.titles h3{font-size:14px;margin-top:8px}.titles p{display:none}
+.shields{display:grid;gap:12px;margin-top:16px;grid-template-columns:repeat(12,1fr)}.shields h3,.shields p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.shields svg{display:block;width:100%}
+@media(max-width:700px){.shields{grid-template-columns:repeat(6,1fr)}}
+.signs{display:grid;gap:28px 20px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(168px,44%),1fr))}.signs li>svg{display:block;width:88px;height:88px}.signs p{font-size:14px;margin-top:2px}
+.signs div{display:flex;gap:8px;margin-top:12px}.signs span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}.signs span svg{width:28px;height:28px}.signs .dark{color:#42ECCB}
+.lists,.proofs{display:grid;gap:20px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
+.dark{background:#112236}.light{background:#fff;color:#28221D}.list,.proofs>div{border-radius:16px;padding:8px 16px}
+.list>div{display:flex;align-items:center;gap:16px;padding-block:10px}.stack{position:relative;width:44px;height:55px}.stack img{position:absolute;inset:0}
+.proofs>div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
+.wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}.wide button svg{display:block;width:100%}
+.loaders>div{display:grid;grid-template-columns:none;place-items:center;gap:12px;padding:56px 16px 48px}.loaders svg{width:144px;height:88px}.loaders p{font-size:15px}.loaders .light p{color:#4A443E}
+.sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
+.inks{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}.inks div div{display:flex;height:72px;border-radius:6px;overflow:hidden}.inks i{flex:1}.inks h3{margin-top:8px}
+dl{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px}dt{font:700 24px/1.2 "Barlow Condensed",Impact,sans-serif;padding-bottom:4px}dd{margin:0;padding-block:12px;border-bottom:1px solid #26415C}dd p{font-size:15px}
+summary{cursor:pointer;padding-block:12px;color:#42ECCB;font-weight:600}pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;color:#CAD7E3}
+.copy{min-height:44px;padding:0 16px;margin-bottom:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
+dialog{border:0;padding:0;background:none;color:inherit;margin:auto;width:min(92vw,74vh*var(--shape),900px)}dialog::backdrop{background:#071421F2}dialog svg{display:block;width:100%;max-height:74vh}dialog h3{font:700 28px/1.1 "Barlow Condensed",Impact,sans-serif;margin-top:16px}dialog button{min-height:44px;padding:0 20px;margin-top:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}li>button{transition:none}li>button:hover{transform:none}}`;
+
+const script = `{
+  const box = document.querySelector("dialog"), show = (b) => {
+    const [w, h] = b.dataset.shape.split(" ");
+    box.style.setProperty("--shape", w / h);
+    box.querySelector("div").innerHTML = '<svg viewBox="0 0 ' + w + " " + h + '">' + b.dataset.art.split(" ").map((id) => '<use href="#' + id + '"/>').join("") + "</svg>";
+    box.querySelector("h3").textContent = b.dataset.name;
+    box.querySelector("p").textContent = b.dataset.text;
+    box.querySelector("code").textContent = b.dataset.note;
+    box.showModal();
+  };
+  document.addEventListener("click", async (e) => {
+    const art = e.target.closest("[data-art]"), copy = e.target.closest(".copy");
+    if (art) show(art);
+    if (e.target === box || e.target.closest("dialog button")) box.close();
+    if (copy) copy.textContent = await navigator.clipboard.writeText(copy.nextElementSibling.textContent).then(() => "Copied", () => "Select the text to copy it");
+  });
+}`;
+
+const page = `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Squad Six artwork</title>
+<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
+<style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">${symbols.join("")}</svg>
+<header style="--print:url(${data(landscapes[0].file, "image/webp")})"><div>
+<h1>Squad Six artwork</h1>
+<p>Everything drawn for the app so far, and what is still missing. Open a print to see it large.</p>
+<ul><li><b>${count("use") + count("ready")}</b>in the app or ready</li><li><b>${count("next")}</b>to draw in code</li><li><b>${count("generate")}</b>need an image generator</li></ul>
+</div></header>
+<nav aria-label="Sections"><div>${sections.map(([id, label]) => `<a href="#${id}">${text(label)}</a>`).join("")}</div></nav>
+<main>${sections.map(([, , html]) => html).join("\n")}</main>
+<dialog aria-labelledby="name"><div></div><h3 id="name"></h3><p></p><p><code></code></p><button type="button">Close</button></dialog>
+<script>${script}</script>
+</body>
+</html>
+`;
+mkdirSync(join(root, "build/gallery"), { recursive: true });
+writeFileSync(join(root, "build/gallery/index.html"), page);
+console.log(`build/gallery/index.html, ${(page.length / 1024 / 1024).toFixed(1)} MB`);

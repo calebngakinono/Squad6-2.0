@@ -12,7 +12,7 @@ import { NoSquad, Recent, SquadSection, Standings, WeeklyGoal } from "@/features
 import { TrainingHeader } from "@/features/home/training-header";
 import { useHome } from "@/features/home/use-home";
 import { takeRouteAfterOnboarding } from "@/features/onboarding/next-route";
-import { useAvatarPaths, useSquadPhotoPaths } from "@/features/photos/avatars";
+import { useAvatarPaths } from "@/features/photos/avatars";
 import { squadApi } from "@/features/squads/api";
 import { squadErrorMessage } from "@/features/squads/errors";
 import { readPendingInvite } from "@/features/squads/pending-invite";
@@ -46,7 +46,6 @@ function Home({ userId }: { userId: string }) {
   const squad = data?.home?.kind === "in-squad" ? data.home.squad : null;
   const me = data?.goals?.find((g) => g.is_me);
   const avatars = useAvatarPaths([userId, ...(squad?.members ?? []).map((m) => m.userId)]);
-  const emblems = useSquadPhotoPaths([squad?.id]);
   const mode = trainingState(restored && snapshot.ready, snapshot.workout ? stateOf(snapshot.workout.events) : null, gym?.day.kind);
   const results = competition(data?.athletes ?? null, data?.squads ?? null, data?.progress ?? null, squad?.id, currentSeason().id);
 
@@ -101,7 +100,7 @@ function Home({ userId }: { userId: string }) {
       {data?.goals && !me ? <ListRow title="Weekly goal" subtitle="Review your commitment" onPress={() => router.push("/settings")} divider={false} /> : null}
       {data && squad ? (
         <View style={divider}>
-          <SquadSection squad={squad} photo={emblems[squad.id]} avatars={avatars} userId={userId} mode={mode} activity={data.activity} today={today} />
+          <SquadSection squad={squad} avatars={avatars} userId={userId} mode={mode} activity={data.activity} today={today} />
         </View>
       ) : null}
       {data?.home?.kind === "no-squad" ? (

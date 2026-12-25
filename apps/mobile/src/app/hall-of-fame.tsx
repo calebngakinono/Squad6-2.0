@@ -71,6 +71,7 @@ export default function HallOfFameScreen() {
       {place !== null && !current && !error && <Loading label="Loading the Hall of Fame" />}
       {current && current.length === 0 && (
         <EmptyState
+          scene="no_standings"
           title={`No champions${area ? ` in ${area}` : ""} yet`}
           message="Each season's top three squads and athletes are added here when the season closes, 14 days after it ends."
         />

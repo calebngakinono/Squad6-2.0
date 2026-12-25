@@ -1,0 +1,57 @@
+import { periodById, type SeasonType } from "@squad-six/shared";
+import { cups, places, prints } from "./print-files";
+import type { medal } from "./tokens";
+
+// Squad Six's own artwork: small prints drawn in code (design/assets), one for every achievement. The server names
+// the artwork ("badge:workouts-100", "trophy:squad-city-1"); this file says which one that is. Each comes as a drawing,
+// sharp at any size, and as a small ready-made picture for lists.
+
+/** A flat shape in one ink (color, path, opacity), or shapes shown only inside an outline. */
+export type Layer = [color: string, path: string, opacity?: number] | { clip: string; art: Layer[] };
+export type Drawing = { size: [number, number]; edge: string; sky: { d: string; tilt: number; stops: [at: number, color: string][] }; art: Layer[] };
+
+/** A print, or for a championship the season's own place with a cup in gold, silver or bronze in front of it. */
+export type Artwork = {
+  drawing: () => Drawing;
+  small: () => number;
+  cup?: { drawing: () => Pick<Drawing, "art">; small: () => number; metal: keyof typeof medal };
+};
+
+const has = <T extends object>(all: T, name: string): name is Extract<keyof T, string> => Object.hasOwn(all, name);
+
+/** The season a period belongs to, or null for a month and for anything that isn't a period. */
+function seasonIn(periodId: string | null | undefined): SeasonType | null {
+  try {
+    return periodId ? (periodById(periodId).seasonType ?? null) : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The drawing for an achievement. `periodId` is the season a title was won in, which decides where its cup stands.
+ * Null for artwork this version of the app doesn't have yet: say it in words then.
+ */
+export function artworkFor(name: string, periodId?: string | null): Artwork | null {
+  const title = /^trophy:(squad-)?(city|national)-([123])$/.exec(name);
+  if (title) {
+    const cup = `${title[2]}${title[1] ? "-squad" : ""}`;
+    const metal = Number(title[3]) as keyof typeof medal;
+    if (!has(cups, cup)) return null;
+    return { ...places[seasonIn(periodId) ?? "winter"], cup: { drawing: cups[cup].drawing, small: cups[cup].small[metal], metal } };
+  }
+  const print = name.replace(/^(badge|award):/, "").replaceAll("-", "_");
+  return has(prints, print) ? prints[print] : null;
+}
+
+/** The edition printed on it: "DEC ’26" for a month, "WINTER ’27" for a season. */
+export function editionOf(periodId: string | null | undefined): string | null {
+  if (!periodId) return null;
+  try {
+    const period = periodById(periodId);
+    const [name, year] = period.name.split(" ");
+    return `${period.seasonType ? name : name.slice(0, 3)} ’${year.slice(-2)}`.toUpperCase();
+  } catch {
+    return null;
+  }
+}

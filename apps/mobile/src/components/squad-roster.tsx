@@ -1,10 +1,9 @@
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import Svg, { Path } from "react-native-svg";
 import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { PressScale } from "@/components/press-scale";
-import { initials, SQUAD_SIZE } from "@/features/goals/view";
+import { SQUAD_SIZE } from "@/features/goals/view";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, layout, minTouch, radius, size, space } from "@/theme/tokens";
 
@@ -14,22 +13,6 @@ const descriptions = {
 };
 export type MemberStatus = keyof typeof descriptions;
 export type Portrait = { id: string; name: string | null; mine: boolean; path?: string | null; status: MemberStatus };
-
-// A team's chosen emblem takes precedence. Without one use their initials on the D shield.
-export function SquadEmblem({ name, path }: { name: string; path?: string | null }) {
-  const { color } = useTheme();
-  if (path) return <Avatar kind="squad" name={name} path={path} size={size.avatar.small} />;
-  return (
-    <View style={styles.shield} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width={36} height={40} viewBox="0 0 36 40">
-        <Path fill={color.info} d="m18 1 16 5v14q-1 12-16 19Q3 32 2 20V6Z" />
-        <Path fill={color.surface} d="m18 3 14 4.5V20q-1 10-14 16Q5 30 4 20V7.5Z" />
-        <Path fill={color.accentText} d="M6 21 18 29 30 21Q28 28 18 33Q9 28 6 21Z" />
-      </Svg>
-      <T style={styles.initials} maxFontSizeMultiplier={1} variant="caption">{initials(name)}</T>
-    </View>
-  );
-}
 
 function PortraitMark({ status }: { status: MemberStatus }) {
   const { color } = useTheme();
@@ -89,8 +72,6 @@ export function SquadRoster({ members, onMember, onOpenSeat }: Props) {
 }
 
 const styles = StyleSheet.create({
-  shield: { alignItems: "center", justifyContent: "center" },
-  initials: { position: "absolute", top: 7 },
   row: { flexDirection: "row", flexWrap: "wrap", rowGap: space.md },
   person: { alignItems: "center", gap: space.inset, paddingVertical: space.xs },
   name: { maxWidth: "96%" },

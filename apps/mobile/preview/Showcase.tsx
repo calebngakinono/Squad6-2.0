@@ -10,6 +10,7 @@ import { IconButton } from "@/components/icon-button";
 import { ListRow } from "@/components/list-row";
 import { Loading, Skeleton } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { Print } from "@/components/print";
 import { Progress } from "@/components/progress";
 import { RankSummary } from "@/components/rank-summary";
 import { Screen } from "@/components/screen";
@@ -18,13 +19,14 @@ import { SeasonArt } from "@/components/season-art";
 import { SectionHeader } from "@/components/section-header";
 import { Segmented } from "@/components/segmented";
 import { Sheet } from "@/components/sheet";
-import { SquadEmblem, SquadRoster, type Portrait } from "@/components/squad-roster";
+import { SquadRoster, type Portrait } from "@/components/squad-roster";
+import { SquadShield } from "@/components/squad-shield";
 import { TextField } from "@/components/text-field";
 import { Toast } from "@/components/toast";
-import { Trophy } from "@/components/trophy";
 import { WeekCalendar } from "@/components/week-calendar";
 import { FeedRow } from "@/features/history/feed-row";
 import { ExerciseCard } from "@/features/strength/exercise-card";
+import { artworkFor } from "@/theme/prints";
 import { seasonPrint } from "@/theme/seasons";
 import { Field, useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
@@ -71,7 +73,7 @@ export default function Showcase() {
       </View>
       <View style={styles.group}>
         <View style={styles.row}>
-          <SquadEmblem name="Early Birds" />
+          <SquadShield squadId="early-birds" size={40} />
           <T variant="heading" style={styles.title}>Early Birds</T>
           <IconButton icon="person.badge.plus" label="Invite" onPress={() => setSheet("Open place")} />
         </View>
@@ -81,7 +83,7 @@ export default function Showcase() {
       <SectionHeader title="City standings" subtitle={print.period.name} />
       <RankSummary athlete={{ rank: 42, points: 1684 }} squad={{ rank: 8, points: 9984 }} pointsToNext={37} />
       <View style={styles.row}>
-        {([1, 2, 3] as const).map((place) => <Trophy key={place} place={place} label="City championship" print={print} locked={place === 3} />)}
+        {[1, 2, 3].map((place) => <Print key={place} artwork={artworkFor(`trophy:city-${place}`, print.period.id)!} width={96} proof={place === 3} />)}
       </View>
       <View style={styles.row}><Badge label="Earned" tone="accent" /><Badge label="Pending" tone="warning" /><Badge label="Locked" /></View>
       <SectionHeader title="Workout" subtitle="Exercise summary and rest timer" />
