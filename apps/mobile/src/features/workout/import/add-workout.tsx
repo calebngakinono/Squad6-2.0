@@ -89,9 +89,6 @@ export function AddWorkout({ userId, found }: { userId: string; found: Candidate
       : {
           words: (
             <View style={styles.words}>
-              <T variant="heading" accessibilityRole="header">
-                {just ? "Did you just complete this workout?" : "Did you complete this workout?"}
-              </T>
               {heart === undefined ? (
                 <Loading line label="Looking for its heart rate" />
               ) : (
@@ -104,8 +101,11 @@ export function AddWorkout({ userId, found }: { userId: string; found: Candidate
           ),
           answers: (
             <View style={styles.answers}>
-              {/* Next to the button it is about: the page goes on below them. */}
               {error ? <Notice message={error} /> : null}
+              {/* With its answers, so that it is there however much of the page fits above them. */}
+              <T variant="heading" accessibilityRole="header">
+                {just ? "Did you just complete this workout?" : "Did you complete this workout?"}
+              </T>
               <ButtonRow>
                 <Button
                   label="Not mine"
