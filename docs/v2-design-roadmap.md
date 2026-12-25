@@ -11,7 +11,8 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | Security prerequisite | [#220](https://github.com/calebngakinono/Squad6-2.0/pull/220) · Merged into dev | `fix/dependency-security-advisories` landed in `b6a395d`. Both branches now resolve the same locked dependencies |
 | 1 · design-system | Merged `bf33132` · [CI passed](https://github.com/calebngakinono/Squad6-2.0/actions/runs/51385801685) · [#218](https://github.com/calebngakinono/Squad6-2.0/pull/218) | D approval. Tokens, prints, controls, preview, inventory and version prep |
 | 2 · home | Merged `31c52d1` · [Checks](https://github.com/calebngakinono/Squad6-2.0/pull/219/checks) · [Visual review](v2-review/README.md) · [#219](https://github.com/calebngakinono/Squad6-2.0/pull/219) | Includes #218. Native hardware, Android and authorized account checks remain open |
-| 3 · navigation | [Comparison](v2-review/navigation.md) · [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation) | `feature/v2-navigation` from `e525644`. Retain current destinations pending decision. Test Android back, keyboard, native deep links and assistive technology on devices |
+| 3 · navigation | Merged `98a2803` · [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226) · [Review](v2-review/navigation.md) | Tab bar, icons, badge and clearance. Current destinations kept. **Open: which five tabs (Caleb)** |
+| 3 · navigation-links | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation-links) · [Review](v2-review/navigation.md#links-back-and-header-buttons) | `feature/v2-navigation-links` from `98a2803`. Links, back, notifications, invites and header buttons. Android back, keyboard and assistive technology still need devices |
 | 4 · authentication | Queued | Reviewed shell, preserve authentication, recovery and verification |
 | 4 · onboarding | Queued | Auth, server flow and saved progress, all optional paths |
 | 5 · training-program | Queued | Reviewed Home, existing generator and preferences, no recurring category picker |
@@ -51,7 +52,7 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 
 ## Navigation decision
 
-[Phase 3 native comparison and verification](v2-review/navigation.md). Keep Home / Squad / Standings / Nutrition / Social in production. It preserves one-tap Nutrition and familiar links. The plan is reached through Home. Home / Squad / Workout / Compete / Social would put training one tap away everywhere, with competition under Compete. A clearly labeled Nutrition shortcut in the Home masthead and a profile entry would cost another tap from other tabs and need discoverability testing. Both allow avatar → profile → settings. The second layout is unapproved. [Rendered D comparison](v2-review/navigation-study.png) is a design study. Do not rename routes for a label change.
+**Open, Caleb to decide.** [Phase 3 native comparison, recommendation and verification](v2-review/navigation.md). Until then production keeps Home / Squad / Standings / Nutrition / Social. It preserves one-tap Nutrition and familiar links. The plan is reached through Home. Home / Squad / Workout / Compete / Social would put training one tap away everywhere, with competition under Compete. A clearly labeled Nutrition shortcut in the Home masthead and a profile entry would cost another tap from other tabs and need discoverability testing. Both allow avatar → profile → settings. The second layout is unapproved. [Rendered D comparison](v2-review/navigation-study.png) is a design study. Do not rename routes for a label change.
 
 ## Evidence and handoff
 
@@ -76,6 +77,14 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - **Existing warnings** · Expo Doctor passed 19/20. The online SDK check recommends the same 16 upgrades before and after the security fix. Expo Router warns about `plan-workout`, `plan-preview` and `guide-moves`. The strength modules `templates.ts` and `ladder.ts` import one another. These originate on dev. Coordinate with the implementation owner before changing routes, training code or the SDK.
 - **Integration update** · #220 merged into dev. #218 incorporated that change at `6111939`. Its new GitHub run passed App checks, Database checks, CodeQL and Promotion guard. #219 inherited that exact parent at `5c6e4df`. The Home and design-system source trees and lockfiles match their respective iOS verification copies. Both frozen installs and high, full, production and development audits passed with zero findings. Both local reruns passed lint, typecheck, build and all 22 browser tests. The system ran 697 passing unit tests and Home ran 715, each with 27 skipped. See [current Home checks](https://github.com/calebngakinono/Squad6-2.0/pull/219/checks).
 - **Outcome** · #218 and #219 merged into dev on 23 December. The [Home review](v2-review/README.md) remains the visual reference. The open navigation choice concerns tab placement. Moving a destination requires a decision and separate route verification.
+
+### Navigation follow-up · 24 December 2026
+
+- [Problems, before and after, how it works](v2-review/navigation.md#links-back-and-header-buttons). Found by using the signed-in app on a simulator with local test accounts: Home links that opened the wrong period or section, tabs stacked on tabs, an award notification and old links that ended on Expo's own error page, notifications and invites that left no way back when the app was closed, a second invite that would have sent the first squad's code, and header buttons too faint to read.
+- Code opens a tab with `openTab` in `src/lib/tab-link.ts`. Notifications go through `openAddress` and outside links through `+native-intent`. When a screen moves, add its old address to `packages/shared/src/app-address.ts`.
+- No change to scoring, data, authentication or the database.
+- **Found, not in that PR** · The award notification is sent by the database with the old `/challenges` address. The app now understands it, but installed older builds do not, so the function needs its own migration. Entrance springs in several places (the notification card, `components/enter.tsx`, the podium, setup flows) overshoot and shake because their mass is left at Reanimated 4's default. Both are separate PRs.
+- Lint, types, 763 unit tests (27 skipped), web build and 22 browser tests passed locally. `apps/mobile/preview/flows/links.yaml` repeats the link checks on a simulator. No physical device and no Android run.
 
 ## Version and exit gate
 

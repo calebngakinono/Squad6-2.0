@@ -8,6 +8,7 @@ import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { WeekBars } from "@/components/week-bars";
 import { compactNumber, formatPoints } from "@/features/standings/view";
+import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 
@@ -35,7 +36,7 @@ export function SeasonCard({ progress: p, season, next }: Props) {
         accessibilityRole="button"
         accessibilityLabel={`${formatPoints(p.season_points)} points this season, Squad Six scoring`}
         accessibilityHint="Opens the standings"
-        onPress={() => router.navigate("/standings")}
+        onPress={() => openTab("/standings")}
         style={({ pressed }) => [styles.points, { borderTopColor: t.color.borderStrong }, pressed && { backgroundColor: t.color.surfacePressed }]}
       >
         <T variant="timer" tone="accent" numeric numberOfLines={1} adjustsFontSizeToFit>

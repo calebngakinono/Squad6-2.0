@@ -2,13 +2,13 @@
 
 **Snapshot · 24 December 2026 · Mountain time**
 
-**Resume at navigation review.** Caleb approved **Concept D · The Hybrid** as the visual direction. Phases 1 and 2 landed in `dev`. Phase 3 is implemented on [PR #226](https://github.com/calebngakinono/Squad6-2.0/pull/226) and awaits review. The final tab arrangement remains open. Phase 4 has no redesign branch or implementation yet. No release, tag, deployment or merge is authorized by this handoff.
+**Resume at Phase 4 · authentication, then onboarding.** Caleb approved **Concept D · The Hybrid** as the visual direction. Phases 1 and 2 and the tab bar of Phase 3 ([#226](https://github.com/calebngakinono/Squad6-2.0/pull/226)) are in `dev`. The rest of Phase 3 (links, back, notifications, header buttons) is on `feature/v2-navigation-links`. The final tab arrangement is still Caleb's to choose and does not block Phase 4. `feature/v2-authentication` exists with no commits yet. No release, tag, deployment or merge is authorized by this handoff.
 
-Read [CLAUDE.md](../CLAUDE.md), [mobile instructions](../apps/mobile/AGENTS.md), [web instructions](../apps/web/AGENTS.md), [workflow](workflow.md), [functional roadmap](v2-roadmap.md), [design ledger](v2-design-roadmap.md) and [design system](../apps/mobile/DESIGN.md). The **functional** roadmap tracks product delivery. This document tracks **presentation**. The ledger on `dev@e525644` still describes some PRs as pending. Its status corrections and navigation review are in #226. Use the verified snapshot below until those changes land.
+Read [CLAUDE.md](../CLAUDE.md), [mobile instructions](../apps/mobile/AGENTS.md), [web instructions](../apps/web/AGENTS.md), [workflow](workflow.md), [functional roadmap](v2-roadmap.md), [design ledger](v2-design-roadmap.md) and [design system](../apps/mobile/DESIGN.md). The **functional** roadmap tracks product delivery. This document tracks **presentation**. The ledger's work queue has the current status of every phase. The tables below record the state at the original transfer.
 
 ## Integration and CI
 
-All PRs below target `dev`. Head and integration commits are distinct. The local `dev` branch is still at `31c52d1`. The fetched `origin/dev` is [`e525644`](https://github.com/calebngakinono/Squad6-2.0/commit/e525644), 13 commits ahead of local `dev`. Fetch again at takeover. [CI on that integration commit passed](https://github.com/calebngakinono/Squad6-2.0/actions/runs/51424099221). Intermediate push runs at `23bc734`, `26e151b` and `6f8c89b` were cancelled. Their PR checks passed.
+All PRs below target `dev`. Head and integration commits are distinct. `origin/dev` is at `98a2803` with #226 and #227 merged. Fetch again at takeover. At the original transfer it was [`e525644`](https://github.com/calebngakinono/Squad6-2.0/commit/e525644). [CI on that integration commit passed](https://github.com/calebngakinono/Squad6-2.0/actions/runs/51424099221). Intermediate push runs at `23bc734`, `26e151b` and `6f8c89b` were cancelled. Their PR checks passed.
 
 | Work | Branch and head | PR and result |
 |---|---|---|
@@ -16,8 +16,9 @@ All PRs below target `dev`. Head and integration commits are distinct. The local
 | Audit prerequisite | `fix/dependency-security-advisories` · `9141072` | [#220](https://github.com/calebngakinono/Squad6-2.0/pull/220/checks) · 5/5 passed, merged `b6a395d` |
 | 1 · System, seasonal identity and version prep | `feature/v2-design-system` · `6111939` | [#218](https://github.com/calebngakinono/Squad6-2.0/pull/218/checks) · 5/5 passed, merged `bf33132` |
 | 2 · Home | `feature/v2-home` · `7dac6ec` | [#219](https://github.com/calebngakinono/Squad6-2.0/pull/219/checks) · 5/5 passed, merged `31c52d1` |
-| 3 · Native navigation | `feature/v2-navigation` · `25ec700` directly above `e525644` | [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226/checks) · 5/5 passed, open. [CI run](https://github.com/calebngakinono/Squad6-2.0/actions/runs/51567468954) |
-| Transfer notes only | `feature/v2-design-handoff` from `e525644` | [Find the handoff PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-design-handoff). Independent of #226 |
+| 3 · Native navigation | `feature/v2-navigation` · `25ec700` | [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226/checks) · 5/5 passed, merged `98a2803` |
+| 3 · Links, back and header buttons | `feature/v2-navigation-links` from `98a2803` | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation-links) |
+| Transfer notes only | `feature/v2-design-handoff` | [#227](https://github.com/calebngakinono/Squad6-2.0/pull/227) · merged `d77852f` |
 
 **No outstanding failed checks on the redesign PRs at transfer.** Five GitHub entries cover App checks, Database checks, Promotion guard and two CodeQL results. The original CI failure on #218 and #219 was App checks → Dependency audit → `pnpm audit --audit-level=high`. The unchanged dev graph also contained transitive `plist` via Expo tooling and `parse5` via jsdom. The later like-for-like audit found additional advisories, including `domutils`. [#220 has the remediation details](https://github.com/calebngakinono/Squad6-2.0/pull/220). Both feature branches incorporated it. Full, high, production and development audits reported zero on #226. Recheck fresh findings before further PRs. Preserve the lockfile, thresholds and CI.
 
@@ -25,7 +26,7 @@ The product baseline was [#217](https://github.com/calebngakinono/Squad6-2.0/pul
 
 ## Worktrees and preservation
 
-On the original Mac the main checkout is `~/Squad6-2.0`. It is on **`feature/scoring-v2-docs` at `8297f9c`** with an untracked `.pnpm-store/`. Leave that cache and branch alone. No tracked changes were present. Under `.claude/worktrees/`, `home-redesign-exploration`, `security-advisories`, `v2-design-system`, `v2-home` and `v2-navigation` were clean at the heads above. The handoff lives in `v2-design-handoff`. Separate checkouts `../Squad6-gym` (`feature/sync-main-readme`, `e234bdf`) and `../Squad6-land` (`feature/design-pass`, `fdb9d4b`) were clean and untouched. No unfinished redesign edits need staging. The open decision, PR and unverified cases remain.
+On the original Mac the main checkout is `~/Squad6-2.0`. It is on `dev` with an untracked `.pnpm-store/`. Leave that cache and branch alone. No tracked changes were present. Under `.claude/worktrees/`, `home-redesign-exploration`, `security-advisories`, `v2-design-system`, `v2-home` and `v2-navigation` were clean at the heads above. The handoff was written in `v2-design-handoff`, which now carries the current redesign branch. Separate checkouts `../Squad6-gym` (`feature/sync-main-readme`, `e234bdf`) and `../Squad6-land` (`feature/design-pass`, `fdb9d4b`) were clean and untouched. No unfinished redesign edits need staging. The open decision, PR and unverified cases remain.
 
 Generated projects, screenshots, logs and local browser harnesses under each worktree's ignored `build/` remain on disk. The navigation worktree has `build/bench/` and `build/verification/`. The main checkout has `build/v2-verification/{Squad-Six.html,iOS-on-this-Mac.md,Android-on-this-Mac.md}` with earlier results. Those guides reference historical test copies. Use current branches for retests. Do not clean or prune worktrees, overwrite environment files or commit local artifacts.
 
@@ -84,18 +85,20 @@ Use [DESIGN.md](../apps/mobile/DESIGN.md), [tokens](../apps/mobile/src/theme/tok
 - Check first use, setup, Start, Resume, pause, completion, pending sync, rest, missed training, offline and partial failures. Preserve zero vs unavailable, unranked vs zero score, and accepted vs pending points. Show a gap only when the standings response supports it. Never reconstruct scores.
 - Teammate summaries establish recorded completions. Live and rest signals currently apply only to the signed-in athlete. Missing data cannot imply inactivity or an empty squad. The weekly goal RPC supplies the count. If 28 history records cannot establish dates, keep the count and mark dates unavailable. The Apple Health connection setting cannot establish wearable ownership.
 
-### Phase 3 · Open review
+### Phase 3 · Navigation
 
-[Native before and after, comparison and flows at the reviewed commit](https://github.com/calebngakinono/Squad6-2.0/blob/25ec70062758772ebc0039b396ed0b0bbeb0db88/docs/v2-review/navigation.md) · [original D navigation study](v2-review/navigation-study.png).
+[Native before and after, comparison, links and flows](v2-review/navigation.md) · [original D navigation study](v2-review/navigation-study.png).
 
 | Choice | Paths and cost |
 |---|---|
 | Current, retained in #226 | Home / Squad / Standings / Nutrition / Social. One tap to the diary. Home → Start or Resume, View plan for today, method link for the full program |
 | Preview only | Home / Squad / Workout / Compete / Social. One tap to the full program from another tab. Nutrition moves to Home beside the avatar and to Profile, adding a tap from other tabs. Compete labels the existing Standings destination |
 
-**Recommendation pending Caleb’s choice** · Keep the current order. Home already gives immediate workout access. Compare program discovery from Squad against meal logging from another tab. Both arrangements use Home → avatar → Profile → Settings. Decide separately whether opening the seasonal header should reset retained Standings filters. Do not move routes or ship the alternative without approval.
+**Recommendation pending Caleb’s choice** · Keep the current order. Home already gives immediate workout access. Compare program discovery from Squad against meal logging from another tab. Both arrangements use Home → avatar → Profile → Settings. Home's season link now opens the current season whatever was picked in Standings before. Do not move routes or ship the alternative without approval.
 
-#226 centralizes native labels, symbols, unread badge and inset tests in `src/theme/tabs.ts` and `tabs.test.ts`. The iOS clearance uses the larger of the measured inset and the existing 88 pt allowance on tab screens. Verify pinned actions and Social list endings. The branch removes orphaned root declarations for `plan-workout`, `plan-preview` and `guide-moves`. These warnings still exist on the current dev base. No route file is removed.
+#226 centralizes native labels, symbols, unread badge and inset tests in `src/theme/tabs.ts` and `tabs.test.ts`. The iOS clearance uses the larger of the measured inset and the existing 88 pt allowance on tab screens. Verify pinned actions and Social list endings. It also removed orphaned root declarations for `plan-workout`, `plan-preview` and `guide-moves`. No route file was removed.
+
+Open a tab from code with `openTab` (`src/lib/tab-link.ts`), never with `navigate` or `push`: those stack a second set of tabs. A screen that a link can point at reads the link with `useTabChoice`. When a screen moves, add its old address to `packages/shared/src/app-address.ts`. Run `apps/mobile/preview/flows/links.yaml` after changing any of this and after every Expo SDK upgrade.
 
 ## Remaining presentation inventory
 
@@ -127,7 +130,7 @@ Use a terminal in the appropriate worktree root. Install with `pnpm install --fr
 node scripts/preview-design.mjs && (cd build/design && pnpm exec expo start --localhost --dev-client --port 8151 --max-workers 1)
 node scripts/preview-design.mjs train && (cd build/home && pnpm exec expo start --localhost --dev-client --port 8150 --max-workers 1)
 
-# Only on feature/v2-navigation until #226 lands
+# The two tab arrangements
 node scripts/preview-design.mjs train current && (cd build/tabs-current && pnpm exec expo start --localhost --dev-client --port 8153 --max-workers 1)
 node scripts/preview-design.mjs train workout && (cd build/tabs-workout && pnpm exec expo start --localhost --dev-client --port 8154 --max-workers 1)
 ```
@@ -144,7 +147,7 @@ For the real app follow [mobile setup](mobile-setup.md). Use existing authorized
 |---|---|---|
 | Local checks | Clean handoff base passed frozen install, lint, typecheck, 754 unit tests with 27 skipped, Next build and 22 browser E2E. #226 passed 758 with 27 skipped and 22 E2E. Both production Hermes exports succeeded on #226 without the checked preview portraits or markers | Repeat tests on each new head. Exports establish bundling only |
 | Browser | [Home gallery](v2-review/README.md), [system](v2-review/system.png), [controls](v2-review/controls.png), [sheet](v2-review/sheet.png). React Native Web checks at 360×800, 375×812, 390×844, 393×852, 412×915 and 430×932 with simulated enlarged text | Confirm platform text scaling, icons, gestures, keyboards, safe areas and assistive tech natively |
-| iOS simulator | Existing S6 Dev binary on iPhone 17, iOS 27.2. [Baseline](v2-review/before.png), [Home](v2-review/ios/home-top.png), [active](v2-review/ios/home-active.png), [scroll end](v2-review/ios/home-standings.png), [gallery](v2-review/ios/system-winter.png). Isolated Home and tabs, four prints, sheet, tab round trips, both sample Nutrition paths and warm `squadsix-dev://strength` in the alternative. Actual [Welcome](v2-review/ios/app-welcome.png) and [Sign in](v2-review/ios/app-signin.png) reached without submitting credentials | Clean native rebuild, authenticated sessions, cold links, notifications, invite and recovery, saved workout after termination, real unread counts and long lists |
+| iOS simulator | Existing S6 Dev binary on iPhone 17, iOS 27.2. [Baseline](v2-review/before.png), [Home](v2-review/ios/home-top.png), [active](v2-review/ios/home-active.png), [scroll end](v2-review/ios/home-standings.png), [gallery](v2-review/ios/system-winter.png). Isolated Home and tabs, four prints, sheet, tab round trips, both sample Nutrition paths and warm `squadsix-dev://strength` in the alternative. Actual [Welcome](v2-review/ios/app-welcome.png) and [Sign in](v2-review/ios/app-signin.png) reached without submitting credentials | Clean native rebuild, password recovery, saved workout after termination and long lists. Signed-in sessions, cold links, notifications, invites and unread counts were checked on 24 December ([results](v2-review/navigation.md#checks-and-remaining-work)) |
 | Android | Hermes export only. Last Mac inspection found no Android Studio, SDK, ADB, AVD, emulator or attached Android handset | Configure JDK 17 and SDK, check `adb devices -l`, prefer a test handset on this 8 GB Mac. Use an isolated checkout with dev config, run `pnpm exec expo run:android` from `apps/mobile`, test system back, gestures, keyboard, TalkBack and capture screens |
 | Physical devices | Neither platform verified | Test iPhone and Android, VoiceOver, TalkBack, maximum text, light/dark, reduced motion, permissions, hardware integrations, persistence and performance |
 
@@ -152,7 +155,7 @@ The first iOS failures occurred during simulator migration before installation. 
 
 ## Next steps for the incoming agent
 
-1. Run `git worktree list`, `git status -sb`, `git fetch origin dev`, `gh pr view 226` and `gh pr checks 226`. Check `git diff --stat origin/dev...feature/v2-navigation`. Review the two paths with Caleb. Keep #226 intact pending review. Resolve any new required failures before opening dependent redesign PRs.
-2. Confirm the production Home review and navigation decision before extending shared patterns. When authorized, start `feature/v2-authentication` from updated `origin/dev`. Record unmerged dependencies instead of copying #226 into a later branch. Start with existing welcome/sign-in captures, `src/app/sign-in.tsx`, `reset-password.tsx` and `src/features/auth/{auth-form,change-password}.tsx`. Preserve provider behavior, recovery links, session and onboarding entry. Follow with separate `feature/v2-onboarding` using the existing step renderer, flow version, saved progress and `next-route.ts`.
+1. Run `git worktree list`, `git status -sb`, `git fetch origin dev` and `gh pr list`. Check the state of the `feature/v2-navigation-links` PR. Resolve any new required failures before opening dependent redesign PRs. Ask Caleb which five tabs to keep if that is still open.
+2. Continue `feature/v2-authentication` from updated `origin/dev`. Record unmerged dependencies instead of copying them into a later branch. Start with existing welcome/sign-in captures, `src/app/sign-in.tsx`, `reset-password.tsx` and `src/features/auth/{auth-form,change-password}.tsx`. Preserve provider behavior, recovery links, session and onboarding entry. Follow with separate `feature/v2-onboarding` using the existing step renderer, flow version, saved progress and `next-route.ts`.
 3. For every feature capture before, render and refine, test real interactions, record evidence and gaps in the design ledger. Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` plus applicable audits. Keep the PR focused against `dev`. No direct protected pushes, auto-merges, schema changes or deployments. Promotions remain `dev → qa → staging → main` with explicit human approval.
 4. Before release reconcile every route and inline state, remove obsolete UI, confirm privacy and licensing, test real account → plan → workout → verified results → squad → recap and sandbox restoration, then prepare release notes. See [release gate](v2-design-roadmap.md#version-and-exit-gate).
