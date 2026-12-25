@@ -1,4 +1,5 @@
 import { SEP } from "@squad-six/shared";
+import type { ReactNode } from "react";
 import { router } from "expo-router";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Avatar } from "@/components/avatar";
@@ -21,6 +22,7 @@ import { layout, minTouch, radius, size, space, state } from "@/theme/tokens";
 import { resultLabel, type TrainingState } from "./presentation";
 
 type Props = {
+  brandAction?: ReactNode;
   gym: GymToday | null;
   snapshot: WorkoutSnapshot;
   mode: TrainingState;
@@ -94,6 +96,7 @@ export function TrainingHeader(props: Props) {
       <View style={styles.brand}>
         <Image accessible={false} accessibilityIgnoresInvertColors source={require("@/assets/images/icon.png")} style={styles.mark} />
         <T variant="brand" style={styles.wordmark}>Squad Six</T>
+        {props.brandAction}
         <IconButton label="Your profile, history and settings" onPress={profile}>
           <Avatar name={name} path={photo} letters={name ? undefined : "S6"} size={size.avatar.small} tone="accent" ringColor={color.textSecondary} ringWidth={1} />
         </IconButton>

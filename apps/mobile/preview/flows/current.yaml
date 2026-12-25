@@ -1,0 +1,29 @@
+appId: com.squadsix.app.dev
+---
+- assertVisible: ".*Start workout.*"
+- tapOn:
+    id: tab-nutrition
+- assertVisible: "Meal diary and nutrition goals"
+- tapOn:
+    id: tab-squad
+- assertVisible: "Your teammates, challenges and squad chat"
+- tapOn:
+    id: tab-social
+- assertVisible: "Community feed and messages"
+- tapOn:
+    id: tab-standings
+- assertVisible: "Athletes and squads by city, country and season"
+- tapOn:
+    id: tab-index
+- assertVisible: ".*Start workout.*"
+- swipe:
+    start: "50%, 76%"
+    end: "50%, 25%"
+- waitForAnimationToEnd
+- assertVisible: ".*Season workouts.*"
+- takeScreenshot: nav-bottom
+- tapOn:
+    id: tab-squad
+- tapOn:
+    id: tab-index
+- assertVisible: ".*Season workouts.*"

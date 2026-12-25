@@ -68,6 +68,7 @@ export default function SocialScreen() {
     <>
       <Stack.Screen options={{ headerShown: true, title: "Social", headerRight: () => <HeaderButtons /> }} />
       <FeedList
+        aboveTabBar
         key={tab}
         feed={feed}
         header={header}

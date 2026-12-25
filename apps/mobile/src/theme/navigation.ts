@@ -6,14 +6,14 @@ type StackOptions = NonNullable<ComponentProps<typeof Stack>["screenOptions"]>;
 
 /**
  * The native header look for every Stack (the root one and the one inside each tab): theme ground,
- * accent back arrow, Inter title, no shadow. Headers are off unless a screen turns them on.
+ * theme back arrow, Barlow Condensed title, no shadow. Headers are off unless a screen turns them on.
  */
 export function useStackOptions(): StackOptions {
   const t = useTheme();
   return {
     headerShown: false,
     headerStyle: { backgroundColor: t.color.background },
-    // Back arrows and header buttons in chalk/ink: volt is kept for "you".
+    // Keep header controls neutral so mint identifies the selected tab.
     headerTintColor: t.color.text,
     // Titles in condensed caps, the same voice as section headings.
     headerTitleStyle: {
