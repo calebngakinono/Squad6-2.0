@@ -1,13 +1,17 @@
 import { useEffect, useState } from "react";
 import { Dimensions, Keyboard, Platform, type KeyboardEvent } from "react-native";
 
-// How much of the window the keyboard covers, from the bottom; 0 while it is away. iOS only: Android makes the
-// window itself smaller. React Native's KeyboardAvoidingView needs the height of the header too, and keeps using
+// Whether the keyboard is open, and how much of the window it covers from the bottom. That is 0 on Android, which makes
+// the window itself smaller. React Native's KeyboardAvoidingView needs the height of the header too, and keeps using
 // its first estimate when a field takes focus as its screen opens, which left the button touching the keyboard.
-export function useKeyboardHeight(): number {
+export function useKeyboard(): { open: boolean; height: number } {
+  const [open, setOpen] = useState(false);
   const [height, setHeight] = useState(0);
   useEffect(() => {
-    if (Platform.OS !== "ios") return;
+    if (Platform.OS !== "ios") {
+      const subs = [Keyboard.addListener("keyboardDidShow", () => setOpen(true)), Keyboard.addListener("keyboardDidHide", () => setOpen(false))];
+      return () => subs.forEach((s) => s.remove());
+    }
     let current = 0;
     const cover = (event: KeyboardEvent, next: number) => {
       if (next === current) return;
@@ -25,5 +29,5 @@ export function useKeyboardHeight(): number {
     ];
     return () => subs.forEach((s) => s.remove());
   }, []);
-  return height;
+  return { open: open || height > 0, height };
 }

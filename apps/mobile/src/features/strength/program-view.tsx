@@ -109,6 +109,7 @@ export function ProgramView({ userId, setup, todayFocus, onBackToPlan, onPickFoc
     <Screen
       header
       page={key}
+      footerWhileTyping={false}
       footer={
         running && !started ? (
           <Button label="Back to your workout" accessibilityHint="Your workout is still running" onPress={() => router.push("/workout")} />

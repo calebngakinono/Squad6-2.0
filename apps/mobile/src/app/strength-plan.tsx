@@ -47,7 +47,7 @@ export default function StrengthPlanScreen() {
     ]);
 
   return (
-    <Screen header footer={<Button label="Start workout" icon="play.fill" accessibilityHint="Starts the timer" onPress={() => startStrength(plan)} />}>
+    <Screen header footerWhileTyping={false} footer={<Button label="Start workout" icon="play.fill" accessibilityHint="Starts the timer" onPress={() => startStrength(plan)} />}>
       <Stack.Screen options={{ headerShown: true, title: "" }} />
       <SessionView
         plan={plan}

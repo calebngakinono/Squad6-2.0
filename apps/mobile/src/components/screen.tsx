@@ -15,7 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { useKeyboardHeight } from "@/lib/keyboard";
+import { useKeyboard } from "@/lib/keyboard";
 import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
@@ -37,6 +37,12 @@ type Props = {
    * where a thumb reaches them. Usually one or two Buttons.
    */
   footer?: ReactNode;
+  /**
+   * Default true: it stays above the keyboard, to save or send what is being typed. False for an action about something
+   * else, like starting a workout while a weight is being changed. That one would jump to where the finger just was, so it
+   * leaves until the keyboard closes.
+   */
+  footerWhileTyping?: boolean;
   /**
    * Set when the screen shows the native navigation header, which already covers the top inset. "picture": the header
    * floats over a picture the content starts with, right from the top edge (theme/navigation pictureHeader).
@@ -69,10 +75,11 @@ const FADE = layout.gutter;
 
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
-export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, steadyFrom, page, testID }: Props) {
+export function Screen({ children, footer: pinned, footerWhileTyping = true, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, steadyFrom, page, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const keyboard = useKeyboardHeight();
+  const keyboard = useKeyboard();
+  const footer = footerWhileTyping || !keyboard.open ? pinned : null;
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const typingIn = useRef<Part | null>(null);
   useEffect(() => {
@@ -81,7 +88,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   // On iOS the keyboard lifts the footer. UIKit can still consider
   // a field behind that footer visible. Measure the actual scroll viewport after
   // it resizes and when focus moves between fields with the keyboard already up.
-  const revealField = Platform.OS === "ios" && footer && scrollEnabled ? () => {
+  const revealField = Platform.OS === "ios" && pinned && scrollEnabled ? () => {
     requestAnimationFrame(() => {
       const view = scroller.current?.getNativeScrollRef();
       const input = TextInput.State.currentlyFocusedInput();
@@ -127,7 +134,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   const bottom = tabBottomInset(insets.bottom, Platform.OS, aboveTabBar);
   const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
   // The keyboard covers the home indicator, so the footer gives up the room it keeps for it.
-  const lift = Math.max(0, keyboard - (footer ? footerBottom - space.md : 0));
+  const lift = Math.max(0, keyboard.height - (footer ? footerBottom - space.md : 0));
   const content: StyleProp<ViewStyle> = [
     styles.content,
     {
