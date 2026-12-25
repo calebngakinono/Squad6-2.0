@@ -43,9 +43,10 @@ const Picture = ({ artwork: { small, cup } }: { artwork: Artwork }) =>
   [small, ...(cup ? [cup.small] : [])].map((source, i) => <Image key={i} source={source()} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />);
 
 function Live({ artwork: { drawing, cup }, proof }: { artwork: Artwork; proof: boolean }) {
-  const oneInk = useOneInk();
+  const [dark, light] = useProofInks();
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const ink = (hex: string) => (proof ? oneInk(hex) : hex);
+  // design/assets/build.mjs makes the ready-made proofs the same way.
+  const ink = (hex: string) => (proof ? mix(dark, light, Math.min(1, Math.max(0, lightness(hex) - 0.1) * 1.1)) : hex);
   return (
     <Block drawing={drawing()} ink={ink}>
       {cup ? <Shapes art={cup.drawing().art} ink={(tone) => ink(metals[cup.metal][tone])} id={`c${id}`} /> : null}
@@ -97,11 +98,10 @@ export function Shapes({ art, ink, id }: { art: Layer[]; ink: (color: string) =>
   );
 }
 
-/** Turns any color into one ink on this theme's paper, keeping light things light. */
-export function useOneInk() {
+/** The one ink of a proof on this theme's paper: how it prints what is dark, and what is light. */
+export function useProofInks(): [dark: string, light: string] {
   const { surface, surfaceRaised, textMuted } = useTheme().color;
-  const [low, high] = lightness(surface) < 0.5 ? [surfaceRaised, textMuted] : [mix(textMuted, surface, 0.35), surface];
-  return (hex: string) => mix(low, high, Math.min(1, Math.max(0, lightness(hex) - 0.1) * 1.1));
+  return lightness(surface) < 0.5 ? [surfaceRaised, textMuted] : [mix(textMuted, surface, 0.35), surface];
 }
 
 const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));

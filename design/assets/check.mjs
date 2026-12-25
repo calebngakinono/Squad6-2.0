@@ -2,7 +2,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { families, files, live } from "./build.mjs";
+import { families, files } from "./build.mjs";
 import { icons } from "./icons.mjs";
 import * as manifest from "./docs.mjs";
 import { groups, prompts } from "./manifest.mjs";
@@ -30,7 +30,6 @@ export function unlisted() {
 /** Every small picture with its size in pixels, read from the file itself. */
 export const pictures = () =>
   Object.keys(families)
-    .filter((family) => !live.includes(family))
     .flatMap((family) => list(`apps/mobile/assets/art/${family}`))
     .filter((path) => path.endsWith(".webp"))
     .map((path) => {
