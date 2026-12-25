@@ -13,7 +13,6 @@ const HEIGHT = 96;
 const DOT = 4.5;
 /** Room for the ring around the first and last dot. */
 const EDGE = 8;
-const TALL = HEIGHT + 2 * EDGE;
 /** The box a number is centred in over its dot; nearer to a side than SIDE, it lines up with that side instead. */
 const VALUE = 120;
 const SIDE = 36;
@@ -29,9 +28,9 @@ const TITLE: Record<ProgressSeries["kind"], string> = {
 
 const day = (at: number) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
-// One exercise over its last workouts, as a line by date. The best and the latest carry their number; tapping anywhere
-// reads the nearest workout. The sessions listed under it say the same in words. Entered by the person, never used for
-// points.
+// One exercise over its last workouts, as a line by date. The best and the latest carry their number, on the side the line
+// doesn't come from; tapping anywhere reads the nearest workout in the heading instead. The sessions listed under it say
+// the same in words. Entered by the person, never used for points.
 export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: WeightUnit }) {
   const t = useTheme();
   const { fontScale } = useWindowDimensions();
@@ -42,10 +41,14 @@ export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: 
   const last = points.length - 1;
   const best = points.reduce((b, p, i) => (p.value > points[b].value ? i : b), 0);
   const at = plot(points, Math.max(0, width - 2 * EDGE), HEIGHT).map((p) => ({ x: p.x + EDGE, y: p.y + EDGE }));
-  const named = picked !== null ? [picked] : best !== last && at[last].x - at[best].x >= APART * fontScale ? [best, last] : [last];
+  const named = picked !== null ? [] : best !== last && at[last].x - at[best].x >= APART * fontScale ? [best, last] : [last];
+  const words = type.caption.lineHeight * fontScale;
+  // The line comes down to the last dot, so its number goes under it.
+  const falls = points[last].value < points[last - 1].value;
+  const tall = HEIGHT + 2 * EDGE + (falls ? words : 0);
   const summary = `${TITLE[kind]}, last ${points.length} workouts: ${text(points[0].value)} on ${day(points[0].at)}, ${text(points[last].value)} on ${day(points[last].at)}, best ${text(points[best].value)}.`;
 
-  const over = (x: number) => (x < SIDE * fontScale ? styles.start : width - x < SIDE * fontScale ? styles.end : { left: x - VALUE / 2 });
+  const beside = (x: number) => (x < SIDE * fontScale ? styles.start : width - x < SIDE * fontScale ? styles.end : { left: x - VALUE / 2 });
 
   const pick = (x: number) => {
     haptic.select();
@@ -66,14 +69,14 @@ export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: 
         accessibilityLabel={summary}
         onLayout={(e) => setWidth(e.nativeEvent.layout.width)}
         onPress={(e) => pick(e.nativeEvent.locationX)}
-        // The numbers sit above their dots, so there is a line of text free on top.
-        style={{ paddingTop: type.caption.lineHeight * fontScale, minHeight: TALL + type.caption.lineHeight * fontScale }}
+        // The best one's number sits above its dot, so there is a line of text free on top.
+        style={{ paddingTop: words, minHeight: tall + words }}
       >
         {width > 0 ? (
           <View pointerEvents="none">
-            <Svg width={width} height={TALL}>
-              <Line x1={0} x2={width} y1={TALL - 0.5} y2={TALL - 0.5} stroke={t.color.border} />
-              {picked !== null ? <Line x1={at[picked].x} x2={at[picked].x} y1={at[picked].y} y2={TALL} stroke={t.color.borderStrong} /> : null}
+            <Svg width={width} height={tall}>
+              <Line x1={0} x2={width} y1={tall - 0.5} y2={tall - 0.5} stroke={t.color.border} />
+              {picked !== null ? <Line x1={at[picked].x} x2={at[picked].x} y1={at[picked].y} y2={tall} stroke={t.color.borderStrong} /> : null}
               <Polyline points={at.map((p) => `${p.x},${p.y}`).join(" ")} fill="none" stroke={t.color.accentText} strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
               {at.map((p, i) => (
                 <Circle key={points[i].at} cx={p.x} cy={p.y} r={picked === i ? DOT + 1.5 : DOT} fill={t.color.accentText} stroke={t.color.background} strokeWidth={2} />
@@ -85,7 +88,7 @@ export function ProgressChart({ series, unit }: { series: ProgressSeries; unit: 
                 variant="caption"
                 numeric
                 numberOfLines={1}
-                style={[styles.value, { bottom: TALL - at[i].y + EDGE }, over(at[i].x)]}
+                style={[styles.value, i === last && falls ? { top: at[i].y + EDGE } : { bottom: tall - at[i].y + EDGE }, beside(at[i].x)]}
               >
                 {text(points[i].value)}
               </T>

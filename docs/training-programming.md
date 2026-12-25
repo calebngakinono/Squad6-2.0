@@ -164,8 +164,9 @@ Sets per exercise, by level:
   until a workout starts or the setup changes (`draft.ts`), and never change the program.
 - **Product rule, the athlete's own changes to the program** (saved in their preferences; undone under "Your program"
   on the program screen):
-  - **"Always use another exercise":** the pick replaces that exercise wherever the program would use it,
-    when their equipment allows. Swaps never chain.
+  - **Swapping "From now on":** the pick replaces that exercise wherever the program would use it, when their
+    equipment allows. Only exercises from the library can be picked, because the program is made from them. Swaps never
+    chain.
   - **"This hurts":** leaves the exercise out of the program, which makes the session again without it. In a session the
     person changed, or during a workout, the swap for today opens instead. The replacement
     says "Instead of X, which you said hurt. If the pain carries on, stop and see a physio or doctor." It's
