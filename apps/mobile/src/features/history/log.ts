@@ -29,9 +29,9 @@ export function seasonsSince(first: string | null, today: string): Period[] {
 }
 
 /** Finished and kept. One that was left running, or turned down in a review, is listed but doesn't count. */
-const counts = (w: MyWorkout) => ["submitted", "accepted", "needs_review"].includes(w.state);
+export const isKept = (w: Pick<MyWorkout, "state">) => ["submitted", "accepted", "needs_review"].includes(w.state);
 
-export const countIn = (season: SeasonLog) => season.workouts.filter(counts).length;
+export const countIn = (season: SeasonLog) => season.workouts.filter(isKept).length;
 
 /** The log as one list. The first season opens the screen itself, so it has no opening of its own. */
 export function logItems(seasons: readonly SeasonLog[], scoringFrom: string | null): LogItem[] {
@@ -45,7 +45,7 @@ export function logItems(seasons: readonly SeasonLog[], scoringFrom: string | nu
     const months = [...new Set(workouts.map((w) => w.local_date.slice(0, 7)))];
     for (const id of months) {
       const all = workouts.filter((w) => w.local_date.startsWith(id));
-      const kept = all.filter(counts);
+      const kept = all.filter(isKept);
       out.push({
         kind: "month",
         key: id,
@@ -98,6 +98,13 @@ export function timeFact(seconds: number): { value: string; label: string; spoke
   const hours = one(h, "hour");
   const rest = one(m, "minute");
   return { value: `${h}:${String(m).padStart(2, "0")}`, label: "hours", spoken: `${hours.value} ${hours.label} ${rest.value} ${rest.label}` };
+}
+
+/** When a workout started: "Sunday, December 13 ∙ 9:10 AM", or "Sun, Dec 13 ∙ 9:10 AM" where there is less room. */
+export function whenLine(iso: string, words: "long" | "short", now = new Date()): string {
+  const at = new Date(iso);
+  const year = at.getFullYear() === now.getFullYear() ? undefined : "numeric";
+  return joinParts(at.toLocaleDateString("en-US", { weekday: words, month: words, day: "numeric", year }), at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
 }
 
 /** What a workout is called in the log: what was trained in it if its sets say so, or the activity. */

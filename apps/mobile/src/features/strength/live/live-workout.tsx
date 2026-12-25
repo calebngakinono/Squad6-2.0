@@ -1,5 +1,5 @@
 import { joinParts, spoken } from "@squad-six/shared";
-import { router, Stack } from "expo-router";
+import { Stack } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert, Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -49,7 +49,7 @@ const LONG = 24;
 // A gym workout while it is being done, one exercise at a time: what it is and how it is done, or the rest that is running,
 // then this exercise's sets and the numbers of the one to do, large enough to read from the floor and to change with a
 // thumb. Log set is always at the bottom. Below the fold: what comes after it, and what is done.
-export function LiveWorkout({ workout }: { workout: LocalWorkout }) {
+export function LiveWorkout({ workout, onLeave }: { workout: LocalWorkout; /** Leaves the screen after doing this. */ onLeave: (first: () => void) => void }) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
@@ -163,10 +163,7 @@ export function LiveWorkout({ workout }: { workout: LocalWorkout }) {
       {
         text: "Discard",
         style: "destructive",
-        onPress: () => {
-          transitionWorkout("cancel");
-          router.dismissTo("/");
-        },
+        onPress: () => onLeave(() => transitionWorkout("cancel")),
       },
     ]);
   const finish = async () => {

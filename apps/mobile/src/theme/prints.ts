@@ -1,4 +1,4 @@
-import { periodById, type SeasonType } from "@squad-six/shared";
+import { periodById, type EarnedAchievement, type SeasonType } from "@squad-six/shared";
 import { cups, places, prints } from "./print-files";
 import type { medal } from "./tokens";
 
@@ -55,3 +55,7 @@ export function editionOf(periodId: string | null | undefined): string | null {
     return null;
   }
 }
+
+/** What stands in the corner of someone's print: its edition, or for one of the first athletes their own number. */
+export const wordsOn = ({ period_id, stats }: Pick<EarnedAchievement, "period_id" | "stats">): string | null =>
+  editionOf(period_id) ?? (typeof stats.number === "number" ? `NO. ${stats.number.toLocaleString("en-US")}` : null);

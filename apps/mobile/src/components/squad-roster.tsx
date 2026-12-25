@@ -1,5 +1,6 @@
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Avatar } from "@/components/avatar";
+import { Land } from "@/components/enter";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { PressScale } from "@/components/press-scale";
@@ -12,18 +13,26 @@ const descriptions = {
   quiet: "No workout recorded today", unknown: "Activity unavailable",
 };
 export type MemberStatus = keyof typeof descriptions;
-export type Portrait = { id: string; name: string | null; mine: boolean; path?: string | null; status: MemberStatus };
+export type Portrait = {
+  id: string;
+  name: string | null;
+  mine: boolean;
+  path?: string | null;
+  status: MemberStatus;
+  /** They finished a workout just now: the mark lands. */
+  landed?: boolean;
+};
 
-function PortraitMark({ status }: { status: MemberStatus }) {
+function PortraitMark({ status, landed = false }: Pick<Portrait, "status" | "landed">) {
   const { color } = useTheme();
   if (status === "quiet" || status === "unknown") return null;
   const fill = status === "training" ? color.warning : status === "rest" ? color.info : color.accent;
   const ink = status === "done" ? color.onAccent : color.background;
   return (
-    <View style={[styles.mark, { backgroundColor: fill, borderColor: color.background }, status !== "done" && styles.caption]}>
+    <Land now={landed} style={[styles.mark, { backgroundColor: fill, borderColor: color.background }, status !== "done" && styles.caption]}>
       {status === "done" ? <Icon name="checkmark" size={14} color={ink} /> :
         <T variant="caption" maxFontSizeMultiplier={1.1} style={{ color: ink }}>{status === "rest" ? "Rest" : "Live"}</T>}
-    </View>
+    </Land>
   );
 }
 
@@ -54,7 +63,7 @@ export function SquadRoster({ members, onMember, onOpenSeat }: Props) {
             {member ? (
               <View>
                 <Avatar size={diameter} name={member.name} path={member.path} tone={member.mine ? "accent" : "raised"} />
-                <PortraitMark status={member.status} />
+                <PortraitMark status={member.status} landed={member.landed} />
               </View>
             ) : (
               <View style={[styles.open, { width: diameter, height: diameter, borderColor: color.borderStrong }]}>

@@ -5,7 +5,7 @@ import Animated, { Easing, FadeIn, FadeOut, useSharedValue, withDelay, withTimin
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import type { LocalWorkout } from "@/features/workout/store";
-import { Sunrise } from "@/features/workout/sunrise";
+import { DAYBREAK, Sunrise } from "@/features/workout/sunrise";
 import { useNow } from "@/features/workout/use-workout";
 import { deviceToday } from "@/lib/today";
 import { Field, useTheme } from "@/theme/theme";
@@ -102,7 +102,7 @@ function Scene({ width, height, top, workout, plan, item, hold, moment, words, n
   const up = useSharedValue(start);
   useEffect(() => {
     if (!rest) {
-      up.set(withTiming(moment === "go" || moment === "done" ? 1 : 0, { duration: RISE, easing: Easing.out(Easing.cubic) }));
+      up.set(withTiming(moment === "go" ? 1 : moment === "done" ? DAYBREAK : 0, { duration: RISE, easing: Easing.out(Easing.cubic) }));
       return;
     }
     // One step a second like the figures: a picture that never moves in between costs the battery nothing.

@@ -8,52 +8,37 @@ type Props = {
   value: number | null;
   /** Editing starts. */
   onStart?: () => void;
-  /** Saves the typed number (null when cleared). */
-  onCommit: (value: number | null) => void;
-  /** Saves while typing, so a button tapped with the keypad still open uses the number on screen. */
-  instant?: boolean;
+  /** The typed number, null when it was cleared. While typing, so a button tapped with the keypad still open uses the number on screen. */
+  onChange: (value: number | null) => void;
   accessibilityLabel: string;
   placeholder?: string;
   decimal?: boolean;
-  editable?: boolean;
   /** To read from a step away: the set someone is doing. */
   large?: boolean;
 };
 
-// A compact number for a set's weight, reps or seconds, set as a figure on a ruled line (no box): big
-// enough to hit mid-workout, saved when you leave it (the return key, tapping elsewhere) or while you
-// type (`instant`). The line shows where to type and turns to the focus colour while editing; a
-// read-only figure has no line. Shows the saved value whenever it isn't being edited.
-export function NumberField({ value, onStart, onCommit, instant = false, accessibilityLabel, placeholder, decimal = false, editable = true, large = false }: Props) {
+// A compact number for a set's weight, reps or seconds, set as a figure on a ruled line (no box), which turns to the focus
+// colour while editing. Shows the saved value whenever it isn't being edited.
+export function NumberField({ value, onStart, onChange, accessibilityLabel, placeholder, decimal = false, large = false }: Props) {
   const t = useTheme();
   const [text, setText] = useState<string | null>(null); // null: not editing
-  const shown = text ?? (value == null ? "" : trim(value));
-  const save = (typed: string) => {
+  const saved = value == null ? "" : trim(value);
+  const type = (typed: string) => {
+    setText(typed);
     const n = parseNumber(typed);
-    if (Number.isNaN(n) || (n !== null && !decimal && !Number.isInteger(n))) return;
-    if (n === value) return;
-    onCommit(n);
-  };
-  const leave = () => {
-    if (text === null) return;
-    setText(null);
-    // Saved already, and by now a button may have changed it.
-    if (!instant) save(text);
+    if (Number.isNaN(n) || (n !== null && !decimal && !Number.isInteger(n)) || n === value) return;
+    onChange(n);
   };
   return (
     <TextInput
-      value={shown}
+      value={text ?? saved}
       onFocus={() => {
         onStart?.();
-        setText(value == null ? "" : trim(value));
+        setText(saved);
       }}
-      onChangeText={(typed) => {
-        setText(typed);
-        if (instant) save(typed);
-      }}
-      onEndEditing={leave}
-      onBlur={leave}
-      editable={editable}
+      onChangeText={type}
+      onEndEditing={() => setText(null)}
+      onBlur={() => setText(null)}
       keyboardType={decimal ? "decimal-pad" : "number-pad"}
       returnKeyType="done"
       selectTextOnFocus
@@ -64,17 +49,13 @@ export function NumberField({ value, onStart, onCommit, instant = false, accessi
       cursorColor={t.color.accent}
       maxFontSizeMultiplier={large ? 1.1 : 1.5}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !editable }}
       style={[
         t.text(large ? "timer" : "metric"),
         // No fixed line height: a text input clips tall digits otherwise.
         { lineHeight: undefined },
         styles.box,
         large && styles.large,
-        {
-          color: t.color.text,
-          borderBottomColor: text !== null ? t.color.focus : editable ? t.color.borderStrong : "transparent",
-        },
+        { color: t.color.text, borderBottomColor: text !== null ? t.color.focus : t.color.borderStrong },
       ]}
     />
   );

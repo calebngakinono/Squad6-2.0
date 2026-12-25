@@ -22,6 +22,8 @@ const RADIUS = 0.078;
 const EAST = 0.8;
 /** How far below its place the morning sky begins, as a share of the height. */
 const BELOW = 0.5;
+/** The sun right behind the summits: every set is done, and finishing the workout brings it up. */
+export const DAYBREAK = 0.3;
 
 type Part = keyof typeof workout;
 const art = (part: Part): Layer[] => workout[part].drawing().art;

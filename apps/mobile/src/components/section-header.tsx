@@ -1,7 +1,7 @@
-import { Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space, type } from "@/theme/tokens";
+import { layout, minTouch, radius, space } from "@/theme/tokens";
 
 type Props = {
   title: string;
@@ -9,64 +9,54 @@ type Props = {
   subtitle?: string;
   /** A small text action on the right ("See all", "Edit"). */
   action?: { label: string; onPress: () => void; accessibilityLabel?: string };
-  /**
-   * section (default): a group heading inside a screen. screen: the title of a screen that has no
-   * native header (home), with its action (e.g. "Settings") on the right.
-   */
-  level?: "section" | "screen";
 };
 
 // Heading for a group of content within a screen. Announced as a header to screen readers.
-export function SectionHeader({ title, subtitle, action, level = "section" }: Props) {
+export function SectionHeader({ title, subtitle, action }: Props) {
   const t = useTheme();
+  const { fontScale } = useWindowDimensions();
+  // Large words don't fit beside each other: the action goes under both lines then.
+  const under = fontScale > layout.largeText;
+  const button = action ? (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={action.accessibilityLabel ?? action.label}
+      onPress={action.onPress}
+      style={({ pressed }) => [
+        styles.action,
+        under ? styles.under : styles.beside,
+        pressed && { backgroundColor: t.color.surfacePressed },
+      ]}
+    >
+      <T variant="label" tone="link">
+        {action.label}
+      </T>
+    </Pressable>
+  ) : null;
   return (
-    <View style={[styles.row, level === "screen" && styles.screenRow]}>
-      <View style={styles.text}>
-        <T variant={level === "screen" ? "sign" : "heading"} tone="text" accessibilityRole="header">
+    <View style={styles.wrap}>
+      <View style={styles.row}>
+        <T variant="heading" accessibilityRole="header" style={styles.title}>
           {title}
         </T>
-        {subtitle ? (
-          <T variant="small" tone="textMuted">
-            {subtitle}
-          </T>
-        ) : null}
+        {under ? null : button}
       </View>
-      {action ? (
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel={action.accessibilityLabel ?? action.label}
-          onPress={action.onPress}
-          style={({ pressed }) => [
-            styles.action,
-            level === "screen" && styles.screenAction,
-            pressed && { backgroundColor: t.color.surfacePressed },
-          ]}
-        >
-          <T variant="label" tone="link">
-            {action.label}
-          </T>
-        </Pressable>
+      {subtitle ? (
+        <T variant="small" tone="textMuted">
+          {subtitle}
+        </T>
       ) : null}
+      {under ? button : null}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", flexWrap: "wrap", alignItems: "flex-end", gap: space.md, paddingTop: space.sm },
-  // A screen title's action sits level with the title's first line, not its last.
-  screenRow: { alignItems: "flex-start" },
-  text: { flex: 1, minWidth: "45%", gap: space.xxs },
-  action: {
-    minHeight: minTouch,
-    minWidth: minTouch,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: space.sm,
-    // Pull the tap area outward so the text lines up with the screen edge.
-    marginRight: -space.sm,
-    marginBottom: -space.sm,
-    borderRadius: radius.pill,
-  },
-  // Centers the 48pt tap area on the title's first line.
-  screenAction: { marginBottom: 0, marginTop: -(minTouch - type.sign.lineHeight) / 2 },
+  wrap: { gap: space.xxs, paddingTop: space.sm },
+  row: { flexDirection: "row", alignItems: "flex-end", gap: space.md },
+  title: { flex: 1 },
+  action: { minHeight: minTouch, minWidth: minTouch, justifyContent: "center", alignItems: "center", paddingHorizontal: space.sm, borderRadius: radius.pill },
+  // The tap area goes past the edge, so the words line up with it, and with the title's own line.
+  beside: { marginRight: -space.sm, marginBottom: -space.inset },
+  under: { alignSelf: "flex-start", marginLeft: -space.sm },
 });

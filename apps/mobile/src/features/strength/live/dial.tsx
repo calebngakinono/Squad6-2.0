@@ -63,7 +63,7 @@ export function Dial({ value, unit, label, step, min = 0, max, decimal, start, o
   );
   return (
     <View style={styles.dial}>
-      <NumberField large value={value} decimal={decimal} instant placeholder={start === undefined ? "–" : String(start)} accessibilityLabel={label} onCommit={onChange} />
+      <NumberField large value={value} decimal={decimal} placeholder={start === undefined ? "–" : String(start)} accessibilityLabel={label} onChange={onChange} />
       <T variant="label" tone="textMuted" align="center">
         {unit}
       </T>

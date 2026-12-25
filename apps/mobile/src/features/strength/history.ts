@@ -1,5 +1,6 @@
 import { exerciseByName, type Muscle } from "./library";
 import type { LastTime, Plan, PlanItem } from "./plan";
+import { EMPTY_PLAN } from "./session";
 import { buildItem, historyKey, roleFor, type BuildContext, type History } from "./templates";
 
 // The person's own logged sets, read back from the server, turned into "last time" per exercise and a
@@ -110,6 +111,10 @@ export function trainedName(w: Pick<PastWorkout, "exercises">): string | null {
   return sets.push >= upper * 0.8 ? "Push" : sets.pull >= upper * 0.8 ? "Pull" : "Upper body";
 }
 
+/** What a finished workout is called: its plan's own name, or what was trained in one that had no plan. */
+export const finishedName = (plan: { title: string; items: PastWorkout["exercises"] }): string =>
+  (plan.title === EMPTY_PLAN.title && trainedName({ exercises: plan.items })) || plan.title;
+
 /** A past workout as a plan to do again: same exercises in the same order, numbers from last time. */
 export function repeatPlan(w: PastWorkout, ctx: BuildContext): Plan {
   const items: PlanItem[] = w.exercises.map((e) => {
@@ -131,5 +136,5 @@ export function repeatPlan(w: PastWorkout, ctx: BuildContext): Plan {
       sets: e.sets.map((s) => ({ id: ctx.newId(), reps: s.reps, seconds: s.seconds, weightKg: s.weightKg, doneId: null })),
     };
   });
-  return { title: "Last workout again", focus: null, items };
+  return { title: trainedName(w) ?? "Same again", focus: null, items };
 }

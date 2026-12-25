@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
-import Animated, { FadeInDown, type FadeInLeft, type FadeInRight, type FadeInUp } from "react-native-reanimated";
+import Animated, { FadeInDown, ZoomIn, type FadeInLeft, type FadeInRight, type FadeInUp } from "react-native-reanimated";
 import { motion } from "@/theme/tokens";
 
 type Props = {
@@ -26,6 +26,19 @@ export function landing(entrance: typeof FadeInDown | typeof FadeInUp | typeof F
 export function Enter({ index = 0, children, style }: Props) {
   return (
     <Animated.View style={style} entering={landing(FadeInDown).delay(index * motion.stagger)}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** How long a mark waits before it lands, so the screen is there first. */
+const BEAT = 700;
+
+/** A mark that lands in its place just now, like today's check after a workout. Without `now` it simply stands there. */
+export function Land({ now, children, style }: { now: boolean; children?: ReactNode; style?: StyleProp<ViewStyle> }) {
+  const { damping, stiffness, mass } = motion.spring.settle;
+  return (
+    <Animated.View style={style} entering={now ? ZoomIn.springify().damping(damping).stiffness(stiffness).mass(mass).delay(BEAT) : undefined}>
       {children}
     </Animated.View>
   );

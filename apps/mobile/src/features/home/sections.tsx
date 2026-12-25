@@ -8,7 +8,7 @@ import { ListRow } from "@/components/list-row";
 import { PressScale } from "@/components/press-scale";
 import { RankSummary } from "@/components/rank-summary";
 import { T } from "@/components/screen-text";
-import { SquadRoster, type Portrait } from "@/components/squad-roster";
+import { SquadRoster } from "@/components/squad-roster";
 import { WeekCalendar } from "@/components/week-calendar";
 import { goalLabel } from "@/features/goals/view";
 import { FeedRow } from "@/features/history/feed-row";
@@ -19,7 +19,7 @@ import { SquadAvatar } from "@/features/squads/squad-photo";
 import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
 import { minTouch, size, space, state } from "@/theme/tokens";
-import { completedDates, memberStatus, resultLabel, squadToday, type competition, type TrainingState } from "./presentation";
+import { completedDates, resultLabel, rosterToday, type competition, type TrainingState } from "./presentation";
 import type { HomeData } from "./use-home";
 
 const profile = () => router.push("/profile");
@@ -45,8 +45,10 @@ export function SectionLink({ title, value, leading, emphasis, onPress, hint }: 
   );
 }
 
-export function WeeklyGoal({ me, history, progress, today }: {
+export function WeeklyGoal({ me, history, progress, today, landed }: {
   me: WeekGoalRow; history: HomeData["history"]; progress: Progress | null; today: string;
+  /** The day a workout has only just added. */
+  landed?: string | null;
 }) {
   const goal = me.weekly_goal;
   const reached = goal != null && me.days_this_week >= goal;
@@ -55,9 +57,9 @@ export function WeeklyGoal({ me, history, progress, today }: {
     <View style={styles.block}>
       <SectionLink title={reached ? "Goal reached" : "Weekly goal"} value={goal ? goalLabel(me.days_this_week, goal) : "Set a goal"}
         emphasis onPress={goal ? profile : () => router.push("/settings")} hint={goal ? "See weekly progress on your profile" : "Open Settings"} />
-      {completed ? <WeekCalendar monday={me.week_start} today={today} completed={completed} /> :
+      {completed ? <WeekCalendar monday={me.week_start} today={today} completed={completed} landed={landed} /> :
         <T variant="small" tone="textMuted">Workout dates unavailable. Pull to refresh.</T>}
-      {progress && progress.goal_streak > 1 ? <T variant="caption" tone="textSecondary">{progress.goal_streak} weeks in a row at your goal</T> : null}
+      {progress && progress.goal_streak > 1 ? <T variant="small" tone="textSecondary">{progress.goal_streak} weeks in a row at your goal</T> : null}
     </View>
   );
 }
@@ -72,18 +74,13 @@ type SquadProps = {
 };
 
 export function SquadSection({ squad, avatars, userId, today, activity, mode }: SquadProps) {
-  const trained = squadToday(activity ?? [], today);
-  const roster: Portrait[] = squad.members.map((m) => ({
-    id: m.userId, name: m.name, mine: m.userId === userId, path: avatars[m.userId],
-    status: memberStatus(m.userId === userId, mode, trained.has(m.userId), activity !== null),
-  })).sort((a, b) => Number(b.mine) - Number(a.mine));
-  const count = roster.filter((p) => trained.has(p.id)).length;
+  const { roster, trained } = rosterToday(squad.members, { userId, avatars, activity, today, state: mode });
   const latest = activity?.find((a) => !a.is_me && roster.some((p) => p.id === a.user_id));
   const requests = squad.requests.length;
   return (
     <View style={styles.block}>
       <SectionLink title={squad.name} leading={<SquadAvatar squadId={squad.id} name={squad.name} size={40} />} onPress={openSquad}
-        value={activity ? `${count} of ${roster.length} trained today` : "View squad"} />
+        value={activity ? `${trained} of ${roster.length} trained today` : "View squad"} />
       <SquadRoster members={roster} onOpenSeat={members}
         onMember={(person) => person.mine ? profile() : router.push({ pathname: "/athlete/[id]", params: { id: person.id } })} />
       {latest ? (

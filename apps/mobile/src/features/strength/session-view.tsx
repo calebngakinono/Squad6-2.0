@@ -61,7 +61,7 @@ export function SessionView({ plan, unit, children, hold, links }: Props) {
             {children}
           </View>
           {count > 0 ? (
-            <Facts stacked facts={facts} label={`${count} ${facts[0].label}, ${sets} ${facts[1].label}, about ${minutes} minutes. ${workedLine(worked)}`} />
+            <Facts arrange="stacked" facts={facts} label={`${count} ${facts[0].label}, ${sets} ${facts[1].label}, about ${minutes} minutes. ${workedLine(worked)}`} />
           ) : null}
         </View>
         {large ? null : (

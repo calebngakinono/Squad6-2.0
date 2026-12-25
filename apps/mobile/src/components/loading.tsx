@@ -1,6 +1,6 @@
 import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
-import Animated, { cancelAnimation, Easing, FadeIn, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
+import Animated, { cancelAnimation, Easing, FadeIn, ReduceMotion, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from "react-native-reanimated";
 import Svg from "react-native-svg";
 import { T } from "@/components/screen-text";
 import { loader } from "@/theme/print-files";
@@ -22,7 +22,7 @@ type Props = {
 export function Loading({ label, fill = false }: Props) {
   return (
     <View style={[styles.wrap, fill && styles.fill]} accessible accessibilityLabel={label} accessibilityRole="progressbar">
-      <Animated.View entering={FadeIn.delay(motion.duration.base).duration(motion.duration.slow)} style={styles.shown}>
+      <Animated.View entering={LATER} style={styles.shown}>
         <SunAndRidge />
         <T variant="small" tone="textMuted" align="center">
           {label}
@@ -31,6 +31,9 @@ export function Loading({ label, fill = false }: Props) {
     </View>
   );
 }
+
+/** Under Reduce Motion too, where a flicker is worst: a fade doesn't move anything. */
+const LATER = FadeIn.delay(motion.duration.base).duration(motion.duration.slow).reduceMotion(ReduceMotion.Never);
 
 const { size: [WIDE, TALL], art } = loader.ridge.drawing() as { size: [number, number]; art: Layer[] };
 /** The drawing is in tenths of a point. */

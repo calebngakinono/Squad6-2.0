@@ -1,3 +1,4 @@
+import { useNavigation } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useEffect, useId, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
@@ -110,6 +111,14 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
       });
     },
   };
+  // iOS 26 blurs what passes under a header, unless it has told the list below not to. It only tells the list that is there when
+  // the setting changes, so a page that took another one's place in the same route asks again as soon as its own is up.
+  const navigation = useNavigation();
+  useEffect(() => {
+    if (header !== "picture" || Platform.OS !== "ios") return;
+    const timer = setTimeout(() => navigation.setOptions({ scrollEdgeEffects: { top: "hidden", left: "hidden" } }), 0);
+    return () => clearTimeout(timer);
+  }, [header, navigation]);
   const bottom = tabBottomInset(insets.bottom, Platform.OS, aboveTabBar);
   const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
   // The keyboard covers the home indicator, so the footer gives up the room it keeps for it.

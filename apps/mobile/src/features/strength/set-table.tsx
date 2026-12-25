@@ -1,78 +1,58 @@
 import { useRef } from "react";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { minTouch, radius, space, state } from "@/theme/tokens";
 import { NumberField } from "./number-field";
-import { isDone, setsFollowing, type PlanItem, type SetPatch } from "./plan";
-import { RECORD_LABEL, type RecordKind } from "./records";
+import { setsFollowing, type PlanItem, type SetPatch } from "./plan";
 import { fromKg, toKg, type WeightUnit } from "./units";
 
-export type SetTableProps = {
+type Props = {
   item: PlanItem;
   unit: WeightUnit;
-  /** plan: before starting (its numbers can be changed). review: after the finish (read-only). */
-  mode: "plan" | "review";
-  /** Saves a number; says what is wrong with it, or null. */
-  onEditSet?: (setId: string, patch: SetPatch) => string | null;
-  onRemoveSet?: (setId: string) => void;
-  /** Done sets that set a personal best (review). */
-  records?: ReadonlyMap<string, RecordKind>;
+  onEditSet: (setId: string, patch: SetPatch) => void;
+  onRemoveSet: (setId: string) => void;
 };
 
-// The sets of one exercise as a table, like a paper training log: set, weight, reps, and what can be done with the set.
-export function SetTable({ item, unit, mode, onEditSet, onRemoveSet, records }: SetTableProps) {
+// The sets of one exercise before it is done, as a table like a paper training log. Every number can be changed.
+export function SetTable({ item, unit, onEditSet, onRemoveSet }: Props) {
   const t = useTheme();
-  const editable = mode !== "review";
   const amountLabel = item.measure === "time" ? "Seconds" : "Reps";
   // The sets that take the weight being typed too.
   const follow = useRef<string[]>([]);
-  const edit = (setId: string, patch: SetPatch) => {
-    const problem = onEditSet?.(setId, patch);
-    if (problem) Alert.alert("Check that set", problem);
-    return !problem;
-  };
   return (
     <View accessibilityRole="list">
       <View style={styles.row} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        <T variant="caption" tone="textMuted" style={styles.colSet}>
+        <T variant="caption" tone="textMuted" style={styles.number}>
           Set
         </T>
-        <T variant="caption" tone="textMuted" style={styles.colField} align="center">
+        <T variant="caption" tone="textMuted" style={styles.field} align="center">
           {item.loaded ? unit : ""}
         </T>
-        <T variant="caption" tone="textMuted" style={styles.colField} align="center">
+        <T variant="caption" tone="textMuted" style={styles.field} align="center">
           {amountLabel}
         </T>
-        <View style={styles.colAction} />
+        <View style={styles.remove} />
       </View>
       {item.sets.map((s, k) => {
-        const isDoneSet = isDone(s);
         const n = k + 1;
         return (
-          <View
-            key={s.id}
-            // A done set sits on mint, so how far along the exercise is shows at a glance.
-            style={[styles.row, styles.setRow, isDoneSet ? { backgroundColor: t.color.accentSoft } : { borderTopColor: t.color.border, borderTopWidth: StyleSheet.hairlineWidth }]}
-          >
-            {/* The set number is quiet; only a personal best (PB) is mint. A done set shows in its checkmark. */}
-            <T variant="metric" tone={records?.has(s.id) ? "accent" : "textMuted"} numeric style={styles.colSet} accessibilityLabel={records?.has(s.id) ? `Set ${n}, ${RECORD_LABEL[records.get(s.id)!]}` : undefined}>
-              {records?.has(s.id) ? "PB" : n}
+          <View key={s.id} style={[styles.row, styles.set, { borderTopColor: t.color.border }]}>
+            <T variant="metric" tone="textMuted" numeric style={styles.number}>
+              {n}
             </T>
-            <View style={styles.colField}>
+            <View style={styles.field}>
               {item.loaded ? (
                 <NumberField
                   value={s.weightKg == null ? null : fromKg(s.weightKg, unit)}
                   decimal
-                  instant={!isDoneSet}
-                  editable={editable}
                   placeholder="–"
                   accessibilityLabel={`Set ${n} weight in ${unit === "kg" ? "kilograms" : "pounds"}`}
                   onStart={() => {
                     follow.current = setsFollowing(item, s.id);
                   }}
-                  onCommit={(v) => edit(s.id, { weightKg: v == null ? null : toKg(v, unit), follow: follow.current })}
+                  onChange={(v) => onEditSet(s.id, { weightKg: v == null ? null : toKg(v, unit), follow: follow.current })}
                 />
               ) : (
                 <T variant="small" tone="textMuted" align="center">
@@ -80,29 +60,24 @@ export function SetTable({ item, unit, mode, onEditSet, onRemoveSet, records }: 
                 </T>
               )}
             </View>
-            <View style={styles.colField}>
+            <View style={styles.field}>
               <NumberField
                 value={item.measure === "time" ? s.seconds : s.reps}
-                instant={!isDoneSet}
-                editable={editable}
                 placeholder={item.target ? String(item.target[0]) : "–"}
                 accessibilityLabel={`Set ${n} ${amountLabel.toLowerCase()}`}
-                onCommit={(v) => edit(s.id, item.measure === "time" ? { seconds: v } : { reps: v })}
+                onChange={(v) => onEditSet(s.id, item.measure === "time" ? { seconds: v } : { reps: v })}
               />
             </View>
-            <View style={styles.colAction}>
-              {mode === "plan" && item.sets.length > 1 ? (
+            <View style={styles.remove}>
+              {item.sets.length > 1 ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Remove set ${n}`}
-                  hitSlop={4}
-                  onPress={() => onRemoveSet?.(s.id)}
-                  style={({ pressed }) => [styles.check, pressed && { backgroundColor: t.color.surfacePressed }]}
+                  onPress={() => onRemoveSet(s.id)}
+                  style={({ pressed }) => [styles.minus, pressed && { opacity: state.pressedOpacity }]}
                 >
                   <Icon name="minus.circle" size={22} color={t.color.textMuted} />
                 </Pressable>
-              ) : isDoneSet ? (
-                <Icon name="checkmark" size={20} color={t.color.accentText} />
               ) : null}
             </View>
           </View>
@@ -114,9 +89,9 @@ export function SetTable({ item, unit, mode, onEditSet, onRemoveSet, records }: 
 
 const styles = StyleSheet.create({
   row: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  setRow: { minHeight: minTouch + 8, borderRadius: radius.field, paddingHorizontal: space.xs, marginHorizontal: -space.xs },
-  colSet: { width: 40, textAlign: "left" },
-  colField: { flex: 1 },
-  colAction: { width: minTouch, alignItems: "center", justifyContent: "center" },
-  check: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  set: { minHeight: minTouch + 8, borderTopWidth: StyleSheet.hairlineWidth },
+  number: { width: 40 },
+  field: { flex: 1 },
+  remove: { width: minTouch, alignItems: "center" },
+  minus: { width: minTouch, height: minTouch, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
 });

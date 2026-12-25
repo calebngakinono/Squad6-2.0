@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { readAllRows, repeatPlan, summarize, trainedName, type LoggedRow } from "./history";
+import { finishedName, readAllRows, repeatPlan, summarize, trainedName, type LoggedRow } from "./history";
+import { EMPTY_PLAN } from "./session";
 
 const row = (session: string, exercise: string, at: string, reps: number | null, weight: number | null, duration: number | null = null): LoggedRow => ({
   id: `${session}/${exercise}/${at}`,
@@ -109,7 +110,26 @@ describe("trainedName", () => {
   });
 });
 
+describe("finishedName", () => {
+  const item = (name: string) => ({ name, sets: [{ reps: 8, seconds: null, weightKg: 40 }] });
+
+  it("keeps the name of the plan", () => {
+    expect(finishedName({ title: "Full body A", items: [item("Bench press")] })).toBe("Full body A");
+  });
+
+  it("goes by what was trained when there was no plan", () => {
+    expect(finishedName({ title: EMPTY_PLAN.title, items: [item("Bench press"), item("Overhead press")] })).toBe("Push");
+    expect(finishedName({ title: EMPTY_PLAN.title, items: [item("Sled push"), item("Tyre flip")] })).toBe("Gym workout");
+    expect(finishedName(EMPTY_PLAN)).toBe("Gym workout");
+  });
+});
+
 describe("repeatPlan", () => {
+  it("is called what the workout was", () => {
+    const plan = repeatPlan(summarize(rows).workouts[0], { level: "intermediate", unit: "kg", history: new Map(), newId: () => "i" });
+    expect(plan.title).toBe("Push");
+  });
+
   it("repeats exactly what was done, nothing marked done", () => {
     let n = 0;
     const plan = repeatPlan(summarize(rows).workouts[0], { level: "intermediate", unit: "kg", history: new Map(), newId: () => `i${n++}` });
