@@ -1,8 +1,29 @@
 import type { ComponentProps } from "react";
-import type { Stack } from "expo-router";
+import { DarkTheme, DefaultTheme, type Stack, type Theme } from "expo-router";
 import { useTheme } from "./theme";
+import { palette } from "./tokens";
 
 type StackOptions = NonNullable<ComponentProps<typeof Stack>["screenOptions"]>;
+
+/** The router paints `ground` behind its screens. Its own light grey showed at their corners in every transition. */
+export function useNavigationTheme(ground: string): Theme {
+  const base = useTheme().mode === "light" ? DefaultTheme : DarkTheme;
+  return { ...base, colors: { ...base.colors, background: ground } };
+}
+
+/** The header of a screen that stays on the navy field in light appearance too: only a back button. */
+export const fieldHeader = {
+  headerShown: true,
+  title: "",
+  headerTransparent: false,
+  headerStyle: { backgroundColor: palette.field.background },
+  headerTintColor: palette.field.text,
+  headerUserInterfaceStyle: "dark",
+  contentStyle: { backgroundColor: palette.field.background },
+} as const;
+
+/** The same, floating over a picture that reaches the top of the screen (components/art-screen). */
+export const artHeader = { ...fieldHeader, headerTransparent: true, headerStyle: undefined };
 
 /**
  * The native header look for every Stack (the root one and the one inside each tab): theme ground,
