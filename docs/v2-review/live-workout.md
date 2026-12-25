@@ -1,6 +1,6 @@
 # Phase 6 · The live workout
 
-A gym workout while it is being done: what to lift, logging it, resting, and what comes after. The page after the finish (summary, points, achievements) is still the old one and is the next step of this phase.
+A gym workout while it is being done: what to lift, logging it, resting, and what comes after. What it earned and changed is on [the page after the workout](workout-finish.md).
 
 ## Before and after
 
@@ -49,7 +49,7 @@ No database change and no scoring change. What earns points, how a workout is sa
 
 ## How it works
 
-- `features/strength/live/` is the screen. `workout.tsx` opens it for a gym workout that is running. Runs, classes and other timer workouts keep their screen, and so does the page after the finish.
+- `features/strength/live/` is the screen. `workout.tsx` opens it for a gym workout that is running. Runs, classes and other timer workouts keep their screen.
 - `Sunrise` draws the range from `mountains.ts`, which is pure and tested: how high, how wide and how far lit every mountain is. The artwork comes from [design/assets](../../design/assets/README.md) and is in the [manifest](../asset-manifest.md).
 - The picture moves once a second, with the figures, so it costs next to nothing in between.
 - `hold.ts` is the timed set, by the clock like the rest: it is right after the phone was locked.
@@ -98,4 +98,3 @@ maestro test apps/mobile/preview/flows/live-workout.yaml
 
 - At 360 points wide and a very large text size, "Undo set 1" and "Save set 1" take two lines.
 - Android shows the menu of an exercise as an alert, which has room for three choices. It needs its own menu before Android is released.
-- The page after the finish still has the earlier look.

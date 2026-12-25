@@ -96,7 +96,7 @@ const loaders = Object.entries({ dark: { lit: "#AFC1D1", shade: "#2B4A68" }, lig
 const ids = (season) => (svg) => svg.replace(/(id="|url\(#)/g, `$1live-${season}-`);
 const live = `<div class="live" data-floor="${floor.toFixed(1)}" data-high="${sunHigh}" data-sets='${JSON.stringify(session.flatMap((sets, i) => Array.from({ length: sets }, (_, n) => [i, lightPath((n + 1) / sets)])))}'>
 ${seasons.map((s, i) => `<div data-season="${s}"${i ? " hidden" : ""}>${ids(s)(sunrise(s, session.map((sets, n) => ({ sets, done: n ? 0 : 1 })), 0))}</div>`).join("")}
-<p><button type="button" data-log>Log a set</button> <output>1 of ${session.reduce((a, b) => a + b)} sets</output></p>
+<p><button type="button" data-log>Log a set</button> <button type="button" data-finish>Finish</button> <output>1 of ${session.reduce((a, b) => a + b)} sets</output></p>
 <label>Rest <input type="range" min="0" max="100" value="45"></label>
 <p role="group" aria-label="Season">${seasons.map((s, i) => `<button type="button" data-to="${s}" aria-pressed="${!i}">${s[0].toUpperCase()}${s.slice(1)}</button>`).join(" ")}</p></div>`;
 const all = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g, status: i.status ?? g.status })));
@@ -117,7 +117,7 @@ const sections = [
   ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
   ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
   ["sizes", "In lists", section("sizes", "At the size of a list", "The small ready-made pictures, exactly as large as in the app.", `<div class="lists">${lists}</div>`)],
-  ["proofs", "Not earned yet", section("proofs", "Not earned yet", "A first proof: the same print in one ink, until somebody earns its colors.", `<div class="proofs">${["dark", "light"].map((t) => `<div class="${t}">${proofs.map((n) => use(`proof-${t}-${n}`)).join("")}</div>`).join("")}</div>`)],
+  ["proofs", "Not earned yet", section("proofs", "Not earned yet", "A first proof: the same print in one ink. After the workout that earns it, its colors are rolled on from the ground up.", `<p class="earn"><button type="button" data-earn aria-pressed="false">Earn them</button></p><div class="proofs">${["dark", "light"].map((t) => `<div class="${t}">${proofs.map((n) => `<span>${use(`proof-${t}-${n}`)}${use(`prints-${n}`)}</span>`).join("")}</div>`).join("")}</div>`)],
   ["seasons", "Seasons", section("seasons", "Seasonal landscapes", group("Seasonal landscapes").purpose, `<ul class="wide">${landscapes.map((i) => `<li><img src="${data(i.file, "image/webp")}" alt="${text(i.description)}"><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`).join("")}</ul>`)],
   ["inks", "Inks", section("inks", "Inks", "Mountains come in five sets of ink, from first light to the last. Faces toward the sun take the warm end.", `<div class="inks">${Object.entries(inks).map(([name, set]) => `<div><div>${[...new Set(Object.values(set))].map((c) => `<i style="background:${c}"></i>`).join("")}</div><h3>${name[0].toUpperCase()}${name.slice(1)}</h3></div>`).join("")}</div>`)],
   ["missing", "Still missing", section("missing", "Still missing", "What the manifest lists but nobody has drawn yet. Prompts are ready for the pictures that code can't draw well enough.", `<dl>${["generate", "next", "replace"].map((s) => `<div><dt>${text(statuses[s])}</dt>${all.filter((i) => i.status === s).map((i) => `<dd><h3>${text(i.name)}</h3><p>${text(i.description)}</p>${i.prompt ? `<details><summary>Prompt</summary><button type="button" class="copy">Copy</button><pre>${text(prompts[i.prompt])}</pre></details>` : ""}</dd>`).join("")}</div>`).join("")}</dl>`)],
@@ -154,6 +154,8 @@ li>button{display:block;width:100%;padding:0;border:0;background:none;transition
 .dark{background:#112236}.light{background:#fff;color:#28221D}.list,.proofs>div{border-radius:16px;padding:8px 16px}
 .list>div{display:flex;align-items:center;gap:16px;padding-block:10px}.stack{position:relative;width:44px;height:55px}.stack img{position:absolute;inset:0}
 .proofs>div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
+.earn{margin-top:16px}.earn button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#192F45;font-weight:600}
+.proofs span{position:relative}.proofs span svg{display:block}.proofs span svg+svg{position:absolute;inset:0;clip-path:inset(100% 0 0 0)}.earned span svg+svg{clip-path:inset(0);transition:clip-path 1.1s cubic-bezier(.65,0,.35,1)}${[2, 3, 4].map((n) => `.earned span:nth-child(${n}) svg+svg{transition-delay:${(n - 1) * 0.42}s}`).join("")}
 .wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}.wide button svg{display:block;width:100%}
 .loaders>div{display:grid;grid-template-columns:none;place-items:center;gap:12px;padding:56px 16px 48px}.loaders svg{width:144px;height:88px}.loaders p{font-size:15px}.loaders .light p{color:#4A443E}
 .sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
@@ -164,7 +166,7 @@ dl{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px}d
 summary{cursor:pointer;padding-block:12px;color:#42ECCB;font-weight:600}pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;color:#CAD7E3}
 .copy{min-height:44px;padding:0 16px;margin-bottom:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
 dialog{border:0;padding:0;background:none;color:inherit;margin:auto;width:min(92vw,74vh*var(--shape),900px)}dialog::backdrop{background:#071421F2}dialog svg{display:block;width:100%;max-height:74vh}dialog h3{font:700 28px/1.1 "Barlow Condensed",Impact,sans-serif;margin-top:16px}dialog button{min-height:44px;padding:0 20px;margin-top:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}li>button{transition:none}li>button:hover{transform:none}}`;
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}li>button{transition:none}li>button:hover{transform:none}.earned span svg+svg{transition:none}}`;
 
 const script = `{
   const box = document.querySelector("dialog"), show = (b) => {
@@ -192,15 +194,31 @@ const script = `{
       for (const b of live.querySelectorAll("[data-to]")) b.setAttribute("aria-pressed", b === to);
       for (const s of live.querySelectorAll("[data-season]")) s.hidden = s.dataset.season !== to.dataset.to;
     }
-    if (e.target.closest("[data-log]")) {
-      logged = logged === sets.length ? 0 : logged + 1;
+    const finish = e.target.closest("[data-finish]");
+    if (finish || e.target.closest("[data-log]")) {
+      logged = finish ? sets.length : logged === sets.length ? 0 : logged + 1;
       const now = new Map(sets.slice(0, logged));
       for (const p of live.querySelectorAll("[data-lit]")) p.setAttribute("d", now.get(Number(p.dataset.lit)) ?? "");
-      live.querySelector("output").textContent = logged + " of " + sets.length + " sets";
+      live.querySelector("output").textContent = finish ? "Done" : logged + " of " + sets.length + " sets";
+    }
+    if (finish) {
+      // From right behind the summits, as in the app (features/workout/finish/dawn.tsx).
+      const from = performance.now(), still = matchMedia("(prefers-reduced-motion: reduce)").matches, rise = (at) => {
+        const share = still ? 1 : Math.min(1, Math.max(0, at - from) / 1700);
+        rest.value = 30 + 70 * (1 - (1 - share) ** 3);
+        morning();
+        if (share < 1) requestAnimationFrame(rise);
+      };
+      requestAnimationFrame(rise);
     }
   });
   document.addEventListener("click", async (e) => {
-    const art = e.target.closest("[data-art]"), copy = e.target.closest(".copy");
+    const art = e.target.closest("[data-art]"), copy = e.target.closest(".copy"), earn = e.target.closest("[data-earn]");
+    if (earn) {
+      const has = document.querySelector("#proofs .proofs").classList.toggle("earned");
+      earn.setAttribute("aria-pressed", has);
+      earn.textContent = has ? "Take them back" : "Earn them";
+    }
     if (art) show(art);
     if (e.target === box || e.target.closest("dialog button")) box.close();
     if (copy) copy.textContent = await navigator.clipboard.writeText(copy.nextElementSibling.textContent).then(() => "Copied", () => "Select the text to copy it");

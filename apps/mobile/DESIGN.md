@@ -34,7 +34,7 @@ A person opens Home to find today's session, check in with up to five teammates 
 
 ## Original artwork
 
-Pictures are ours: drawn for Squad Six in the style of the First Light landscapes. `artworkFor(name, period)` finds an achievement's print and `Print` shows it, as a ready-made picture up to 56 points wide, drawn live above that, or with `proof` in one ink while it isn’t earned. It replaces the old `Trophy`. `Medal` is the coin of a challenge level. People are round (`Avatar`), squads are shields: `SquadAvatar` shows a squad's photo or its emblem in a shield, and replaces `SquadEmblem`. `Icon` draws our own signs (tabs, activities, seasons, the cup) and the phone's symbols by the same name prop: what is ours has a sign of ours, what every phone has keeps the phone's. A page with nothing on it yet shows a `Scene` through `EmptyState`, one that says what is missing, and a waiting page shows `Loading`, our sun behind a ridge. Sections and lists inside a page keep one line of words. A live workout draws its own picture with `Sunrise`: a mountain for every exercise, light for every logged set, and a sun that comes up while someone rests. Sources, style rules and performance are in [design/assets](../../design/assets/README.md), and every asset we have or still need is in the [manifest](../../docs/asset-manifest.md). No stock photographs, emoji or traced art.
+Pictures are ours: drawn for Squad Six in the style of the First Light landscapes. `artworkFor(name, period)` finds an achievement's print and `Print` shows it, as a ready-made picture up to 56 points wide, drawn live above that, or with `proof` in one ink while it isn’t earned. It replaces the old `Trophy`. `Medal` is the coin of a challenge level. People are round (`Avatar`), squads are shields: `SquadAvatar` shows a squad's photo or its emblem in a shield, and replaces `SquadEmblem`. `Icon` draws our own signs (tabs, activities, seasons, the cup) and the phone's symbols by the same name prop: what is ours has a sign of ours, what every phone has keeps the phone's. A page with nothing on it yet shows a `Scene` through `EmptyState`, one that says what is missing, and a waiting page shows `Loading`, our sun behind a ridge. Sections and lists inside a page keep one line of words. A live workout draws its own picture with `Sunrise`: a mountain for every exercise, light for every logged set, and a sun that comes up while someone rests and once more over the finished range. A print that was just earned gets its colors with `PrintReveal`. Sources, style rules and performance are in [design/assets](../../design/assets/README.md), and every asset we have or still need is in the [manifest](../../docs/asset-manifest.md). No stock photographs, emoji or traced art.
 
 ## Shared component inventory
 
@@ -46,9 +46,9 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 | Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`, with a `leading` icon and a hidden label), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list, or `across` the screen for a week or a scale), FilterChip, Pill, Segmented, native Switch, strength/NumberField |
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, route modals for forms, Sheet for short local actions, native Alert for explicit confirmation and destructive prompts |
 | Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
-| Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, goals/WeekStrip and FinishTrail |
+| Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, PrintReveal (a new print gets its colors) |
 | Competition | SeasonArt, RankSummary, ListRow, Print, Medal, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
-| Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan or of a finished workout), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, strength/ExerciseCard, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score, outcome and result cards |
+| Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan, to change them), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, workout/finish and its parts Dawn, NewAwards, WhatYouDid and Measured (see After the workout), history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score, outcome and result cards |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
 ## Seasonal assets
@@ -73,6 +73,15 @@ Keep the initial collection immutable. Register a new edition by its first autho
 - The picture moves once a second, with the figures. White figures stand in its sky, so every season's sky keeps 3∶1 behind them.
 - What stands on the screen is what gets logged, also for someone who leaves in the middle of a correction.
 - The screen stays on until ten minutes after the last set. The end of a rest buzzes and makes its sound, for a phone that lies on a bench. Someone who is on another screen or in another app also gets a banner that leads back. Sound and banner need the permission for notifications, which is asked for once, when a gym workout starts.
+
+## After the workout
+
+[FinishedWorkout](src/features/workout/finish/finished-workout.tsx) celebrates with what the person did, and nothing else. Keep these:
+
+- The picture is the workout's own range. The sun comes up over it once, when the workout was finished a moment ago. Opened later, everything stands where it belongs.
+- One thing after another: the sun, the points, then the page. [useOpening](src/features/workout/finish/dawn.tsx) is the one clock for all of it, and it starts with the first frame that is really on the screen.
+- What it earned comes first, then what is new because of it, the week, the squad, and at the end how the points add up and what was logged and measured. Points always come from the server. A page without points says why in the same calm voice.
+- With bad reception it shows what the phone knows and never moves what is being read.
 
 ## Preview
 
@@ -105,7 +114,7 @@ An iPhone 17 simulator running iOS 27.2 loaded S6 Dev with the proposed security
 
 ## Fields, the keyboard and the pinned button
 
-`Screen` keeps the focused field in view together with its label and message, and lifts a pinned button to 16 pt above the keyboard. Put the one action of a form in `footer` and leave links in the body. Don't wrap a screen in `KeyboardAvoidingView`. Android is unchanged and still untested.
+`Screen` keeps the focused field in view together with its label and message, and lifts a pinned button to 16 pt above the keyboard. Put the one action of a form in `footer` and leave links in the body. An action that has nothing to do with the field, like Start under a plan whose weights can be changed, gets `footerWhileTyping={false}`: it would jump to where the finger just was. Don't wrap a screen in `KeyboardAvoidingView`. Android is unchanged and still untested.
 
 Check every form with the software keyboard open. Focus each field, send something wrong, and look at the settled frame on the smallest phone and with larger text. Maestro calls a field visible when only a sliver of it shows, so look at the captures. `preview/flows/sign-in.yaml` walks through the sign-in forms. [Results and sizes](../../docs/v2-review/authentication.md#checks).
 

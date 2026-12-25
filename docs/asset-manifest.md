@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 101 |
+| In the app | 103 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
-| To be drawn in code | 7 |
+| To be drawn in code | 6 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -373,7 +373,7 @@ A workout draws its own picture. Every exercise is a mountain, as high as it has
 
 |  |  |
 | --- | --- |
-| **Placement** | Top of a live gym workout: every rest, timed sets, a pause and the end |
+| **Placement** | Top of a live gym workout: every rest, timed sets, a pause and the end. Top of the page after a workout |
 | **Dimensions** | Full width, about 393 × 286 points. A mountain is 120 × 100 units, the other parts are 400 wide |
 | **Format** | Parts as JSON paths in tones, put together, inked by night or in the season's light, and moved by the app (`features/workout/sunrise.tsx`). It is never the same twice, so there are no ready-made pictures |
 | **Transparency** | Yes, every part |
@@ -400,15 +400,16 @@ Makes showing up feel like something, in the two seconds after Finish.
 
 |  |  |
 | --- | --- |
-| **Placement** | Finished workout, imported workout |
-| **Dimensions** | Full width, about 393 × 300 points |
-| **Format** | This season's place with separate layers, moved with Reanimated |
+| **Placement** | The page after a workout. An imported workout comes next, and opening an achievement in its own phase |
+| **Dimensions** | Full width, about 402 × 422 points. Prints 152 to 180 points wide |
+| **Format** | No files of its own: the workout's mountains and the prints, moved by the app (`features/workout/finish/dawn.tsx`, `components/print-reveal.tsx`) |
 | **Transparency** | No |
-| **Provenance** | Will be original, drawn in code in `design/assets`. |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
-| The sun comes up | Dark hills, then the season's sun rises behind them and the sky warms. Belongs to the active workout phase. | To be drawn in code |  |
+| The sun comes up | The mountains this workout lit, in the season's light. The sun waits behind the summits, rises over them, and the points count up in its sky. It stays night over a workout that was left running. | In the app |  |
+| The colors go on | A new print stands there in one ink, as it did in the cabinet until now. Then its colors are rolled on from the ground up, once. | In the app |  |
 
 ## Progress
 
