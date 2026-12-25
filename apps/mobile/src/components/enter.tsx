@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import type { StyleProp, ViewStyle } from "react-native";
-import Animated, { FadeInDown } from "react-native-reanimated";
+import Animated, { FadeInDown, type FadeInLeft, type FadeInRight, type FadeInUp } from "react-native-reanimated";
 import { motion } from "@/theme/tokens";
 
 type Props = {
@@ -10,18 +10,22 @@ type Props = {
   style?: StyleProp<ViewStyle>;
 };
 
+/**
+ * An entrance on the shared spring: `landing(FadeInDown).delay(90)`. Reanimated fills in
+ * whatever a spring leaves out with its own heavy mass, and the block then shakes for two seconds. Lint keeps
+ * `.springify()` to this file.
+ */
+export function landing(entrance: typeof FadeInDown | typeof FadeInUp | typeof FadeInLeft | typeof FadeInRight) {
+  const { damping, stiffness, mass } = motion.spring.enter;
+  return entrance.springify().damping(damping).stiffness(stiffness).mass(mass);
+}
+
 // A block of a screen that rises into place on a spring when the screen first shows it, one after
 // another down the page. Only on first mount (refreshing data does not replay it). Reanimated skips it
 // under Reduce Motion.
 export function Enter({ index = 0, children, style }: Props) {
   return (
-    <Animated.View
-      style={style}
-      entering={FadeInDown.springify()
-        .damping(motion.spring.settle.damping + 4)
-        .stiffness(motion.spring.settle.stiffness)
-        .delay(index * motion.stagger)}
-    >
+    <Animated.View style={style} entering={landing(FadeInDown).delay(index * motion.stagger)}>
       {children}
     </Animated.View>
   );
