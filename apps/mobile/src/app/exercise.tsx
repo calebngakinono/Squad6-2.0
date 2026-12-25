@@ -111,16 +111,15 @@ export default function ExerciseScreen() {
 
   return (
     <Screen
-      header
+      header={exercise ? "picture" : true}
       footer={footer}
-      contentStyle={exercise && styles.underHeader}
       onScroll={exercise ? (e) => setPast(e.nativeEvent.contentOffset.y > width / CLOSE_UP - HEADER) : undefined}
     >
       <Stack.Screen
         options={{
           title: past ? name : "",
           headerLeft: () => <SheetClose label="Close" overPicture={!!exercise && !past} />,
-          ...(exercise ? { headerTransparent: true, headerStyle: { backgroundColor: past ? t.color.background : "transparent" } } : {}),
+          ...(exercise ? { headerTransparent: true, headerStyle: { backgroundColor: past ? t.color.background : "transparent" }, scrollEdgeEffects: { top: "hidden" } } : {}),
         }}
       />
       {exercise ? (
@@ -253,7 +252,6 @@ const HEADER = 60;
 const PICTURE = 72;
 
 const styles = StyleSheet.create({
-  underHeader: { paddingTop: 0 },
   hero: { marginHorizontal: -layout.gutter },
   name: { flexDirection: "row", gap: space.md },
   words: { flex: 1, gap: space.xs },

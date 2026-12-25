@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PastWorkout } from "./history";
 import type { PlanItem } from "./plan";
-import { bestsFrom, e1rm, latelyDone, plot, progressSeries, recordKind, sessionRecords, sessionsOf, topSet } from "./records";
+import { bestsFrom, e1rm, gainLine, latelyDone, personalBests, plot, progressSeries, recordKind, recordsBySession, sessionRecords, sessionsOf, topSet } from "./records";
 
 const w = (sessionId: string, at: number, exercises: PastWorkout["exercises"]): PastWorkout => ({ sessionId, at, exercises });
 const set = (reps: number | null, weightKg: number | null, seconds: number | null = null) => ({ reps, weightKg, seconds });
@@ -58,6 +58,44 @@ describe("personal bests", () => {
     };
     const r = sessionRecords(item, bestsFrom(history).get("bench press"));
     expect([...r.entries()]).toEqual([["s2", "weight"]]);
+  });
+});
+
+describe("the best of every exercise", () => {
+  const day = (d: number) => new Date(2026, 6, d, 12).getTime();
+  const history = [
+    w("d", day(20), [{ name: "Bench press", sets: [set(12, 60)] }]),
+    w("c", day(12), [{ name: "bench press", sets: [set(8, 70), set(6, 70)] }, { name: "Plank", sets: [set(null, null, 60)] }]),
+    w("b", day(8), [{ name: "Bench press", sets: [set(5, 70)] }, { name: "Push-up", sets: [set(14, null)] }, { name: "Plank", sets: [set(null, null, 45)] }]),
+    w("a", day(1), [{ name: "Bench press", sets: [set(10, 60)] }, { name: "Push-up", sets: [set(20, null)] }]),
+  ];
+  const best = (name: string) => personalBests(history).find((b) => b.name === name)!;
+
+  it("is the heaviest set, then the most reps with it, on the day it was first done", () => {
+    expect(best("Bench press")).toMatchObject({ set: { weightKg: 70, reps: 8 }, at: day(12), sessionId: "c", sessions: 4, first: { at: day(1), set: { weightKg: 60, reps: 10 } } });
+    expect(best("Plank")).toMatchObject({ set: { seconds: 60 }, at: day(12), beaten: true });
+  });
+
+  it("lists the newest bests first, and tells a beaten one from a first try", () => {
+    expect(personalBests(history).map((b) => [b.name, b.beaten])).toEqual([["Bench press", true], ["Plank", true], ["Push-up", false]]);
+  });
+
+  it("says how far it has come", () => {
+    expect(gainLine(best("Bench press"), "kg")).toBe("Up 10 kg since July");
+    expect(gainLine(best("Bench press"), "lb")).toBe("Up 22 lb since July");
+    expect(gainLine(best("Plank"), "kg")).toBe("Up 15s since July");
+    expect(gainLine(best("Push-up"), "kg")).toBeNull();
+    const reps = personalBests([w("2", day(9), [{ name: "Dip", sets: [set(9, null)] }]), w("1", day(2), [{ name: "Dip", sets: [set(8, null)] }])]);
+    expect(gainLine(reps[0], "kg")).toBe("Up 1 rep since July");
+  });
+
+  it("knows which workouts set a new best at the time, whatever came later", () => {
+    const records = recordsBySession(history);
+    expect(records.get("a")).toBeUndefined();
+    expect([...records.get("b")!]).toEqual([["bench press", "weight"]]);
+    expect([...records.get("c")!]).toEqual([["bench press", "e1rm"], ["plank", "time"]]);
+    // 60 kg for 12 is less than 70 kg for 8.
+    expect(records.has("d")).toBe(false);
   });
 });
 

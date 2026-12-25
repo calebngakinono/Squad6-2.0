@@ -50,7 +50,7 @@ export function SeasonCard({ progress: p, season, next }: Props) {
         </T>
       </Pressable>
       <ListGroup>
-        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure />
+        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure onPress={() => router.push("/history")} accessibilityHint="Opens your training history" />
         <ListRow title="Lifetime points" subtitle="Every season so far. Never resets" value={formatPoints(p.lifetime_points)} figure />
         {p.weekly_goal !== null ? (
           <ListRow
@@ -78,11 +78,13 @@ export function SeasonCard({ progress: p, season, next }: Props) {
 }
 
 // The next achievement, from the server's own counts (workouts that counted, weeks in a row with two or more).
-function NextRow({ achievement: a, progress: p }: NonNullable<Props["next"]>) {
+// `row` is what ListGroup hands its rows, to line them up.
+function NextRow({ achievement: a, progress: p, ...row }: NonNullable<Props["next"]> & { inset?: boolean; divider?: boolean }) {
   const weeks = (n: number) => `${n} ${n === 1 ? "week" : "weeks"}`;
-  if (!a) return <ListRow title="Every achievement so far earned" subtitle={`${p.accepted_workouts} workouts that counted`} />;
+  if (!a) return <ListRow {...row} title="Every achievement so far earned" subtitle={`${p.accepted_workouts} workouts that counted`} />;
   return (
     <ListRow
+      {...row}
       title={`Next: ${a.name}`}
       subtitle={
         a.unit === "weeks"

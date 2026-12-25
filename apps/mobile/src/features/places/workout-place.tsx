@@ -1,4 +1,4 @@
-import { PLACE_KIND_LABELS, type TrainingPlace, type WorkoutPlace } from "@squad-six/shared";
+import { joinParts, PLACE_KIND_LABELS, type TrainingPlace, type WorkoutPlace } from "@squad-six/shared";
 import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { FilterChip } from "@/components/filter-chip";
@@ -60,7 +60,7 @@ export function WorkoutPlaceRow({ sessionId }: { sessionId: string }) {
         {failed
           ? "Couldn't save that. Try again."
           : current
-            ? `${PLACE_KIND_LABELS[current.place_kind]}${current.location_checked ? " · gym check passed" : ""} · only you see this`
+            ? joinParts(PLACE_KIND_LABELS[current.place_kind], current.location_checked && "Gym check passed", "Only you see this")
             : "Only you see where you trained."}
       </T>
     </View>

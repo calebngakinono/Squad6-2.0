@@ -206,6 +206,7 @@ export function ProgramView({ userId, setup, todayFocus, onBackToPlan, onPickFoc
             />
           ))}
           <ListRow title="Change setup" subtitle="Goal, days, equipment and what to focus on" onPress={onChangeSetup} />
+          <ListRow title="Training history" subtitle="Every workout, and your records" onPress={() => router.push("/history")} />
           <ListRow title="Exercise library" subtitle="How to do each one, and your numbers" onPress={() => router.push({ pathname: "/exercise-picker", params: { target: "browse" } })} />
         </ListGroup>
       </View>

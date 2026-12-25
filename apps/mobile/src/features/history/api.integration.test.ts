@@ -39,7 +39,7 @@ describe.skipIf(!isLocal)("history and squad activity against local Supabase", (
       createTransport("test-device"),
     );
 
-    const mine = await api.loadMyWorkouts();
+    const mine = await api.loadMyWorkouts(10);
     expect(mine).toHaveLength(1);
     expect(mine[0]).toMatchObject({ activity: "walk", state: "submitted", workout_scores: null });
     expect(await api.loadMyWorkout(mine[0].id)).toMatchObject({ id: mine[0].id });
