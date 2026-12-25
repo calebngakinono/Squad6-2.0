@@ -27,7 +27,7 @@ export function unlisted() {
 
 /** Every small picture with its size in pixels, read from the file itself. */
 export const pictures = () =>
-  ["prints", "places", "cups"]
+  Object.keys(families)
     .flatMap((family) => list(`apps/mobile/assets/art/${family}`))
     .filter((path) => path.endsWith(".webp"))
     .map((path) => {

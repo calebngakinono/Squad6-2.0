@@ -42,6 +42,11 @@ export const cups = {
   national: { drawing: () => require("@/assets/art/cups/national.json"), small: { 1: () => require("@/assets/art/cups/national-1.webp"), 2: () => require("@/assets/art/cups/national-2.webp"), 3: () => require("@/assets/art/cups/national-3.webp") } },
   "national-squad": { drawing: () => require("@/assets/art/cups/national-squad.json"), small: { 1: () => require("@/assets/art/cups/national-squad-1.webp"), 2: () => require("@/assets/art/cups/national-squad-2.webp"), 3: () => require("@/assets/art/cups/national-squad-3.webp") } },
 };
+export const medals = {
+  bronze: { drawing: () => require("@/assets/art/medals/bronze.json"), small: () => require("@/assets/art/medals/bronze.webp") },
+  silver: { drawing: () => require("@/assets/art/medals/silver.json"), small: () => require("@/assets/art/medals/silver.webp") },
+  gold: { drawing: () => require("@/assets/art/medals/gold.json"), small: () => require("@/assets/art/medals/gold.webp") },
+};
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
 export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   1: { glint: "#FFF7DC", top: "#FFE08A", mid: "#F2B33C", deep: "#B8741F", line: "#7A4513" },

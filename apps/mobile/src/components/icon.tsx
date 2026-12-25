@@ -1,16 +1,14 @@
 import { SymbolView } from "expo-symbols";
 import type { AndroidSymbol } from "expo-symbols";
+import Svg, { Path } from "react-native-svg";
+import { LINE, signs } from "@/theme/sign-files";
 
-// Every icon the app uses: its SF Symbol on iPhone and the closest Material Symbol on Android (both drawn
-// by expo-symbols). Only names in this table can be used, so a new icon can't ship without its Android
-// match: add a row here first.
+// Two kinds of icon. What belongs to Squad Six (tabs, activities, seasons, cup and medal) has its own sign, drawn in
+// design/assets/icons.mjs. What people know from their phone (close, share, search, a chevron) stays the platform's:
+// its SF Symbol on iPhone and the closest Material Symbol on Android, both drawn by expo-symbols. Only names in this
+// table can be used, so a new one can't ship without its Android match: add a row here first.
 const ICONS = {
-  snowflake: "ac_unit",
-  "leaf.fill": "eco",
-  "sun.max.fill": "sunny",
-  "mountain.2.fill": "landscape",
   stopwatch: "timer",
-  trophy: "trophy",
   "arrow.up.right": "north_east",
   magnifyingglass: "search",
   "arrow.right": "arrow_forward",
@@ -30,18 +28,7 @@ const ICONS = {
   "chevron.up": "expand_less",
   ellipsis: "more_horiz",
   "ellipsis.circle": "more_horiz",
-  "figure.elliptical": "directions_run",
-  "figure.highintensity.intervaltraining": "sprint",
-  "figure.hiking": "hiking",
-  "figure.mixed.cardio": "exercise",
-  "figure.outdoor.cycle": "directions_bike",
-  "figure.pool.swim": "pool",
-  "figure.run": "directions_run",
-  "figure.strengthtraining.functional": "sports_gymnastics",
   "figure.strengthtraining.traditional": "fitness_center",
-  "figure.walk": "directions_walk",
-  "figure.yoga": "self_improvement",
-  "flag.checkered": "sports_score",
   "person.badge.plus": "person_add",
   "doc.text.viewfinder": "document_scanner",
   "fork.knife": "restaurant",
@@ -52,7 +39,6 @@ const ICONS = {
   "info.circle": "info",
   "line.3.horizontal": "menu",
   "list.number": "format_list_numbered",
-  "medal.fill": "military_tech",
   minus: "remove",
   "minus.circle": "do_not_disturb_on",
   number: "dialpad",
@@ -72,11 +58,14 @@ const ICONS = {
   xmark: "close",
 } as const satisfies Record<string, AndroidSymbol>;
 
-/** An icon the app knows (an SF Symbol name with an Android match in the table above). */
-export type SFSymbol = keyof typeof ICONS;
+/** One of our own signs. */
+export type Sign = keyof typeof signs;
+/** An icon the app knows: one of our signs, or a platform symbol by its SF Symbol name. */
+export type SFSymbol = Sign | keyof typeof ICONS;
+const isSign = (name: SFSymbol): name is Sign => name in signs;
 
 type Props = {
-  /** An SF Symbol name ("flame.fill"). */
+  /** One of our signs ("run") or an SF Symbol name ("flame.fill"). */
   name: SFSymbol;
   size?: number;
   color: string;
@@ -85,7 +74,7 @@ type Props = {
 // Decorative: the text next to it carries the meaning, so screen readers skip it.
 export function Icon({ name, size = 18, color }: Props) {
   return (
-    <SymbolView
+    isSign(name) ? <OwnSign name={name} size={size} color={color} /> : <SymbolView
       name={{ ios: name, android: ICONS[name] }}
       size={size}
       tintColor={color}
@@ -95,5 +84,15 @@ export function Icon({ name, size = 18, color }: Props) {
       importantForAccessibility="no-hide-descendants"
       style={{ width: size, height: size }}
     />
+  );
+}
+
+function OwnSign({ name, size, color }: { name: Sign; size: number; color: string }) {
+  const { line, solid } = signs[name];
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Path d={line} fill="none" stroke={color} strokeWidth={LINE} strokeLinejoin="round" />
+      <Path d={solid} fill={color} fillRule="evenodd" />
+    </Svg>
   );
 }

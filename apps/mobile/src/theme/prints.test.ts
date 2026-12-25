@@ -10,10 +10,13 @@ describe("the prints", () => {
   test("are what their drawings make (if not, run design/assets/build.mjs and docs.mjs)", () => expect(check.stale()).toEqual([]));
   test("are all in the manifest", () => expect(check.unlisted()).toEqual([]));
 
-  test("have a small picture each: 56 by 70 points at three pixels a point", () => {
-    const { prints, places, cups } = files;
-    expect(check.pictures()).toHaveLength(Object.keys(prints).length + Object.keys(places).length + Object.keys(cups).length * 3);
-    expect(check.pictures().filter(({ size: [w, h] }) => w !== 168 || h !== 210)).toEqual([]);
+  test("have a small picture each: 56 points wide at three pixels a point", () => {
+    const { prints, places, cups, medals } = files;
+    const [coins, blocks] = [true, false].map((coin) => check.pictures().filter(({ path }) => path.includes("/medals/") === coin));
+    expect(blocks).toHaveLength(Object.keys(prints).length + Object.keys(places).length + Object.keys(cups).length * 3);
+    expect(blocks.filter(({ size: [w, h] }) => w !== 168 || h !== 210)).toEqual([]);
+    expect(coins).toHaveLength(Object.keys(medals).length);
+    expect(coins.filter(({ size: [w, h] }) => w !== 168 || h !== 168)).toEqual([]);
   });
 
   test("cover every achievement in the database", () => {

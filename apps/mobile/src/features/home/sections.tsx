@@ -119,7 +119,7 @@ export function Standings({ results, squad, today, progress }: {
   const workouts = progress?.period_name === period.name ? progress.season_workouts : null;
   return (
     <View style={styles.block}>
-      <SectionLink title={results.title} value={period.name} onPress={standings} leading={<Icon name="trophy" size={size.icon.action} color={color.info} />} />
+      <SectionLink title={results.title} value={period.name} onPress={standings} leading={<Icon name="cup" size={size.icon.action} color={color.info} />} />
       {opening || closing ? <T tone="info" variant="label">{opening ? "Opening day" : "Final day · Results are provisional"}</T> : null}
       <RankSummary athlete={hasAthleteRow ? athlete : null} squad={results.squad} pointsToNext={results.pointsToNext} />
       {!hasAthleteRow && athlete ? <T variant="headline" numeric>{athlete.points.toLocaleString()} season points</T> : null}

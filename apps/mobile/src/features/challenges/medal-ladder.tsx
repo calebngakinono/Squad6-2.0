@@ -1,50 +1,19 @@
 import type { ChallengeTier } from "@squad-six/shared";
-import { useEffect, useId } from "react";
+import { useEffect } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Defs, LinearGradient, Stop } from "react-native-svg";
 import { Icon } from "@/components/icon";
+import { Medal } from "@/components/medal";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
-import { medal, motion, radius, space } from "@/theme/tokens";
+import { motion, radius, space } from "@/theme/tokens";
 import { tierGoal, tierLabel, tierReached, tierShortGoal } from "./view";
 
-// The pieces of the Challenges screen: a ladder of medals in the podium's metals, progress bars and the
+// The pieces of the Challenges screen: a ladder of struck medals, progress bars and the
 // squad's seats. They only draw what the server reported (my_challenges); nothing here decides a tier.
 
-const METAL: Record<string, keyof typeof medal> = { gold: 1, silver: 2, bronze: 3 };
 const MEDAL_SIZE = 56;
 const LINE = 3;
-
-/** One medal: brushed metal once reached; before that an empty disc outlined in its own metal, so
- * bronze, silver and gold can be told apart before any is won. */
-export function Medal({ tier, reached, size = MEDAL_SIZE }: { tier: string; reached: boolean; size?: number }) {
-  const t = useTheme();
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const m = medal[METAL[tier] ?? 1];
-  if (!reached) {
-    return (
-      <View style={[styles.disc, { width: size, height: size, backgroundColor: t.color.surface, borderColor: m.mid }]}>
-        <Icon name="medal.fill" size={size * 0.42} color={m.mid} />
-      </View>
-    );
-  }
-  return (
-    <View style={[styles.disc, styles.metal, { width: size, height: size, boxShadow: m.glow }]}>
-      <Svg style={StyleSheet.absoluteFill} width={size} height={size}>
-        <Defs>
-          <LinearGradient id={`m${id}`} x1="0" y1="0" x2="0.4" y2="1">
-            <Stop offset="0" stopColor={m.top} />
-            <Stop offset="0.5" stopColor={m.mid} />
-            <Stop offset="1" stopColor={m.deep} />
-          </LinearGradient>
-        </Defs>
-        <Circle cx={size / 2} cy={size / 2} r={size / 2 - 1} fill={`url(#m${id})`} stroke={m.edge} strokeWidth={1.5} />
-      </Svg>
-      <Icon name="medal.fill" size={size * 0.42} color={m.ink} />
-    </View>
-  );
-}
 
 /**
  * Bronze, Silver and Gold side by side on a track, each with its goal and points. The track fills in
@@ -71,7 +40,7 @@ export function MedalLadder({ tiers, reported, goals }: { tiers: ChallengeTier[]
             accessible
             accessibilityLabel={`${tierLabel(tier.tier)}: ${tierGoal(tier, goals)}, ${tier.points} points${reached ? ", reached" : ""}`}
           >
-            <Medal tier={tier.tier} reached={reached} />
+            <Medal level={tier.tier} reached={reached} size={MEDAL_SIZE} />
             <T variant="label" align="center">
               {tierLabel(tier.tier)}
             </T>
@@ -150,8 +119,6 @@ export function SquadSeats({ seats }: { seats: boolean[] }) {
 }
 
 const styles = StyleSheet.create({
-  disc: { borderRadius: radius.pill, borderWidth: 2, alignItems: "center", justifyContent: "center" },
-  metal: { borderWidth: 0 },
   ladder: { flexDirection: "row" },
   track: { position: "absolute", top: MEDAL_SIZE / 2 - LINE / 2, height: LINE, borderRadius: radius.pill },
   trackFill: { height: LINE, borderRadius: radius.pill },

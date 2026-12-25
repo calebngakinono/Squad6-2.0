@@ -70,7 +70,8 @@ function Live({ artwork, proof }: { artwork: Artwork; proof: boolean }) {
   );
 }
 
-function Shapes({ art, ink, id }: { art: Layer[]; ink: (color: string) => string; id: string }) {
+/** The flat shapes of a drawing. `ink` turns each color into the one to print. */
+export function Shapes({ art, ink, id }: { art: Layer[]; ink: (color: string) => string; id: string }) {
   return art.map((layer, i) =>
     Array.isArray(layer) ? (
       <Path key={i} d={layer[1]} fill={ink(layer[0])} opacity={layer[2]} />
@@ -90,7 +91,7 @@ function Shapes({ art, ink, id }: { art: Layer[]; ink: (color: string) => string
 }
 
 /** Turns any color into one ink on this theme's paper, keeping light things light. */
-function useOneInk() {
+export function useOneInk() {
   const { surface, surfaceRaised, textMuted } = useTheme().color;
   const [low, high] = lightness(surface) < 0.5 ? [surfaceRaised, textMuted] : [mix(textMuted, surface, 0.35), surface];
   return (hex: string) => mix(low, high, Math.min(1, Math.max(0, lightness(hex) - 0.1) * 1.1));
