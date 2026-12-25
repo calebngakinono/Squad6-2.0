@@ -8,6 +8,7 @@ import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
 import { Choice, ChoiceGroup } from "@/components/choice";
 import { useCountUp } from "@/components/count-up";
+import { landing } from "@/components/enter";
 import { Ring } from "@/components/ring";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
@@ -118,11 +119,7 @@ export default function NutritionSetupScreen() {
     }
   }
 
-  const entering = (direction === "back" ? FadeInLeft : FadeInRight)
-    .delay(motion.duration.instant)
-    .springify()
-    .damping(motion.spring.settle.damping + 8)
-    .stiffness(motion.spring.settle.stiffness + 40);
+  const entering = landing(direction === "back" ? FadeInLeft : FadeInRight).delay(motion.duration.instant);
   const exiting = (direction === "back" ? FadeOutRight : FadeOutLeft).duration(motion.duration.fast).easing(Easing.out(Easing.quad));
 
   const targets = goal && body ? suggestTargets(goal, body) : null;
@@ -257,7 +254,7 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
   ];
   return (
     <View style={styles.result}>
-      <Animated.View entering={FadeInDown.springify().damping(motion.spring.settle.damping + 4)} style={styles.board}>
+      <Animated.View entering={landing(FadeInDown)} style={styles.board}>
         <T variant="heading" tone="textMuted">
           Your daily target · {GOAL_LABEL[goal].label.toLowerCase()}
         </T>
@@ -268,7 +265,7 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
       </Animated.View>
       <View style={styles.rings}>
         {macros.map((m, i) => (
-          <Animated.View key={m.label} entering={FadeInDown.delay(120 + i * motion.stagger * 2).springify().damping(motion.spring.settle.damping + 4)} style={styles.ringCell}>
+          <Animated.View key={m.label} entering={landing(FadeInDown).delay(120 + i * motion.stagger * 2)} style={styles.ringCell}>
             <Ring size={88} stroke={8} progress={m.kcal / targets.calories} delay={240 + i * 140} color={t.color.accentText} track={t.color.track}>
               <T variant="label" numeric>
                 {`${m.grams}g`}

@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
 import { Button } from "@/components/button";
 import { Choice, ChoiceGroup } from "@/components/choice";
+import { landing } from "@/components/enter";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { NumberedItems, OnboardingHeader, StepHeading } from "@/features/onboarding/layouts";
@@ -95,11 +96,7 @@ export function SetupFlow({ initial, todayOnly = false, onCancel, onDone, sugges
 
   // The leaving question fades out quickly (eased, no spring) and the next one lands on a soft spring a
   // moment later, so the two never fight for the eye.
-  const entering = (direction === "back" ? FadeInLeft : FadeInRight)
-    .delay(motion.duration.instant)
-    .springify()
-    .damping(motion.spring.settle.damping + 8)
-    .stiffness(motion.spring.settle.stiffness + 40);
+  const entering = landing(direction === "back" ? FadeInLeft : FadeInRight).delay(motion.duration.instant);
   const exiting = (direction === "back" ? FadeOutRight : FadeOutLeft).duration(motion.duration.fast).easing(Easing.out(Easing.quad));
 
   const footer = (

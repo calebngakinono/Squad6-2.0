@@ -1,11 +1,11 @@
 import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
-import Animated, { FadeOutUp, SlideInUp, useReducedMotion } from "react-native-reanimated";
+import Animated, { Easing, FadeOutUp, SlideInUp, useReducedMotion } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Toast } from "@/components/toast";
 import { notificationsModule } from "@/lib/notifications";
-import { layout, space } from "@/theme/tokens";
+import { layout, motion, space } from "@/theme/tokens";
 import { openAddress } from "./routing";
 
 type Message = { id: string; title: string; body: string; url: string };
@@ -47,7 +47,7 @@ export function NotificationToasts() {
   if (!toast) return null;
   return (
     <View pointerEvents="box-none" style={[styles.layer, { top: insets.top + space.xs }]}>
-      <Animated.View key={toast.id} entering={reduced ? undefined : SlideInUp.springify().damping(18)} exiting={reduced ? undefined : FadeOutUp}>
+      <Animated.View key={toast.id} entering={reduced ? undefined : SlideInUp.duration(motion.duration.slow).easing(Easing.out(Easing.cubic))} exiting={reduced ? undefined : FadeOutUp}>
         <Toast title={toast.title} body={toast.body} onPress={() => {
           setToast(null);
           openAddress(toast.url);
