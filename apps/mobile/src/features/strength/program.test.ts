@@ -102,6 +102,15 @@ describe("sessions", () => {
     expect(program({ method: "bodyweight", kit: bw("pullup_bar") }).notes).toEqual([]);
   });
 
+  it("says when the sessions run longer than asked", () => {
+    const long = program({ level: "advanced", minutes: 30 });
+    const longest = Math.max(...long.sessions.map((x) => estimateMinutes(x.plan)));
+    expect(longest).toBeGreaterThanOrEqual(40);
+    expect(long.notes[0]).toMatch(`about ${longest} minutes, longer than the 30 you picked: advanced sessions have at least 6 exercises`);
+    // Five minutes either way is what "about" means.
+    for (const level of ["beginner", "intermediate"] as const) expect(program({ level, minutes: 60 }).notes).toEqual([]);
+  });
+
   it("is deterministic: the same answers give the same program", () => {
     const strip = (p: ReturnType<typeof program>) => p.sessions.map((x) => x.plan.items.map((i) => [i.exerciseId, i.sets.length, i.target]));
     expect(strip(program({ days: 5 }))).toEqual(strip(program({ days: 5 })));

@@ -38,13 +38,13 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 
 | Need | Implementation |
 |---|---|
-| Structure | Screen, ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow. In onboarding Landscape, Statement, Points and OneAtATime |
-| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list), FilterChip, Pill, Segmented, native Switch, strength/NumberField |
+| Structure | Screen, ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow. For guided setups (onboarding, training) Stage, Landscape, Statement, StepHeading, Points and OneAtATime |
+| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list, or `across` the screen for a week or a scale), FilterChip, Pill, Segmented, native Switch, strength/NumberField |
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, route modals for forms, Sheet for short local actions, native Alert for explicit confirmation and destructive prompts |
 | Identity | Brand (mark and name), Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, goals/WeekStrip and FinishTrail |
 | Competition | SeasonArt, RankSummary, ListRow, Trophy, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
-| Workout and activity | history/FeedRow and ActivityCard, strength/ExerciseCard, ExerciseDemo, PastSets, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
+| Workout and activity | strength/Athlete (what a plan trains), Beside (a short list with the athlete next to it) and WeekLanes (the coming sessions on their days), history/FeedRow and ActivityCard, strength/ExerciseCard, ExerciseDemo, PastSets, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
 ## Seasonal assets
@@ -53,7 +53,11 @@ The four [First Light prints](assets/images/seasons/first-light) are original Op
 
 [seasonPrint](src/theme/seasons.ts) takes a competition period ID. Use the server's period when known and the app's shared `currentSeason()` for a label while waiting. Never derive deadlines or scoring eligibility here. Winter uses ice blue, spring chartreuse, summer peach and fall amber. The same print and tint can be used by headers, banners, trophies, recaps, awards, announcements and shared images. Static Metro requires keep assets local, only resolving the displayed image. The export can contain all four files. There is no startup fetch for a collection.
 
-Keep the initial collection immutable. Register a new edition by its first authoritative period and keep the old period-to-art mapping. Check archive rendering before any edition change. Test the selected image at the widest and narrowest crops. Compose a new print like the four: dark ground at the left edge, the sun seven tenths across. Onboarding walks from one to the other, and that walk is the only time a print moves. The left scrim protects text and the lower fade must end in the same navy as its parent.
+Keep the initial collection immutable. Register a new edition by its first authoritative period and keep the old period-to-art mapping. Check archive rendering before any edition change. Test the selected image at the widest and narrowest crops. Compose a new print like the four: dark ground at the left edge, the sun seven tenths across. Guided setups walk from one to the other, and that walk is the only time a print moves. The left scrim protects text and the lower fade must end in the same navy as its parent.
+
+## The athlete
+
+[Athlete](src/features/strength/athlete/athlete.tsx) shows which muscles something trains. Half is a woman from the front and half a man from the back, without a face. Keep it that way: it stands for anyone, and one figure shows both sides. Full mint is what an exercise is for, dimmer mint what helps. Amber marks a joint to go easy on. Light only what the exercise library or the person's own answer says, and always put the words next to it. The outlines are adapted from react-native-body-highlighter under MIT, with the notice in [paths.ts](src/features/strength/athlete/paths.ts).
 
 ## Preview
 

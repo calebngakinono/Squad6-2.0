@@ -23,8 +23,8 @@ type Item = { title: string; body: string };
 // The screens of the onboarding that are not plain questions. Copy comes from the flow config;
 // numbers come only from the person's own answers.
 
-/** Back and step progress, at the top of every screen between the welcome and the closing one. */
-export function OnboardingHeader({ value, total, onBack }: { value: number; total: number; onBack?: () => void }) {
+/** Back and step progress, at the top of every screen between the welcome and the closing one. No progress when a single answer is being changed. */
+export function OnboardingHeader({ progress, onBack }: { progress?: { value: number; total: number }; onBack?: () => void }) {
   const t = useTheme();
   return (
     <View style={styles.headerRow}>
@@ -41,9 +41,7 @@ export function OnboardingHeader({ value, total, onBack }: { value: number; tota
       ) : (
         <View style={styles.backSpacer} />
       )}
-      <View style={styles.progress}>
-        <Progress value={value} total={total} label="Setup progress" />
-      </View>
+      <View style={styles.progress}>{progress ? <Progress value={progress.value} total={progress.total} label="Setup progress" /> : null}</View>
     </View>
   );
 }
@@ -255,35 +253,6 @@ export function OneAtATime({ items }: { items: Item[] }) {
   );
 }
 
-/**
- * A short numbered sequence (the days of a program), drawn as lanes: a lane line above each, the number large like a
- * lane number. The numbers carry the order, so they stay. Each lane fades in after the one before.
- */
-export function NumberedItems({ items }: { items: Item[] }) {
-  const t = useTheme();
-  return (
-    <View>
-      {items.map((item, i) => (
-        <Animated.View
-          key={item.title}
-          entering={FadeIn.delay(motion.duration.base + i * motion.stagger).duration(motion.duration.base)}
-          style={[styles.lane, { borderTopColor: t.color.border }]}
-        >
-          <T variant="display" tone="textMuted" numeric style={styles.laneNumber}>
-            {i + 1}
-          </T>
-          <View style={styles.itemText}>
-            <T variant="heading">{item.title}</T>
-            <T variant="small" tone="textMuted">
-              {item.body}
-            </T>
-          </View>
-        </Animated.View>
-      ))}
-    </View>
-  );
-}
-
 /** What the person chose, one line each with a small picture of it. */
 export function PlanLayout({ step, answers }: { step: InfoStep; answers: Answers }) {
   const t = useTheme();
@@ -384,8 +353,6 @@ const styles = StyleSheet.create({
   openers: { marginTop: -space.inset },
   opener: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch, paddingVertical: space.sm },
   opened: { paddingBottom: space.md },
-  lane: { flexDirection: "row", gap: space.md, alignItems: "flex-start", borderTopWidth: StyleSheet.hairlineWidth, paddingVertical: space.md },
-  laneNumber: { width: 36, fontSize: 40, lineHeight: 42 },
   itemText: { flex: 1, gap: space.xxs },
   planRow: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.inset, borderTopWidth: StyleSheet.hairlineWidth },
   marks: { flexDirection: "row", gap: space.xs },

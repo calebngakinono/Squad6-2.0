@@ -1,84 +1,66 @@
 import { Stack } from "expo-router";
 import { useEffect, useRef, useState } from "react";
-import { StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
+import { Alert, BackHandler } from "react-native";
 import { Button } from "@/components/button";
-import { Choice, ChoiceGroup } from "@/components/choice";
-import { landing } from "@/components/enter";
-import { Screen } from "@/components/screen";
-import { T } from "@/components/screen-text";
-import { NumberedItems, OnboardingHeader, StepHeading } from "@/features/onboarding/layouts";
-import { motion, space } from "@/theme/tokens";
-import {
-  ACCESS_CHOICES,
-  ADVANCE_DELAY_MS,
-  AUTO_ADVANCE,
-  GOALS,
-  goalLabel,
-  isAnswered,
-  LEVEL_CHOICES,
-  LIMITATION_CHOICES,
-  MAX_DAYS,
-  MAX_PRIORITIES,
-  METHOD_CHOICES,
-  MIN_DAYS,
-  MINUTE_OPTIONS,
-  PRIORITY_CHOICES,
-  progressTotal,
-  setupFrom,
-  stepPath,
-  type Answers,
-  type StepId,
-} from "./setup";
-import { BODYWEIGHT_EQUIPMENT, EQUIPMENT_LABEL, kitFor } from "./library";
-import { buildProgram, splitOptions } from "./program";
-import { suggestedWeekdays, WEEKDAY_LABEL } from "./schedule";
-import { FOCUS_GROUPS, FOCUSES } from "./templates";
+import { OnboardingHeader } from "@/features/onboarding/layouts";
+import { Stage } from "@/features/onboarding/stage";
+import { suggestedWeekdays } from "./schedule";
+import { ADVANCE_DELAY_MS, buttonFor, isAnswered, MAX_DAYS, MIN_DAYS, ONE_TAP, sameAnswers, settled, stepAfter, stepPath, type Answers, type StepId } from "./setup";
+import { SetupStep, STANDS_WITH_ATHLETE } from "./setup-steps";
 
 type Props = {
+  userId: string;
   initial: Answers;
-  /** Ask only what to train today (from the ready screen); the saved setup stays as it is. */
+  /** There is a program already: open on everything answered so far, to change one answer at a time. */
+  saved?: boolean;
+  /** Ask only what to train today (from the program); the saved setup stays as it is. */
   todayOnly?: boolean;
-  /** Back from the first question. */
+  /** Leaving without an answer. */
   onCancel: () => void;
   onDone: (answers: Answers) => void;
   /** Days a week from the account's onboarding, to pre-select the days the first time. */
   suggestedDays?: number | null;
 };
 
-// The training program setup ("start your journey"): Gym or Bodyweight first, then the equipment, then the
-// rest. Asked once; afterwards the program opens straight on today's session. The questions, one per
-// screen in the onboarding's style: a back button and progress bar at
-// the top, big answer rows, Continue pinned at the bottom. Short either/or answers move on by themselves
-// once the check has landed (AUTO_ADVANCE); choices worth comparing wait for Continue. Going back keeps
-// every answer. The question leaving slides out towards where it came from while the next slides in.
-export function SetupFlow({ initial, todayOnly = false, onCancel, onDone, suggestedDays }: Props) {
+// "Start your journey": the questions a training program is built from, on the same stage as the account's onboarding.
+// What they train with comes first, then experience, goal, the week, what to focus on and what to go easy on; the
+// review shows the program those answers make, and any of them can be changed from there. Asked once; afterwards the
+// Workout section opens straight on today, and "Change setup" opens the review.
+export function SetupFlow({ userId, initial, saved = false, todayOnly = false, onCancel, onDone, suggestedDays }: Props) {
   const [given, setAnswers] = useState<Answers>(initial);
   // Until the days are answered, their weekly commitment from onboarding, spread over the week.
   const answers: Answers =
     given.weekdays === undefined && suggestedDays ? { ...given, weekdays: suggestedWeekdays(Math.min(MAX_DAYS, Math.max(MIN_DAYS, suggestedDays))) } : given;
-  const [stepId, setStepId] = useState<StepId>(stepPath(initial, todayOnly)[0]);
+  const [at, setAt] = useState<{ id: StepId; answered: boolean }>(() => {
+    const id = saved ? "review" : stepPath(initial, todayOnly)[0];
+    return { id, answered: isAnswered(id, initial) };
+  });
+  // The answers as they were when one was opened from the review, to go back to.
+  const [kept, setKept] = useState<Answers | null>(null);
+  const changing = kept !== null;
   const [direction, setDirection] = useState<"forward" | "back">("forward");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
   const path = stepPath(answers, todayOnly);
-  const index = path.indexOf(stepId);
-  const answered = isAnswered(stepId, answers);
+  const index = path.indexOf(at.id);
 
-  function go(id: StepId, way: "forward" | "back" = "forward") {
+  function go(id: StepId, a: Answers = answers, way: "forward" | "back" = "forward") {
     clearTimeout(timer.current);
     setDirection(way);
-    setStepId(id);
+    setAt({ id, answered: isAnswered(id, a) });
   }
 
-  function next(a: Answers = answers) {
+  function next(from: Answers = answers) {
     clearTimeout(timer.current);
-    if (!isAnswered(stepId, a)) return;
-    const p = stepPath(a, todayOnly);
-    const to = p[p.indexOf(stepId) + 1];
-    if (to) go(to);
-    else onDone(a);
+    const a = settled(at.id, from);
+    if (!isAnswered(at.id, a)) return;
+    setAnswers(a);
+    const to = stepAfter(at.id, a, { changing, todayOnly });
+    if (!to) return onDone(a);
+    // Back where the change started: the review again.
+    if (changing && to === "review") setKept(null);
+    go(to, a, changing && to === "review" ? "back" : "forward");
   }
 
   /** Records an answer. On a one-tap question, moves on after a beat so the choice is seen first. */
@@ -86,240 +68,70 @@ export function SetupFlow({ initial, todayOnly = false, onCancel, onDone, sugges
     const a = { ...answers, ...patch };
     setAnswers(a);
     clearTimeout(timer.current);
-    if (AUTO_ADVANCE.has(stepId)) timer.current = setTimeout(() => next(a), ADVANCE_DELAY_MS);
+    if (ONE_TAP.has(at.id)) timer.current = setTimeout(() => next(a), ADVANCE_DELAY_MS);
+  }
+
+  function change(id: StepId) {
+    setKept(answers);
+    go(id);
   }
 
   function back() {
-    if (index > 0) go(path[index - 1], "back");
-    else onCancel();
+    if (kept) {
+      setAnswers(kept);
+      setKept(null);
+      go("review", kept, "back");
+    } else if (!saved && index > 0) {
+      go(path[index - 1], answers, "back");
+    } else if (saved && !sameAnswers(answers, initial)) {
+      Alert.alert("Leave without saving?", "Your program stays as it was.", [
+        { text: "Keep editing", style: "cancel" },
+        { text: "Leave", style: "destructive", onPress: onCancel },
+      ]);
+    } else {
+      onCancel();
+    }
   }
 
-  // The leaving question fades out quickly (eased, no spring) and the next one lands on a soft spring a
-  // moment later, so the two never fight for the eye.
-  const entering = landing(direction === "back" ? FadeInLeft : FadeInRight).delay(motion.duration.instant);
-  const exiting = (direction === "back" ? FadeOutRight : FadeOutLeft).duration(motion.duration.fast).easing(Easing.out(Easing.quad));
+  // Android's own back button goes back a question, like the one on screen.
+  const goBack = useRef(back);
+  useEffect(() => {
+    goBack.current = back;
+  });
+  useEffect(() => {
+    const sub = BackHandler.addEventListener("hardwareBackPress", () => {
+      goBack.current();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
 
-  const footer = (
+  const label = buttonFor(at.id, answers, { answeredBefore: at.answered, saved });
+  const footer = label ? (
     <>
-      <Button label={stepId === "review" ? "Start my program" : "Continue"} disabled={!answered} onPress={() => next()} />
-      {stepId === "focus" && <Button variant="ghost" label="Pick my own exercises" onPress={() => onDone({ ...answers, focus: null })} />}
+      <Button label={label} disabled={!isAnswered(at.id, settled(at.id, answers))} onPress={() => next()} />
+      {at.id === "focus" ? <Button variant="ghost" label="Pick my own exercises" onPress={() => onDone({ ...answers, focus: null })} /> : null}
     </>
-  );
+  ) : undefined;
+  // Walking through the questions the landscape moves along; a single change doesn't send it back.
+  const walked = saved || changing || todayOnly ? 1 : index / (path.length - 1);
 
   return (
-    <Screen footer={footer}>
-      <Stack.Screen options={{ headerShown: false }} />
-      <OnboardingHeader value={index + 1} total={progressTotal(answers, todayOnly)} onBack={back} />
-      <Animated.View key={stepId} entering={entering} exiting={exiting} style={styles.body}>
-        <Step id={stepId} answers={answers} answer={answer} />
-      </Animated.View>
-    </Screen>
+    <>
+      {/* A swipe would leave the whole setup, not go back a question. */}
+      <Stack.Screen options={{ headerShown: false, gestureEnabled: !saved && !changing && !todayOnly && index === 0 }} />
+      <Stage
+        page={at.id}
+        scene={!saved && !changing && STANDS_WITH_ATHLETE.has(at.id) ? "athlete" : undefined}
+        walked={walked}
+        from={direction}
+        // The finished program stands under the sun; what it was made from is further down.
+        sky={at.id === "review" && !saved ? 0.16 : 0}
+        top={<OnboardingHeader progress={saved || changing || todayOnly ? undefined : { value: index + 1, total: path.length }} onBack={back} />}
+        footer={footer}
+      >
+        <SetupStep id={at.id} userId={userId} answers={answers} first={!saved && !changing} from={direction} answer={answer} onChange={change} />
+      </Stage>
+    </>
   );
 }
-
-function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer: (patch: Partial<Answers>) => void }) {
-  switch (id) {
-    case "method":
-      return (
-        <>
-          <StepHeading title="What do you train with?" body="You can change this later. Your history stays." />
-          <ChoiceGroup>
-            {METHOD_CHOICES.map((o) => (
-              <Choice key={o.value} radio label={o.label} detail={o.detail} selected={a.method === o.value} onPress={() => answer({ method: o.value })} />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    case "equipment": {
-      const have = a.equipment ?? [];
-      return (
-        <>
-          <StepHeading title="What equipment do you have?" body="Tick everything you can use. We only suggest exercises you can do." />
-          <ChoiceGroup>
-            <Choice label="No equipment" selected={a.equipment !== undefined && have.length === 0} onPress={() => answer({ equipment: [] })} />
-            {BODYWEIGHT_EQUIPMENT.map((q) => (
-              <Choice
-                key={q}
-                label={EQUIPMENT_LABEL[q]}
-                selected={have.includes(q)}
-                onPress={() => answer({ equipment: have.includes(q) ? have.filter((x) => x !== q) : [...have, q] })}
-              />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    }
-    case "access":
-      return (
-        <>
-          <StepHeading title="What's in your gym?" />
-          <ChoiceGroup>
-            {ACCESS_CHOICES.map((o) => (
-              <Choice key={o.value} radio label={o.label} selected={a.access === o.value} onPress={() => answer({ access: o.value })} />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    case "level":
-      return (
-        <>
-          <StepHeading title={a.method === "bodyweight" ? "How long have you been training?" : "How experienced are you?"} body="This sets how many exercises and sets each session has." />
-          <ChoiceGroup>
-            {LEVEL_CHOICES.map((o) => (
-              <Choice key={o.value} radio label={o.label} detail={o.detail} selected={a.level === o.value} onPress={() => answer({ level: o.value })} />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    case "goal":
-      return (
-        <>
-          <StepHeading title="What's your main goal?" />
-          <ChoiceGroup>
-            {GOALS.map((g) => (
-              <Choice key={g.value} radio label={g.label} detail={g.detail} selected={a.goal === g.value} onPress={() => answer({ goal: g.value })} />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    case "days": {
-      const days = a.weekdays ?? [];
-      const toggle = (d: number) => answer({ weekdays: days.includes(d) ? days.filter((x) => x !== d) : [...days, d].sort((x, y) => x - y) });
-      return (
-        <>
-          <StepHeading
-            title="Which days can you train?"
-            body={days.length < MIN_DAYS ? `Pick ${MIN_DAYS} to ${MAX_DAYS} days.` : days.length > MAX_DAYS ? `At most ${MAX_DAYS}: everyone needs a rest day.` : `${days.length} days a week.`}
-          />
-          <ChoiceGroup>
-            {[1, 2, 3, 4, 5, 6, 0].map((d) => (
-              <Choice key={d} label={WEEKDAY_LABEL[d]} selected={days.includes(d)} onPress={() => toggle(d)} />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    }
-    case "minutes":
-      return (
-        <>
-          <StepHeading title="How long can a session be?" body="Including a 5-minute warm-up. Longer sessions get more exercises." />
-          <ChoiceGroup>
-            {MINUTE_OPTIONS.map((m) => (
-              <Choice key={m} radio label={`${m} minutes`} selected={a.minutes === m} onPress={() => answer({ minutes: m })} />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    case "split": {
-      const options = splitOptions(a.weekdays?.length ?? MIN_DAYS);
-      return (
-        <>
-          <StepHeading title="How should the week be split?" body="Every option trains each muscle at least twice a week." />
-          <ChoiceGroup>
-            {options.map((o) => (
-              <Choice
-                key={o.split}
-                radio
-                label={o.recommended ? `${o.label} (recommended)` : o.label}
-                detail={o.sessions.map((x) => x.label).join(" · ")}
-                selected={(a.split === "auto" ? options[0].split : a.split) === o.split}
-                onPress={() => answer({ split: o.recommended ? "auto" : o.split })}
-              />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    }
-    case "priorities": {
-      const have = a.priorities ?? [];
-      return (
-        <>
-          <StepHeading title="Anything to prioritise?" body={`Up to ${MAX_PRIORITIES}. They get an extra exercise and an extra set on the days that train them.`} />
-          <ChoiceGroup>
-            <Choice label="No preference" selected={a.priorities !== undefined && have.length === 0} onPress={() => answer({ priorities: [] })} />
-            {PRIORITY_CHOICES.map((o) => (
-              <Choice
-                key={o.value}
-                label={o.label}
-                selected={have.includes(o.value)}
-                disabled={!have.includes(o.value) && have.length >= MAX_PRIORITIES}
-                onPress={() => answer({ priorities: have.includes(o.value) ? have.filter((x) => x !== o.value) : [...have, o.value] })}
-              />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    }
-    case "limitations": {
-      const have = a.limitations ?? [];
-      return (
-        <>
-          <StepHeading title="Anything to go easy on?" body="We'll leave out exercises that load it heavily. This isn't medical advice: for pain, see a physio or doctor." />
-          <ChoiceGroup>
-            <Choice label="Nothing" selected={a.limitations !== undefined && have.length === 0} onPress={() => answer({ limitations: [] })} />
-            {LIMITATION_CHOICES.map((o) => (
-              <Choice
-                key={o.value}
-                label={o.label}
-                selected={have.includes(o.value)}
-                onPress={() => answer({ limitations: have.includes(o.value) ? have.filter((x) => x !== o.value) : [...have, o.value] })}
-              />
-            ))}
-          </ChoiceGroup>
-        </>
-      );
-    }
-    case "review": {
-      const setup = setupFrom(a);
-      if (!setup || !a.method || !a.level) return null;
-      const kit = kitFor({ method: a.method, access: a.access ?? "gym", equipment: a.equipment ?? [] });
-      const program = buildProgram(
-        { method: a.method, kit, level: a.level, goal: setup.goal, days: setup.days, minutes: setup.minutes, split: setup.split, priorities: setup.priorities, limitations: setup.limitations },
-        { level: a.level, unit: "kg", history: new Map(), newId: reviewId },
-      );
-      const days = setup.weekdays ?? [];
-      return (
-        <>
-          <StepHeading title="Your program" body={`${goalLabel(setup.goal)} · ${program.splitLabel} · ${setup.minutes} min`} />
-          <NumberedItems
-            items={program.sessions.map((x, k) => ({
-              title: `${days[k] !== undefined ? `${WEEKDAY_LABEL[days[k]]}: ` : ""}${x.label}`,
-              body: `${x.summary} · ${x.plan.items.length} exercises`,
-            }))}
-          />
-          {program.notes.map((n) => (
-            <T key={n} variant="small" tone="textMuted">
-              {n}
-            </T>
-          ))}
-        </>
-      );
-    }
-    case "focus":
-      return (
-        <>
-          <StepHeading title="What do you want to hit today?" />
-          {FOCUS_GROUPS.map((g) => (
-            <View key={g.id} style={styles.group}>
-              <T variant="heading" accessibilityRole="header">
-                {g.title}
-              </T>
-              <ChoiceGroup>
-                {FOCUSES.filter((f) => f.group === g.id).map((f) => (
-                  <Choice key={f.id} radio label={f.label} detail={f.summary} selected={a.focus === f.id} onPress={() => answer({ focus: f.id })} />
-                ))}
-              </ChoiceGroup>
-            </View>
-          ))}
-        </>
-      );
-  }
-}
-
-let reviewCount = 0;
-const reviewId = () => `review-${reviewCount++}`;
-
-const styles = StyleSheet.create({
-  body: { gap: space.xl },
-  group: { gap: space.sm },
-});

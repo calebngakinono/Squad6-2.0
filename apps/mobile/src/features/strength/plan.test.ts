@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addSet, asRoutine, estimateMinutes, markDone, moveItem, moveTo, reconcile, removeItem, removeSet, reorderItems, replaceItem, setProblem, updateSet, type Plan, type PlanItem } from "./plan";
+import { EXERCISES } from "./library";
+import { addSet, asRoutine, estimateMinutes, markDone, moveItem, moveTo, reconcile, removeItem, removeSet, reorderItems, replaceItem, sessionLine, setProblem, updateSet, type Plan, type PlanItem } from "./plan";
 import { formatSeconds, formatWeight, fromKg, parseNumber, toKg } from "./units";
 
 let n = 0;
@@ -118,6 +119,22 @@ describe("units", () => {
     expect(formatSeconds(45)).toBe("45s");
     expect(formatSeconds(90)).toBe("1:30");
     expect(formatSeconds(120)).toBe("2 min");
+  });
+});
+
+describe("a session in a line", () => {
+  const line = (...names: string[]) => sessionLine({ items: names.map((name) => ({ name })) as Plan["items"] });
+
+  it("names what comes first and counts the rest", () => {
+    expect(line("Goblet squat", "Dumbbell bench press", "Seated cable row", "Cable fly", "Lateral raise", "Plank")).toBe("Goblet squat, dumbbell bench press and 4 more");
+    expect(line("Goblet squat", "Romanian deadlift", "L-sit")).toBe("Goblet squat, Romanian deadlift and L-sit");
+    expect(line("Push-up", "V-up")).toBe("Push-up and V-up");
+    expect(line("Push-up")).toBe("Push-up");
+    expect(line()).toBe("");
+  });
+
+  it("keeps every library name readable after a comma", () => {
+    for (const e of EXERCISES) expect(line("Plank", e.name)).toMatch(/^Plank and ([a-z]|[A-Z][A-Z-]|Bulgarian|Nordic|Pallof|Romanian|Russian)/);
   });
 });
 

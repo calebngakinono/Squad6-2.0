@@ -82,6 +82,42 @@ export function dayLine(d: ProgramDay, session: string, now: Date): string {
   }
 }
 
+/**
+ * The dates the next `count` sessions fall on: the coming training days in order, starting with today when it is one and
+ * nothing has been finished yet. Empty when any day will do.
+ */
+export function comingDays(p: { weekdays?: readonly number[]; count: number; finishes: readonly number[]; now: Date }): Date[] {
+  const days = new Set(p.weekdays ?? []);
+  const out: Date[] = [];
+  if (days.size === 0) return out;
+  const today = startOfDay(p.now);
+  const trained = p.finishes.some((at) => daysBetween(new Date(at), p.now) === 0);
+  for (let k = trained ? 1 : 0; out.length < p.count; k++) {
+    const day = new Date(today.getFullYear(), today.getMonth(), today.getDate() + k);
+    if (days.has(day.getDay())) out.push(day);
+  }
+  return out;
+}
+
+/** "Today", "Tomorrow" or the short weekday, for a day within the coming week. */
+export function dayName(day: Date, now: Date): string {
+  const ahead = daysBetween(now, day);
+  return ahead === 0 ? "Today" : ahead === 1 ? "Tomorrow" : WEEKDAY_SHORT[day.getDay()];
+}
+
+/**
+ * The sessions in the order they come up, from the next one round, each with the day it falls on (null when any day will
+ * do). A missed day never skips a session, so the days follow the sessions, not the other way round.
+ */
+export function comingSessions<S>(p: { sessions: readonly S[]; next: number; weekdays?: readonly number[]; finishes: readonly number[]; now: Date }) {
+  const count = p.sessions.length;
+  const days = comingDays({ ...p, count });
+  return Array.from({ length: count }, (_, k) => {
+    const index = (p.next + k) % count;
+    return { index, session: p.sessions[index], day: days[k] ? dayName(days[k], p.now) : null };
+  });
+}
+
 /** Training days spread out as evenly as possible across the week, for pre-selecting the days question. */
 export function suggestedWeekdays(days: number): number[] {
   const byCount: Record<number, number[]> = { 1: [1], 2: [1, 4], 3: [1, 3, 5], 4: [1, 2, 4, 5], 5: [1, 2, 3, 5, 6], 6: [1, 2, 3, 4, 5, 6], 7: [0, 1, 2, 3, 4, 5, 6] };

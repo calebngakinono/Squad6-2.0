@@ -196,6 +196,16 @@ export function estimateMinutes(plan: Plan): number {
   return Math.max(5, Math.round(planSeconds(plan) / 60 / 5) * 5);
 }
 
+/** Exercise names keep their capital inside a sentence only when it belongs to them (Romanian deadlift, L-sit). */
+const inSentence = (name: string) => (/^(Bulgarian|Nordic|Pallof|Romanian|Russian)\b|^.[A-Z-]/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
+
+/** What a session holds, in a line: "Goblet squat, dumbbell bench press and 4 more". */
+export function sessionLine(plan: Pick<Plan, "items">): string {
+  const names = plan.items.map((i, k) => (k === 0 ? i.name : inSentence(i.name)));
+  if (names.length > 3) return `${names.slice(0, 2).join(", ")} and ${names.length - 2} more`;
+  return names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
+}
+
 export const setCount = (plan: Plan) => plan.items.reduce((n, i) => n + i.sets.length, 0);
 
 /** Puts the exercises in this order (ids from the plan). Unknown ids are ignored; missing ones keep their place at the end. */

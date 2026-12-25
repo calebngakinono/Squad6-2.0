@@ -8,7 +8,7 @@ import { exerciseByName, kitFor, type Access, type BodyweightEquipment, type Mea
 import type { Plan } from "./plan";
 import { DEFAULT_PREFS, localCopy, readLocalPrefs, syncDecision, withoutPain, withoutSwap, withPain, withSwap, type Prefs } from "./prefs";
 import { fetchServerPrefs, pushServerPrefs } from "./prefs-api";
-import { planFinishes, type Setup } from "./setup";
+import { planFinishes, sameSessions, type Setup } from "./setup";
 import { levelFromHistory, type History, type Level } from "./templates";
 import type { WeightUnit } from "./units";
 
@@ -208,6 +208,9 @@ export function savePrefs(patch: Partial<Prefs>) {
 
 /** Saves the setup questions' answers. A new setup starts its plan from the first session, counting gym workouts from now. */
 export function saveSetup(setup: Setup, level: Level, training: { method: Method; access?: Access; equipment?: BodyweightEquipment[] }) {
+  const { setup: before, method, progress } = state.prefs;
+  // Changing the minutes or the goal doesn't send anyone back to the first session of the week.
+  const same = before !== null && progress !== null && sameSessions({ method, setup: before }, { method: training.method, setup });
   savePrefs({
     setup,
     level,
@@ -215,7 +218,7 @@ export function saveSetup(setup: Setup, level: Level, training: { method: Method
     // Bodyweight keeps the gym's equipment answer for when they switch back; Gym keeps the bodyweight pieces.
     ...(training.access ? { access: training.access } : {}),
     ...(training.equipment ? { equipment: training.equipment } : {}),
-    progress: { index: 0, at: Date.now() },
+    progress: same ? progress : { index: 0, at: Date.now() },
   });
 }
 

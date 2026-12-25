@@ -10,29 +10,26 @@ import {
 } from "@squad-six/shared";
 import { router } from "expo-router";
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight } from "react-native-reanimated";
+import Animated, { FadeIn } from "react-native-reanimated";
 import { Brand } from "@/components/brand";
 import { Button } from "@/components/button";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { Screen } from "@/components/screen";
 import { TextLink } from "@/components/text-link";
 import { AccountChoices } from "@/features/auth/account-choices";
 import { completeOnboarding, loadFlow, loadServerProgress, onboardingErrorMessage, saveServerProgress } from "@/features/onboarding/api";
-import { Landscape } from "@/features/onboarding/landscape";
 import { GapLayout, OnboardingHeader, OneAtATime, PlanLayout, Points, Statement, StepHeading, WelcomeLayout } from "@/features/onboarding/layouts";
 import { clearProgress, readProgress, writeProgress } from "@/features/onboarding/local";
 import { setRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { useOnboardingStatus } from "@/features/onboarding/status";
+import { Stage } from "@/features/onboarding/stage";
 import { StepInput } from "@/features/onboarding/step-input";
 import { hasButton, routeAfterOnboarding, walkedTo } from "@/features/onboarding/view";
 import { useWatchSetup, WatchConnected } from "@/features/onboarding/watch-setup";
 import { readPendingInvite } from "@/features/squads/pending-invite";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
-import { Field } from "@/theme/theme";
-import { layout, motion, space } from "@/theme/tokens";
+import { motion } from "@/theme/tokens";
 
 // Onboarding runs before the account exists: questions and the pitch first, the account near the end,
 // then the closing free-to-compete screen. Answers stay on the phone until sign-up, then complete_onboarding() saves them.
@@ -208,7 +205,7 @@ export default function OnboardingScreen() {
       // Results appear under the city field, so it stays put at the top. Not tied to the keyboard: that opens a moment
       // after the step, and the picture would first go down and then up.
       high={step.type === "city" && value === undefined}
-      top={door ? <Brand /> : <OnboardingHeader value={index + 1} total={path.length} onBack={index > 0 ? back : undefined} />}
+      top={door ? <Brand /> : <OnboardingHeader progress={{ value: index + 1, total: path.length }} onBack={index > 0 ? back : undefined} />}
       footer={button ? <Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} onProblem={setError} /> : undefined}
     >
       <StepBody step={step} answers={answers} value={value} onChange={setValue} onSubmit={next} />
@@ -221,44 +218,6 @@ const isAnswered = (f: OnboardingFlow, id: string, a: Answers) => {
   const step = f.steps.find((s) => s.id === id);
   return !!step && validateAnswer(step, a[id]) === null;
 };
-
-type StageProps = {
-  /** Which step this is: a new one comes in from the side you are moving towards. Null while the steps are loading. */
-  page: string | null;
-  /** How far along the landscape it stands (view.ts, walkedTo). */
-  walked: number;
-  from?: "forward" | "back";
-  /** Keeps the words under the header instead of at the foot of the screen. */
-  high?: boolean;
-  top: ReactNode;
-  footer?: ReactNode;
-  children: ReactNode;
-};
-
-// The frame every step shares, on the navy field in light appearance too. The words stand at the foot of the screen,
-// within reach of a thumb, and the landscape has the height they leave.
-function Stage({ page, walked, from = "forward", high = false, top, footer, children }: StageProps) {
-  const [horizon, setHorizon] = useState<number | null>(null);
-  return (
-    <Field>
-      <Screen page={page ?? undefined} footer={footer} contentStyle={styles.content}>
-        <Landscape at={walked} horizon={horizon} />
-        {top}
-        <View style={[styles.room, !high && styles.grow]} />
-        {/* Calm, eased movement only (Caleb, 2026-12-14). Reanimated follows the system's Reduce Motion setting.
-            The words wait a moment, so the ground is there before them. */}
-        <Animated.View
-          key={page ?? "loading"}
-          entering={(from === "back" ? FadeInLeft : FadeInRight).delay(motion.duration.instant).duration(motion.duration.slow).easing(Easing.out(Easing.cubic))}
-          onLayout={page === null ? undefined : (e) => setHorizon(e.nativeEvent.layout.y)}
-          style={styles.words}
-        >
-          {children}
-        </Animated.View>
-      </Screen>
-    </Field>
-  );
-}
 
 type BodyProps = {
   step: OnboardingStep;
@@ -360,10 +319,3 @@ function HealthFooter({ onward, onSkip, onProblem }: { onward: ReactNode; onSkip
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  content: { gap: 0 },
-  room: { minHeight: space.lg },
-  grow: { flexGrow: 1 },
-  words: { gap: layout.sectionGap },
-});

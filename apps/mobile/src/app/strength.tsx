@@ -54,6 +54,8 @@ export default function GymScreen() {
     return (
       <SetupFlow
         key={asking ?? "setup"}
+        userId={userId}
+        saved={!!setup && !today}
         initial={
           today
             ? {

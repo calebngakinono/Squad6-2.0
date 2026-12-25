@@ -51,7 +51,7 @@ The questions, their order, the branches, what is required and what is saved did
 
 ## How it works
 
-- `Stage` in `src/app/onboarding.tsx` is the one frame for loading, a failed load and every step, so the picture stays while the words change.
+- `Stage` in `src/features/onboarding/stage.tsx` is the one frame for loading, a failed load and every step, so the picture stays while the words change.
 - `Landscape` draws the print twice as wide as it is tall and slides it. `walkedTo` in `view.ts` says how far along a step is. With Reduce Motion on, it changes place without sliding.
 - The answers use the app's shared list, `ChoiceGroup` with `Choice`: one surface with hairlines instead of a box per answer. Nutrition setup, strength setup, quick add and quiet hours use it too, so they changed with it.
 - The year drawing uses the person's own two answers and nothing else. Thirteen weeks a season, four seasons, so its missing marks add up to the number in the text.

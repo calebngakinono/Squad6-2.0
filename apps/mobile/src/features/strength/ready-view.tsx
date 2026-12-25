@@ -12,7 +12,7 @@ import { space } from "@/theme/tokens";
 import { pickOwnExercises, previewPlan, startStrength } from "./actions";
 import { targetLine } from "./exercise-card";
 import { repeatPlan } from "./history";
-import { asRoutine, estimateMinutes, setCount } from "./plan";
+import { asRoutine, estimateMinutes, sessionLine, setCount } from "./plan";
 import { EMPTY_PLAN } from "./session";
 import { goalOf, type Setup } from "./setup";
 import { WEEKDAY_SHORT } from "./schedule";
@@ -168,7 +168,7 @@ export function ReadyView({ userId, setup, todayFocus = null, onBackToPlan, onPi
                 key={`${f.id}-${k}`}
                 inset
                 title={`${weekday !== undefined ? WEEKDAY_SHORT[weekday] : k + 1} · ${f.label}`}
-                subtitle={`${f.summary} · ${f.plan.items.length} exercises`}
+                subtitle={sessionLine(f.plan)}
                 value={k === nextIndex ? "Next" : undefined}
                 highlighted={k === nextIndex}
                 divider={k < sessions.length - 1}
