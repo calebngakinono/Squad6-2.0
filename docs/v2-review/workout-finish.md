@@ -86,6 +86,6 @@ Several new prints from one workout:
 
 **Known**
 
-- The picture that people share is still the old green box. It gets the workout's mountains in the next pull request.
+- The picture that people share has [its own page](workout-share.md).
 - An imported workout still ends on the earlier page with its ring. It follows after that, together with a way back to a running workout from every tab.
 - When the rest of the page comes in very late, what is being read can move by about one line.

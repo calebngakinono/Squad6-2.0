@@ -24,7 +24,7 @@ appId: com.squadsix.app.dev
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 04-past-workout
 - tapOn: "Share this workout"
-- extendedWaitUntil: { visible: "Share as image", timeout: 5000 }
+- extendedWaitUntil: { visible: "Share picture", timeout: 5000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: 05-share
 - tapOn: "Close"

@@ -44,11 +44,11 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 |---|---|
 | Structure | Screen (`header="picture"` lets the native header lie over a picture at the top), SeasonScene (a season's print from edge to edge with words at its foot), Facts (a few numbers and what each counts), ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow (equal halves, and at large text each button as wide as its words). For guided setups (onboarding, training) Stage, Landscape, Statement, StepHeading, Points and OneAtATime |
 | Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`, with a `leading` icon and a hidden label), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list, or `across` the screen for a week or a scale), FilterChip, Pill, Segmented, native Switch, strength/NumberField |
-| Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, route modals for forms, Sheet for short local actions, native Alert for explicit confirmation and destructive prompts |
+| Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, pages with the `sheet` options for forms and short tasks, native Alert for explicit confirmation and destructive prompts |
 | Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, PrintReveal (a new print gets its colors) |
 | Competition | SeasonArt, RankSummary, ListRow, Print, Medal, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
-| Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan, to change them), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, workout/finish and its parts Dawn, NewAwards, WhatYouDid and Measured (see After the workout), history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score, outcome and result cards |
+| Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan, to change them), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, workout/finish and its parts Dawn, NewAwards, WhatYouDid and Measured (see After the workout), history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score and outcome cards, WorkoutPoster (a workout as the picture that leaves the app), social/PostedWorkout (a workout in a post) |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
 ## Seasonal assets
@@ -83,6 +83,14 @@ Keep the initial collection immutable. Register a new edition by its first autho
 - What it earned comes first, then what is new because of it, the week, the squad, and at the end how the points add up and what was logged and measured. Points always come from the server. A page without points says why in the same calm voice.
 - With bad reception it shows what the phone knows and never moves what is being read.
 
+## The picture people share
+
+[WorkoutPoster](src/features/history/poster.tsx) is made for people who don't know the app. Keep these:
+
+- One figure in the sky, and only what is true: the distance the phone measured, else the points it earned, else the time. It never says that something earned no points.
+- 1,080 × 1,350 pixels on every phone, laid out in its own units. Its words don't follow this phone's text size. Try any change with a four-digit figure and a name of forty letters.
+- Never a route, a place or a heart rate.
+
 ## Preview
 
 With the workspace dependencies installed, run from the repository root.
@@ -93,11 +101,12 @@ cd build/design
 pnpm exec expo start --localhost --dev-client --port 8151
 ```
 
-Open the development client on the simulator. Use the season tabs, portrait actions, native tabs, search input, confirmation and sheet. The generated project lives in ignored `build/`. It imports production components through Metro and replaces network adapters only in this preview. It never registers a production route, uses a real account or saves progress.
+Open the development client on the simulator. Use the season tabs, portrait actions, native tabs, search input and confirmation. The generated project lives in ignored `build/`. It imports production components through Metro and replaces network adapters only in this preview. It never registers a production route, uses a real account or saves progress.
 
 ## Existing feature behavior to preserve
 
 - A sheet over the tabs takes the `sheet` options (`components/sheet-close`) in the root layout. They give it a header and a way out from the start. A screen that turns its own header on later gets neither: iOS rebuilds it and leaves them out. Set only the title in the screen, and `SheetClose` with "Close" or "Done" when there is nothing to cancel.
+- Never open one of the phone's own sheets (sharing, photos) over React Native's `Modal`. Closed at the wrong moment, the modal stays as an empty layer that swallows every touch. A page with the `sheet` options doesn't.
 - Nutrition keeps the selected day, logged-day marks, remaining or over target, meal slot, time and estimates. Unit overrides apply across gym, body weight and distances. Preserve swipe, tap and typed ruler entry.
 - Social keeps media failure fallbacks, readable counts, caption expansion and owner-only export. Respect the server's messaging permission. Keep mutual-follow checks, unread badges, conversation history after permission loss, long-press delete or report, deleted placeholders and the conditional composer.
 - Core training and competition stay free. Do not surface health evidence, routes or precise locations in squad or shared content.
