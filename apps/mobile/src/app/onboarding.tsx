@@ -9,37 +9,30 @@ import {
   type OnboardingStep,
 } from "@squad-six/shared";
 import { router } from "expo-router";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { StyleSheet } from "react-native";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeInLeft, FadeInRight } from "react-native-reanimated";
+import { Brand } from "@/components/brand";
 import { Button } from "@/components/button";
-import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { TextLink } from "@/components/text-link";
 import { AccountChoices } from "@/features/auth/account-choices";
 import { completeOnboarding, loadFlow, loadServerProgress, onboardingErrorMessage, saveServerProgress } from "@/features/onboarding/api";
-import {
-  GapLayout,
-  NumberedItems,
-  OnboardingHeader,
-  PlanLayout,
-  ProItems,
-  StepHeading,
-  WelcomeLayout,
-} from "@/features/onboarding/layouts";
+import { Landscape } from "@/features/onboarding/landscape";
+import { GapLayout, OnboardingHeader, OneAtATime, PlanLayout, Points, Statement, StepHeading, WelcomeLayout } from "@/features/onboarding/layouts";
 import { clearProgress, readProgress, writeProgress } from "@/features/onboarding/local";
-import { readPendingInvite } from "@/features/squads/pending-invite";
 import { setRouteAfterOnboarding } from "@/features/onboarding/next-route";
 import { useOnboardingStatus } from "@/features/onboarding/status";
 import { StepInput } from "@/features/onboarding/step-input";
-import { WatchSetupAction } from "@/features/onboarding/watch-setup";
-import { routeAfterOnboarding } from "@/features/onboarding/view";
+import { hasButton, routeAfterOnboarding, walkedTo } from "@/features/onboarding/view";
+import { useWatchSetup, WatchConnected } from "@/features/onboarding/watch-setup";
+import { readPendingInvite } from "@/features/squads/pending-invite";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
-import { motion, space } from "@/theme/tokens";
 import { Field } from "@/theme/theme";
+import { layout, motion, space } from "@/theme/tokens";
 
 // Onboarding runs before the account exists: questions and the pitch first, the account near the end,
 // then the closing free-to-compete screen. Answers stay on the phone until sign-up, then complete_onboarding() saves them.
@@ -50,7 +43,8 @@ export default function OnboardingScreen() {
   const userId = session?.user.id ?? null;
   const { refresh } = useOnboardingStatus();
   const [flow, setFlow] = useState<OnboardingFlow | null>(null);
-  const [stepId, setStepId] = useState<string | null>(null);
+  // The step on screen, and whether it had an answer when it opened (view.ts, hasButton).
+  const [at, setAt] = useState<{ id: string; answered: boolean } | null>(null);
   const [answers, setAnswers] = useState<Answers>({});
   const [error, setError] = useState<string | null>(null);
   const [loadError, setLoadError] = useState(false);
@@ -89,7 +83,7 @@ export default function OnboardingScreen() {
       if (signedIn && f.steps.find((s) => s.id === start)?.type === "signup") start = after(f, start, a) ?? start;
       setFlow(f);
       setAnswers(a);
-      setStepId(start);
+      setAt({ id: start, answered: isAnswered(f, start, a) });
     })().catch(() => active && setLoadError(true));
     return () => {
       active = false;
@@ -98,45 +92,47 @@ export default function OnboardingScreen() {
 
   if (loadError) {
     return (
-      <Field>
-      <Screen>
-        <EmptyState
-          title="Couldn't load Squad Six"
-          message="Check your connection and try again."
-          action={{
-            label: "Try again",
-            onPress: () => {
+      <Stage
+        page="error"
+        walked={1}
+        top={<Brand />}
+        footer={
+          <Button
+            label="Try again"
+            onPress={() => {
               setLoadError(false);
               setAttempt((n) => n + 1);
-            },
-          }}
-        />
-      </Screen>
-      </Field>
+            }}
+          />
+        }
+      >
+        <Statement title={"Couldn't load Squad\u00A0Six"} body="Check your connection and try again." />
+      </Stage>
     );
   }
-  if (!flow || !stepId) {
+  if (!flow || !at) {
     return (
-      <Field>
-        <Screen scroll={false}>
-          <Loading label="Loading" fill />
-        </Screen>
-      </Field>
+      <Stage page={null} walked={1} top={<Brand />}>
+        {/* Most of the time the first words are here before anyone needs to be told. */}
+        <Animated.View entering={FadeIn.delay(1000)}>
+          <Loading label="Loading" />
+        </Animated.View>
+      </Stage>
     );
   }
 
   const f = flow;
-  const step = f.steps.find((s) => s.id === stepId)!;
+  const step = f.steps.find((s) => s.id === at.id)!;
   const path = pathFor(f, answers);
-  const index = path.indexOf(stepId);
-  const value = answers[stepId];
+  const index = path.indexOf(step.id);
+  const value = answers[step.id];
   const answered = validateAnswer(step, value) === null;
 
   function go(id: string, a: Answers = answers, way: "forward" | "back" = "forward") {
     clearTimeout(advanceTimer.current);
     setDirection(way);
     setError(null);
-    setStepId(id);
+    setAt({ id, answered: isAnswered(f, id, a) });
     writeProgress(f.version, id, a);
     if (signedIn) saveServerProgress(f.version, id, a);
   }
@@ -152,7 +148,10 @@ export default function OnboardingScreen() {
     clearTimeout(advanceTimer.current);
     if (!picked || validateAnswer(step, v) !== null) return;
     const to = after(f, step.id, copy);
-    if (to) advanceTimer.current = setTimeout(() => go(to, copy), motion.duration.slow);
+    if (!to) return;
+    // The city list closes with the choice, so there is nothing to see in the beat.
+    if (step.type === "city") go(to, copy);
+    else advanceTimer.current = setTimeout(() => go(to, copy), motion.duration.slow);
   }
 
   function back() {
@@ -198,31 +197,67 @@ export default function OnboardingScreen() {
     else finish();
   }
 
-  const isWelcome = step.type === "info" && step.layout === "welcome";
-  const showHeader = index > 0 && step.type !== "paywall";
+  const door = (step.type === "info" && step.layout === "welcome") || step.type === "paywall";
+  const button = hasButton(step, { answered: at.answered, last: after(f, step.id, answers) === null });
 
-  // All of onboarding is on the floodlit field: the first thing anyone sees of Squad Six is the track.
   return (
-    <Field>
-    <Screen footer={<Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} />}>
-      {showHeader && <OnboardingHeader value={index + 1} total={path.length} onBack={back} />}
-      {/* Each screen glides in from the side you are moving towards; the closing free-to-compete screen simply fades in.
-          No springs, so nothing bounces or wobbles. Reanimated follows the system Reduce Motion setting. */}
-      <Animated.View key={step.id} entering={enteringFor(step, direction)} style={[styles.body, isWelcome && styles.grow]}>
-        <StepBody step={step} answers={answers} value={value} onChange={setValue} onSubmit={next} />
-        {error && <Notice message={error} />}
-      </Animated.View>
-    </Screen>
-    </Field>
+    <Stage
+      page={step.id}
+      walked={walkedTo(f, path, step.id)}
+      from={direction}
+      // Results appear under the city field, so it stays put at the top. Not tied to the keyboard: that opens a moment
+      // after the step, and the picture would first go down and then up.
+      high={step.type === "city" && value === undefined}
+      top={door ? <Brand /> : <OnboardingHeader value={index + 1} total={path.length} onBack={index > 0 ? back : undefined} />}
+      footer={button ? <Footer step={step} answered={answered} busy={busy} signedIn={signedIn} onNext={next} onProblem={setError} /> : undefined}
+    >
+      <StepBody step={step} answers={answers} value={value} onChange={setValue} onSubmit={next} />
+      {error && <Notice message={error} />}
+    </Stage>
   );
 }
 
-// Calm, eased movement only (Caleb, 2026-12-14: the springy slide-ins and the Pro sheet's bounce read as shaking).
-function enteringFor(step: OnboardingStep, way: "forward" | "back") {
-  if (step.type === "info" && step.layout === "welcome") return FadeIn.duration(motion.duration.slow);
-  if (step.type === "paywall") return FadeIn.duration(motion.duration.base);
-  const from = way === "back" ? FadeInLeft : FadeInRight;
-  return from.duration(motion.duration.base).easing(Easing.out(Easing.cubic));
+const isAnswered = (f: OnboardingFlow, id: string, a: Answers) => {
+  const step = f.steps.find((s) => s.id === id);
+  return !!step && validateAnswer(step, a[id]) === null;
+};
+
+type StageProps = {
+  /** Which step this is: a new one comes in from the side you are moving towards. Null while the steps are loading. */
+  page: string | null;
+  /** How far along the landscape it stands (view.ts, walkedTo). */
+  walked: number;
+  from?: "forward" | "back";
+  /** Keeps the words under the header instead of at the foot of the screen. */
+  high?: boolean;
+  top: ReactNode;
+  footer?: ReactNode;
+  children: ReactNode;
+};
+
+// The frame every step shares, on the navy field in light appearance too. The words stand at the foot of the screen,
+// within reach of a thumb, and the landscape has the height they leave.
+function Stage({ page, walked, from = "forward", high = false, top, footer, children }: StageProps) {
+  const [horizon, setHorizon] = useState<number | null>(null);
+  return (
+    <Field>
+      <Screen page={page ?? undefined} footer={footer} contentStyle={styles.content}>
+        <Landscape at={walked} horizon={horizon} />
+        {top}
+        <View style={[styles.room, !high && styles.grow]} />
+        {/* Calm, eased movement only (Caleb, 2026-12-14). Reanimated follows the system's Reduce Motion setting.
+            The words wait a moment, so the ground is there before them. */}
+        <Animated.View
+          key={page ?? "loading"}
+          entering={(from === "back" ? FadeInLeft : FadeInRight).delay(motion.duration.instant).duration(motion.duration.slow).easing(Easing.out(Easing.cubic))}
+          onLayout={page === null ? undefined : (e) => setHorizon(e.nativeEvent.layout.y)}
+          style={styles.words}
+        >
+          {children}
+        </Animated.View>
+      </Screen>
+    </Field>
+  );
 }
 
 type BodyProps = {
@@ -247,21 +282,25 @@ function StepBody({ step, answers, value, onChange, onSubmit }: BodyProps) {
           return (
             <>
               <StepHeading title={step.title} body={step.body} />
-              <NumberedItems items={step.items} />
-              {/* Apple Watch wearers (flow v5): the button that opens Apple's Health permission sheet. */}
-              {(step.id === "watch_setup" || step.id === "other_tracker") && <WatchSetupAction />}
+              {step.items.length > 3 ? <OneAtATime items={step.items} /> : <Points items={step.items} />}
+              {READS_HEALTH.has(step.id) && <WatchConnected />}
             </>
           );
         default:
-          return <StepHeading title={step.title} body={step.body} large />;
+          return (
+            <>
+              <Statement title={step.title} body={step.body} />
+              {READS_HEALTH.has(step.id) && <WatchConnected />}
+            </>
+          );
       }
     case "signup":
-      return <StepHeading title={step.title} body={step.body} />;
+      return <Statement title={step.title} body={step.body} />;
     case "paywall":
       return (
         <>
-          <StepHeading title={step.title} body={step.body} />
-          <ProItems items={step.items} />
+          <Statement title={step.title} body={step.body} />
+          <Points items={step.items} />
         </>
       );
     default:
@@ -274,27 +313,57 @@ function StepBody({ step, answers, value, onChange, onSubmit }: BodyProps) {
   }
 }
 
-type FooterProps = { step: OnboardingStep; answered: boolean; busy: boolean; signedIn: boolean; onNext: () => void };
+/** The steps for people who wear something: their main button opens Apple's Health permissions. */
+const READS_HEALTH = new Set(["watch_setup", "other_tracker"]);
 
-function Footer({ step, answered, busy, signedIn, onNext }: FooterProps) {
+type FooterProps = {
+  step: OnboardingStep;
+  answered: boolean;
+  busy: boolean;
+  signedIn: boolean;
+  onNext: () => void;
+  onProblem: (message: string | null) => void;
+};
+
+function Footer({ step, answered, busy, signedIn, onNext, onProblem }: FooterProps) {
+  const signIn = <TextLink align="center" lead="Already have an account?" label="Sign in" onPress={() => router.push("/sign-in")} />;
   if (step.type === "signup") {
     return (
       <>
         <AccountChoices mode="sign-up" />
-        <TextLink align="center" lead="Already have an account?" label="Sign in" onPress={() => router.push("/sign-in")} />
+        {signIn}
       </>
     );
   }
-  const isWelcome = step.type === "info" && step.layout === "welcome";
+  const onward = <Button label={step.cta ?? "Continue"} onPress={onNext} busy={busy} disabled={!answered} />;
+  if (READS_HEALTH.has(step.id)) return <HealthFooter onward={onward} onSkip={onNext} onProblem={onProblem} />;
   return (
     <>
-      <Button label={step.cta ?? "Continue"} onPress={onNext} busy={busy} disabled={!answered} />
-      {isWelcome && !signedIn && <Button variant="ghost" label="I already have an account" onPress={() => router.push("/sign-in")} />}
+      {onward}
+      {step.type === "info" && step.layout === "welcome" && !signedIn && signIn}
+    </>
+  );
+}
+
+/** Asking for Apple Health is the main thing to do here, until it has been done or can't be. */
+function HealthFooter({ onward, onSkip, onProblem }: { onward: ReactNode; onSkip: () => void; onProblem: (message: string | null) => void }) {
+  const { canAsk, busy, ask } = useWatchSetup();
+  if (!canAsk) return onward;
+  async function allow() {
+    onProblem(null);
+    if (!(await ask())) onProblem("Apple Health didn't open. Try again.");
+  }
+  return (
+    <>
+      <Button label="Allow Apple Health" busy={busy} accessibilityHint="Opens Apple's screen to choose what Squad Six can read" onPress={() => void allow()} />
+      <TextLink align="center" label="Not now" disabled={busy} onPress={onSkip} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  body: { gap: space.xl },
+  content: { gap: 0 },
+  room: { minHeight: space.lg },
   grow: { flexGrow: 1 },
+  words: { gap: layout.sectionGap },
 });

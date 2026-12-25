@@ -196,16 +196,20 @@ export async function checkHealthEvidence() {
   }
 }
 
-/** Turn the Apple Health integration on (shows Apple's permission sheet once), then look for a match. */
-export async function connectAppleHealth() {
-  if (!userId || !appleHealthAvailable()) return;
-  if (!(await requestAppleHealth())) return;
+/**
+ * Turn the Apple Health integration on (shows Apple's permission sheet once), then look for a match. False when the
+ * sheet never got an answer (it can time out). What was allowed on it, iOS does not say.
+ */
+export async function connectAppleHealth(): Promise<boolean> {
+  if (!userId || !appleHealthAvailable()) return false;
+  if (!(await requestAppleHealth())) return false;
   Storage.setItemSync(healthKey(), "on");
   // From now on, workouts recorded by other apps are offered too (no need to start one here).
   startImportDetection(userId);
   healthStatus = "idle";
   publish(false);
   await checkHealthEvidence();
+  return true;
 }
 
 let rechecking = false;

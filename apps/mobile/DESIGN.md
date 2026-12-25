@@ -38,10 +38,10 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 
 | Need | Implementation |
 |---|---|
-| Structure | Screen, ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow |
-| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`), PasswordField, CodeField, CityPicker, Choice, FilterChip, Pill, Segmented, native Switch, strength/NumberField |
+| Structure | Screen, ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow. In onboarding Landscape, Statement, Points and OneAtATime |
+| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list), FilterChip, Pill, Segmented, native Switch, strength/NumberField |
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, route modals for forms, Sheet for short local actions, native Alert for explicit confirmation and destructive prompts |
-| Identity | Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
+| Identity | Brand (mark and name), Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, goals/WeekStrip and FinishTrail |
 | Competition | SeasonArt, RankSummary, ListRow, Trophy, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
 | Workout and activity | history/FeedRow and ActivityCard, strength/ExerciseCard, ExerciseDemo, PastSets, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
@@ -53,7 +53,7 @@ The four [First Light prints](assets/images/seasons/first-light) are original Op
 
 [seasonPrint](src/theme/seasons.ts) takes a competition period ID. Use the server's period when known and the app's shared `currentSeason()` for a label while waiting. Never derive deadlines or scoring eligibility here. Winter uses ice blue, spring chartreuse, summer peach and fall amber. The same print and tint can be used by headers, banners, trophies, recaps, awards, announcements and shared images. Static Metro requires keep assets local, only resolving the displayed image. The export can contain all four files. There is no startup fetch for a collection.
 
-Keep the initial collection immutable. Register a new edition by its first authoritative period and keep the old period-to-art mapping. Check archive rendering before any edition change. Test the selected image at the widest and narrowest crops. The left scrim protects text and the lower fade must end in the same navy as its parent.
+Keep the initial collection immutable. Register a new edition by its first authoritative period and keep the old period-to-art mapping. Check archive rendering before any edition change. Test the selected image at the widest and narrowest crops. Compose a new print like the four: dark ground at the left edge, the sun seven tenths across. Onboarding walks from one to the other, and that walk is the only time a print moves. The left scrim protects text and the lower fade must end in the same navy as its parent.
 
 ## Preview
 

@@ -46,6 +46,7 @@ const ICONS = {
   "figure.yoga": "self_improvement",
   "flag.checkered": "sports_score",
   "person.badge.plus": "person_add",
+  "person.fill": "person",
   "doc.text.viewfinder": "document_scanner",
   "fork.knife": "restaurant",
   flame: "local_fire_department",

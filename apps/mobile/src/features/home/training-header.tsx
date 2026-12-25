@@ -1,8 +1,9 @@
 import { SEP } from "@squad-six/shared";
 import type { ReactNode } from "react";
 import { router } from "expo-router";
-import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Avatar } from "@/components/avatar";
+import { Brand } from "@/components/brand";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { IconButton } from "@/components/icon-button";
@@ -19,7 +20,7 @@ import type { WorkoutSnapshot } from "@/features/workout/store";
 import { openTab } from "@/lib/tab-link";
 import type { SeasonPrint } from "@/theme/seasons";
 import { useTheme } from "@/theme/theme";
-import { layout, minTouch, radius, size, space, state } from "@/theme/tokens";
+import { layout, minTouch, size, space, state } from "@/theme/tokens";
 import { resultLabel, type TrainingState } from "./presentation";
 
 type Props = {
@@ -94,14 +95,12 @@ export function TrainingHeader(props: Props) {
       <View style={[styles.landscape, { height: artHeight + Math.min(inset, space.lg), top: Math.max(0, inset - space.lg) }]}>
         <SeasonArt print={print} />
       </View>
-      <View style={styles.brand}>
-        <Image accessible={false} accessibilityIgnoresInvertColors source={require("@/assets/images/icon.png")} style={styles.mark} />
-        <T variant="brand" style={styles.wordmark}>Squad Six</T>
+      <Brand>
         {props.brandAction}
         <IconButton label="Your profile, history and settings" onPress={profile}>
           <Avatar name={name} path={photo} letters={name ? undefined : "S6"} size={size.avatar.small} tone="accent" ringColor={color.textSecondary} ringWidth={1} />
         </IconButton>
-      </View>
+      </Brand>
       <PressScale
         onPress={() => openTab("/standings")}
         accessibilityRole="button"
@@ -149,9 +148,6 @@ export function TrainingHeader(props: Props) {
 
 const styles = StyleSheet.create({
   landscape: { position: "absolute", left: -layout.gutter, right: -layout.gutter },
-  brand: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  mark: { width: size.avatar.small, height: size.avatar.small, borderRadius: radius.pill },
-  wordmark: { flex: 1 },
   inline: { flexDirection: "row", alignItems: "center", gap: space.sm },
   season: { flexDirection: "row", alignItems: "center", gap: space.inset, flexWrap: "wrap", minHeight: minTouch, alignSelf: "flex-start" },
   stacked: { flexDirection: "column", alignItems: "flex-start", justifyContent: "center", gap: space.xs },
