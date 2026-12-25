@@ -5,6 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { families, picture, sign, tabs } from "./build.mjs";
 import { inks } from "./kit/ink.mjs";
+import { sets } from "./prints/emblems.mjs";
 import { groups, prompts, statuses } from "./manifest.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -21,7 +22,8 @@ function add(id, svg) {
 }
 for (const [family, all] of Object.entries(families))
   for (const name of Object.keys(all))
-    if (family === "cups") for (const metal of [1, 2, 3]) add(`cups-${name}-${metal}`, picture(family, name, { metal }));
+    if (family === "emblems") for (const [set, colors] of Object.entries(sets)) add(`emblems-${name}-${set}`, picture(family, name, { colors }));
+    else if (family === "cups") for (const metal of [1, 2, 3]) add(`cups-${name}-${metal}`, picture(family, name, { metal }));
     else add(`${family}-${name}`, picture(family, name));
 
 // The app's first proof, on dark and on light.
@@ -33,9 +35,10 @@ for (const name of proofs)
   for (const [theme, low, high] of [["dark", "#192F45", "#AFC1D1"], ["light", mix("#4A443E", "#FFFFFF", 0.35), "#FFFFFF"]])
     add(`proof-${theme}-${name}`, picture("prints", name).replace(/#[0-9A-Fa-f]{6}/g, (hex) => mix(low, high, Math.min(1, Math.max(0, light(hex) - 0.1) * 1.1))));
 
-const use = (...ids) => `<svg viewBox="0 0 1200 ${ids[0].startsWith("medals") ? 1200 : 1500}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
+const tall = (id) => (id.startsWith("medals") ? 1200 : id.startsWith("emblems") ? 1334 : 1500);
+const use = (...ids) => `<svg viewBox="0 0 1200 ${tall(ids[0])}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
 const item = (i, ids, note = "") =>
-  `<li><button type="button" data-art="${ids.join(" ")}" data-name="${text(i.name)}" data-text="${text(i.description)}" data-note="${text(note)}">${use(...ids)}</button><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`;
+  `<li><button type="button" data-art="${ids.join(" ")}" data-tall="${tall(ids[0])}" data-name="${text(i.name)}" data-text="${text(i.description)}" data-note="${text(note)}">${use(...ids)}</button><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`;
 const wall = (g) => `<ul class="wall">${g.items.map((i) => item(i, [i.art.replace(":", "-")], i.art.replace(":", "/"))).join("")}</ul>`;
 const section = (id, title, words, body) => `<section id="${id}"><h2>${text(title)}</h2><p class="lead">${text(words)}</p>${body}</section>`;
 const group = (title) => groups.find((g) => g.title === title);
@@ -69,6 +72,7 @@ const sections = [
   ["squad", "The squad", section("squad", "The squad", badges[2].purpose, wall(badges[2]))],
   ["months", "Monthly awards", section("months", "Monthly awards and Founding Athlete", `${group("Monthly awards").purpose} Founding Athlete is the only print in the app's own mint.`, wall({ items: [...group("Monthly awards").items, ...badges[3].items] }))],
   ["titles", "Titles", section("titles", "Championship titles", "A cup stands in the season it was won in. Four places, four cups and three metals make 48 titles.", seasons.map((s) => `<h3 class="row">${s[0].toUpperCase()}${s.slice(1)}</h3><ul class="titles">${cups.flatMap((c) => [1, 2, 3].map((m) => item(title(c, s, m), [`places-${s}`, `cups-${c}-${m}`], `cups/${c}`))).join("")}</ul>`).join(""))],
+  ["emblems", "Squad emblems", section("emblems", "Squad emblems", group("Squad emblems").purpose, Object.keys(sets).map((set) => `<ul class="shields" aria-label="${set}">${group("Squad emblems").items.map((i) => item(i, [`${i.art.replace(":", "-")}-${set}`], `${i.art.replace(":", "/")}, ${set}`)).join("")}</ul>`).join(""))],
   ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
   ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
   ["sizes", "In lists", section("sizes", "At the size of a list", "The small ready-made pictures, exactly as large as in the app.", `<div class="lists">${lists}</div>`)],
@@ -101,6 +105,8 @@ section{padding-block:56px 24px}.lead{max-width:62ch;margin-top:8px}
 .wall svg,.titles svg{display:block;width:100%}.wall p,.titles p{font-size:14px;margin-top:2px}li>h3{margin-top:12px}
 li>button{display:block;width:100%;padding:0;border:0;background:none;transition:transform .2s cubic-bezier(.2,.7,.2,1)}li>button:hover{transform:translateY(-4px)}
 .row{margin-top:32px;font-size:18px}.titles{grid-template-columns:repeat(auto-fill,minmax(min(92px,29%),1fr));gap:20px 12px;margin-top:12px}.titles h3{font-size:14px;margin-top:8px}.titles p{display:none}
+.shields{display:grid;gap:12px;margin-top:16px;grid-template-columns:repeat(12,1fr)}.shields h3,.shields p{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.shields svg{display:block;width:100%}
+@media(max-width:700px){.shields{grid-template-columns:repeat(6,1fr)}}
 .signs{display:grid;gap:28px 20px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(168px,44%),1fr))}.signs li>svg{display:block;width:88px;height:88px}.signs p{font-size:14px;margin-top:2px}
 .signs div{display:flex;gap:8px;margin-top:12px}.signs span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}.signs span svg{width:28px;height:28px}.signs .dark{color:#42ECCB}
 .lists,.proofs{display:grid;gap:20px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
@@ -117,7 +123,7 @@ dialog{border:0;padding:0;background:none;color:inherit;margin:auto;width:min(42
 
 const script = `{
   const box = document.querySelector("dialog"), show = (b) => {
-    box.querySelector("div").innerHTML = '<svg viewBox="0 0 1200 ' + (b.dataset.art.startsWith("medals") ? 1200 : 1500) + '">' + b.dataset.art.split(" ").map((id) => '<use href="#' + id + '"/>').join("") + "</svg>";
+    box.querySelector("div").innerHTML = '<svg viewBox="0 0 1200 ' + b.dataset.tall + '">' + b.dataset.art.split(" ").map((id) => '<use href="#' + id + '"/>').join("") + "</svg>";
     box.querySelector("h3").textContent = b.dataset.name;
     box.querySelector("p").textContent = b.dataset.text;
     box.querySelector("code").textContent = b.dataset.note;
@@ -137,7 +143,7 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squad Six artwork</title>
-<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
+<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
 <style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
 </head>
 <body>

@@ -42,7 +42,7 @@ const NIGHT = [
   [0.75, "#40569B"],
 ];
 // Wings up, neck stretched, flying up to the right.
-const goose = (x, y, s) => {
+export const goose = (x, y, s) => {
   const p = (list) => list.map(([a, b]) => `${f(x + a * s)} ${f(y + b * s)}`).join(" ");
   return [
     `M${p([[-0.6, 0.6]])}Q${p([

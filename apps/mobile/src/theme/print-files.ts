@@ -47,9 +47,34 @@ export const medals = {
   silver: { drawing: () => require("@/assets/art/medals/silver.json"), small: () => require("@/assets/art/medals/silver.webp") },
   gold: { drawing: () => require("@/assets/art/medals/gold.json"), small: () => require("@/assets/art/medals/gold.webp") },
 };
+export const emblems = {
+  summit: { drawing: () => require("@/assets/art/emblems/summit.json") },
+  river: { drawing: () => require("@/assets/art/emblems/river.json") },
+  fir: { drawing: () => require("@/assets/art/emblems/fir.json") },
+  lantern: { drawing: () => require("@/assets/art/emblems/lantern.json") },
+  geese: { drawing: () => require("@/assets/art/emblems/geese.json") },
+  wave: { drawing: () => require("@/assets/art/emblems/wave.json") },
+  moon: { drawing: () => require("@/assets/art/emblems/moon.json") },
+  sun: { drawing: () => require("@/assets/art/emblems/sun.json") },
+  cairn: { drawing: () => require("@/assets/art/emblems/cairn.json") },
+  paddles: { drawing: () => require("@/assets/art/emblems/paddles.json") },
+  leaf: { drawing: () => require("@/assets/art/emblems/leaf.json") },
+  fire: { drawing: () => require("@/assets/art/emblems/fire.json") },
+};
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
 export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   1: { glint: "#FFF7DC", top: "#FFE08A", mid: "#F2B33C", deep: "#B8741F", line: "#7A4513" },
   2: { glint: "#FFFFFF", top: "#E6EEF4", mid: "#A9BCCB", deep: "#6C8296", line: "#3E5268" },
   3: { glint: "#FFE9D2", top: "#F2B584", mid: "#CF7D48", deep: "#8E4A2A", line: "#5A2B1B" },
+};
+/** What an emblem's tones are in each color set. */
+export const emblemSets: Record<string, Record<string, string>> = {
+  frost: { rim: "#9ADFFA", sky: "#14406B", air: "#4C93BE", disc: "#FF6A32", lit: "#FCE9D2", mid: "#3E86B8", shade: "#1F5788", dark: "#0A1E38" },
+  dusk: { rim: "#FFC48B", sky: "#5B3478", air: "#A266A0", disc: "#FFB86B", lit: "#FFE3C8", mid: "#A85A92", shade: "#74407F", dark: "#26123A" },
+  meadow: { rim: "#BBEF98", sky: "#2F8E9C", air: "#8FD6CF", disc: "#FFD25E", lit: "#EAF7C8", mid: "#5DAE58", shade: "#2F7D4B", dark: "#0F3A32" },
+  ember: { rim: "#FFC477", sky: "#D9582E", air: "#F79A55", disc: "#FFCB5E", lit: "#FFEFCF", mid: "#A83A31", shade: "#7E2A2F", dark: "#33101C" },
+  night: { rim: "#C3CEF5", sky: "#1B2660", air: "#5468B4", disc: "#F9ECC8", lit: "#C6D3F7", mid: "#4A5DA8", shade: "#2F3D80", dark: "#0A1030" },
+  mint: { rim: "#3BE9C9", sky: "#0D5662", air: "#3FB6A2", disc: "#FFF4DC", lit: "#D6FBEF", mid: "#23977F", shade: "#136C66", dark: "#052B33" },
+  coast: { rim: "#FFC9A0", sky: "#2E8BB0", air: "#9AD8E6", disc: "#FF7C5C", lit: "#FFF0DA", mid: "#D98A4C", shade: "#A85C3A", dark: "#123450" },
+  gold: { rim: "#F5CD77", sky: "#7A2E3E", air: "#C4614A", disc: "#FFC93C", lit: "#FFE7B4", mid: "#CF6A34", shade: "#98402F", dark: "#2E0F22" },
 };

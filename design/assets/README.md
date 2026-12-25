@@ -48,6 +48,8 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **Not earned yet** is a first proof: the same print in a single ink. `Print` does this with `proof`.
 - **Signs** have one line weight (1.8 on a 24 grid) with flat ends, and solid discs only for a head or the sun. What is ours gets a
   sign of ours. What every phone has (close, share, search, back) keeps the phone's symbol, because people already know it.
+- **Emblems** are crests, not scenes: three to five large shapes that still read at 32 points, in the tones of a color set. People are
+  round, squads are shields.
 - **Medals and places** never rest on color. Bronze has one peak, silver two, gold three.
 - **Motion** follows the light: things rise, come up or clear. Nothing spins or bounces, and everything stands still when the
   phone asks for less motion.

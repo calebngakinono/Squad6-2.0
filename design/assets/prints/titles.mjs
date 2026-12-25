@@ -52,7 +52,7 @@ const LEAF = [
   [0.07, 0.4],
   [0.05, 1.02],
 ];
-const maple = (x, y, s, turn) => {
+export const maple = (x, y, s, turn) => {
   const c = Math.cos(turn),
     q = Math.sin(turn),
     all = LEAF.concat(
