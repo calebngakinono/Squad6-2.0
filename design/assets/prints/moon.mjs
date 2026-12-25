@@ -354,10 +354,10 @@ export const months = {
     ],
     (r, pen) => {
       stars(r, pen, 18, 36);
-      moon(r, pen, 60, 48, 25);
-      wisps(r, pen, [64, 30], "#8FA6D6", -6);
-      const shore = 80;
-      const g = ridge(r, [-4, 74], [W + 4, 72], 12, 2.6);
+      moon(r, pen, 60, 42, 24);
+      wisps(r, pen, [58, 26], "#8FA6D6", -6);
+      const shore = 72;
+      const g = ridge(r, [-4, 66], [W + 4, 64], 12, 2.6);
       pen(
         poly(
           g.concat([
@@ -379,18 +379,19 @@ export const months = {
         ),
         "#182858",
       );
-      pen(circle(60, 112, 25), "#E9DDBB");
-      ripples(r, pen, 88, 142, 34, "#2C4988", { x: [30, 90], len: [10, 40], w: 0.85 });
-      ripples(r, pen, 84, 146, 16, "#7F9ACB", { len: [6, 20], w: 0.4 });
-      pen([pine(r, 5, 96, 42), pine(r, 116, 98, 52), pine(r, 104, 94, 24), pine(r, 17, 93, 20)], "#101B45");
+      pen(circle(60, 99, 24), "#E9DDBB");
+      ripples(r, pen, 77, 123, 32, "#2C4988", { x: [30, 90], len: [10, 40], w: 0.85 });
+      ripples(r, pen, 76, 126, 16, "#7F9ACB", { len: [6, 20], w: 0.4 });
+      pen([pine(r, 5, 88, 42), pine(r, 116, 90, 52), pine(r, 104, 86, 24), pine(r, 17, 85, 20)], "#101B45");
       pen(
         poly([
-          [-4, 122],
-          [16, 121],
-          [36, 124],
-          [56, 131],
-          [70, 141],
-          [78, 154],
+          [-4, 125],
+          [16, 123],
+          [40, 127],
+          [66, 126],
+          [92, 129],
+          [124, 125],
+          [124, 154],
           [-4, 154],
         ]),
         "#101B45",
@@ -426,7 +427,7 @@ export const special = {
       const s = [];
       for (let i = 0; i < 18; i++) {
         const x = between(r, -10, 100),
-          y = between(r, 100, 146);
+          y = between(r, 100, 124);
         s.push(cut(x, y, x + between(r, 14, 34), y - between(r, 0, 2), between(r, 0.4, 0.9)));
       }
       pen(s, "#BDEBE0");
@@ -435,7 +436,7 @@ export const special = {
       for (let i = 0; i < 17; i++) {
         const t = i / 16,
           k = Math.pow(1 - t, 1.5),
-          y = 95.5 + 52 * k,
+          y = 95.5 + 32 * k,
           x = 81 + 14 * Math.sin(t * 5.2 + 0.4) * k + (i % 2 ? 1 : -1) * (0.35 + 2.7 * k),
           q = 0.35 + 2.4 * k;
         steps.push(
@@ -445,12 +446,13 @@ export const special = {
       pen(steps, "#1E7F84");
       pen(
         poly([
-          [-4, 118],
-          [14, 117],
-          [30, 121],
-          [46, 128],
-          [55, 139],
-          [60, 154],
+          [-4, 122],
+          [18, 120],
+          [42, 124],
+          [70, 127],
+          [96, 124],
+          [124, 126],
+          [124, 154],
           [-4, 154],
         ]),
         "#0C4A5C",

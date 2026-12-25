@@ -39,7 +39,7 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **Shape.** Mountains are faceted and cut with thin slivers, never smooth and never low-poly. Cuts and streaks rise to the
   right at about 21 degrees. The block's edge is uneven.
 - **Ink.** Flat colors only. The sky is the one gradient. Five sets of ink in `kit/ink.mjs`: snow, dusk, night, noon and ember.
-  The foreground is near-black so that a number stays readable on it. Mint belongs to the app and to Founding Athlete, not to landscapes.
+  The lowest fifth is a near-black foreground from edge to edge, so that a number or a date stays readable on it. Mint belongs to the app and to Founding Athlete, not to landscapes.
 - **Detail.** Enough to reward a look at 224 points, simple enough to tell apart at 44. Test both.
 - **Type.** Barlow Condensed ExtraBold Italic in cream, digits only inside a drawing. Words are set by the app so that they can change.
 - **People.** Small, seen from afar, no faces, no uniforms, nothing military. If a person matters to the picture, it needs an

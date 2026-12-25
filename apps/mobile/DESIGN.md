@@ -32,6 +32,10 @@ A person opens Home to find today's session, check in with up to five teammates 
 - `PressScale` uses a 0.975 spring and optional native haptics. Press feedback stays visible with reduced motion. Use 150 ms for local feedback, 210 ms for transitions, 300 ms for larger moves, 420 ms for recognition, the shared ease-out curve or the spring presets. Skip counting and transitions under Reduce Motion. Skeletons and seasonal prints stay still. No looping weather.
 - Give each screen its own task. Keep timers and set entry clear at arm's length. In Squad, give faces room. In Standings, group place, scope, period and score. Keep privacy and deletion actions easy to find in Settings.
 
+## Original artwork
+
+Pictures are ours: drawn for Squad Six in the style of the First Light landscapes. `artworkFor(name, period)` finds an achievement's print and `Print` shows it, as a ready-made picture up to 56 points wide, drawn live above that, or with `proof` in one ink while it isn't earned. Sources, style rules and performance are in [design/assets](../../design/assets/README.md), and every asset we have or still need is in the [manifest](../../docs/asset-manifest.md). No stock photographs, emoji or traced art.
+
 ## Shared component inventory
 
 Files are under `src/components` unless a feature or library is named. Reuse a native control when it already owns focus, validation, back behavior or platform semantics.
@@ -43,7 +47,7 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, route modals for forms, Sheet for short local actions, native Alert for explicit confirmation and destructive prompts |
 | Identity | Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, goals/WeekStrip and FinishTrail |
-| Competition | SeasonArt, RankSummary, ListRow, Trophy, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
+| Competition | SeasonArt, RankSummary, ListRow, Print, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
 | Workout and activity | history/FeedRow and ActivityCard, strength/ExerciseCard, ExerciseDemo, PastSets, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
