@@ -2,13 +2,18 @@ import { STRENGTH_LIMITATIONS, STRENGTH_PRIORITIES } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
 import { exerciseById, EXERCISES, MUSCLE_LABEL, type Muscle } from "../library";
 import { ATHLETE_BOX, ATHLETE_PARTS } from "./paths";
-import { AREA_POINTS, JOINT_POINTS, litParts, nearest, workedBy } from "./worked";
+import { AREA_POINTS, cropFor, JOINT_POINTS, litParts, nearest, workedBy, workedLine } from "./worked";
 
 const share = (x: number, y: number) => ({ x: x / ATHLETE_BOX.width, y: y / ATHLETE_BOX.height });
 
 describe("what lights up", () => {
   it("tells the muscle an exercise trains from the ones that help", () => {
     expect(workedBy([exerciseById("bench_press")])).toEqual({ chest: "main", triceps: "also", shoulders: "also" });
+  });
+
+  it("says the same in words, for people who can't see it", () => {
+    expect(workedLine(workedBy([exerciseById("bench_press"), exerciseById("back_squat"), exerciseById("barbell_row")]))).toBe("Trains chest, back and quads.");
+    expect(workedLine({})).toBe("");
   });
 
   it("counts a muscle as trained when any exercise is for it, whatever the order", () => {
@@ -30,6 +35,17 @@ describe("what lights up", () => {
   it("covers the whole drawing between them", () => {
     const all = litParts(workedBy(EXERCISES));
     expect(Object.keys(all).sort()).toEqual(Object.keys(ATHLETE_PARTS).sort());
+  });
+});
+
+describe("the small picture of an exercise", () => {
+  it("stays inside the drawing", () => {
+    for (const m of Object.keys(MUSCLE_LABEL) as Muscle[]) {
+      const { x, y, size } = cropFor(m);
+      expect(x).toBeGreaterThanOrEqual(0);
+      expect(x + size).toBeLessThanOrEqual(ATHLETE_BOX.width);
+      expect(y + size).toBeLessThanOrEqual(ATHLETE_BOX.height);
+    }
   });
 });
 

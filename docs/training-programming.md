@@ -204,7 +204,7 @@ Sets per exercise, by level:
 
 These are the states the Workout section opens on (`schedule.ts`):
 
-- **First session:** nothing finished since the setup.
+- **First session:** no gym workout finished yet.
 - **Today:** a chosen training day.
 - **Rest day:** names the next training day.
 - **Done for today:** a session was finished today.

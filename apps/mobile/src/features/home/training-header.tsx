@@ -11,7 +11,7 @@ import { Skeleton } from "@/components/loading";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { SeasonArt } from "@/components/season-art";
-import { previewPlan, startStrength } from "@/features/strength/actions";
+import { startStrength } from "@/features/strength/actions";
 import { estimateMinutes, setCount } from "@/features/strength/plan";
 import { WEEKDAY_LABEL } from "@/features/strength/schedule";
 import type { GymToday } from "@/features/strength/today";
@@ -36,6 +36,7 @@ type Props = {
 };
 
 const program = () => router.push("/strength");
+const setup = () => router.push("/strength?setup=change");
 const workout = () => router.push("/workout");
 
 function session({ gym, snapshot, mode }: Props) {
@@ -73,9 +74,9 @@ function session({ gym, snapshot, mode }: Props) {
     label: "Start workout",
     play: true,
     minutes: estimateMinutes(plan),
-    method: gym.method === "bodyweight" ? "Bodyweight" : "Full gym",
+    method: gym.trainsWith,
     onPress: () => startStrength(plan, gym.planDay),
-    view: () => previewPlan({ plan, routineId: null, planDay: gym.planDay }),
+    view: program,
   };
 }
 
@@ -121,7 +122,7 @@ export function TrainingHeader(props: Props) {
           </T>
           <View style={styles.facts}>
             {item.method ? (
-              <PressScale accessibilityRole="button" accessibilityLabel={`${item.method} program options`} onPress={program}
+              <PressScale accessibilityRole="button" accessibilityLabel={`${item.method}, change your setup`} onPress={setup}
                 style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
                 <T variant="meta" tone="textSecondary">{item.method}</T>
                 <Icon name="chevron.down" color={color.textSecondary} size={11} />
@@ -129,7 +130,7 @@ export function TrainingHeader(props: Props) {
             ) : null}
             <T variant={item.method ? "meta" : "label"} tone="textSecondary" style={styles.detail}>{item.detail}</T>
             {item.view ? (
-              <PressScale accessibilityRole="button" accessibilityLabel="View and edit today’s plan" onPress={item.view}
+              <PressScale accessibilityRole="button" accessibilityLabel="View and change today’s plan" onPress={item.view}
                 style={({ pressed }) => [styles.link, pressed && styles.pressed]}>
                 <T variant="label">View plan</T>
                 <Icon name="chevron.right" color={color.text} size={14} />

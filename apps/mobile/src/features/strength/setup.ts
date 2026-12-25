@@ -41,10 +41,10 @@ export const GOALS: readonly { value: Goal; label: string; detail: string }[] = 
 export const goalLabel = (g: Goal) => GOALS.find((x) => x.value === g)?.label ?? "";
 
 /** What someone trains with. The gym programs come in two sizes; Bodyweight asks about its own equipment next. */
-export const METHOD_CHOICES: readonly { method: Method; access?: Access; label: string; detail: string }[] = [
-  { method: "gym", access: "gym", label: "Full gym", detail: "Machines, barbells, dumbbells and cables" },
-  { method: "gym", access: "dumbbells", label: "Dumbbells and a bench", detail: "At home, or in a small gym" },
-  { method: "bodyweight", label: "Bodyweight", detail: "Calisthenics, with or without equipment" },
+export const METHOD_CHOICES: readonly { method: Method; access?: Access; label: string; short: string; detail: string }[] = [
+  { method: "gym", access: "gym", label: "Full gym", short: "Full gym", detail: "Machines, barbells, dumbbells and cables" },
+  { method: "gym", access: "dumbbells", label: "Dumbbells and a bench", short: "Dumbbells", detail: "At home, or in a small gym" },
+  { method: "bodyweight", label: "Bodyweight", short: "Bodyweight", detail: "Calisthenics, with or without equipment" },
 ];
 
 export const chosenMethod = (a: Answers) => METHOD_CHOICES.find((o) => o.method === a.method && (o.method === "bodyweight" || o.access === a.access));

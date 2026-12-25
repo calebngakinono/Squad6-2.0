@@ -1,15 +1,18 @@
 import { useEffect } from "react";
-import { Pressable, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Circle, Path } from "react-native-svg";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
-import { motion } from "@/theme/tokens";
+import { motion, radius } from "@/theme/tokens";
+import type { Muscle } from "../library";
 import { ATHLETE_BOX, ATHLETE_PARTS, ATHLETE_REST } from "./paths";
-import { litParts, type AthletePart, type Effort, type LitParts, type Worked } from "./worked";
+import { cropFor, litParts, workedBy, type AthletePart, type Effort, type LitParts, type Worked } from "./worked";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PARTS = Object.entries(ATHLETE_PARTS) as [AthletePart, string][];
+/** The parts lit this much (none: the dark ones) as one shape: a list of pictures draws a few shapes, not one per muscle. */
+const shapeOf = (lit: LitParts, effort?: Effort) => PARTS.filter(([part]) => lit[part] === effort).map(([, d]) => d).join("");
 const BOX = `0 0 ${ATHLETE_BOX.width} ${ATHLETE_BOX.height}`;
 const OPACITY: Record<Effort, number> = { main: 1, also: 0.42 };
 const JOINT = 24;
@@ -36,9 +39,7 @@ export function Athlete({ height, worked, joints, onTap }: Props) {
   const figure = (
     <Svg width={width} height={height} viewBox={BOX}>
       <Path d={ATHLETE_REST} fill={restColor(t)} />
-      {PARTS.map(([part, d]) => (
-        <Path key={part} d={d} fill={t.color.track} />
-      ))}
+      <Path d={shapeOf({})} fill={t.color.track} />
       {worked ? PARTS.map(([part, d], i) => <Light key={part} d={d} color={t.color.accentText} to={lit[part] ? OPACITY[lit[part]] : 0} order={i} />) : null}
       {joints?.flatMap((joint, i) =>
         joint.at.map(([cx, cy]) => (
@@ -77,6 +78,32 @@ export function Athlete({ height, worked, joints, onTap }: Props) {
     </Pressable>
   );
 }
+
+/** A small square picture of what one exercise trains: the part of the athlete that does the work. */
+export function MusclePicture({ muscles, side }: { muscles: readonly Muscle[]; side: number }) {
+  const t = useTheme();
+  const crop = cropFor(muscles[0]);
+  const lit = litParts(workedBy([{ muscles }]));
+  return (
+    <View
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      pointerEvents="none"
+      style={[styles.picture, { width: side, height: side, backgroundColor: t.color.surface }]}
+    >
+      <Svg width={side} height={side} viewBox={`${crop.x} ${crop.y} ${crop.size} ${crop.size}`}>
+        <Path d={ATHLETE_REST} fill={restColor(t)} />
+        <Path d={shapeOf(lit)} fill={t.color.track} />
+        <Path d={shapeOf(lit, "also")} fill={t.color.accentText} fillOpacity={OPACITY.also} />
+        <Path d={shapeOf(lit, "main")} fill={t.color.accentText} fillOpacity={OPACITY.main} />
+      </Svg>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  picture: { borderRadius: radius.field, borderCurve: "continuous", overflow: "hidden" },
+});
 
 /** One part lighting up or going out. They come on from the shoulders down, a beat apart. */
 function Light({ d, color, to, order }: { d: string; color: string; to: number; order: number }) {

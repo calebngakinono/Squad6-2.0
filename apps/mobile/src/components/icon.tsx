@@ -13,6 +13,7 @@ const ICONS = {
   trophy: "trophy",
   "arrow.up.right": "north_east",
   magnifyingglass: "search",
+  "arrow.left.arrow.right": "swap_horiz",
   "arrow.right": "arrow_forward",
   "arrow.up": "arrow_upward",
   "barcode.viewfinder": "barcode_scanner",

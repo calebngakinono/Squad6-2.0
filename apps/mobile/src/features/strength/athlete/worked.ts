@@ -1,5 +1,5 @@
-import type { StrengthPrefsPayload } from "@squad-six/shared";
-import { exerciseById, type Exercise, type Muscle } from "../library";
+import { andList, type StrengthPrefsPayload } from "@squad-six/shared";
+import { exerciseById, MUSCLE_LABEL, type Exercise, type Muscle } from "../library";
 import type { Plan } from "../plan";
 import { ATHLETE_BOX, ATHLETE_PARTS } from "./paths";
 
@@ -26,6 +26,12 @@ export function workedBy(exercises: readonly (Pick<Exercise, "muscles"> | undefi
 
 export const workedByPlan = (plan: Pick<Plan, "items">): Worked => workedBy(plan.items.map((i) => exerciseById(i.exerciseId)));
 
+/** What the athlete shows, in words: "Trains chest, back and quads." */
+export function workedLine(worked: Worked): string {
+  const names = (Object.keys(MUSCLE_LABEL) as Muscle[]).filter((m) => worked[m] === "main").map((m) => MUSCLE_LABEL[m].toLowerCase());
+  return names.length > 0 ? `Trains ${andList(names)}.` : "";
+}
+
 /** Some muscles, all trained directly. */
 export const working = (muscles: readonly Muscle[]): Worked => Object.fromEntries(muscles.map((m) => [m, "main"]));
 
@@ -46,6 +52,22 @@ export function litParts(worked: Worked): LitParts {
   const out: LitParts = {};
   for (const [muscle, effort] of Object.entries(worked) as [Muscle, Effort][]) for (const part of PARTS[muscle]) out[part] = effort;
   return out;
+}
+
+/** The part of the figure to show in a small picture of an exercise: a square around its main muscle. */
+export function cropFor(muscle: Muscle | undefined): { x: number; y: number; size: number } {
+  switch (muscle) {
+    case "core":
+      return { x: 110, y: 190, size: 300 };
+    case "quads":
+    case "hamstrings":
+    case "glutes":
+      return { x: 110, y: 420, size: 310 };
+    case "calves":
+      return { x: 130, y: 690, size: 270 };
+    default:
+      return { x: 75, y: 125, size: 370 };
+  }
 }
 
 type Point = readonly [x: number, y: number];

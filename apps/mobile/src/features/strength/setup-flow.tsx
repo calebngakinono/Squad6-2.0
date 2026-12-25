@@ -25,7 +25,7 @@ type Props = {
 // "Start your journey": the questions a training program is built from, on the same stage as the account's onboarding.
 // What they train with comes first, then experience, goal, the week, what to focus on and what to go easy on; the
 // review shows the program those answers make, and any of them can be changed from there. Asked once; afterwards the
-// Workout section opens straight on today, and "Change setup" opens the review.
+// training program opens straight on the next session, and "Change setup" opens the review.
 export function SetupFlow({ userId, initial, saved = false, todayOnly = false, onCancel, onDone, suggestedDays }: Props) {
   const [given, setAnswers] = useState<Answers>(initial);
   // Until the days are answered, their weekly commitment from onboarding, spread over the week.

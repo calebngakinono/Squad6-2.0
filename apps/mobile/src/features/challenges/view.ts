@@ -1,4 +1,4 @@
-import { SEP } from "@squad-six/shared";
+import { andList, SEP } from "@squad-six/shared";
 import type { ChallengeTier, ChallengeWeek, DistanceGoal, MyChallenge } from "@squad-six/shared";
 import { causeMessage } from "@/lib/errors";
 
@@ -14,8 +14,6 @@ const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? o
 
 const ACTIVITY_VERBS: Record<string, string> = { run: "run", walk: "walk", hike: "hike", cycle: "ride" };
 const ACTIVITY_NOUNS: Record<string, string> = { run: "running", walk: "walking", hike: "hiking", cycle: "cycling" };
-const andList = (words: string[]) =>
-  words.length <= 1 ? (words[0] ?? "") : `${words.slice(0, -1).join(", ")} and ${words[words.length - 1]}`;
 const capitalize = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const wholeKm = (metres: number) => formatKm(metres).replace(/\.0$/, "");
 
