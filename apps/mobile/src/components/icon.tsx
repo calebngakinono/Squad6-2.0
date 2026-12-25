@@ -28,6 +28,7 @@ const ICONS = {
   "chevron.up": "expand_less",
   ellipsis: "more_horiz",
   "ellipsis.circle": "more_horiz",
+  "figure.elliptical": "directions_run",
   "figure.strengthtraining.traditional": "fitness_center",
   "person.badge.plus": "person_add",
   "doc.text.viewfinder": "document_scanner",
