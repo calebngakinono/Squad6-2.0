@@ -4,6 +4,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useState } from "react";
+import { sheet } from "@/components/sheet-close";
 import { ThemeProvider, useTheme } from "@/theme/theme";
 import { useStackOptions } from "@/theme/navigation";
 import { OnboardingStatusProvider, useOnboardingStatus } from "@/features/onboarding/status";
@@ -80,14 +81,14 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="join" />
           <Stack.Screen name="strength" />
           <Stack.Screen name="strength-plan" />
-          <Stack.Screen name="exercise-picker" options={{ presentation: "modal" }} />
-          <Stack.Screen name="exercise" options={{ presentation: "modal" }} />
-          <Stack.Screen name="reorder" options={{ presentation: "modal" }} />
+          <Stack.Screen name="exercise-picker" options={sheet} />
+          <Stack.Screen name="exercise" options={sheet} />
+          <Stack.Screen name="reorder" options={sheet} />
           <Stack.Screen name="workout" />
           <Stack.Screen name="settings" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="social-post/[id]" />
-          <Stack.Screen name="social-new" options={{ presentation: "modal" }} />
+          <Stack.Screen name="social-new" options={sheet} />
           <Stack.Screen name="athlete/[id]" />
           <Stack.Screen name="achievement/[id]" />
           <Stack.Screen name="squad-page/[id]" />
@@ -102,14 +103,14 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="past-workout/[id]" />
           {/* Nutrition: logging a meal is a short task in sheets over the tabs (each way in, then the
               meal check); saving dismisses them all back to the diary. */}
-          <Stack.Screen name="log-food" options={{ presentation: "modal" }} />
-          <Stack.Screen name="meal" options={{ presentation: "modal" }} />
-          <Stack.Screen name="quick-add" options={{ presentation: "modal" }} />
-          <Stack.Screen name="barcode" options={{ presentation: "modal" }} />
-          <Stack.Screen name="describe-meal" options={{ presentation: "modal" }} />
+          <Stack.Screen name="log-food" options={sheet} />
+          <Stack.Screen name="meal" options={sheet} />
+          <Stack.Screen name="quick-add" options={sheet} />
+          <Stack.Screen name="barcode" options={sheet} />
+          <Stack.Screen name="describe-meal" options={sheet} />
           <Stack.Screen name="nutrition-goals" />
           <Stack.Screen name="nutrition-setup" />
-          <Stack.Screen name="read-label" options={{ presentation: "modal" }} />
+          <Stack.Screen name="read-label" options={sheet} />
           <Stack.Screen name="nutrition-week" />
           <Stack.Screen name="weight" />
         </Stack.Protected>
