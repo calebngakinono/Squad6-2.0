@@ -2,7 +2,7 @@
 
 **Snapshot · 25 December 2026 · Mountain time**
 
-**Resume at Phase 5 · active workout.** Caleb approved **Concept D · The Hybrid** as the visual direction. Phases 1 and 2 and the tab bar of Phase 3 ([#226](https://github.com/calebngakinono/Squad6-2.0/pull/226)) are in `dev`. The rest of Phase 3 (links, back, notifications, header buttons) is on `feature/v2-navigation-links`. The final tab arrangement is still Caleb's to choose and does not block Phase 4. Phase 4 is done on `feature/v2-authentication` ([review](v2-review/authentication.md)) and `feature/v2-onboarding` ([review](v2-review/onboarding.md)). Phase 5 has started: the setup is done on `feature/v2-training-setup` ([review](v2-review/training-setup.md)), the program on `feature/v2-training-program` ([review](v2-review/training-program.md)) exercises on `feature/v2-exercises` ([review](v2-review/exercises.md)) and training history on `feature/v2-training-history` ([review](v2-review/training-history.md)). The active workout is next. No release, tag, deployment or merge is authorized by this handoff.
+**Resume at Phase 6 · the finish of a workout.** Phases are numbered like Caleb's brief of 24 December 2026. Caleb approved **Concept D · The Hybrid** as the visual direction, and on 25 December asked for our own artwork throughout. Phases 1 and 2 and the tab bar of Phase 3 ([#226](https://github.com/calebngakinono/Squad6-2.0/pull/226)) are in `dev`. Everything after that is in review, each part on its own branch: the rest of Phase 3, Phase 4 (signing in and onboarding), Phase 5 (setup, program, exercises, history), the artwork (prints, signs, medals, emblems, empty pages) and the live gym workout of Phase 6. The table below has every branch, and the [ledger](v2-design-roadmap.md) every review page. The final tab arrangement is still Caleb's to choose and blocks nothing. No release, tag, deployment or merge is authorized by this handoff.
 
 Read [CLAUDE.md](../CLAUDE.md), [mobile instructions](../apps/mobile/AGENTS.md), [web instructions](../apps/web/AGENTS.md), [workflow](workflow.md), [functional roadmap](v2-roadmap.md), [design ledger](v2-design-roadmap.md) and [design system](../apps/mobile/DESIGN.md). The **functional** roadmap tracks product delivery. This document tracks **presentation**. The ledger's work queue has the current status of every phase. The tables below record the state at the original transfer.
 
@@ -19,16 +19,21 @@ All PRs below target `dev`. Head and integration commits are distinct. `origin/d
 | 3 · Native navigation | `feature/v2-navigation` · `25ec700` | [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226/checks) · 5/5 passed, merged `98a2803` |
 | 3 · Links, back and header buttons | `feature/v2-navigation-links` from `98a2803` | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation-links) |
 | 3 · Award notification address | `feature/award-notification-link` from `98a2803` | [#229](https://github.com/calebngakinono/Squad6-2.0/pull/229) · database migration only |
-| 9 · Entrance motion | `feature/entrance-motion` from `98a2803` | [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) |
+| 13 · Entrance motion | `feature/entrance-motion` from `98a2803` | [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) |
 | 4 · Authentication | `feature/v2-authentication`, contains #228 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) |
 | 4 · Onboarding | `feature/v2-onboarding`, contains #228, #230 and #231 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) |
-| 9 · Sheet headers | `feature/sheet-headers` from `98a2803` | [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232) |
+| 13 · Sheet headers | `feature/sheet-headers` from `98a2803` | [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232) |
 | 4 · Apple Health wording | `feature/onboarding-health-copy` from `98a2803`, database only | [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234) |
 | 5 · Training setup | `feature/v2-training-setup`, contains #233 and its bases | [#235](https://github.com/calebngakinono/Squad6-2.0/pull/235) |
-| 9 · List row spacing | `feature/list-row-spacing` from `98a2803` | [#236](https://github.com/calebngakinono/Squad6-2.0/pull/236) |
+| 13 · List row spacing | `feature/list-row-spacing` from `98a2803` | [#236](https://github.com/calebngakinono/Squad6-2.0/pull/236) |
 | 5 · Training program | `feature/v2-training-program`, contains #235 and #232 | [#237](https://github.com/calebngakinono/Squad6-2.0/pull/237) |
 | 5 · Exercises | `feature/v2-exercises`, contains #237 | [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) |
 | 5 · Training history | `feature/v2-training-history`, contains #238 | [#239](https://github.com/calebngakinono/Squad6-2.0/pull/239) |
+| Artwork · Asset system | `feature/v2-asset-system` from `98a2803` | [#240](https://github.com/calebngakinono/Squad6-2.0/pull/240) |
+| Artwork · Signs and medals | `feature/v2-icons`, contains #240 | [#241](https://github.com/calebngakinono/Squad6-2.0/pull/241) |
+| Artwork · Squad emblems | `feature/v2-emblems`, contains #241 | [#242](https://github.com/calebngakinono/Squad6-2.0/pull/242) |
+| Artwork · Empty pages and the loader | `feature/v2-empty-states`, contains #242 | [#243](https://github.com/calebngakinono/Squad6-2.0/pull/243) |
+| 6 · The live workout | `feature/v2-active-workout`, contains #239 and #243 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-active-workout) |
 | Transfer notes only | `feature/v2-design-handoff` | [#227](https://github.com/calebngakinono/Squad6-2.0/pull/227) · merged `d77852f` |
 
 **No outstanding failed checks on the redesign PRs at transfer.** Five GitHub entries cover App checks, Database checks, Promotion guard and two CodeQL results. The original CI failure on #218 and #219 was App checks → Dependency audit → `pnpm audit --audit-level=high`. The unchanged dev graph also contained transitive `plist` via Expo tooling and `parse5` via jsdom. The later like-for-like audit found additional advisories, including `domutils`. [#220 has the remediation details](https://github.com/calebngakinono/Squad6-2.0/pull/220). Both feature branches incorporated it. Full, high, production and development audits reported zero on #226. Recheck fresh findings before further PRs. Preserve the lockfile, thresholds and CI.
@@ -122,18 +127,18 @@ At `e525644` there are 47 screen files, six layouts and one native intent handle
 | 5 · training-program | `strength`, `strength-plan` | Done on `feature/v2-training-program`. Test Android and assistive technology |
 | 5 · exercises | `exercise-picker`, `exercise`, `reorder` | Done on `feature/v2-exercises`. Test Android, older iOS and assistive technology. Upload the clips again once it is merged |
 | 5 · training-history | `past-workout/[id]`, the new `history`, the lists on Profile and Home | Done on `feature/v2-training-history`. Test Android and assistive technology |
-| 5 · active-workout | `workout`, `import-workout` | Session, sets, previous performance, rest, recovery, safe finish, summary, import and verification |
-| 6 · squad | `(tabs)/squad/index`, `squad-page/[id]`, `create-squad`, `join`, `squad-commitments` | Six people, activity, recruitment, invitations, management, rules and goals |
-| 6 · competition | `(tabs)/standings/index`, `hall-of-fame` | Season, individual and squad rankings, filters, history, challenges, events and results |
-| 6 · achievements | `achievement/[id]`, `recap` | Awards, cabinet, featured badge, trophy states, recap, reveal and sharing |
-| 7 · social | `(tabs)/social/index`, `social-new`, `social-post/[id]`, `media-viewer`, `chat`, `messages/index`, `messages/[id]`, `follow-list`, `athlete/[id]` | Posts, activity, reactions, comments, media, profiles, private messages, moderation and privacy |
-| 7 · nutrition | `(tabs)/nutrition/index`, `nutrition-setup`, `nutrition-goals`, `nutrition-week`, `weight`, `log-food`, `meal`, `quick-add`, `barcode`, `describe-meal`, `read-label` | Diary, macros, search, scan, insights, pricing, management and restore where supported |
-| 8 · profile | `profile` | Edit, career, history, records, badges and trophy cabinet |
-| 8 · settings | `settings`, `notification-settings`, `blocked-people`, `training-places`, `training-place` | Account, permissions, devices, privacy, training, notifications, location, support and deletion |
-| 9 · motion / visual-qa | All routes, layouts and overlays | Reduced motion, performance, large text, accessibility, parity and regressions |
-| 10 · marketing | `apps/web/src/app/route.ts` and `apps/web/src/home/page.ts` | Replace presentation using approved app captures. Preserve legal/support routes, admin, APIs and real store destinations |
+| 6 · active-workout | `workout`, `import-workout` | The gym workout while it is being done is finished on `feature/v2-active-workout`. Left: the summary with points and achievements, import and verification |
+| 7 · squad | `(tabs)/squad/index`, `squad-page/[id]`, `create-squad`, `join`, `squad-commitments` | Six people, activity, recruitment, invitations, management, rules and goals |
+| 8 · competition | `(tabs)/standings/index`, `hall-of-fame` | Season, individual and squad rankings, filters, history, challenges, events and results |
+| 9 · achievements | `achievement/[id]`, `recap` | Awards, cabinet, featured badge, trophy states, recap, reveal and sharing |
+| 10 · social | `(tabs)/social/index`, `social-new`, `social-post/[id]`, `media-viewer`, `chat`, `messages/index`, `messages/[id]`, `follow-list`, `athlete/[id]` | Posts, activity, reactions, comments, media, profiles, private messages, moderation and privacy |
+| 11 · nutrition | `(tabs)/nutrition/index`, `nutrition-setup`, `nutrition-goals`, `nutrition-week`, `weight`, `log-food`, `meal`, `quick-add`, `barcode`, `describe-meal`, `read-label` | Diary, macros, search, scan, insights, pricing, management and restore where supported |
+| 12 · profile | `profile` | Edit, career, history, records, badges and trophy cabinet |
+| 12 · settings | `settings`, `notification-settings`, `blocked-people`, `training-places`, `training-place` | Account, permissions, devices, privacy, training, notifications, location, support and deletion |
+| 13, 14 · motion / visual-qa | All routes, layouts and overlays | Reduced motion, performance, large text, accessibility, parity and regressions |
+| 15 · marketing | `apps/web/src/app/route.ts` and `apps/web/src/home/page.ts` | Replace presentation using approved app captures. Preserve legal/support routes, admin, APIs and real store destinations |
 
-Each phase owns its sheets, modals, dropdowns, alerts, keyboard and validation, confirmations, notifications, loading, empty, offline, error, denied and success states. Review shared surfaces again in Phase 9. Confirm the current functional status of Health Connect, store products, RevenueCat sandbox and recognition credentials with the implementation owner. Do not promise live purchases, sponsors or awards without backing data and approval.
+Each phase owns its sheets, modals, dropdowns, alerts, keyboard and validation, confirmations, notifications, loading, empty, offline, error, denied and success states. Review shared surfaces again in Phases 13 and 14. Confirm the current functional status of Health Connect, store products, RevenueCat sandbox and recognition credentials with the implementation owner. Do not promise live purchases, sponsors or awards without backing data and approval.
 
 ## Reproduce and verify
 
@@ -169,6 +174,6 @@ The first iOS failures occurred during simulator migration before installation. 
 ## Next steps for the incoming agent
 
 1. Run `git worktree list`, `git status -sb`, `git fetch origin dev` and `gh pr list`. Check the state of the `feature/v2-navigation-links` PR. Resolve any new required failures before opening dependent redesign PRs. Ask Caleb which five tabs to keep if that is still open.
-2. Continue Phase 5 with training history on `feature/v2-training-history`. Build on `feature/v2-exercises` if it is not in `dev` yet: it brings `ExerciseLine`, `ProgressChart` by date, `setsLine` and `latelyDone`. `past-sets.tsx` still writes sets its own way. Then the active workout.
+2. Continue Phase 6 with the page after the finish. `past-workout/[id].tsx` is its model: the season's picture, the name and what it came to, what was done, how the points add up. `Sunrise` can draw the finished range. `strength-session.tsx`, `exercise-card.tsx`, `FinishTrail`, `CelebrationRing` and the earlier `ResultCard` go with the old page. Then Phase 7, Squad. Every phase draws the artwork it needs and adds it to the [manifest](asset-manifest.md) and the gallery.
 3. For every feature capture before, render and refine, test real interactions, record evidence and gaps in the design ledger. Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` plus applicable audits. Keep the PR focused against `dev`. No direct protected pushes, auto-merges, schema changes or deployments. Promotions remain `dev → qa → staging → main` with explicit human approval.
 4. Before release reconcile every route and inline state, remove obsolete UI, confirm privacy and licensing, test real account → plan → workout → verified results → squad → recap and sandbox restoration, then prepare release notes. See [release gate](v2-design-roadmap.md#version-and-exit-gate).

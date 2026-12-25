@@ -6,10 +6,12 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 
 ## Work queue
 
+Numbered like Caleb's brief of 24 December 2026.
+
 | Phase and branch suffix | Status / PR | Depends on and exit criteria |
 |---|---|---|
 | Security prerequisite | [#220](https://github.com/calebngakinono/Squad6-2.0/pull/220) · Merged into dev | `fix/dependency-security-advisories` landed in `b6a395d`. Both branches now resolve the same locked dependencies |
-| Artwork · asset-system | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-asset-system) · [Review](v2-review/artwork.md) · [Signs and medals](v2-review/signs.md) · [Manifest](asset-manifest.md) | `feature/v2-asset-system` from `98a2803`. Style, sources, prints for all achievements and titles, gallery. `feature/v2-icons` adds the signs and medals. Squad emblems, empty states and the loader follow as their own PR. Every later phase draws what it needs and adds it to the manifest |
+| Artwork · asset-system | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-asset-system) · [Review](v2-review/artwork.md) · [Signs and medals](v2-review/signs.md) · [Manifest](asset-manifest.md) | `feature/v2-asset-system` from `98a2803`. Style, sources, prints for all achievements and titles, gallery. `feature/v2-icons` ([#241](https://github.com/calebngakinono/Squad6-2.0/pull/241)) adds the signs and medals, `feature/v2-emblems` ([#242](https://github.com/calebngakinono/Squad6-2.0/pull/242)) the squad emblems, `feature/v2-empty-states` ([#243](https://github.com/calebngakinono/Squad6-2.0/pull/243)) the empty pages and the loader. Every later phase draws what it needs and adds it to the manifest |
 | 1 · design-system | Merged `bf33132` · [CI passed](https://github.com/calebngakinono/Squad6-2.0/actions/runs/51385801685) · [#218](https://github.com/calebngakinono/Squad6-2.0/pull/218) | D approval. Tokens, prints, controls, preview, inventory and version prep |
 | 2 · home | Merged `31c52d1` · [Checks](https://github.com/calebngakinono/Squad6-2.0/pull/219/checks) · [Visual review](v2-review/README.md) · [#219](https://github.com/calebngakinono/Squad6-2.0/pull/219) | Includes #218. Native hardware, Android and authorized account checks remain open |
 | 3 · navigation | Merged `98a2803` · [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226) · [Review](v2-review/navigation.md) | Tab bar, icons, badge and clearance. Current destinations kept. **Open: which five tabs (Caleb)** |
@@ -20,17 +22,18 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | 5 · training-program | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-program) · [Review](v2-review/training-program.md) | `feature/v2-training-program`, built on training-setup and sheet-headers. The session that is next, the week around it, and every exercise opened and changed in place. Generator and saved data unchanged. Android and assistive technology still to test |
 | 5 · exercises | [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) · [Review](v2-review/exercises.md) | `feature/v2-exercises`, built on training-program. How to do an exercise, its numbers, the ladder, the picker, the library and reordering. Catalog, credits and saved data unchanged; one clip moved to the exercise it shows. Android and assistive technology still to test |
 | 5 · training-history | [#239](https://github.com/calebngakinono/Squad6-2.0/pull/239) · [Review](v2-review/training-history.md) | `feature/v2-training-history`, built on exercises. Every workout by month and season, records, and one past workout. Points stay the server's, no database change. Android and assistive technology remain untested |
-| 5 · active-workout | Next | Plan, persistence, timers, interrupted sessions, import, verification |
-| 6 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
-| 6 · competition | Queued | Server periods, place, scopes, ranks and history, challenges and events |
-| 6 · achievements | Queued | Real award IDs, featured badge, trophies, reveals, recap and export |
-| 7 · social | Queued | Squad, posting permissions, activity, comments, messaging, moderation and sharing |
-| 7 · nutrition | Queued | Optional entitlements, implemented scanning, pricing and restoration only |
-| 8 · profile | Queued | Training history, lifetime numbers, real badge and privacy controls |
-| 8 · settings | Queued | Account, safety, permission, wearable, place and preference flows |
-| 9 · motion | Queued | Interaction QA, reduced motion, battery and frame times before seasonal effects |
-| 9 · visual-qa | Queued | Each feature reviewed. Audit remaining legacy presentation, states and full journeys |
-| 10 · marketing | Queued | Actual approved mobile screenshots, store destinations, product and claims review |
+| 6 · active-workout, live | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-active-workout) · [Review](v2-review/live-workout.md) | `feature/v2-active-workout`, built on training-history and empty-states. The gym workout while it is being done, and its own artwork. How it is saved, what is sent and what counts are unchanged. Android and assistive technology still to test |
+| 6 · active-workout, finish | Next | The summary: points, bests, the week, new achievements, sharing. Then import and a way back to a running workout from every tab |
+| 7 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
+| 8 · competition | Queued | Server periods, place, scopes, ranks and history, challenges and events |
+| 9 · achievements | Queued | Real award IDs, featured badge, trophies, reveals, recap and export |
+| 10 · social | Queued | Squad, posting permissions, activity, comments, messaging, moderation and sharing |
+| 11 · nutrition | Queued | Optional entitlements, implemented scanning, pricing and restoration only |
+| 12 · profile | Queued | Training history, lifetime numbers, real badge and privacy controls |
+| 12 · settings | Queued | Account, safety, permission, wearable, place and preference flows |
+| 13 · motion | Queued | Interaction QA, reduced motion, battery and frame times before seasonal effects |
+| 14 · visual-qa | Queued | Each feature reviewed. Audit remaining legacy presentation, states and full journeys |
+| 15 · marketing | Queued | Actual approved mobile screenshots, store destinations, product and claims review |
 
 ## Inventory at baseline
 
@@ -138,6 +141,14 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - A fault that went with the old reading: "heaviest" only knew about the last 45 gym workouts.
 - The branch contains [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) and what it is built on.
 - **Later** · The picture people share (`ResultCard`) keeps the earlier look until the workout summary and Social are redone. The finish screen already shows the new outcome and points sections.
+
+### The live workout · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/live-workout.md). One exercise on the screen, numbers large enough to read from the floor, and the next thing to do always in the same place. Between sets the workout is a range before sunrise that lights up with every logged set.
+- New shared pieces: `Sunrise` and `mountains.ts`, `Dial`, `SetChips`, `hold.ts` for timed sets, `useNow` with a start, and the tone `achievement`. `Screen` now fades what scrolls out behind a pinned button, everywhere.
+- Artwork: eight mountains, their ground, hills, stars and clouds, and a dawn for every season. In the gallery a workout can be tried out.
+- The branch contains [#239](https://github.com/calebngakinono/Squad6-2.0/pull/239) and [#243](https://github.com/calebngakinono/Squad6-2.0/pull/243) and what they are built on.
+- **Later** · The page after the finish, which still has the earlier look. In Phase 14: `SeasonArt`, `SeasonScene`, the onboarding landscape and the podium size a shade in percent, and react-native-svg keeps its first size when the window changes. Phones in portrait never do that, Android with split screen does. `Sky` in `sunrise.tsx` and `Fade` in `screen.tsx` show both ways around it.
 
 ## Version and exit gate
 
