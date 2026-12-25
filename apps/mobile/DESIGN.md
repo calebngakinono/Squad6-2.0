@@ -34,7 +34,7 @@ A person opens Home to find today's session, check in with up to five teammates 
 
 ## Original artwork
 
-Pictures are ours: drawn for Squad Six in the style of the First Light landscapes. `artworkFor(name, period)` finds an achievement's print and `Print` shows it, as a ready-made picture up to 56 points wide, drawn live above that, or with `proof` in one ink while it isn’t earned. It replaces the old `Trophy`. Sources, style rules and performance are in [design/assets](../../design/assets/README.md), and every asset we have or still need is in the [manifest](../../docs/asset-manifest.md). No stock photographs, emoji or traced art.
+Pictures are ours: drawn for Squad Six in the style of the First Light landscapes. `artworkFor(name, period)` finds an achievement's print and `Print` shows it, as a ready-made picture up to 56 points wide, drawn live above that, or with `proof` in one ink while it isn’t earned. It replaces the old `Trophy`. `Medal` is the coin of a challenge level. `Icon` draws our own signs (tabs, activities, seasons, the cup) and the phone's symbols by the same name prop: what is ours has a sign of ours, what every phone has keeps the phone's. Sources, style rules and performance are in [design/assets](../../design/assets/README.md), and every asset we have or still need is in the [manifest](../../docs/asset-manifest.md). No stock photographs, emoji or traced art.
 
 ## Shared component inventory
 
