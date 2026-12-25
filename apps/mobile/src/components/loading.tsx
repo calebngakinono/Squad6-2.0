@@ -20,7 +20,6 @@ type Props = {
 // It waits a moment before it shows, so what loads at once doesn't flicker. Small waits inside a control keep the phone's
 // own spinner.
 export function Loading({ label, fill = false }: Props) {
-  const t = useTheme();
   return (
     <View style={[styles.wrap, fill && styles.fill]} accessible accessibilityLabel={label} accessibilityRole="progressbar">
       <Animated.View entering={FadeIn.delay(motion.duration.base).duration(motion.duration.slow)} style={styles.shown}>

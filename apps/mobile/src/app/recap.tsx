@@ -78,7 +78,8 @@ export default function RecapScreen() {
   );
 
   const current = recap?.period === period ? recap : null;
-  const r = current?.recap ?? null;
+  // A season without a workout has nothing worth a card.
+  const r = current?.recap?.workouts ? current.recap : null;
   const fields = kind === "squad" ? SQUAD_RECAP_FIELDS : ATHLETE_RECAP_FIELDS;
   const card = r ? recapCard(r, chosen, activityLabel) : null;
   const toggle = (f: RecapField, on: boolean) =>
@@ -99,9 +100,11 @@ export default function RecapScreen() {
       {!current && !error && <Loading label="Loading the recap" />}
       {current && !r && (
         <EmptyState
-          scene={kind === "squad" ? "no_squad" : "no_workouts"}
-          title={kind === "squad" ? "No squad, no squad recap" : "Nothing to recap yet"}
-          message={kind === "squad" ? "Join or start a squad to see its season." : "Your season appears here once a workout counts."}
+          scene={kind === "squad" && !current.recap ? "no_squad" : "no_workouts"}
+          title={kind === "squad" && !current.recap ? "No squad, no squad recap" : "Nothing to recap yet"}
+          message={
+            kind === "athlete" ? "Your season appears here once a workout counts." : current.recap ? "The season appears here once a workout of the squad counts." : "Join or start a squad to see its season."
+          }
         />
       )}
 
