@@ -86,6 +86,20 @@ export function minutesText(minutes: number): string {
   return h === 0 ? `${m} min` : m === 0 ? `${h} h` : `${h} h ${m} min`;
 }
 
+/** How long a workout went on, as a figure and its word: "53 minutes", "2:28 hours". */
+export function timeFact(seconds: number): { value: string; label: string; spoken?: string } {
+  const one = (n: number, word: string) => ({ value: `${n}`, label: n === 1 ? word : `${word}s` });
+  if (seconds < 60) return one(seconds, "second");
+  const minutes = Math.round(seconds / 60);
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  if (h === 0) return one(m, "minute");
+  if (m === 0) return one(h, "hour");
+  const hours = one(h, "hour");
+  const rest = one(m, "minute");
+  return { value: `${h}:${String(m).padStart(2, "0")}`, label: "hours", spoken: `${hours.value} ${hours.label} ${rest.value} ${rest.label}` };
+}
+
 /** What a workout is called in the log: what was trained in it if its sets say so, or the activity. */
 export const workoutName = (w: Pick<MyWorkout, "activity" | "activity_name">, lifted?: PastWorkout): string =>
   (lifted && trainedName(lifted)) || activityLabel(w.activity, w.activity_name);

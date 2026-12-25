@@ -1,4 +1,4 @@
-import { joinParts } from "@squad-six/shared";
+import { joinParts, spoken } from "@squad-six/shared";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon, type SFSymbol } from "@/components/icon";
 import { T } from "@/components/screen-text";
@@ -63,7 +63,7 @@ export function ExerciseLine({ name, exercise, detail, showMuscle, note, news, v
       ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[name, value?.join(" "), muscles.join(", "), detail, note].filter(Boolean).join(". ")}
+        accessibilityLabel={[name, value?.join(" "), muscles.join(", "), detail && spoken(detail), note].filter(Boolean).join(". ")}
         accessibilityHint={hint}
         accessibilityState={{ selected }}
         onPress={onPress}

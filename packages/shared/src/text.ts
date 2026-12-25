@@ -9,6 +9,9 @@
  */
 export const SEP = " ∙ ";
 
+/** A line as it should be read aloud. A screen reader would say the dot by its name, "bullet operator". */
+export const spoken = (line: string): string => line.replaceAll(SEP, ", ");
+
 /** Names in a sentence: "Monday", "Monday and Friday", "Monday, Wednesday and Friday". */
 export const andList = (names: readonly string[]): string =>
   names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");

@@ -2,7 +2,13 @@ import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { T } from "@/components/screen-text";
 import { space } from "@/theme/tokens";
 
-export type Fact = { value: string; label: string; accent?: boolean };
+export type Fact = {
+  value: string;
+  label: string;
+  accent?: boolean;
+  /** Read aloud in place of the two, where a voice would get the figure wrong ("2:28"). */
+  spoken?: string;
+};
 
 type Props = {
   facts: readonly Fact[];
@@ -22,7 +28,7 @@ export function Facts({ facts, stacked = false, label }: Props) {
   return (
     <View style={!stacked && styles.beside} accessible={!!label} accessibilityLabel={label}>
       {facts.map((f) => (
-        <View key={f.label} style={styles.fact} accessible={!label}>
+        <View key={f.label} style={styles.fact} accessible={!label} accessibilityLabel={label ? undefined : f.spoken}>
           <T variant="metric" tone={f.accent ? "accent" : "text"} numeric style={stacked && { minWidth: DIGIT * digits * Math.min(fontScale, 1.5) }}>
             {f.value}
           </T>

@@ -1,4 +1,4 @@
-import { workoutOutcome, type MyWorkout } from "@squad-six/shared";
+import { spoken, workoutOutcome, type MyWorkout } from "@squad-six/shared";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Icon } from "@/components/icon";
@@ -42,7 +42,7 @@ export function WorkoutRow({ workout: w, lifted, bests = 0, miles, scoringFrom, 
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[name, day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), detail, news, word].filter(Boolean).join(". ")}
+      accessibilityLabel={[name, day.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" }), spoken(detail), news, word].filter(Boolean).join(". ")}
       accessibilityHint="Opens this workout"
       onPress={() => router.push({ pathname: "/past-workout/[id]", params: { id: w.id } })}
       style={({ pressed }) => [styles.row, divider && { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: t.color.border }, pressed && styles.pressed]}

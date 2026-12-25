@@ -15,7 +15,7 @@ import { SeasonScene } from "@/components/season-scene";
 import { SectionHeader } from "@/components/section-header";
 import { splitUnit } from "@/components/stat";
 import { loadMyWorkout } from "@/features/history/api";
-import { workoutName } from "@/features/history/log";
+import { timeFact, workoutName } from "@/features/history/log";
 import { ShareSheet } from "@/features/history/share-sheet";
 import { WorkoutPlaceRow } from "@/features/places/workout-place";
 import { useUnitSystem } from "@/features/settings/units";
@@ -62,20 +62,11 @@ const NAV = 44;
 /** What can go out as a card: everything but a workout whose result isn't known yet. */
 const SHARED = ["counted", "unverified", "not_counted", "in_review", "not_scored"];
 
-/** "53 minutes", "2 h 28 minutes", "2 hours". */
-function timeFact(seconds: number): Fact {
-  if (seconds < 60) return { value: `${seconds}`, label: seconds === 1 ? "second" : "seconds" };
-  const minutes = Math.round(seconds / 60);
-  const h = Math.floor(minutes / 60);
-  const m = minutes % 60;
-  if (h > 0 && m === 0) return { value: `${h}`, label: h === 1 ? "hour" : "hours" };
-  return { value: h > 0 ? `${h} h ${m}` : `${m}`, label: m === 1 ? "minute" : "minutes" };
-}
-
-const whenLine = (iso: string) => {
+/** "Sunday, December 13 ∙ 9:10 AM", or "Sun, Dec 13 ∙ 9:10 AM" where it has to fit beside the athlete. */
+const whenLine = (iso: string, words: "long" | "short") => {
   const at = new Date(iso);
   const year = at.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-  return joinParts(at.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year }), at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
+  return joinParts(at.toLocaleDateString("en-US", { weekday: words, month: words, day: "numeric", year }), at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
 };
 
 // One finished workout, looked back on: what it was and what it came to, what was done in it, how its points add up,
@@ -254,7 +245,7 @@ export default function PastWorkoutScreen() {
                     {name}
                   </T>
                   <T variant="small" tone="textSecondary">
-                    {whenLine(workout.started_at)}
+                    {whenLine(workout.started_at, athlete ? "short" : "long")}
                   </T>
                   {imported ? (
                     <T variant="small" tone="textSecondary">
@@ -262,7 +253,7 @@ export default function PastWorkoutScreen() {
                     </T>
                   ) : null}
                 </View>
-                <Facts facts={facts} stacked={!!lifted} label={joinParts(...facts.map((f) => `${f.value} ${f.label}`), workedLine(worked))} />
+                <Facts facts={facts} stacked={!!lifted} label={[...facts.map((f) => f.spoken ?? `${f.value} ${f.label}`), workedLine(worked)].filter(Boolean).join(", ")} />
               </View>
               {athlete ? (
                 <View style={{ width: athleteWidth(athlete), marginRight: -space.inset }}>

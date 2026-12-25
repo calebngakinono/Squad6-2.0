@@ -1,7 +1,7 @@
 import { periodById, seasonOf, type MyWorkout } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
 import type { PastWorkout } from "../strength/history";
-import { earnedIn, logItems, monthWeeks, seasonsSince, workoutDetail, workoutName } from "./log";
+import { earnedIn, logItems, monthWeeks, seasonsSince, timeFact, workoutDetail, workoutName } from "./log";
 
 const workout = (id: string, local_date: string, over: Partial<MyWorkout> = {}): MyWorkout => ({
   id,
@@ -123,5 +123,16 @@ describe("one workout in the log", () => {
     expect(detail(workout("a", "2026-12-23"), { miles: true, lifted: lifted("Back squat", "Bench press") })).toBe("Gym ∙ 53 min");
     expect(detail(workout("a", "2026-12-23", { activity_name: "Calisthenics" }), { miles: true, lifted: lifted("Push-up", "Pull-up") })).toBe("Calisthenics ∙ 53 min");
     expect(detail(workout("a", "2026-12-23"), { miles: true })).toBe("53 min");
+  });
+});
+
+describe("how long a workout went on", () => {
+  it("is a figure and its word, and says hours and minutes aloud", () => {
+    expect(timeFact(3180)).toEqual({ value: "53", label: "minutes" });
+    expect(timeFact(60)).toEqual({ value: "1", label: "minute" });
+    expect(timeFact(41)).toEqual({ value: "41", label: "seconds" });
+    expect(timeFact(7200)).toEqual({ value: "2", label: "hours" });
+    expect(timeFact(8880)).toEqual({ value: "2:28", label: "hours", spoken: "2 hours 28 minutes" });
+    expect(timeFact(3660)).toEqual({ value: "1:01", label: "hours", spoken: "1 hour 1 minute" });
   });
 });

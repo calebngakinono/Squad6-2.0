@@ -71,12 +71,12 @@ export default function HistoryScreen() {
   const opened = current && current.workouts.length > 0 ? current : null;
   const none = log.seasons?.every((s) => s.workouts.length === 0) ?? false;
   const byId = new Map(lifted.map((w) => [w.sessionId, w]));
-  // Among only the latest workouts, an old best could pass for a new one.
+  // Among only the latest workouts, an old best could pass for a new one: nothing is called new then.
   const records = complete ? recordsBySession(lifted) : null;
 
   const bests = view === "records" ? personalBests(lifted) : [];
   const began = new Date(`${season.startsOn}T00:00:00`).getTime();
-  const fresh = bests.filter((b) => b.beaten && b.at >= began);
+  const fresh = complete ? bests.filter((b) => b.beaten && b.at >= began) : [];
   const older = bests.filter((b) => !fresh.includes(b));
   const group = (title: string, list: readonly PersonalBest[]): Row[] =>
     list.length === 0 ? [] : [{ kind: "heading", key: title, title }, ...list.map((best, i) => ({ kind: "best" as const, key: best.name, best, last: i === list.length - 1 }))];
