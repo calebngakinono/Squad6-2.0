@@ -1,7 +1,6 @@
 import { StatusBar } from "expo-status-bar";
-import { useContext, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
-  KeyboardAvoidingView,
   Platform,
   ScrollView,
   StyleSheet,
@@ -13,11 +12,17 @@ import {
   type StyleProp,
   type ViewStyle,
 } from "react-native";
-import { HeaderHeightContext } from "expo-router/react-navigation";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useKeyboardHeight } from "@/lib/keyboard";
 import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
+
+type FieldView = ComponentRef<typeof View>;
+const KeepInView = createContext<(field: FieldView | null) => void>(() => {});
+
+/** For a field to call when it gets focus or changes height: the screen keeps its label, input and message in sight. */
+export const useKeepInView = () => useContext(KeepInView);
 
 type Props = {
   children: ReactNode;
@@ -48,10 +53,10 @@ type Props = {
 export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  // Undefined outside a navigator. Under a native header the keyboard offset must include it.
-  const headerHeight = useContext(HeaderHeightContext) ?? 0;
+  const keyboard = useKeyboardHeight();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  // On iOS the keyboard avoidance view lifts the footer. UIKit can still consider
+  const typingIn = useRef<FieldView | null>(null);
+  // On iOS the keyboard lifts the footer. UIKit can still consider
   // a field behind that footer visible. Measure the actual scroll viewport after
   // it resizes and when focus moves between fields with the keyboard already up.
   const revealField = Platform.OS === "ios" && footer && scrollEnabled ? () => {
@@ -60,15 +65,25 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
       const input = TextInput.State.currentlyFocusedInput();
       if (!view || !input || !view.contains(input)) return;
       const bounds = view.getBoundingClientRect();
-      const field = input.getBoundingClientRect();
-      if (field.height + 2 * space.sm > bounds.height) return;
+      const fits = (box: DOMRect | undefined) => box && box.height + 2 * space.sm <= bounds.height;
+      // The whole field if there is room, so an error under the input is not left behind the footer.
+      const whole = typingIn.current?.contains(input) ? typingIn.current.getBoundingClientRect() : undefined;
+      const field = whole && fits(whole) ? whole : input.getBoundingClientRect();
+      if (!fits(field)) return;
       const below = field.bottom + space.sm - bounds.bottom;
       const above = field.top - space.sm - bounds.top;
       const delta = Math.max(0, below) + Math.min(0, above);
       if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
     });
   } : undefined;
+  const keepInView = (field: FieldView | null) => {
+    typingIn.current = field;
+    revealField?.();
+  };
   const bottom = tabBottomInset(insets.bottom, Platform.OS, aboveTabBar);
+  const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
+  // The keyboard covers the home indicator, so the footer gives up the room it keeps for it.
+  const lift = Math.max(0, keyboard - (footer ? footerBottom - space.md : 0));
   const content: StyleProp<ViewStyle> = [
     styles.content,
     {
@@ -82,12 +97,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   ];
 
   return (
-    <KeyboardAvoidingView
-      testID={testID}
-      behavior={Platform.OS === "ios" ? "padding" : undefined}
-      keyboardVerticalOffset={header ? headerHeight : 0}
-      style={[styles.fill, { backgroundColor: t.color.background }]}
-    >
+    <View testID={testID} style={[styles.fill, { backgroundColor: t.color.background, paddingBottom: lift }]}>
       {scroll ? (
         <ScrollView
           ref={scroller}
@@ -102,7 +112,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
           onScroll={onScroll}
           scrollEventThrottle={onScroll ? 32 : undefined}
         >
-          {children}
+          <KeepInView value={keepInView}>{children}</KeepInView>
         </ScrollView>
       ) : (
         <View style={[styles.fill, content]}>{children}</View>
@@ -116,7 +126,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
             styles.footer,
             {
               backgroundColor: t.color.background,
-              paddingBottom: Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0),
+              paddingBottom: footerBottom,
               paddingLeft: insets.left + layout.gutter,
               paddingRight: insets.right + layout.gutter,
             },
@@ -125,7 +135,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
           {footer}
         </View>
       ) : null}
-    </KeyboardAvoidingView>
+    </View>
   );
 }
 
