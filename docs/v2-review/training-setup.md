@@ -77,4 +77,4 @@ maestro test apps/mobile/preview/flows/training-setup.yaml
 **Known**
 
 - The rows under "Change your program" sit close to the edge of their card. That comes from the shared list row, which is 8 points inside every card in the app, and is fixed separately.
-- The program screen after "Start my program" is still the old one. It is next.
+- The program screen after "Start my program" is redesigned in the next pull request ([review](training-program.md)).

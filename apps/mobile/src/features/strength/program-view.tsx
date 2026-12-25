@@ -12,7 +12,7 @@ import { TextLink } from "@/components/text-link";
 import { stateOf } from "@/features/workout/machine";
 import { useWorkout } from "@/features/workout/use-workout";
 import { layout, space } from "@/theme/tokens";
-import { pickOwnExercises, previewPlan, saveAsRoutine, startStrength } from "./actions";
+import { openPicker, pickOwnExercises, previewPlan, saveAsRoutine, startStrength } from "./actions";
 import { dropDraft, isChanged, openSession, sessionKey, useDrafts } from "./draft";
 import { repeatPlan } from "./history";
 import { exerciseById } from "./library";
@@ -115,7 +115,13 @@ export function ProgramView({ userId, setup, todayFocus, onBackToPlan, onPickFoc
         ) : plan.items.length > 0 ? (
           <Button label={`Start ${plan.title}${early ? " today" : ""}`} icon="play.fill" accessibilityHint="Starts the timer" onPress={() => startStrength(plan, planDay) && setStarted(plan)} />
         ) : (
-          <Button label="Pick exercises" onPress={pickOwnExercises} />
+          <Button
+            label="Pick exercises"
+            onPress={() => {
+              openSession(key, plan);
+              openPicker("draft");
+            }}
+          />
         )
       }
     >
@@ -128,14 +134,14 @@ export function ProgramView({ userId, setup, todayFocus, onBackToPlan, onPickFoc
         hold={() => openSession(key, plan)}
         links={
           <>
-            <TextLink label="Save as routine" onPress={() => saveAsRoutine(plan)} />
+            {plan.items.length > 0 ? <TextLink label="Save as routine" onPress={() => saveAsRoutine(plan)} /> : null}
             {changed ? <TextLink label="Undo changes" onPress={() => dropDraft(key)} /> : null}
           </>
         }
       >
         {line ? <T tone="textSecondary">{line}</T> : null}
         {changed ? <T tone="textSecondary">Changed by you, for this time only.</T> : null}
-        {plan.items.length === 0 ? <T tone="textSecondary">Nothing in the library fits your equipment for this one.</T> : null}
+        {plan.items.length === 0 && !changed ? <T tone="textSecondary">Nothing in the library fits your equipment for this one.</T> : null}
         {gym.focus ? <TextLink label="Back to your program" onPress={onBackToPlan} /> : null}
       </SessionView>
 
