@@ -85,6 +85,6 @@ maestro test apps/mobile/preview/flows/onboarding.yaml
 
 **Known**
 
-- The Apple Health step says "Tap Turn On All". On iOS 27 that button is called "Select All 2 Topics", and Apple then asks how far back to share. The words come from the database, so they change in a migration of their own.
+- The Apple Health step says "Tap Turn On All". On iOS 27 that button is called "Select All 2 Topics", and Apple then asks how far back to share. The words come from the database and change in [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234).
 - The first time the keyboard opens after the simulator starts, the name step waits for it for a few seconds. It did before this change too.
 - Everyone sees 20 or 21 screens, as before. Fewer would be a product decision.

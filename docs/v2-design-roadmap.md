@@ -100,7 +100,7 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - New shared pieces: `ChoiceGroup`, `Brand`, and `page` on `Screen`. The answer list also changed in nutrition setup, strength setup, quick add and quiet hours.
 - Two silent failures went with it. Apple Health that did not open said nothing, and "Apple Health is connected" also showed after Don't Allow.
 - The branch contains [#228](https://github.com/calebngakinono/Squad6-2.0/pull/228), [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) and [#231](https://github.com/calebngakinono/Squad6-2.0/pull/231), because it changes the account step, the root layout and the strength setup they touch. All open design PRs, #229 and #232 included, were test-merged in three different orders without a conflict.
-- **Found, not in that PR** · The Apple Health step names a button that iOS 27 no longer has. Its words live in the database and need a migration.
+- **Found, not in that PR** · The Apple Health step names a button that iOS 27 no longer has. Its words live in the database, so they changed separately in [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234).
 
 ## Version and exit gate
 
