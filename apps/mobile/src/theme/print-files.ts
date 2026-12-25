@@ -61,6 +61,16 @@ export const emblems = {
   lighthouse: { drawing: () => require("@/assets/art/emblems/lighthouse.json") },
   fire: { drawing: () => require("@/assets/art/emblems/fire.json") },
 };
+export const scenes = {
+  no_squad: { drawing: () => require("@/assets/art/scenes/no_squad.json") },
+  no_posts: { drawing: () => require("@/assets/art/scenes/no_posts.json") },
+  no_workouts: { drawing: () => require("@/assets/art/scenes/no_workouts.json") },
+  no_messages: { drawing: () => require("@/assets/art/scenes/no_messages.json") },
+  no_standings: { drawing: () => require("@/assets/art/scenes/no_standings.json") },
+};
+export const loader = {
+  ridge: { drawing: () => require("@/assets/art/loader/ridge.json") },
+};
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
 export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   1: { glint: "#FFF7DC", top: "#FFE08A", mid: "#F2B33C", deep: "#B8741F", line: "#7A4513" },

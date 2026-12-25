@@ -12,9 +12,11 @@ import { icons, LINE } from "./icons.mjs";
 import { climb } from "./prints/climb.mjs";
 import { emblems, sets } from "./prints/emblems.mjs";
 import { grove } from "./prints/grove.mjs";
+import { loader } from "./prints/loader.mjs";
 import { medals } from "./prints/medals.mjs";
 import { months, special } from "./prints/moon.mjs";
 import { squads } from "./prints/range.mjs";
+import { scenes } from "./prints/scenes.mjs";
 import { cup, metals, place } from "./prints/titles.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -94,12 +96,17 @@ export const families = {
   cups: { city: cup("city", false), "city-squad": cup("city", true), national: cup("national", false), "national-squad": cup("national", true) },
   medals,
   emblems,
+  scenes,
+  loader,
 };
 /** Width of a small picture in pixels: 56 points on a phone with three pixels to the point. */
 const SMALL = 168;
 
-/** The small pictures of one drawing: a cup has one per metal. An emblem has none, because it comes in every color set. */
-const pictures = (family, name) => (family === "emblems" ? [] : family === "cups" ? [1, 2, 3].map((metal) => ({ file: `${name}-${metal}`, metal })) : [{ file: name }]);
+/** Families that are always drawn live: an emblem comes in every color set, a scene stands alone and large, the loader moves. */
+export const live = ["emblems", "scenes", "loader"];
+
+/** The small pictures of one drawing: a cup has one per metal. */
+const pictures = (family, name) => (live.includes(family) ? [] : family === "cups" ? [1, 2, 3].map((metal) => ({ file: `${name}-${metal}`, metal })) : [{ file: name }]);
 
 /** The app's list of these files. Each is read only when it is first shown. */
 const index = "apps/mobile/src/theme/print-files.ts";

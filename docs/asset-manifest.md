@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 83 |
+| In the app | 89 |
 | Drawn, not shown yet | 3 |
-| In the app, to be replaced | 2 |
-| To be drawn in code | 14 |
+| In the app, to be replaced | 0 |
+| To be drawn in code | 7 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -333,40 +333,39 @@ Show what Squad Six is before it asks for anything.
 
 ## Empty states
 
-Give a first day its own quiet picture instead of a blank list or a stock photograph.
+Give a first day its own quiet picture instead of a blank page or a stock photograph. Each waits for someone. They stand only where the missing thing is the whole page.
 
 |  |  |
 | --- | --- |
-| **Placement** | Lists with nothing in them yet |
-| **Dimensions** | 3:2, up to 353 × 235 points |
-| **Format** | JSON paths for `react-native-svg` |
+| **Placement** | Squad, Social, standings, Hall of Fame, messages, recap |
+| **Dimensions** | Drawing at any size, 5:3. Shown up to 390 × 234 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`. One at a time, so there are no ready-made pictures |
 | **Transparency** | Yes, outside the uneven block edge |
-| **Provenance** | Will be original, drawn in code in `design/assets`. |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
-| No squad yet | Six lanterns on a line. One is lit. | To be drawn in code |  |
-| No posts yet | A dark valley with one lit window. | To be drawn in code |  |
-| No workouts yet | A snow slope without a track. | To be drawn in code |  |
-| No messages yet | Two summits and one goose on its way between them. | To be drawn in code |  |
-| No standings yet | Three flat stones before sunrise. | To be drawn in code |  |
-| Offline | Clouds in front of the sun. | To be drawn in code |  |
+| No squad yet | Six lanterns on a line, one is lit. The badge “Unbroken Squad” is the same line with all six burning. | In the app | `assets/art/scenes/no_squad` |
+| No posts yet | First light over a valley. One window is already lit. | In the app | `assets/art/scenes/no_posts` |
+| No workouts yet | Fresh snow and a trail post, no track. | In the app | `assets/art/scenes/no_workouts` |
+| No messages yet | One goose on its way from one summit to the other. | In the app | `assets/art/scenes/no_messages` |
+| No standings yet | Three stones before sunrise. Nobody stands on them. | In the app | `assets/art/scenes/no_standings` |
 
 ## Loading
 
-Say that something is on its way without a generic spinner.
+Says that something is on its way without a generic spinner.
 
 |  |  |
 | --- | --- |
-| **Placement** | Wherever a screen or block waits |
-| **Dimensions** | 64 × 40 points |
-| **Format** | Paths moved with Reanimated. Stands still when the phone asks for less motion |
+| **Placement** | Wherever a screen or block waits. Small waits inside a button keep the phone's own spinner |
+| **Dimensions** | 72 × 44 points |
+| **Format** | Drawing as JSON paths in two tones, light and dark. The sun moves with Reanimated and stands still when the phone asks for less motion |
 | **Transparency** | Yes |
-| **Provenance** | Will be original, drawn in code in `design/assets`. |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
-| Sun behind the ridge | The disc passes behind a ridge line and comes up again. | To be drawn in code |  |
+| Sun behind the ridge | The sun goes behind a ridge over still water and comes up again. | In the app | `assets/art/loader/ridge` |
 
 ## Workout completion
 
@@ -472,23 +471,6 @@ Small parts of the prints that hold the rest of the app together.
 | Swept cuts | Thin strokes that rise to the right at about 21 degrees (`sweep` in `kit/ink.mjs`). | Drawn, not shown yet |  |
 | Ridge line | A cut skyline for dividers and the foot of a header (`ridge` in `kit/ink.mjs`). | Drawn, not shown yet |  |
 | S6 mark | S6 inside an open mint ring. App icon, splash screen and Android layers. Dimensions: 1,024 × 1,024 px, Android layers 512 and 432 px. Format: PNG. Transparency: Icon no, splash and Android foreground yes. Provenance: Original, made for this project in November 2026. | In the app | [icon.png](../apps/mobile/assets/images/icon.png) |
-
-## Photographs
-
-Stand above two empty states today.
-
-|  |  |
-| --- | --- |
-| **Placement** | Squad without a squad, Social without posts |
-| **Dimensions** | 1,080 × 720 px |
-| **Format** | JPEG |
-| **Transparency** | No |
-| **Provenance** | StockSnap via Openverse, CC0. Sources in `apps/mobile/assets/images/photos/PHOTO_CREDITS.md`. |
-
-| Asset | What it shows | Status | Where |
-| --- | --- | --- | --- |
-| Runners on a park road | Stock photograph. The empty state “No squad yet” takes its place. | In the app, to be replaced | [hero-squad.jpg](../apps/mobile/assets/images/photos/hero-squad.jpg) |
-| Runners on a bridge | Stock photograph. The empty state “No posts yet” takes its place. | In the app, to be replaced | [hero-social.jpg](../apps/mobile/assets/images/photos/hero-social.jpg) |
 
 ## Licensed material
 

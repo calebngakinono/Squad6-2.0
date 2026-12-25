@@ -3,7 +3,6 @@ import { useCallback, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
-import { HERO_PHOTOS } from "@/theme/photos";
 import { Icon } from "@/components/icon";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
@@ -87,7 +86,7 @@ export default function SocialScreen() {
           ) : (
             <EmptyState
               title={tab === "city" ? `Nobody in ${city ?? "your city"} has posted yet` : "The community is just getting started"}
-              image={HERO_PHOTOS.social}
+              scene="no_posts"
               message="Share a workout, a photo or a video."
               action={{ label: "Write the first post", onPress: () => router.push("/social-new") }}
             />
