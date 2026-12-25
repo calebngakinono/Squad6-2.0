@@ -1,9 +1,9 @@
 import { Stack } from "expo-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
 import { Button } from "@/components/button";
-import { Choice } from "@/components/choice";
+import { Choice, ChoiceGroup } from "@/components/choice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { NumberedItems, OnboardingHeader, StepHeading } from "@/features/onboarding/layouts";
@@ -126,11 +126,11 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
       return (
         <>
           <StepHeading title="What do you train with?" body="You can change this later. Your history stays." />
-          <Options>
+          <ChoiceGroup>
             {METHOD_CHOICES.map((o) => (
               <Choice key={o.value} radio label={o.label} detail={o.detail} selected={a.method === o.value} onPress={() => answer({ method: o.value })} />
             ))}
-          </Options>
+          </ChoiceGroup>
         </>
       );
     case "equipment": {
@@ -138,7 +138,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
       return (
         <>
           <StepHeading title="What equipment do you have?" body="Tick everything you can use. We only suggest exercises you can do." />
-          <View style={styles.options}>
+          <ChoiceGroup>
             <Choice label="No equipment" selected={a.equipment !== undefined && have.length === 0} onPress={() => answer({ equipment: [] })} />
             {BODYWEIGHT_EQUIPMENT.map((q) => (
               <Choice
@@ -148,7 +148,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
                 onPress={() => answer({ equipment: have.includes(q) ? have.filter((x) => x !== q) : [...have, q] })}
               />
             ))}
-          </View>
+          </ChoiceGroup>
         </>
       );
     }
@@ -156,33 +156,33 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
       return (
         <>
           <StepHeading title="What's in your gym?" />
-          <Options>
+          <ChoiceGroup>
             {ACCESS_CHOICES.map((o) => (
               <Choice key={o.value} radio label={o.label} selected={a.access === o.value} onPress={() => answer({ access: o.value })} />
             ))}
-          </Options>
+          </ChoiceGroup>
         </>
       );
     case "level":
       return (
         <>
           <StepHeading title={a.method === "bodyweight" ? "How long have you been training?" : "How experienced are you?"} body="This sets how many exercises and sets each session has." />
-          <Options>
+          <ChoiceGroup>
             {LEVEL_CHOICES.map((o) => (
               <Choice key={o.value} radio label={o.label} detail={o.detail} selected={a.level === o.value} onPress={() => answer({ level: o.value })} />
             ))}
-          </Options>
+          </ChoiceGroup>
         </>
       );
     case "goal":
       return (
         <>
           <StepHeading title="What's your main goal?" />
-          <Options>
+          <ChoiceGroup>
             {GOALS.map((g) => (
               <Choice key={g.value} radio label={g.label} detail={g.detail} selected={a.goal === g.value} onPress={() => answer({ goal: g.value })} />
             ))}
-          </Options>
+          </ChoiceGroup>
         </>
       );
     case "days": {
@@ -194,11 +194,11 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
             title="Which days can you train?"
             body={days.length < MIN_DAYS ? `Pick ${MIN_DAYS} to ${MAX_DAYS} days.` : days.length > MAX_DAYS ? `At most ${MAX_DAYS}: everyone needs a rest day.` : `${days.length} days a week.`}
           />
-          <View style={styles.options}>
+          <ChoiceGroup>
             {[1, 2, 3, 4, 5, 6, 0].map((d) => (
               <Choice key={d} label={WEEKDAY_LABEL[d]} selected={days.includes(d)} onPress={() => toggle(d)} />
             ))}
-          </View>
+          </ChoiceGroup>
         </>
       );
     }
@@ -206,11 +206,11 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
       return (
         <>
           <StepHeading title="How long can a session be?" body="Including a 5-minute warm-up. Longer sessions get more exercises." />
-          <Options>
+          <ChoiceGroup>
             {MINUTE_OPTIONS.map((m) => (
               <Choice key={m} radio label={`${m} minutes`} selected={a.minutes === m} onPress={() => answer({ minutes: m })} />
             ))}
-          </Options>
+          </ChoiceGroup>
         </>
       );
     case "split": {
@@ -218,7 +218,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
       return (
         <>
           <StepHeading title="How should the week be split?" body="Every option trains each muscle at least twice a week." />
-          <Options>
+          <ChoiceGroup>
             {options.map((o) => (
               <Choice
                 key={o.split}
@@ -229,7 +229,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
                 onPress={() => answer({ split: o.recommended ? "auto" : o.split })}
               />
             ))}
-          </Options>
+          </ChoiceGroup>
         </>
       );
     }
@@ -238,7 +238,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
       return (
         <>
           <StepHeading title="Anything to prioritise?" body={`Up to ${MAX_PRIORITIES}. They get an extra exercise and an extra set on the days that train them.`} />
-          <View style={styles.options}>
+          <ChoiceGroup>
             <Choice label="No preference" selected={a.priorities !== undefined && have.length === 0} onPress={() => answer({ priorities: [] })} />
             {PRIORITY_CHOICES.map((o) => (
               <Choice
@@ -249,7 +249,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
                 onPress={() => answer({ priorities: have.includes(o.value) ? have.filter((x) => x !== o.value) : [...have, o.value] })}
               />
             ))}
-          </View>
+          </ChoiceGroup>
         </>
       );
     }
@@ -258,7 +258,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
       return (
         <>
           <StepHeading title="Anything to go easy on?" body="We'll leave out exercises that load it heavily. This isn't medical advice: for pain, see a physio or doctor." />
-          <View style={styles.options}>
+          <ChoiceGroup>
             <Choice label="Nothing" selected={a.limitations !== undefined && have.length === 0} onPress={() => answer({ limitations: [] })} />
             {LIMITATION_CHOICES.map((o) => (
               <Choice
@@ -268,7 +268,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
                 onPress={() => answer({ limitations: have.includes(o.value) ? have.filter((x) => x !== o.value) : [...have, o.value] })}
               />
             ))}
-          </View>
+          </ChoiceGroup>
         </>
       );
     }
@@ -307,11 +307,11 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
               <T variant="heading" accessibilityRole="header">
                 {g.title}
               </T>
-              <Options>
+              <ChoiceGroup>
                 {FOCUSES.filter((f) => f.group === g.id).map((f) => (
                   <Choice key={f.id} radio label={f.label} detail={f.summary} selected={a.focus === f.id} onPress={() => answer({ focus: f.id })} />
                 ))}
-              </Options>
+              </ChoiceGroup>
             </View>
           ))}
         </>
@@ -322,16 +322,7 @@ function Step({ id, answers: a, answer }: { id: StepId; answers: Answers; answer
 let reviewCount = 0;
 const reviewId = () => `review-${reviewCount++}`;
 
-function Options({ children }: { children: ReactNode }) {
-  return (
-    <View style={styles.options} accessibilityRole="radiogroup">
-      {children}
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   body: { gap: space.xl },
-  options: { gap: space.sm },
   group: { gap: space.sm },
 });

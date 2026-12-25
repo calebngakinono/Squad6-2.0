@@ -2,7 +2,7 @@ import { Stack, useFocusEffect } from "expo-router";
 import { Children, useCallback, useState, type ReactNode } from "react";
 import { Alert, Linking, StyleSheet, Switch, View } from "react-native";
 import { Button } from "@/components/button";
-import { Choice } from "@/components/choice";
+import { Choice, ChoiceGroup } from "@/components/choice";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
@@ -124,15 +124,17 @@ export default function NotificationSettingsScreen() {
 
       <View style={styles.section}>
         <SectionHeader title="Quiet hours" />
-        {QUIET.map((q) => (
-          <Choice
-            key={q.label}
-            radio
-            label={q.label}
-            selected={prefs.quiet_start === q.start && prefs.quiet_end === q.end}
-            onPress={() => change({ quiet_start: q.start, quiet_end: q.end })}
-          />
-        ))}
+        <ChoiceGroup>
+          {QUIET.map((q) => (
+            <Choice
+              key={q.label}
+              radio
+              label={q.label}
+              selected={prefs.quiet_start === q.start && prefs.quiet_end === q.end}
+              onPress={() => change({ quiet_start: q.start, quiet_end: q.end })}
+            />
+          ))}
+        </ChoiceGroup>
       </View>
     </Screen>
   );
