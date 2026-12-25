@@ -294,7 +294,7 @@ Gives every squad a face from its first day, before anyone uploads a photo. Peop
 | Sun | The sun on the water. | In the app | `assets/art/emblems/sun` |
 | Cairn | Four stacked stones. | In the app | `assets/art/emblems/cairn` |
 | Paddles | Two crossed paddles. | In the app | `assets/art/emblems/paddles` |
-| Leaf | A maple leaf. | In the app | `assets/art/emblems/leaf` |
+| Lighthouse | A striped lighthouse, its light over the sea. | In the app | `assets/art/emblems/lighthouse` |
 | Fire | A campfire. | In the app | `assets/art/emblems/fire` |
 
 ## Rank insignias: medals

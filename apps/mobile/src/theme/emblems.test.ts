@@ -14,10 +14,11 @@ describe("a squad's emblem", () => {
     const id = "97ed9d71-bbdf-4b42-9ea0-0bfddf7eb7c8";
     expect(emblemOf(id)).toEqual(emblemOf(id));
     // Changing the lists or the hash gives every squad a new emblem. If this fails, that is what happened.
-    expect([emblemOf(id).scene, emblemOf("00000000-0000-4000-8000-000000000000").scene]).toMatchInlineSnapshot(`
+    expect([id, "00000000-0000-4000-8000-000000000000", "ffffffff-ffff-4fff-bfff-ffffffffffff"].map(key)).toMatchInlineSnapshot(`
       [
-        "cairn",
-        "river",
+        "cairn/#BBEF98/#2F8E9C",
+        "river/#F5CD77/#7A2E3E",
+        "fire/#9ADFFA/#14406B",
       ]
     `);
   });

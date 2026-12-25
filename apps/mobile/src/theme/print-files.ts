@@ -58,7 +58,7 @@ export const emblems = {
   sun: { drawing: () => require("@/assets/art/emblems/sun.json") },
   cairn: { drawing: () => require("@/assets/art/emblems/cairn.json") },
   paddles: { drawing: () => require("@/assets/art/emblems/paddles.json") },
-  leaf: { drawing: () => require("@/assets/art/emblems/leaf.json") },
+  lighthouse: { drawing: () => require("@/assets/art/emblems/lighthouse.json") },
   fire: { drawing: () => require("@/assets/art/emblems/fire.json") },
 };
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */

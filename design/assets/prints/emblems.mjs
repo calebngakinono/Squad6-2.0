@@ -1,6 +1,5 @@
 import { circle, cut, pine, poly, print, ridge, sweep, W } from "../kit/ink.mjs";
 import { goose } from "./moon.mjs";
-import { maple } from "./titles.mjs";
 // A squad's shield: the shape approved for Concept D with one bold scene in it. Every scene names tones, and a color set
 // says what they are, so twelve scenes make ninety-six emblems. They have to work at 32 points: few shapes, big ones.
 
@@ -58,7 +57,6 @@ const scenes = {
   },
   moon: (r, pen) => {
     pen("M66 22A27 27 0 1 0 88 62A25 25 0 0 1 66 22Z", "disc");
-    pen([[86, 36, 2], [97, 50, 1.3], [78, 46, 1.2], [30, 34, 1.3]].map(([x, y, q]) => circle(x, y, q)), "lit");
     pen.massif({ top: [32, 78], left: [-18, 112], right: [76, 112], base: 116, sun: 1, ink, size: 0.6, faces: 4, hatch: 0.2 });
     pen.massif({ top: [88, 80], left: [46, 112], right: [136, 112], base: 116, sun: -1, ink, size: 0.55, faces: 4, hatch: 0.2 });
     ground(r, pen, 102, 100);
@@ -96,10 +94,15 @@ const scenes = {
     }
     pen([[82, 9, 26], [90, 94, 112], [97, 50, 70]].map(([y, a2, b]) => cut(a2, y, b, y, 1.8)), "air");
   },
-  leaf: (r, pen) => {
-    pen(circle(60, 62, 36), "shade");
-    pen(maple(60, 66, 34, 0.3), "disc");
-    pen([[46, 104, 2.6], [70, 34, 1.3], [33, 56, 1.3], [88, 74, 1.3]].map(([x, y, w]) => cut(59, 70, x, y, w)), "dark");
+  lighthouse: (r, pen) => {
+    pen(poly([[62, 40], [-4, 22], [-4, 56]]), "air");
+    ground(r, pen, 88, 90, "shade", 1);
+    pen(poly([[56, 50], [80, 50], [85, 104], [51, 104]]), "lit");
+    pen(poly([[70, 50], [80, 50], [85, 104], [72, 104]]), "mid");
+    pen([poly([[55, 60], [81, 60], [82, 71], [54, 71]]), poly([[53, 82], [83, 82], [84, 93], [52, 93]])], "shade");
+    pen([poly([[52, 46], [84, 46], [82, 51], [54, 51]]), poly([[56, 33], [68, 21], [80, 33]]), poly([[59, 33], [61, 33], [61, 47], [59, 47]]), poly([[75, 33], [77, 33], [77, 47], [75, 47]])], "dark");
+    pen(poly([[61, 33], [75, 33], [75, 46], [61, 46]]), "disc");
+    ground(r, pen, 100, 98);
   },
   fire: (r, pen) => {
     pen("M60 24Q86 52 82 72Q78 94 60 94Q42 94 38 72Q36 60 48 50Q48 58 53 60Q50 42 60 24Z", "disc");

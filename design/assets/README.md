@@ -74,3 +74,5 @@ Measured on December 25, 2026 in a debug build on the iPhone simulator (Apple M1
 So a print is a ready-made picture up to 56 points wide, and a drawing above that. The drawing stays sharp at any size, can
 be recolored for a proof, exported at 1,080 pixels for sharing, and moved. Each file is read only when it is first shown.
 Twelve cup pictures and four places make all 48 titles.
+
+An emblem is always drawn live: 60 of them on one screen take 19 to 31 ms together.

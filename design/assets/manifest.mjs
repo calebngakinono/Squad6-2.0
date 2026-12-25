@@ -224,7 +224,7 @@ export const groups = [
       { name: "Sun", art: "emblems:sun", description: "The sun on the water." },
       { name: "Cairn", art: "emblems:cairn", description: "Four stacked stones." },
       { name: "Paddles", art: "emblems:paddles", description: "Two crossed paddles." },
-      { name: "Leaf", art: "emblems:leaf", description: "A maple leaf." },
+      { name: "Lighthouse", art: "emblems:lighthouse", description: "A striped lighthouse, its light over the sea." },
       { name: "Fire", art: "emblems:fire", description: "A campfire." },
     ],
   },
