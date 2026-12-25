@@ -28,7 +28,7 @@ All PRs below target `dev`. Head and integration commits are distinct. `origin/d
 | 9 · List row spacing | `feature/list-row-spacing` from `98a2803` | [#236](https://github.com/calebngakinono/Squad6-2.0/pull/236) |
 | 5 · Training program | `feature/v2-training-program`, contains #235 and #232 | [#237](https://github.com/calebngakinono/Squad6-2.0/pull/237) |
 | 5 · Exercises | `feature/v2-exercises`, contains #237 | [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) |
-| 5 · Training history | `feature/v2-training-history`, contains #238 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-history) |
+| 5 · Training history | `feature/v2-training-history`, contains #238 | [#239](https://github.com/calebngakinono/Squad6-2.0/pull/239) |
 | Transfer notes only | `feature/v2-design-handoff` | [#227](https://github.com/calebngakinono/Squad6-2.0/pull/227) · merged `d77852f` |
 
 **No outstanding failed checks on the redesign PRs at transfer.** Five GitHub entries cover App checks, Database checks, Promotion guard and two CodeQL results. The original CI failure on #218 and #219 was App checks → Dependency audit → `pnpm audit --audit-level=high`. The unchanged dev graph also contained transitive `plist` via Expo tooling and `parse5` via jsdom. The later like-for-like audit found additional advisories, including `domutils`. [#220 has the remediation details](https://github.com/calebngakinono/Squad6-2.0/pull/220). Both feature branches incorporated it. Full, high, production and development audits reported zero on #226. Recheck fresh findings before further PRs. Preserve the lockfile, thresholds and CI.
