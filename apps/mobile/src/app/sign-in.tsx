@@ -29,6 +29,7 @@ export default function SignInScreen() {
             title: "",
             headerStyle: { backgroundColor: palette.field.background },
             headerTintColor: palette.field.text,
+            headerUserInterfaceStyle: "dark",
             contentStyle: { backgroundColor: palette.field.background },
           }}
         />

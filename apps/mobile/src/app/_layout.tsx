@@ -18,6 +18,9 @@ import { startImportDetection, stopImportDetection } from "@/features/workout/im
 
 SplashScreen.preventAutoHideAsync();
 
+// A link opened with the app closed (an invite) gets the tabs underneath it, so there is a way back.
+export const unstable_settings = { anchor: "(tabs)" };
+
 function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: boolean; appearanceSettled: boolean }) {
   const { session, loading } = useSession();
   const { status } = useOnboardingStatus();
@@ -40,12 +43,16 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
     // Pushes from the server reach this phone (only if notifications are already allowed).
     void registerPush(userId);
   }, [userId]);
-  // A tapped notification opens what it's about.
-  useNotificationRouting(signedIn);
   // While signed in, wait for the onboarding check so the wrong screen never flashes.
   // Also wait for the font (loaded or failed) so text never re-flows after the splash hides.
   // And for the saved Appearance setting, so the wrong light/dark look never flashes.
   const ready = fontsSettled && appearanceSettled && !loading && (!signedIn || status !== "loading");
+  // If the onboarding check failed (e.g. offline), fall back to the app rather than blocking it.
+  const needsOnboarding = signedIn && status === "needed";
+  const inApp = ready && signedIn && !needsOnboarding;
+  // A tapped notification opens what it's about, once the app's screens are there to open it over. Any earlier
+  // (the tap that launched the app) and the router stacks a second app on the first, with no way back.
+  useNotificationRouting(inApp);
 
   // The window behind every screen follows the theme, so transitions never flash white in dark mode.
   useEffect(() => {
@@ -57,9 +64,6 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
   }, [ready]);
 
   if (!ready) return null;
-
-  // If the onboarding check failed (e.g. offline), fall back to the app rather than blocking it.
-  const needsOnboarding = signedIn && status === "needed";
 
   return (
     <>
@@ -124,7 +128,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
             still has to save their new password after that. */}
         <Stack.Screen name="reset-password" />
       </Stack>
-      {signedIn && !needsOnboarding ? <NotificationToasts /> : null}
+      {inApp ? <NotificationToasts /> : null}
     </>
   );
 }

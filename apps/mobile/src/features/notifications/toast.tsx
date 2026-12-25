@@ -1,4 +1,4 @@
-import { router, usePathname } from "expo-router";
+import { usePathname } from "expo-router";
 import { useEffect, useRef, useState } from "react";
 import { AppState, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeOutUp, SlideInUp, useReducedMotion } from "react-native-reanimated";
@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Toast } from "@/components/toast";
 import { notificationsModule } from "@/lib/notifications";
 import { layout, motion, space } from "@/theme/tokens";
+import { openAddress } from "./routing";
 
 type Message = { id: string; title: string; body: string; url: string };
 
@@ -49,7 +50,7 @@ export function NotificationToasts() {
       <Animated.View key={toast.id} entering={reduced ? undefined : SlideInUp.duration(motion.duration.slow).easing(Easing.out(Easing.cubic))} exiting={reduced ? undefined : FadeOutUp}>
         <Toast title={toast.title} body={toast.body} onPress={() => {
           setToast(null);
-          router.push(toast.url as Parameters<typeof router.push>[0]);
+          openAddress(toast.url);
         }} />
       </Animated.View>
     </View>

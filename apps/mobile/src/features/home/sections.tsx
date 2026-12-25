@@ -14,15 +14,16 @@ import { goalLabel } from "@/features/goals/view";
 import { FeedRow } from "@/features/history/feed-row";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import type { MySquad, MyPendingRequest } from "@/features/squads/api";
+import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
 import { minTouch, size, space, state } from "@/theme/tokens";
 import { completedDates, memberStatus, resultLabel, squadToday, type competition, type TrainingState } from "./presentation";
 import type { HomeData } from "./use-home";
 
 const profile = () => router.push("/profile");
-const openSquad = () => router.navigate("/squad");
-const members = () => router.navigate("/squad?view=members");
-const standings = () => router.navigate("/standings");
+const openSquad = () => openTab("/squad");
+const members = () => openTab("/squad?view=members");
+const standings = () => openTab("/standings");
 
 type LinkProps = { title: string; value?: string; leading?: ReactNode; emphasis?: boolean; onPress: () => void; hint?: string };
 

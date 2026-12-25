@@ -16,6 +16,7 @@ import { WEEKDAY_LABEL } from "@/features/strength/schedule";
 import type { GymToday } from "@/features/strength/today";
 import { activityInfo } from "@/features/workout/machine";
 import type { WorkoutSnapshot } from "@/features/workout/store";
+import { openTab } from "@/lib/tab-link";
 import type { SeasonPrint } from "@/theme/seasons";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, radius, size, space, state } from "@/theme/tokens";
@@ -102,7 +103,7 @@ export function TrainingHeader(props: Props) {
         </IconButton>
       </View>
       <PressScale
-        onPress={() => router.navigate("/standings")}
+        onPress={() => openTab("/standings")}
         accessibilityRole="button"
         accessibilityLabel={`${period.name} standings, ${date}`}
         style={({ pressed }) => [styles.season, fontScale > layout.largeText && styles.stacked, { marginTop: artHeight - 160, opacity: pressed ? state.pressedOpacity : 1 }]}
