@@ -2,9 +2,9 @@ import { router } from "expo-router";
 import { Alert, Linking, Platform } from "react-native";
 import { chooseAction } from "@/lib/action-sheet";
 import { askForNotifications } from "@/lib/notifications";
-import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
+import { exerciseNow, goToExercise, refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
 import { clearDrafts, followsProgram, setDraft, updateDraft, type Draft } from "./draft";
-import { addItem, asRoutine, removeItem, replaceItem, type Plan, type PlanItem } from "./plan";
+import { addItem, asRoutine, isDone, removeItem, removeSet, replaceItem, type Plan, type PlanItem } from "./plan";
 import { alwaysSwap, markPain, markPlanStarted, newId, saveRoutine, trainingMethod, type Routine } from "./store";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
@@ -24,7 +24,10 @@ export function chooseExercise(target: Target, item: PlanItem, swap?: PlanItem, 
   // The program makes the session again with it, so it isn't a change for this time only.
   const enough = kept && target === "draft" && followsProgram();
   if (kept) alwaysSwap(swap.exerciseId!, item.exerciseId!);
+  // Swapping the one they are on goes on with the new one, not with something skipped earlier.
+  const goOn = target === "live" && !!swap && exerciseNow() === swap.id;
   if (!enough) applyTo(target, (p) => (swap ? replaceItem(p, swap.id, item, newId) : addItem(p, item)));
+  if (goOn) goToExercise(item.id);
 }
 
 /**
@@ -112,19 +115,24 @@ function reportPain(target: Target, item: PlanItem) {
   );
 }
 
-/** The exercise's menu: how to, swap, it hurts, move, remove. */
+/** The exercise's menu: how to, swap, it hurts, move, one set less, remove. */
 export async function itemMenu(target: Target, plan: Plan, item: PlanItem) {
-  const done = item.sets.some((s) => s.doneId);
+  const done = item.sets.some(isDone);
+  const last = item.sets.at(-1);
+  // Before a workout, every set has its own way out in the table.
+  const spare = target === "live" && item.sets.length > 1 && last && !isDone(last) ? last : null;
   const choice = await chooseAction(item.name, [
     { label: "How to do it", value: "howto" as const },
     { label: done ? "Swap for the remaining sets" : "Swap exercise", value: "swap" as const },
     ...(item.exerciseId ? [{ label: "This hurts", value: "pain" as const }] : []),
     ...(plan.items.length > 1 ? [{ label: "Reorder exercises", value: "reorder" as const }] : []),
+    ...(spare ? [{ label: `Remove set ${item.sets.length}`, value: "less" as const }] : []),
     { label: done ? "Remove the sets not done" : "Remove exercise", value: "remove" as const, destructive: true },
   ]);
   if (choice === "howto") showHowTo(item, target);
   else if (choice === "swap") openPicker(target, { swap: item.id });
   else if (choice === "pain") reportPain(target, item);
   else if (choice === "reorder") openReorder(target);
+  else if (choice === "less") applyTo(target, (p) => removeSet(p, item.id, spare!.id));
   else if (choice === "remove") applyTo(target, (p) => removeItem(p, item.id));
 }

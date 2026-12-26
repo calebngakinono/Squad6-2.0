@@ -3,12 +3,11 @@ import { StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { useCountUp } from "@/components/count-up";
 import { T } from "@/components/screen-text";
-import { palette, motion, space, type TypeVariant } from "@/theme/tokens";
-import { useTheme, type Theme } from "@/theme/theme";
+import { motion, space, type TypeVariant } from "@/theme/tokens";
+import { useTheme } from "@/theme/theme";
 
-// Small pieces of the workout screens' track language: ruled lanes for figures, a ruled block for text, a
-// line that draws across when a result lands, and a line that fills once a minute while recording. They
-// read the theme, so inside <Field> (a finished workout) they turn chalk on black by themselves.
+// Small pieces of the finished workout's track language: ruled lanes for figures, a ruled block for text and a line that
+// draws across when a result lands. They read the theme, so inside <Field> they turn light on dark by themselves.
 
 /** A block of text opened by a strong lane line, instead of a card. */
 export function Block({ children, gap = space.sm }: { children: ReactNode; gap?: number }) {
@@ -106,27 +105,6 @@ export function LapLine() {
   );
 }
 
-/** While recording: a lane that fills once a minute (a lap of the clock, drawn from the timer, nothing measured). */
-export function MinuteLine({ seconds, paused }: { seconds: number; paused: boolean }) {
-  const t = useTheme();
-  return (
-    <View style={[styles.minute, { backgroundColor: t.color.border }]} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <View style={{ width: `${((seconds % 60) / 60) * 100}%`, height: "100%", backgroundColor: paused ? t.color.textMuted : t.color.accentText }} />
-    </View>
-  );
-}
-
-/** Native header look for a screen on the floodlit field (the header sits outside <Field>, so it is set by hand). */
-export function fieldHeader(text: Theme["text"]) {
-  const heading = text("heading");
-  return {
-    headerStyle: { backgroundColor: palette.field.background },
-    headerTintColor: palette.field.text,
-    headerTitleStyle: { color: palette.field.text, fontFamily: heading.fontFamily, fontSize: heading.fontSize, fontWeight: heading.fontWeight },
-    contentStyle: { backgroundColor: palette.field.background },
-  } as const;
-}
-
 const styles = StyleSheet.create({
   block: { borderTopWidth: 2, paddingTop: space.md },
   group: { borderTopWidth: 2, borderBottomWidth: 2 },
@@ -136,5 +114,4 @@ const styles = StyleSheet.create({
   lap: { height: 6, borderRadius: 3, overflow: "hidden" },
   lapFill: { height: "100%", borderRadius: 3, alignItems: "flex-end", justifyContent: "center" },
   lapTip: { width: 14, height: "100%", borderRadius: 3 },
-  minute: { height: 4, borderRadius: 2, overflow: "hidden" },
 });

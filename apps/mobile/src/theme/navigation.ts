@@ -41,6 +41,11 @@ export function pictureHeader(t: AppTheme, past: boolean) {
   } as const;
 }
 
+/** An ordinary header again, on a route that had a picture at its top before: what a screen sets stays until it is set back. */
+export function plainHeader(t: AppTheme) {
+  return { ...pictureHeader(t, true), headerTransparent: false, scrollEdgeEffects: { top: "automatic" }, headerTitle: undefined, headerRight: undefined } as const;
+}
+
 /**
  * The native header look for every Stack (the root one and the one inside each tab): theme ground,
  * theme back arrow and title, no shadow. Headers are off unless a screen turns them on.

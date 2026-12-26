@@ -2,10 +2,10 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
-import { markDone, setProblem, updateSet, type Plan, type SetPatch } from "@/features/strength/plan";
+import { markDone, nextSet, setProblem, updateSet, type Plan, type SetPatch } from "@/features/strength/plan";
 import { planOf } from "@/features/strength/session";
 import { adjustRest, restLeft, startRest, type Rest } from "@/features/strength/rest";
-import { cancelRestCue, scheduleRestCue } from "@/features/strength/rest-cue";
+import { cancelCue, scheduleCue } from "@/features/strength/cue";
 import { liftsChanged } from "@/features/strength/store";
 import { matchAndAttach } from "./evidence/attach";
 import { startImportDetection } from "./import/store";
@@ -40,6 +40,8 @@ export type LocalWorkout = {
   plan?: Plan | null;
   /** The gym rest timer after the last logged set. Phone only, never evidence or points. */
   rest?: Rest | null;
+  /** The exercise in the plan the person is on: the last one they logged a set of, or went to. Phone only. */
+  current?: string | null;
   /** Calisthenics: a strength workout with bodyweight exercises, shown by that name (server: activity_name). */
   variant?: WorkoutVariant;
 };
@@ -52,7 +54,8 @@ export type WorkoutSnapshot = {
   ready: boolean;
   workout: LocalWorkout | null;
   pending: number;
-  syncing: boolean;
+  /** The last try didn't reach the server: what is pending waits on this phone. */
+  offline: boolean;
   notice: string | null;
   /** The server's copy, once synced: its times and active_seconds are the official ones. */
   server: SyncContext["sessions"][string] | null;
@@ -82,7 +85,7 @@ let snapshot: WorkoutSnapshot = {
   ready: false,
   workout: null,
   pending: 0,
-  syncing: false,
+  offline: false,
   notice: null,
   server: null,
   metrics: null,
@@ -103,6 +106,7 @@ const healthSnapshot = (): HealthSnapshot => ({
   attached,
 });
 let syncing = false;
+let offline = false;
 let notice: string | null = null;
 const listeners = new Set<() => void>();
 
@@ -124,7 +128,7 @@ function publish(save = true) {
     ready: userId !== null,
     workout: w,
     pending: data.queue.length,
-    syncing,
+    offline,
     notice,
     server: w ? (data.context.sessions[w.clientSessionId] ?? null) : null,
     metrics: w ? metrics : null,
@@ -147,7 +151,7 @@ export const workoutStore = {
 /** Load this account's saved workout; if there is none, ask the server for an open one (recovery). */
 export async function hydrateWorkout(forUser: string) {
   if (userId !== forUser) {
-    if (userId !== null) void cancelRestCue(); // another account was signed in: its "rest's up" cue goes
+    if (userId !== null) void cancelCue(); // another account was signed in: its "rest's up" cue goes
     userId = forUser;
     const raw = Storage.getItemSync(key());
     data = raw ? { ...EMPTY, ...(JSON.parse(raw) as Persisted) } : EMPTY;
@@ -343,14 +347,13 @@ export function refreshRestCue() {
   const w = data.workout;
   const rest = w?.rest;
   if (!w || !rest || stateOf(w.events) !== "active") {
-    void cancelRestCue();
+    void cancelCue();
     return;
   }
   const left = restLeft(rest, Date.now());
-  const plan = currentPlan(w);
-  const next = plan.items.flatMap((i) => i.sets.filter((s) => !s.doneId).map((s) => ({ i, k: i.sets.indexOf(s) })))[0];
-  const body = next ? `Next: ${next.i.name}, set ${next.k + 1} of ${next.i.sets.length}` : "Every planned set is done.";
-  void scheduleRestCue(left, "Rest's up", body);
+  const next = nextSet(currentPlan(w), w.current);
+  const body = next ? `Next: ${next.item.name}, set ${next.index + 1} of ${next.item.sets.length}` : "Every planned set is done.";
+  void scheduleCue(left, "Rest's up", body);
 }
 
 /** Longer or shorter rest (the −15 / +15 buttons). */
@@ -398,6 +401,21 @@ export function updatePlan(fn: (plan: Plan) => Plan) {
   publish();
 }
 
+/** Goes to an exercise: its sets come next, and after them the first one not done. Logs nothing. */
+export function goToExercise(itemId: string) {
+  const w = data.workout;
+  if (!isOpen(w)) return;
+  data = { ...data, workout: { ...w, current: itemId } };
+  publish();
+  refreshRestCue();
+}
+
+/** The exercise the next set belongs to. */
+export function exerciseNow(): string | null {
+  const w = data.workout;
+  return isOpen(w) ? (nextSet(currentPlan(w), w.current)?.item.id ?? null) : null;
+}
+
 function findSet(plan: Plan, itemId: string, setId: string) {
   const item = plan.items.find((i) => i.id === itemId);
   const set = item?.sets.find((s) => s.id === setId);
@@ -426,7 +444,7 @@ export function completeSet(itemId: string, setId: string): string | null {
   const more = item.sets.some((s) => s.id !== setId && !s.doneId) || plan.items.some((i) => i.id !== itemId && i.sets.some((s) => !s.doneId));
   // Rest starts with the set just logged, unless nothing is left to do.
   const rest = more ? startRest(item.id, item.restS, logged.at) : null;
-  data = { ...data, workout: { ...w, sets: [...w.sets, logged], plan: markDone(plan, itemId, setId, logged.id), rest } };
+  data = { ...data, workout: { ...w, sets: [...w.sets, logged], plan: markDone(plan, itemId, setId, logged.id), current: itemId, rest } };
   refreshRestCue();
   enqueue({
     type: "log_set",
@@ -484,7 +502,7 @@ export function editSet(itemId: string, setId: string, patch: SetPatch): string 
 export function clearFinishedWorkout() {
   const w = data.workout;
   if (!w || data.queue.length > 0 || !["finished", "cancelled"].includes(stateOf(w.events))) return;
-  void cancelRestCue();
+  void cancelCue();
   resetResult();
   data = EMPTY;
   notice = null;
@@ -506,10 +524,10 @@ export async function syncWorkout() {
     return;
   }
   syncing = true;
-  publish(false);
   const sent = data.queue;
   try {
     const result = await drain(sent, data.context, createTransport(deviceId()));
+    offline = result.remaining.length > 0;
     // Keep commands added while we were sending.
     data = { ...data, queue: [...result.remaining, ...data.queue.slice(sent.length)], context: result.context };
     if (sent.some((c) => c.type === "log_set" || c.type === "delete_set" || c.type === "update_set" || c.type === "transition")) liftsChanged();
@@ -529,7 +547,8 @@ export async function syncWorkout() {
     syncing = false;
     publish();
   }
-  if (data.queue.length > 0) scheduleRetry();
+  if (offline) scheduleRetry();
+  else if (data.queue.length > 0) void syncWorkout();
   else void loadResult();
 }
 

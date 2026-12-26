@@ -298,7 +298,7 @@ export default function PastWorkoutScreen() {
                 exercise={exercise}
                 detail={setsLine(e.sets, unit)}
                 note={record && RECORD_LABEL[record]}
-                news
+                best
                 icon="chevron.right"
                 hint="Opens this exercise"
                 onPress={() => router.push({ pathname: "/exercise", params: exercise ? { id: exercise.id } : { name: e.name } })}

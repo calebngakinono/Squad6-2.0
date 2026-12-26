@@ -4,7 +4,7 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
-import { Icon, type SFSymbol } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
@@ -28,7 +28,7 @@ import { layout } from "@/theme/tokens";
 // Opened from a meal being checked (?add=1, or ?replace=<food> to fix one food), choosing a food adds it
 // to that meal and comes back.
 
-type Method = { key: string; title: string; detail: string; symbol: SFSymbol; onPress: () => void };
+type Method = { key: string; title: string; detail: string; symbol: IconName; onPress: () => void };
 
 export default function LogFoodScreen() {
   const t = useTheme();

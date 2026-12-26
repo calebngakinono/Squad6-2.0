@@ -181,6 +181,7 @@ export default function HistoryScreen() {
                 )
               ) : none ? (
                 <EmptyState
+                  scene="no_workouts"
                   title="No workouts yet"
                   message="Finished workouts are kept here, with what you did and the points they earned."
                   action={{ label: "Open your training program", onPress: () => router.push("/strength") }}
@@ -229,7 +230,7 @@ function Best({ best, unit, divider }: { best: PersonalBest; unit: "kg" | "lb"; 
       exercise={exercise}
       detail={joinParts(!!set.weightKg && reps, shortDay(best.at))}
       note={gainLine(best, unit) ?? undefined}
-      news
+      best
       value={value}
       icon="chevron.right"
       hint="Opens this exercise"

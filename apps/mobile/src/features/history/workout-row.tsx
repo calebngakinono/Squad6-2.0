@@ -65,7 +65,7 @@ export function WorkoutRow({ workout: w, lifted, bests = 0, miles, scoringFrom, 
           {detail}
         </T>
         {news ? (
-          <T variant="small" tone="accent">
+          <T variant="small" tone="achievement">
             {news}
           </T>
         ) : null}

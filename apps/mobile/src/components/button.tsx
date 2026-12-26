@@ -1,5 +1,5 @@
 import { ActivityIndicator, StyleSheet, Text, View } from "react-native";
-import { Icon, type SFSymbol } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { PressScale } from "@/components/press-scale";
 import { haptic } from "@/lib/haptics";
 import { elevationStyle, useTheme } from "@/theme/theme";
@@ -9,8 +9,8 @@ export type ButtonVariant = "primary" | "secondary" | "ghost" | "destructive" | 
 
 type Props = {
   label: string;
-  icon?: SFSymbol;
-  detail?: { icon: SFSymbol; text: string };
+  icon?: IconName;
+  detail?: { icon: IconName; text: string };
   onPress: () => void;
   /**
    * primary: the one main action on a screen. secondary: other actions. ghost: low-emphasis actions

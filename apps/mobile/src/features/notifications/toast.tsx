@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Toast } from "@/components/toast";
 import { notificationsModule } from "@/lib/notifications";
 import { layout, motion, space } from "@/theme/tokens";
-import { openAddress } from "./routing";
+import { useOpenAddress } from "./routing";
 
 type Message = { id: string; title: string; body: string; url: string };
 
@@ -24,6 +24,7 @@ export function NotificationToasts() {
     pathRef.current = path;
   }, [path]);
   const [toast, setToast] = useState<Message | null>(null);
+  const openAddress = useOpenAddress();
 
   useEffect(() => {
     const N = notificationsModule();

@@ -71,6 +71,20 @@ export const scenes = {
 export const loader = {
   ridge: { drawing: () => require("@/assets/art/loader/ridge.json") },
 };
+export const workout = {
+  mountain_1: { drawing: () => require("@/assets/art/workout/mountain_1.json") },
+  mountain_2: { drawing: () => require("@/assets/art/workout/mountain_2.json") },
+  mountain_3: { drawing: () => require("@/assets/art/workout/mountain_3.json") },
+  mountain_4: { drawing: () => require("@/assets/art/workout/mountain_4.json") },
+  mountain_5: { drawing: () => require("@/assets/art/workout/mountain_5.json") },
+  mountain_6: { drawing: () => require("@/assets/art/workout/mountain_6.json") },
+  mountain_7: { drawing: () => require("@/assets/art/workout/mountain_7.json") },
+  mountain_8: { drawing: () => require("@/assets/art/workout/mountain_8.json") },
+  ground: { drawing: () => require("@/assets/art/workout/ground.json") },
+  hills: { drawing: () => require("@/assets/art/workout/hills.json") },
+  stars: { drawing: () => require("@/assets/art/workout/stars.json") },
+  cloud: { drawing: () => require("@/assets/art/workout/cloud.json") },
+};
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
 export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   1: { glint: "#FFF7DC", top: "#FFE08A", mid: "#F2B33C", deep: "#B8741F", line: "#7A4513" },
@@ -87,4 +101,32 @@ export const emblemSets: Record<string, Record<string, string>> = {
   mint: { rim: "#3BE9C9", sky: "#0D5662", air: "#3FB6A2", disc: "#FFF4DC", lit: "#D6FBEF", mid: "#23977F", shade: "#136C66", dark: "#052B33" },
   coast: { rim: "#FFC9A0", sky: "#2E8BB0", air: "#9AD8E6", disc: "#FF7C5C", lit: "#FFF0DA", mid: "#D98A4C", shade: "#A85C3A", dark: "#123450" },
   gold: { rim: "#F5CD77", sky: "#7A2E3E", air: "#C4614A", disc: "#FFC93C", lit: "#FFE7B4", mid: "#CF6A34", shade: "#98402F", dark: "#2E0F22" },
+};
+/** A workout's picture before sunrise, and in each season's light: its sun, its sky from top to bottom, and its inks. */
+export const daylight: Record<"night" | "winter" | "spring" | "summer" | "fall", { sun: string; sky: [at: number, color: string][]; ink: Record<string, string> }> = {
+  night: {
+    sun: "#F8ECCB",
+    sky: [[0, "#071421"], [0.5, "#0E2547"], [1, "#24406F"]],
+    ink: { lit: "#40659A", gold: "#4B72A6", half: "#24477A", rock: "#12284E", shade: "#1B3865", ice: "#305A8E", deep: "#102447", hills: "#1A3560", stars: "#CFE3F4", ground: "#071421" },
+  },
+  winter: {
+    sun: "#FF6A32",
+    sky: [[0, "#123A66"], [0.56, "#35799F"], [0.88, "#F7C08E"]],
+    ink: { lit: "#FCE9D2", gold: "#FFC58C", half: "#4C93BE", rock: "#1B4170", shade: "#2B66A1", ice: "#8FD5E5", deep: "#153862", cool: "#7CC3D8", warm: "#FFC08A" },
+  },
+  spring: {
+    sun: "#FFB23F",
+    sky: [[0, "#2A4A7E"], [0.56, "#6B7AA2"], [0.88, "#F8B48A"]],
+    ink: { lit: "#FFF6E3", gold: "#FFDFA6", half: "#5EA6C8", rock: "#2A5B8C", shade: "#3A7DB3", ice: "#A9E2EA", deep: "#22527F", cool: "#F79A6E", warm: "#FFC79A" },
+  },
+  summer: {
+    sun: "#FF5F45",
+    sky: [[0, "#2B2C66"], [0.5, "#A0557E"], [0.75, "#F77F52"], [0.92, "#FFCB7D"]],
+    ink: { lit: "#FFE0B0", gold: "#FFC070", half: "#C9695A", rock: "#5B2F55", shade: "#7E4468", ice: "#D08A84", deep: "#47264C", cool: "#FF9A62", warm: "#FFCB92" },
+  },
+  fall: {
+    sun: "#FFC02E",
+    sky: [[0, "#1C2A62"], [0.42, "#5C3F82"], [0.68, "#D9545A"], [0.85, "#FFA45C"]],
+    ink: { lit: "#FFD0A0", gold: "#FFB060", half: "#A85A78", rock: "#43285C", shade: "#61397A", ice: "#B4789C", deep: "#352050", cool: "#E8694F", warm: "#FFA76B" },
+  },
 };

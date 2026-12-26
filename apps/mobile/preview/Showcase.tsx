@@ -25,7 +25,9 @@ import { TextField } from "@/components/text-field";
 import { Toast } from "@/components/toast";
 import { WeekCalendar } from "@/components/week-calendar";
 import { FeedRow } from "@/features/history/feed-row";
-import { ExerciseCard } from "@/features/strength/exercise-card";
+import { Dial } from "@/features/strength/live/dial";
+import { SetChips } from "@/features/strength/live/set-chips";
+import type { PlanItem } from "@/features/strength/plan";
 import { artworkFor } from "@/theme/prints";
 import { seasonPrint } from "@/theme/seasons";
 import { Field, useTheme } from "@/theme/theme";
@@ -38,6 +40,10 @@ const people: Portrait[] = [
   { id: "4", name: "Alexandria Torres", mine: false, status: "rest" },
   { id: "5", name: "Mateo Ross", mine: false, status: "unknown" },
 ];
+const lift: PlanItem = {
+  id: "1", exerciseId: null, name: "Goblet squat", measure: "reps", loaded: true, restS: 90, target: [8, 12], last: null, progressed: false,
+  sets: ["done", null, null].map((doneId, i) => ({ id: String(i), doneId, reps: 10, weightKg: 12, seconds: null })),
+};
 const options = SEASON_TYPES.map((value) => ({ value, label: value[0].toUpperCase() + value.slice(1) }));
 
 export default function Showcase() {
@@ -47,6 +53,7 @@ export default function Showcase() {
   const [sheet, setSheet] = useState<string>();
   const [query, setQuery] = useState("");
   const [enabled, enable] = useState(true);
+  const [reps, setReps] = useState<number | null>(10);
   const print = seasonPrint(`2027-${season}`);
   const next = () => setStep(step === 3 ? 1 : step + 1);
   const reset = () => Alert.alert("Reset samples?", "This only changes the preview.", [
@@ -66,7 +73,7 @@ export default function Showcase() {
         </View>
       </Field>
       <Segmented label="Season artwork" options={options} value={season} onChange={setSeason} />
-      <Button label="Workout controls" icon="play.fill" detail={{ icon: "stopwatch", text: "~35 min" }} onPress={() => setSheet("Workout controls")} />
+      <Button label="Workout controls" icon="play.fill" detail={{ icon: "timer", text: "~35 min" }} onPress={() => setSheet("Workout controls")} />
       <View style={styles.group}>
         <SectionHeader title="Weekly goal" action={{ label: "2 of 3 days", onPress: () => setSheet("Weekly goal") }} />
         <WeekCalendar monday="2027-01-11" today="2027-01-15" completed={["2027-01-11", "2027-01-13"]} />
@@ -86,12 +93,9 @@ export default function Showcase() {
         {[1, 2, 3].map((place) => <Print key={place} artwork={artworkFor(`trophy:city-${place}`, print.period.id)!} width={96} proof={place === 3} />)}
       </View>
       <View style={styles.row}><Badge label="Earned" tone="accent" /><Badge label="Pending" tone="warning" /><Badge label="Locked" /></View>
-      <SectionHeader title="Workout" subtitle="Exercise summary and rest timer" />
-      <ExerciseCard mode="review" unit="kg" item={{ id: "1", exerciseId: null, name: "Goblet squat", measure: "reps", loaded: true, restS: 90, target: [8, 12], last: null, progressed: false,
-        sets: [1, 2].map((i) => ({ id: String(i), doneId: String(i), reps: 10, weightKg: 12, seconds: null })) }}
-        onEditSet={() => null} onAddSet={() => {}} onRemoveSet={() => {}} onMenu={() => {}} />
-      <T variant="timer" numeric>01:30</T>
-      <T variant="instruction">Rest before your next set.</T>
+      <SectionHeader title="Workout" subtitle="The sets of an exercise, and a number to change" />
+      <SetChips item={lift} unit="kg" shown="1" records={new Map()} onPick={() => {}} onAdd={() => {}} />
+      <Dial value={reps} unit="reps" label="Reps" step={1} min={1} max={100} onChange={setReps} />
       <SectionHeader title="Controls" subtitle={`Step ${step} of 3`} />
       <Progress value={step} total={3} label="Setup" />
       <Button label={step === 3 ? "Restart" : "Continue"} onPress={next} />

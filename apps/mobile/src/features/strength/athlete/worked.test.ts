@@ -2,7 +2,7 @@ import { STRENGTH_LIMITATIONS, STRENGTH_PRIORITIES } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
 import { exerciseById, EXERCISES, MUSCLE_LABEL, type Muscle } from "../library";
 import { ATHLETE_BOX, ATHLETE_PARTS } from "./paths";
-import { AREA_POINTS, CLOSE_UP, closeUpFor, cropFor, JOINT_POINTS, litParts, nearest, workedBy, workedLine, worksLine } from "./worked";
+import { AREA_POINTS, CLOSE_UP, closeUpBelow, closeUpFor, cropFor, JOINT_POINTS, litParts, nearest, workedBy, workedLine, worksLine } from "./worked";
 
 const share = (x: number, y: number) => ({ x: x / ATHLETE_BOX.width, y: y / ATHLETE_BOX.height });
 
@@ -52,6 +52,20 @@ describe("the pictures of an exercise", () => {
       const { x, y, size } = cropFor(m);
       expect(inside({ x, y, width: size, height: size }), m).toBe(true);
       expect(inside(closeUpFor(m)), m).toBe(true);
+    }
+  });
+
+  it("fit below a header that lies over their top", () => {
+    const frame = { width: 393, height: 286, top: 103 };
+    for (const m of [undefined, ...(Object.keys(MUSCLE_LABEL) as Muscle[])]) {
+      const muscle = closeUpFor(m);
+      const shown = closeUpBelow(frame, m);
+      const scale = frame.width / shown.width;
+      expect(shown.width / shown.height, m).toBeCloseTo(frame.width / frame.height);
+      expect((muscle.y - shown.y) * scale, m).toBeGreaterThanOrEqual(frame.top - 0.01);
+      expect((muscle.y + muscle.height - shown.y) * scale, m).toBeLessThanOrEqual(frame.height + 0.01);
+      expect(shown.x, m).toBeLessThanOrEqual(muscle.x + 0.01);
+      expect(shown.x + shown.width, m).toBeGreaterThanOrEqual(muscle.x + muscle.width - 0.01);
     }
   });
 

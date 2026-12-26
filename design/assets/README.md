@@ -54,6 +54,9 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **Scenes** are for a page that has nothing on it yet: five wide to three tall, one plain idea, and something in it that waits for
   someone (one lit lantern, a slope without a track). Only one stands on a page, and only where the whole page is empty. A
   list or a section with nothing in it keeps its line of words.
+- **A workout** is a range before sunrise: a mountain for every exercise, as high as it has sets. A logged set brings the light
+  further down, and the sun is the rest. White figures stand in that sky, so every season's sky keeps 3:1 behind them, and no star
+  stands where a number or the phone's clock does.
 - **Motion** follows the light: things rise, come up or clear. Nothing spins or bounces, and everything stands still when the
   phone asks for less motion.
 - **Not ours, not in.** No stock photographs, emoji, or drawings traced from other apps. Licensed material is listed in the manifest.
@@ -75,6 +78,7 @@ the app's own thread is busy until the picture is on the page. An empty box take
 | One print | 17 to 19 ms at 224 points | 6 ms at 44 points |
 | Fifty emblems | 124 ms | 28 ms, the same as fifty round portraits |
 | One scene, the whole width of the page | 14 ms | not needed, there is one at a time |
+| A workout's range with six exercises | 36 ms, once per rest. After that it only moves | not possible, it is never the same twice |
 | Memory for one print | 2.2 MB at 224 points | 138 KB |
 | Size in the app, all prints | 533 KB of paths | 281 KB |
 

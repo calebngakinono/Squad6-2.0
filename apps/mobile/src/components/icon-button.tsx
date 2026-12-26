@@ -1,11 +1,11 @@
 import type { ReactNode } from "react";
 import { PressScale } from "@/components/press-scale";
-import { Icon, type SFSymbol } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, size } from "@/theme/tokens";
 
 type Props = { label: string; onPress: () => void; disabled?: boolean } &
-  ({ icon: SFSymbol; children?: never } | { children: ReactNode; icon?: never });
+  ({ icon: IconName; children?: never } | { children: ReactNode; icon?: never });
 
 export function IconButton({ label, icon, onPress, disabled, children }: Props) {
   const { color } = useTheme();

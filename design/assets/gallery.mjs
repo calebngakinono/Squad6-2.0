@@ -7,6 +7,9 @@ import { families, picture, sign, tabs } from "./build.mjs";
 import { inks } from "./kit/ink.mjs";
 import { sets } from "./prints/emblems.mjs";
 import { metals as cupInks } from "./prints/titles.mjs";
+import { daylight } from "./prints/workout.mjs";
+// The app's own layout, so the picture here is the one in the app.
+import { lightPath, rangeOf } from "../../apps/mobile/src/features/workout/mountains.ts";
 import { groups, prompts, statuses } from "./manifest.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -19,12 +22,14 @@ const symbols = [];
 function add(id, svg) {
   const [, box, inside] = svg.match(/^<svg[^>]*viewBox="([^"]+)"[^>]*>(.*)<\/svg>$/s);
   // Two symbols can hold the same drawing, so their masks and gradients need names of their own.
-  symbols.push(`<symbol id="${id}" viewBox="${box}">${inside.replace(/(id="|url\(#)/g, `$1${id}-`)}</symbol>`);
+  // A mountain's feet reach past its box.
+  symbols.push(`<symbol id="${id}" viewBox="${box}"${id.startsWith("workout-") ? ' overflow="visible"' : ""}>${inside.replace(/(id="|url\(#)/g, `$1${id}-`)}</symbol>`);
 }
 for (const [family, all] of Object.entries(families))
   for (const name of Object.keys(all))
     if (family === "emblems") for (const [set, colors] of Object.entries(sets)) add(`emblems-${name}-${set}`, picture(family, name, { colors }));
     else if (family === "cups") for (const metal of [1, 2, 3]) add(`cups-${name}-${metal}`, picture(family, name, { colors: cupInks[metal] }));
+    else if (family === "workout") for (const [light, { ink }] of Object.entries(daylight)) add(`workout-${name}-${light}`, picture(family, name, { colors: ink }));
     else if (family !== "loader") add(`${family}-${name}`, picture(family, name));
 
 // The app's first proof, on dark and on light.
@@ -36,7 +41,25 @@ for (const name of proofs)
   for (const [theme, low, high] of [["dark", "#192F45", "#AFC1D1"], ["light", mix("#4A443E", "#FFFFFF", 0.35), "#FFFFFF"]])
     add(`proof-${theme}-${name}`, picture("prints", name).replace(/#[0-9A-Fa-f]{6}/g, (hex) => mix(low, high, Math.min(1, Math.max(0, light(hex) - 0.1) * 1.1))));
 
-const shapes = { medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
+// A workout's picture, put together like features/workout/sunrise.tsx does it. `up` is the sun: 0 below the ground, 1 all the way up.
+const [WIDE, TALL, TOP] = [393, 286, 52];
+const k = WIDE / 400, floor = TALL - 32 * k, sunHigh = TOP + 8;
+const part = (name, light, y, h) => `<use href="#workout-${name}-${light}" width="${WIDE}" height="${h * k}" y="${y.toFixed(1)}"/>`;
+const sky = (id, stops) => `<linearGradient id="${id}" x1="0" y1="0" x2="0.12" y2="1">${stops.map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join("")}</linearGradient>`;
+// The skies end under the ground. Two layers that end in the same row of pixels leave a hairline of the one below.
+const sunrise = (season, climbs, up) => `<svg viewBox="0 0 ${WIDE} ${TALL}">
+<defs>${sky("night", daylight.night.sky)}${sky("day", daylight[season].sky.map(([at, color]) => [(at + 0.5) / 1.5, color]))}</defs>
+<path fill="url(#night)" d="M0 0H${WIDE}V${TALL - 12}H0Z"/>${part("stars", "night", 0, 170)}
+<g class="morning"${up < 1 ? "" : ' style="opacity:1;transform:none"'}><path fill="url(#day)" d="M0 ${-TALL / 2}H${WIDE}V${TALL - 12}H0Z"/>${part("cloud", season, TOP - 90, 170)}</g>
+<circle class="up" cx="${WIDE * 0.8}" cy="${up < 1 ? 0 : sunHigh + 31}" r="31" fill="${daylight[season].sun}"/>${part("hills", "night", floor - 30 * k, 40)}
+${rangeOf(climbs, { width: WIDE, floor, tall: floor - TOP - 88 }).map((m) => {
+  const one = (light) => `<use href="#workout-mountain_${m.shape + 1}-${light}" width="120" height="100"/>`;
+  return `<g transform="translate(${m.x.toFixed(1)} ${m.y.toFixed(1)}) scale(${m.scaleX.toFixed(3)} ${m.scaleY.toFixed(3)})">${one("night")}<clipPath id="lit${m.index}"><path data-lit="${m.index}" d="${m.light ? lightPath(m.light) : ""}"/></clipPath><g clip-path="url(#lit${m.index})">${one(season)}</g></g>`;
+}).join("")}${part("ground", "night", TALL - 70 * k, 70)}</svg>`;
+const session = [4, 4, 3, 3, 3, 3];
+for (const season of ["winter", "spring", "summer", "fall"]) add(`range-${season}`, sunrise(season, session.map((sets) => ({ sets, done: sets })), 1));
+
+const shapes = { range: [WIDE, TALL], medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
 const shape = (id) => shapes[id.split("-")[0]] ?? [1200, 1500];
 const use = (...ids) => `<svg viewBox="0 0 ${shape(ids[0]).join(" ")}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
 const item = (i, ids, note = "") =>
@@ -69,6 +92,13 @@ const sunAt = (t) => `translate(${(11 + 50 * t).toFixed(2)}px,${(40 - 29 * Math.
 const loaders = Object.entries({ dark: { lit: "#AFC1D1", shade: "#2B4A68" }, light: { lit: "#D9D2C8", shade: "#6E665D" } })
   .map(([theme, colors]) => `<div class="${theme}">${picture("loader", "ridge", { colors }).replace(/^(<svg[^>]*?)( width="[^"]*")?( height="[^"]*")?(>)/, `$1 aria-hidden="true"$4<clipPath id="shore-${theme}"><path d="M0 0H72V34H0Z"/></clipPath><g transform="scale(10)" clip-path="url(#shore-${theme})"><circle class="sun" r="7.5" fill="#FF8250"/></g>`)}<p>Loading standings</p></div>`)
   .join("");
+// One to try: log its sets, let the sun come up, change the season.
+const ids = (season) => (svg) => svg.replace(/(id="|url\(#)/g, `$1live-${season}-`);
+const live = `<div class="live" data-floor="${floor.toFixed(1)}" data-high="${sunHigh}" data-sets='${JSON.stringify(session.flatMap((sets, i) => Array.from({ length: sets }, (_, n) => [i, lightPath((n + 1) / sets)])))}'>
+${seasons.map((s, i) => `<div data-season="${s}"${i ? " hidden" : ""}>${ids(s)(sunrise(s, session.map((sets, n) => ({ sets, done: n ? 0 : 1 })), 0))}</div>`).join("")}
+<p><button type="button" data-log>Log a set</button> <output>1 of ${session.reduce((a, b) => a + b)} sets</output></p>
+<label>Rest <input type="range" min="0" max="100" value="45"></label>
+<p role="group" aria-label="Season">${seasons.map((s, i) => `<button type="button" data-to="${s}" aria-pressed="${!i}">${s[0].toUpperCase()}${s.slice(1)}</button>`).join(" ")}</p></div>`;
 const all = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g, status: i.status ?? g.status })));
 const count = (status) => all.filter((i) => i.status === status).length;
 const landscapes = group("Seasonal landscapes").items;
@@ -82,6 +112,7 @@ const sections = [
   ["titles", "Titles", section("titles", "Championship titles", "A cup stands in the season it was won in. Four places, four cups and three metals make 48 titles.", seasons.map((s) => `<h3 class="row">${s[0].toUpperCase()}${s.slice(1)}</h3><ul class="titles">${cups.flatMap((c) => [1, 2, 3].map((m) => item(title(c, s, m), [`places-${s}`, `cups-${c}-${m}`], `cups/${c}`))).join("")}</ul>`).join(""))],
   ["emblems", "Squad emblems", section("emblems", "Squad emblems", group("Squad emblems").purpose, Object.keys(sets).map((set) => `<ul class="shields" aria-label="${set}">${group("Squad emblems").items.map((i) => item(i, [`${i.art.replace(":", "-")}-${set}`], `${i.art.replace(":", "/")}, ${set}`)).join("")}</ul>`).join(""))],
   ["empty", "Empty pages", section("empty", "Empty pages", group("Empty states").purpose, `<ul class="wide">${group("Empty states").items.map((i) => item(i, [i.art.replace(":", "-")], i.art.replace(":", "/"))).join("")}</ul>`)],
+  ["workout", "A workout", section("workout", "The workout's mountains", group("The workout's mountains").purpose, `${live}<ul class="wide">${seasons.map((s) => item({ name: `Done in ${s}`, description: "Six exercises, every set logged." }, [`range-${s}`], "features/workout/sunrise.tsx")).join("")}</ul>`)],
   ["loading", "Loading", section("loading", "Loading", `${group("Loading").purpose} It rests between the two summits when the phone asks for less motion.`, `<div class="proofs loaders">${loaders}</div>`)],
   ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
   ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
@@ -126,6 +157,8 @@ li>button{display:block;width:100%;padding:0;border:0;background:none;transition
 .wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}.wide button svg{display:block;width:100%}
 .loaders>div{display:grid;grid-template-columns:none;place-items:center;gap:12px;padding:56px 16px 48px}.loaders svg{width:144px;height:88px}.loaders p{font-size:15px}.loaders .light p{color:#4A443E}
 .sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
+.live{max-width:786px;margin-top:28px}.live div{overflow:hidden;border-radius:6px 6px 0 0}.live svg{display:block;width:100%;margin-bottom:-1px}.live .up{transform:translateY(var(--sun))}.live .morning{opacity:var(--light);transform:translateY(var(--sky))}
+.live p,.live label{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.live input{flex:1;height:44px;accent-color:#3BE9C9}.live button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#192F45;font-weight:600}.live button[aria-pressed=true]{background:#3BE9C9;color:#071421}.live output{margin-left:8px;color:#CAD7E3}
 .inks{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}.inks div div{display:flex;height:72px;border-radius:6px;overflow:hidden}.inks i{flex:1}.inks h3{margin-top:8px}
 dl{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px}dt{font:700 24px/1.2 "Barlow Condensed",Impact,sans-serif;padding-bottom:4px}dd{margin:0;padding-block:12px;border-bottom:1px solid #26415C}dd p{font-size:15px}
 summary{cursor:pointer;padding-block:12px;color:#42ECCB;font-weight:600}pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;color:#CAD7E3}
@@ -143,6 +176,29 @@ const script = `{
     box.querySelector("code").textContent = b.dataset.note;
     box.showModal();
   };
+  const live = document.querySelector(".live"), rest = live.querySelector("input"), sets = JSON.parse(live.dataset.sets);
+  const [floor, high] = [Number(live.dataset.floor), Number(live.dataset.high)], morning = () => {
+    const up = rest.value / 100;
+    live.style.setProperty("--sun", 31 + floor + (high - floor) * up ** 0.8 + "px");
+    live.style.setProperty("--light", Math.min(1, up * 3));
+    live.style.setProperty("--sky", 143 * (1 - up) + "px");
+  };
+  let logged = 1;
+  rest.addEventListener("input", morning);
+  morning();
+  live.addEventListener("click", (e) => {
+    const to = e.target.closest("[data-to]");
+    if (to) {
+      for (const b of live.querySelectorAll("[data-to]")) b.setAttribute("aria-pressed", b === to);
+      for (const s of live.querySelectorAll("[data-season]")) s.hidden = s.dataset.season !== to.dataset.to;
+    }
+    if (e.target.closest("[data-log]")) {
+      logged = logged === sets.length ? 0 : logged + 1;
+      const now = new Map(sets.slice(0, logged));
+      for (const p of live.querySelectorAll("[data-lit]")) p.setAttribute("d", now.get(Number(p.dataset.lit)) ?? "");
+      live.querySelector("output").textContent = logged + " of " + sets.length + " sets";
+    }
+  });
   document.addEventListener("click", async (e) => {
     const art = e.target.closest("[data-art]"), copy = e.target.closest(".copy");
     if (art) show(art);
@@ -157,7 +213,7 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squad Six artwork</title>
-<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
+<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, mountains that light up while somebody works out, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
 <style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
 </head>
 <body>

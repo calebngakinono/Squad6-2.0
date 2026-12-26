@@ -2,7 +2,6 @@ import { useRef } from "react";
 import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
-import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, space } from "@/theme/tokens";
 import { NumberField } from "./number-field";
@@ -13,19 +12,17 @@ import { fromKg, toKg, type WeightUnit } from "./units";
 export type SetTableProps = {
   item: PlanItem;
   unit: WeightUnit;
-  /** plan: before starting (edit numbers, no Done). live: during the workout. review: after the finish (read-only). */
-  mode: "plan" | "live" | "review";
+  /** plan: before starting (its numbers can be changed). review: after the finish (read-only). */
+  mode: "plan" | "review";
   /** Saves a number; says what is wrong with it, or null. */
   onEditSet?: (setId: string, patch: SetPatch) => string | null;
-  onComplete?: (setId: string) => string | null;
-  onUndo?: (setId: string) => void;
   onRemoveSet?: (setId: string) => void;
-  /** Done sets that set a personal best (live and review). */
+  /** Done sets that set a personal best (review). */
   records?: ReadonlyMap<string, RecordKind>;
 };
 
 // The sets of one exercise as a table, like a paper training log: set, weight, reps, and what can be done with the set.
-export function SetTable({ item, unit, mode, onEditSet, onComplete, onUndo, onRemoveSet, records }: SetTableProps) {
+export function SetTable({ item, unit, mode, onEditSet, onRemoveSet, records }: SetTableProps) {
   const t = useTheme();
   const editable = mode !== "review";
   const amountLabel = item.measure === "time" ? "Seconds" : "Reps";
@@ -94,30 +91,7 @@ export function SetTable({ item, unit, mode, onEditSet, onComplete, onUndo, onRe
               />
             </View>
             <View style={styles.colAction}>
-              {mode === "live" ? (
-                <Pressable
-                  accessibilityRole="checkbox"
-                  accessibilityState={{ checked: isDoneSet }}
-                  accessibilityLabel={`Set ${n} done`}
-                  accessibilityHint={isDoneSet ? "Undoes this set" : "Logs this set now"}
-                  hitSlop={4}
-                  onPress={() => {
-                    if (isDoneSet) {
-                      Alert.alert("Undo this set?", "It will be removed from your log.", [
-                        { text: "Keep", style: "cancel" },
-                        { text: "Undo", style: "destructive", onPress: () => onUndo?.(s.id) },
-                      ]);
-                      return;
-                    }
-                    const problem = onComplete?.(s.id);
-                    if (problem) Alert.alert("Check that set", problem);
-                    else haptic.tap();
-                  }}
-                  style={[styles.check, isDoneSet ? { backgroundColor: t.color.accent } : { borderColor: t.color.borderStrong, borderWidth: 2 }]}
-                >
-                  {isDoneSet ? <Icon name="checkmark" size={20} color={t.color.onAccent} /> : null}
-                </Pressable>
-              ) : mode === "plan" && item.sets.length > 1 ? (
+              {mode === "plan" && item.sets.length > 1 ? (
                 <Pressable
                   accessibilityRole="button"
                   accessibilityLabel={`Remove set ${n}`}

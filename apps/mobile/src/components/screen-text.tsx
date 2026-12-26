@@ -3,14 +3,15 @@ import { Text, type TextProps } from "react-native";
 import { useTheme } from "@/theme/theme";
 import type { ColorRole, TypeVariant } from "@/theme/tokens";
 
-export type TextTone = "text" | "info" | "textSecondary" | "textMuted" | "accent" | "link" | "success" | "warning" | "danger" | "onAccent" | "onBoard" | "onBoardMuted";
+export type TextTone = "text" | "info" | "textSecondary" | "textMuted" | "accent" | "link" | "achievement" | "success" | "warning" | "danger" | "onAccent" | "onBoard" | "onBoardMuted";
 
 type Props = TextProps & {
   /** Size and weight from the type scale. Default `body`. */
   variant?: TypeVariant;
   /**
    * Color role. Default `text`. `accent` is brand teal ("you": your name, your marks, your numbers);
-   * `link` is for text you tap that goes somewhere or does something: body colour, underlined.
+   * `link` is for text you tap that goes somewhere or does something: body colour, underlined;
+   * `achievement` is gold, for a new personal best and what was won.
    */
   tone?: TextTone;
   /** Tabular figures, so changing digits keep their width (timers, scores, ranks). */
@@ -25,6 +26,7 @@ const toneRole: Record<TextTone, ColorRole> = {
   textMuted: "textMuted",
   accent: "accentText",
   link: "text",
+  achievement: "achievement",
   success: "success",
   warning: "warning",
   danger: "danger",

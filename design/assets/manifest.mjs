@@ -279,6 +279,22 @@ export const groups = [
     items: [{ name: "Sun behind the ridge", art: "loader:ridge", description: "The sun goes behind a ridge over still water and comes up again." }],
   },
   {
+    title: "The workout's mountains",
+    purpose: "A workout draws its own picture. Every exercise is a mountain, as high as it has sets, and each logged set brings the light further down it. The sun comes up during a rest and stands in the sky when it is over.",
+    placement: "Top of a live gym workout: every rest, timed sets, a pause and the end",
+    ...drawn,
+    dimensions: "Full width, about 393 × 286 points. A mountain is 120 × 100 units, the other parts are 400 wide",
+    format: "Parts as JSON paths in tones, put together, inked by night or in the season's light, and moved by the app (`features/workout/sunrise.tsx`). It is never the same twice, so there are no ready-made pictures",
+    transparency: "Yes, every part",
+    items: [
+      ...["One summit", "A lower summit on the left", "A lower summit on the right", "One summit, steeper on the right", "Two summits, the right one higher", "A summit between two lower ones", "A low shoulder on the right", "A lower summit on the left, the main one steep"].map((description, i) => ({ name: `Mountain ${i + 1}`, art: `workout:mountain_${i + 1}`, description: `${description}.` })),
+      { name: "Ground", art: "workout:ground", description: "Dark ground with firs at both sides. A line of words stands on it." },
+      { name: "Hills", art: "workout:hills", description: "Low hills far behind, for a workout with one or two exercises." },
+      { name: "Stars", art: "workout:stars", description: "The sky before sunrise. None where the phone's clock and the countdown stand." },
+      { name: "Clouds", art: "workout:cloud", description: "Morning streaks, rising to the right." },
+    ],
+  },
+  {
     title: "Workout completion",
     purpose: "Makes showing up feel like something, in the two seconds after Finish.",
     placement: "Finished workout, imported workout",
