@@ -57,7 +57,7 @@ function SquadPage({ id, userId }: { id: string; userId: string }) {
     ? { title: squad.name, line: whoIsIn(squad.members), place: squad.city }
     : gone
       ? { title: "Nobody’s here", line: "The last athlete has left this squad, or the link is an old one." }
-      : { title: data ? "A squad" : null, line: null };
+      : { title: data ? "Squad" : null, line: null };
 
   const again = async () => {
     await Promise.all([refresh(), feed.refresh()]);
