@@ -1,11 +1,12 @@
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { GestureDetector, GestureHandlerRootView, usePanGesture } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring, type SharedValue } from "react-native-reanimated";
 import { Icon } from "@/components/icon";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
+import { SheetClose } from "@/components/sheet-close";
 import { haptic } from "@/lib/haptics";
 import { applyTo, type Target } from "@/features/strength/actions";
 import { useDraft } from "@/features/strength/draft";
@@ -13,7 +14,7 @@ import { doneCount, moveTo, reorderItems, type PlanItem } from "@/features/stren
 import { currentPlan } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { motion, space, state } from "@/theme/tokens";
+import { motion, space } from "@/theme/tokens";
 
 const ROW = 68; // every row is the same height, so a drag maps straight to a place in the list
 const SLOT = ROW; // lanes sit edge to edge, divided by hairlines
@@ -53,18 +54,11 @@ export default function ReorderScreen() {
     <Screen header scrollEnabled={!dragging}>
       <Stack.Screen
         options={{
-          headerShown: true,
           title: "Reorder",
-          presentation: "modal",
           // A swipe down on the sheet would fight a drag down the list.
           gestureEnabled: false,
-          headerRight: () => (
-            <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={({ pressed }) => [styles.done, pressed && { opacity: state.pressedOpacity }]}>
-              <T variant="label" tone="text">
-                Done
-              </T>
-            </Pressable>
-          ),
+          headerLeft: undefined,
+          headerRight: () => <SheetClose label="Done" />,
         }}
       />
       <T variant="small" tone="textMuted">
@@ -205,5 +199,4 @@ const styles = StyleSheet.create({
   number: { minWidth: 32 },
   text: { flex: 1, gap: space.xxs },
   handle: { width: 56, height: ROW, alignItems: "center", justifyContent: "center" },
-  done: { minHeight: 44, minWidth: 44, alignItems: "center", justifyContent: "center" },
 });

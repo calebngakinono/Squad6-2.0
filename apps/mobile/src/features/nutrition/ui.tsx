@@ -1,5 +1,4 @@
 import type { MealItem } from "@squad-six/shared";
-import { router } from "expo-router";
 import { useEffect } from "react";
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from "react-native-reanimated";
 import type { ReactNode } from "react";
@@ -142,19 +141,7 @@ export function Stepper({ value, unit, onMinus, onPlus, label }: { value: string
   );
 }
 
-/** "Cancel" in a sheet's header. */
-export function SheetCancel({ label = "Cancel" }: { label?: string }) {
-  return (
-    <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={styles.cancel}>
-      <T variant="label" tone="text">
-        {label}
-      </T>
-    </Pressable>
-  );
-}
-
 const styles = StyleSheet.create({
-  cancel: { minHeight: 44, justifyContent: "center" },
   track: { borderRadius: radius.pill, overflow: "hidden" },
   fill: { height: "100%", borderRadius: radius.pill },
   lane: { paddingTop: space.sm, gap: space.md },
