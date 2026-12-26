@@ -5,6 +5,7 @@ import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
+import { SheetClose } from "@/components/sheet-close";
 import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
 import { applyTo, openHowTo, type Target } from "@/features/strength/actions";
@@ -94,7 +95,7 @@ export default function ExerciseScreen() {
 
   return (
     <Screen header footer={footer}>
-      <Stack.Screen options={{ headerShown: true, title: "", presentation: "modal" }} />
+      <Stack.Screen options={{ title: "", headerLeft: () => <SheetClose label="Close" /> }} />
       <ExerciseDemo exercise={exercise ?? null} onSearch={() => openHowTo(name)} />
 
       <View style={styles.heading}>
