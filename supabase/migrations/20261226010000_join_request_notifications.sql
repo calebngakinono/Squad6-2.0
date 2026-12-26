@@ -1,3 +1,5 @@
+-- destructive-ok: the only DELETE is inside notify_on_join_request(): a question to the captain that hasn't been sent yet is taken
+-- out of the queue once nobody needs to ask it (the request was decided or taken back, or the account is gone). No other row is touched.
 -- Requests to join a squad: the captain hears that somebody has asked, and that person hears when they are in.
 --
 -- Until now nobody was told. A request waited until the captain happened to open the Squad tab, and whoever had
