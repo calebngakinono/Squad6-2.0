@@ -45,7 +45,7 @@ export function doorWords(door: Exclude<Door, "open">, { squad, mine }: Invitati
           : "The captain sees your request on their Squad tab. Once they say yes, you’ll find this squad on yours. Meanwhile your workouts keep counting for you.",
       };
     case "full":
-      return { title: "This squad is full", text: "All six places are taken. Ask the captain to tell you when one opens up, or start a squad of your own." };
+      return { title: "This squad is full", text: "All six places are taken. Whoever invited you can tell you when one opens up. Or start a squad of your own." };
     case "mine":
       return { title: "This is your squad", text: full ? "You’re all here already." : "The code is for somebody you’d like to train with. Pass it on." };
     case "elsewhere":

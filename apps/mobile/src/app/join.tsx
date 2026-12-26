@@ -19,6 +19,7 @@ import { inviteCharacters } from "@/features/squads/invite-link";
 import { doorOf, doorWords, lampsAt, whoIsIn, type Door, type Invitation } from "@/features/squads/joining";
 import { clearPendingInvite } from "@/features/squads/pending-invite";
 import { SquadTop } from "@/features/squads/squad-top";
+import { isOffline } from "@/lib/errors";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
@@ -28,7 +29,7 @@ import { space } from "@/theme/tokens";
 const CODE: CodeKind = { length: 8, read: inviteCharacters, input: { autoCapitalize: "characters", autoCorrect: false, autoComplete: "off", spellCheck: false } };
 
 /** What a code turned out to be. */
-type Answer = { invitation: Invitation } | { wrong: string } | { failed: string };
+type Answer = { invitation: Invitation } | { wrong: string } | { failed: string; offline: boolean };
 
 // Opened from the Squad tab, Home or an invite link (squadsix://join?code=XXXXXXXX). A second invite tapped while this
 // is open starts over with its own code: the request must go to the squad on screen.
@@ -60,7 +61,7 @@ function Join({ userId, invite }: { userId: string; invite: string | null }) {
     loadInvitation(userId, whole).then(
       (invitation) => live && setAnswer(invitation ? { invitation } : { wrong: squadErrorMessage({ message: "invalid_invite_code" }) }),
       // Looking again after a refusal: what is on the page stays, whether that works or not.
-      (e) => live && setAnswer((now) => (now && "invitation" in now ? now : { failed: squadErrorMessage(e as { message?: string }) })),
+      (e) => live && setAnswer((now) => (now && "invitation" in now ? now : { failed: squadErrorMessage(e as { message?: string }), offline: isOffline(e) })),
     );
     return () => {
       live = false;
@@ -182,6 +183,7 @@ function Join({ userId, invite }: { userId: string; invite: string | null }) {
           {answer && "failed" in answer ? (
             <Notice
               message={answer.failed}
+              tone={answer.offline ? "info" : "danger"}
               action={{
                 label: "Try again",
                 onPress: () => {
