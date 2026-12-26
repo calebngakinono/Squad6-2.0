@@ -7,8 +7,8 @@ import { groups, prompts, statuses } from "./manifest.mjs";
 export const path = "docs/asset-manifest.md";
 const shared = { placement: "Placement", dimensions: "Dimensions", format: "Format", transparency: "Transparency", provenance: "Provenance" };
 const row = (cells) => `| ${cells.map((c) => String(c).replaceAll("|", "\\|")).join(" | ")} |`;
-const at = ({ art, file, prompt }) =>
-  art ? `\`assets/art/${art.replace(":", "/")}\`` : file ? `[${file.split("/").pop()}](../${file})` : prompt ? `[Prompt](#${prompt})` : "";
+const at = ({ art, sign, file, prompt }) =>
+  sign ? `[icons.mjs](../design/assets/icons.mjs) \`${sign}\`` : art ? `\`assets/art/${art.replace(":", "/")}\`` : file ? `[${file.split("/").pop()}](../${file})` : prompt ? `[Prompt](#${prompt})` : "";
 
 export function document() {
   const all = groups.flatMap((g) => g.items.map((i) => i.status ?? g.status));

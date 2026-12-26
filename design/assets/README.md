@@ -7,6 +7,7 @@ to `apps/mobile/assets/art`. Nothing here ships.
 |---|---|
 | `kit/ink.mjs` | The drawing tools: ridges, faceted mountains, firs, clouds, water, swept cuts, the uneven block edge |
 | `prints/*.mjs` | The drawings. One file per idea |
+| `icons.mjs` | The app's own signs: tabs, activities, seasons, competition |
 | `originals/` | Near-lossless originals of pictures that weren't drawn in code |
 | `manifest.mjs` | Every asset we have or still need, with prompts for what code can't draw. Written out as [docs/asset-manifest.md](../../docs/asset-manifest.md) |
 | `build.mjs` · `docs.mjs` · `gallery.mjs` | Write the app's files, the manifest and the gallery |
@@ -45,6 +46,9 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **People.** Small, seen from afar, no faces, no uniforms, nothing military. If a person matters to the picture, it needs an
   illustrator or an image generator. Don't fake it in code.
 - **Not earned yet** is a first proof: the same print in a single ink. `Print` does this with `proof`.
+- **Signs** have one line weight (1.8 on a 24 grid) with flat ends, and solid discs only for a head or the sun. What is ours gets a
+  sign of ours. What every phone has (close, share, search, back) keeps the phone's symbol, because people already know it.
+- **Medals and places** never rest on color. Bronze has one peak, silver two, gold three.
 - **Motion** follows the light: things rise, come up or clear. Nothing spins or bounces, and everything stands still when the
   phone asks for less motion.
 - **Not ours, not in.** No stock photographs, emoji, or drawings traced from other apps. Licensed material is listed in the manifest.

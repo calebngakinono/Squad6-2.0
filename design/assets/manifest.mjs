@@ -3,7 +3,8 @@
 //   node design/assets/gallery.mjs
 //
 // What a group shares (purpose, placement, size, format, transparency, provenance, status) stands on the group; an item
-// repeats a field only where it differs. `art` names the drawing in build.mjs, `file` a picture in the repo.
+// repeats a field only where it differs. `art` names the drawing in build.mjs, `sign` one in icons.mjs, `file` a picture
+// in the repo.
 
 export const statuses = {
   use: "In the app",
@@ -19,6 +20,13 @@ const drawn = {
   format: "Drawing as JSON paths for `react-native-svg`, small picture as WebP",
   transparency: "Yes, outside the uneven block edge",
   provenance: own,
+  status: "use",
+};
+const sign = {
+  dimensions: "24 × 24 grid, shown at 14 to 150 points",
+  format: "Outlines for `react-native-svg` in one file (`src/theme/sign-files.ts`), in the color of the text beside them",
+  transparency: "Yes",
+  provenance: "Original. Drawn in code for Squad Six in December 2026 (`design/assets/icons.mjs`). No outside source. The phone's own symbols stay for what every app has: close, share, search, camera.",
   status: "use",
 };
 const planned = { provenance: "Will be original, drawn in code in `design/assets`.", status: "next" };
@@ -144,18 +152,57 @@ export const groups = [
     ],
   },
   {
-    title: "Icons",
-    purpose: "Our own signs for what is ours: training, the squad, competition and the seasons. The phone's own symbols stay for what every app has (close, share, search, camera).",
-    placement: "Tab bar, activities, rows, tiles",
-    dimensions: "24 × 24 grid, shown at 16 to 28 points",
-    format: "JSON paths for `react-native-svg`. PNG templates at 1×, 2× and 3× where the tab bar needs pictures",
-    transparency: "Yes",
-    ...planned,
+    title: "Signs: tabs",
+    purpose: "The five places of the app. Every sign has one line weight and solid discs only: a head on a person, the sun everywhere else.",
+    placement: "Tab bar. The bowl also stands in for a meal without a photo",
+    ...sign,
+    dimensions: "24 × 24 grid. Pictures of 28 × 28 points at 1×, 2× and 3×, plain and chosen",
+    format: "PNG templates, tinted by the phone's own tab bar, which can't draw",
     items: [
-      { name: "Tabs", description: "Home, squad, standings, nutrition, social. One line weight, and the sun as the one solid shape." },
-      { name: "Activities", description: "Gym, run, walk, ride, swim, hike, yoga, intervals, functional training, other cardio." },
-      { name: "Seasons", description: "Winter, spring, summer, fall: the four places reduced to a sign." },
-      { name: "Competition", description: "Cup, medal, streak, points, challenge, city, country." },
+      { name: "Home", sign: "home", description: "A hut under a wide roof, the sun inside." },
+      { name: "Squad", sign: "squad", description: "Three people shoulder to shoulder." },
+      { name: "Standings", sign: "standings", description: "An athlete on the top step." },
+      { name: "Nutrition", sign: "nutrition", description: "The sun comes up over a bowl." },
+      { name: "Social", sign: "social", description: "A print in a speech bubble." },
+    ],
+  },
+  {
+    title: "Signs: activities",
+    purpose: "One athlete, ten ways to train.",
+    placement: "Shared workouts, the finished workout, activity lists",
+    ...sign,
+    items: [
+      { name: "Gym", sign: "strength", description: "A bar overhead." },
+      { name: "Run", sign: "run", description: "Mid-stride, leaning in." },
+      { name: "Walk", sign: "walk", description: "An easy step, arms loose." },
+      { name: "Hike", sign: "hike", description: "A pack and a pole." },
+      { name: "Ride", sign: "cycle", description: "Low over two wheels." },
+      { name: "Swim", sign: "swim", description: "One arm over the water." },
+      { name: "Intervals", sign: "hiit", description: "A star jump, with three short marks for the rounds." },
+      { name: "Yoga", sign: "yoga", description: "Seated, hands on the knees." },
+      { name: "Indoor cardio", sign: "indoor_cardio", description: "Running up a belt." },
+      { name: "Anything else", sign: "timer", description: "A stopwatch. The disc is its axle." },
+    ],
+  },
+  {
+    title: "Signs: seasons",
+    purpose: "Each season's place, reduced to a sign.",
+    placement: "Home and season headers, beside the season's name",
+    ...sign,
+    items: [
+      { name: "Winter", sign: "winter", description: "A snow crystal: six arms around one disc." },
+      { name: "Spring", sign: "spring", description: "A blossom." },
+      { name: "Summer", sign: "summer", description: "The sun over two waves." },
+      { name: "Fall", sign: "fall", description: "A leaf in front of the sun." },
+    ],
+  },
+  {
+    title: "Signs: competition",
+    purpose: "Stands for results where a print would be too much.",
+    placement: "Home, beside the standings",
+    ...sign,
+    items: [
+      { name: "Cup", sign: "cup", description: "The open cup of a city title." },
     ],
   },
   {
@@ -169,14 +216,17 @@ export const groups = [
     items: [{ name: "Twelve emblems in eight color sets", description: "The approved shield with a simple scene: summit, river, fir, lantern, goose, wave, moon, sun, cairn, trail, leaf, star. The squad's name decides which one it gets." }],
   },
   {
-    title: "Rank insignias",
-    purpose: "First, second and third in the same three metals as the cups.",
-    placement: "Podium, standings, challenge medals, shared posts",
-    dimensions: "20 to 72 points",
-    format: "JSON paths for `react-native-svg`",
-    transparency: "Yes",
-    ...planned,
-    items: [{ name: "Gold, silver and bronze medals", description: "A struck disc with one, two or three carved peaks, so place reads without color." }],
+    title: "Rank insignias: medals",
+    purpose: "Struck coins in the three metals of the cups. More peaks, higher honor, so the level doesn't rest on color.",
+    placement: "Challenge levels, shared challenge results",
+    ...drawn,
+    dimensions: "Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points",
+    transparency: "Yes, outside the coin",
+    items: [
+      { name: "Bronze", art: "medals:bronze", description: "One peak." },
+      { name: "Silver", art: "medals:silver", description: "Two peaks." },
+      { name: "Gold", art: "medals:gold", description: "Three peaks, the middle one highest." },
+    ],
   },
   {
     title: "Onboarding illustrations",

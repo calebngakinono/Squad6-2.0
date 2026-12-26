@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 48 |
+| In the app | 71 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 2 |
-| To be drawn in code | 20 |
+| To be drawn in code | 15 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -190,24 +190,85 @@ Tells the title at a glance: open or with a summit lid, plain or fluted, in gold
 | National | A taller cup whose lid ends in a summit. | In the app | `assets/art/cups/national` |
 | National, squad | The tall cup with fluted sides. | In the app | `assets/art/cups/national-squad` |
 
-## Icons
+## Signs: tabs
 
-Our own signs for what is ours: training, the squad, competition and the seasons. The phone's own symbols stay for what every app has (close, share, search, camera).
+The five places of the app. Every sign has one line weight and solid discs only: a head on a person, the sun everywhere else.
 
 |  |  |
 | --- | --- |
-| **Placement** | Tab bar, activities, rows, tiles |
-| **Dimensions** | 24 × 24 grid, shown at 16 to 28 points |
-| **Format** | JSON paths for `react-native-svg`. PNG templates at 1×, 2× and 3× where the tab bar needs pictures |
+| **Placement** | Tab bar. The bowl also stands in for a meal without a photo |
+| **Dimensions** | 24 × 24 grid. Pictures of 28 × 28 points at 1×, 2× and 3×, plain and chosen |
+| **Format** | PNG templates, tinted by the phone's own tab bar, which can't draw |
 | **Transparency** | Yes |
-| **Provenance** | Will be original, drawn in code in `design/assets`. |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/icons.mjs`). No outside source. The phone's own symbols stay for what every app has: close, share, search, camera. |
 
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
-| Tabs | Home, squad, standings, nutrition, social. One line weight, and the sun as the one solid shape. | To be drawn in code |  |
-| Activities | Gym, run, walk, ride, swim, hike, yoga, intervals, functional training, other cardio. | To be drawn in code |  |
-| Seasons | Winter, spring, summer, fall: the four places reduced to a sign. | To be drawn in code |  |
-| Competition | Cup, medal, streak, points, challenge, city, country. | To be drawn in code |  |
+| Home | A hut under a wide roof, the sun inside. | In the app | [icons.mjs](../design/assets/icons.mjs) `home` |
+| Squad | Three people shoulder to shoulder. | In the app | [icons.mjs](../design/assets/icons.mjs) `squad` |
+| Standings | An athlete on the top step. | In the app | [icons.mjs](../design/assets/icons.mjs) `standings` |
+| Nutrition | The sun comes up over a bowl. | In the app | [icons.mjs](../design/assets/icons.mjs) `nutrition` |
+| Social | A print in a speech bubble. | In the app | [icons.mjs](../design/assets/icons.mjs) `social` |
+
+## Signs: activities
+
+One athlete, ten ways to train.
+
+|  |  |
+| --- | --- |
+| **Placement** | Shared workouts, the finished workout, activity lists |
+| **Dimensions** | 24 × 24 grid, shown at 14 to 150 points |
+| **Format** | Outlines for `react-native-svg` in one file (`src/theme/sign-files.ts`), in the color of the text beside them |
+| **Transparency** | Yes |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/icons.mjs`). No outside source. The phone's own symbols stay for what every app has: close, share, search, camera. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Gym | A bar overhead. | In the app | [icons.mjs](../design/assets/icons.mjs) `strength` |
+| Run | Mid-stride, leaning in. | In the app | [icons.mjs](../design/assets/icons.mjs) `run` |
+| Walk | An easy step, arms loose. | In the app | [icons.mjs](../design/assets/icons.mjs) `walk` |
+| Hike | A pack and a pole. | In the app | [icons.mjs](../design/assets/icons.mjs) `hike` |
+| Ride | Low over two wheels. | In the app | [icons.mjs](../design/assets/icons.mjs) `cycle` |
+| Swim | One arm over the water. | In the app | [icons.mjs](../design/assets/icons.mjs) `swim` |
+| Intervals | A star jump, with three short marks for the rounds. | In the app | [icons.mjs](../design/assets/icons.mjs) `hiit` |
+| Yoga | Seated, hands on the knees. | In the app | [icons.mjs](../design/assets/icons.mjs) `yoga` |
+| Indoor cardio | Running up a belt. | In the app | [icons.mjs](../design/assets/icons.mjs) `indoor_cardio` |
+| Anything else | A stopwatch. The disc is its axle. | In the app | [icons.mjs](../design/assets/icons.mjs) `timer` |
+
+## Signs: seasons
+
+Each season's place, reduced to a sign.
+
+|  |  |
+| --- | --- |
+| **Placement** | Home and season headers, beside the season's name |
+| **Dimensions** | 24 × 24 grid, shown at 14 to 150 points |
+| **Format** | Outlines for `react-native-svg` in one file (`src/theme/sign-files.ts`), in the color of the text beside them |
+| **Transparency** | Yes |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/icons.mjs`). No outside source. The phone's own symbols stay for what every app has: close, share, search, camera. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Winter | A snow crystal: six arms around one disc. | In the app | [icons.mjs](../design/assets/icons.mjs) `winter` |
+| Spring | A blossom. | In the app | [icons.mjs](../design/assets/icons.mjs) `spring` |
+| Summer | The sun over two waves. | In the app | [icons.mjs](../design/assets/icons.mjs) `summer` |
+| Fall | A leaf in front of the sun. | In the app | [icons.mjs](../design/assets/icons.mjs) `fall` |
+
+## Signs: competition
+
+Stands for results where a print would be too much.
+
+|  |  |
+| --- | --- |
+| **Placement** | Home, beside the standings |
+| **Dimensions** | 24 × 24 grid, shown at 14 to 150 points |
+| **Format** | Outlines for `react-native-svg` in one file (`src/theme/sign-files.ts`), in the color of the text beside them |
+| **Transparency** | Yes |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/icons.mjs`). No outside source. The phone's own symbols stay for what every app has: close, share, search, camera. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Cup | The open cup of a city title. | In the app | [icons.mjs](../design/assets/icons.mjs) `cup` |
 
 ## Squad emblems
 
@@ -225,21 +286,23 @@ Gives every squad a face from its first day, before anyone uploads a picture.
 | --- | --- | --- | --- |
 | Twelve emblems in eight color sets | The approved shield with a simple scene: summit, river, fir, lantern, goose, wave, moon, sun, cairn, trail, leaf, star. The squad's name decides which one it gets. | To be drawn in code |  |
 
-## Rank insignias
+## Rank insignias: medals
 
-First, second and third in the same three metals as the cups.
+Struck coins in the three metals of the cups. More peaks, higher honor, so the level doesn't rest on color.
 
 |  |  |
 | --- | --- |
-| **Placement** | Podium, standings, challenge medals, shared posts |
-| **Dimensions** | 20 to 72 points |
-| **Format** | JSON paths for `react-native-svg` |
-| **Transparency** | Yes |
-| **Provenance** | Will be original, drawn in code in `design/assets`. |
+| **Placement** | Challenge levels, shared challenge results |
+| **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, outside the coin |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
-| Gold, silver and bronze medals | A struck disc with one, two or three carved peaks, so place reads without color. | To be drawn in code |  |
+| Bronze | One peak. | In the app | `assets/art/medals/bronze` |
+| Silver | Two peaks. | In the app | `assets/art/medals/silver` |
+| Gold | Three peaks, the middle one highest. | In the app | `assets/art/medals/gold` |
 
 ## Onboarding illustrations
 

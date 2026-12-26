@@ -1,5 +1,6 @@
 // Draws every print and writes what the app loads (apps/mobile/assets/art): the drawing itself (.json), which stays sharp
 // at any size and can move, and a small ready-made picture (.webp) for lists, which costs the phone almost nothing.
+// The signs (icons.mjs) become one file of outlines, and pictures for the tab bar, which can't draw.
 //   node design/assets/build.mjs           draw and write
 //   node design/assets/build.mjs --svg     also export each print as an SVG into build/art, to open in Figma or Illustrator
 // A test in the app draws them again and compares, so the app's files can't drift from their source.
@@ -7,8 +8,10 @@ import { mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { icons, LINE } from "./icons.mjs";
 import { climb } from "./prints/climb.mjs";
 import { grove } from "./prints/grove.mjs";
+import { medals } from "./prints/medals.mjs";
 import { months, special } from "./prints/moon.mjs";
 import { squads } from "./prints/range.mjs";
 import { cup, metals, place } from "./prints/titles.mjs";
@@ -88,6 +91,7 @@ export const families = {
   prints: { ...climb, ...grove, ...squads, ...months, ...special },
   places: Object.fromEntries(["winter", "spring", "summer", "fall"].map((s) => [s, place(s)])),
   cups: { city: cup("city", false), "city-squad": cup("city", true), national: cup("national", false), "national-squad": cup("national", true) },
+  medals,
 };
 /** Width of a small picture in pixels: 56 points on a phone with three pixels to the point. */
 const SMALL = 168;
@@ -114,6 +118,36 @@ const list = () => {
     "",
   ].join("\n");
 };
+
+/** The signs as outlines for the app, and the tab bar's list of pictures: each tab has a plain and a chosen one. */
+const signs = () =>
+  [
+    "// Written by design/assets/build.mjs. Don't edit: change design/assets/icons.mjs and run it again.",
+    "/** How thick a sign's line is on its grid of 24 by 24. */",
+    `export const LINE = ${LINE};`,
+    "/** What each sign draws as a line, and what it fills. */",
+    "export const signs = {",
+    ...Object.entries(icons).map(([name, { line, solid }]) => `  ${name}: { line: "${line.join("")}", solid: "${solid.join("")}" },`),
+    "};",
+    "",
+  ].join("\n");
+export const tabs = Object.keys(icons).filter((name) => icons[name].on);
+const tabList = () =>
+  [
+    "// Written by design/assets/build.mjs. Don't edit: change design/assets/icons.mjs and run it again.",
+    "export const tabImages = {",
+    ...tabs.map((name) => `  ${name}: { default: require("@/assets/art/tabs/${name}.png"), selected: require("@/assets/art/tabs/${name}-on.png") },`),
+    "};",
+    "",
+  ].join("\n");
+/** A sign as a whole SVG file. */
+export function sign(name, { width = 24, color = "#000000", on = false } = {}) {
+  const { line, solid } = on && icons[name].on ? icons[name].on : icons[name];
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="${width}" height="${width}"><path fill="none" stroke="${color}" stroke-width="${LINE}" stroke-linejoin="round" d="${line.join("")}"/><path fill="${color}" fill-rule="evenodd" d="${solid.join("")}"/></svg>`;
+}
+/** The tab bar shows a picture at its own size, so this is that size in points. */
+const TAB = 28;
+
 const drawn = new Map();
 /** One drawing as the app's file. */
 function drawing(family, name) {
@@ -126,6 +160,8 @@ function drawing(family, name) {
 export const files = () => [
   ...Object.entries(families).flatMap(([family, all]) => Object.keys(all).map((name) => [`${out}/${family}/${name}.json`, drawing(family, name)])),
   [index, list()],
+  ["apps/mobile/src/theme/sign-files.ts", signs()],
+  ["apps/mobile/src/theme/tab-files.ts", tabList()],
 ];
 
 /** A print as SVG markup, from the app's own file. `paint` turns a cup's tones into its metal. */
@@ -156,8 +192,8 @@ export function picture(family, name, { width, metal, inside } = {}) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The web app's framework already brings an image library, so this needs no package of its own.
   const sharp = createRequire(createRequire(join(root, "apps/web/package.json")).resolve("next/package.json"))("sharp");
-  const size = { drawings: 0, pictures: 0 };
-  for (const family of Object.keys(families)) {
+  const size = { drawings: 0, pictures: 0, tabs: 0 };
+  for (const family of [...Object.keys(families), "tabs"]) {
     rmSync(join(root, out, family), { recursive: true, force: true });
     mkdirSync(join(root, out, family), { recursive: true });
   }
@@ -173,5 +209,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         if (process.argv.includes("--svg")) writeFileSync(join(root, "build/art", `${family}-${file}.svg`), picture(family, name, { metal }));
       }
     }
-  console.log(`Drawings ${Math.round(size.drawings / 1024)} KB, small pictures ${Math.round(size.pictures / 1024)} KB.`);
+  for (const name of tabs)
+    for (const on of [false, true])
+      for (const scale of [1, 2, 3]) {
+        const png = await sharp(Buffer.from(sign(name, { width: TAB * scale, on }))).png({ compressionLevel: 9 }).toBuffer();
+        writeFileSync(join(root, out, "tabs", `${name}${on ? "-on" : ""}${scale > 1 ? `@${scale}x` : ""}.png`), png);
+        size.tabs += png.length;
+      }
+  console.log(`Drawings ${Math.round(size.drawings / 1024)} KB, small pictures ${Math.round(size.pictures / 1024)} KB, tab bar ${Math.round(size.tabs / 1024)} KB.`);
 }

@@ -1,5 +1,6 @@
 import { NativeTabs } from "expo-router/native-tabs";
 import { useUnread } from "@/features/chat/unread";
+import { tabImages } from "@/theme/tab-files";
 import { primaryTabs, squadBadge } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 
@@ -22,7 +23,7 @@ export default function TabsLayout() {
       indicatorColor={accentSoft}
       disableTransparentOnScrollEdge
     >
-      {primaryTabs.map(({ name, label, sf, md }) => (
+      {primaryTabs.map(({ name, label, sign }) => (
         <NativeTabs.Trigger
           key={name}
           name={name}
@@ -32,7 +33,7 @@ export default function TabsLayout() {
           contentStyle={{ backgroundColor: background }}
         >
           <NativeTabs.Trigger.Label>{label}</NativeTabs.Trigger.Label>
-          <NativeTabs.Trigger.Icon sf={sf} md={md} />
+          <NativeTabs.Trigger.Icon src={tabImages[sign]} renderingMode="template" />
           {name === "squad" && badge ? <NativeTabs.Trigger.Badge>{badge}</NativeTabs.Trigger.Badge> : null}
         </NativeTabs.Trigger>
       ))}

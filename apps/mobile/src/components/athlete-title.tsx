@@ -1,10 +1,10 @@
 import { StyleSheet, View } from "react-native";
 import { CertifiedMark } from "@/components/certified-mark";
-import { Icon } from "@/components/icon";
+import { Print } from "@/components/print";
 import { T } from "@/components/screen-text";
 import { useFeaturedBadges } from "@/features/achievements/api";
 import { useCertified } from "@/features/photos/avatars";
-import { useTheme } from "@/theme/theme";
+import { artworkFor } from "@/theme/prints";
 import { space } from "@/theme/tokens";
 
 /**
@@ -13,9 +13,9 @@ import { space } from "@/theme/tokens";
  * athlete chose to show follows, by name.
  */
 export function AthleteTitle({ userId }: { userId: string }) {
-  const t = useTheme();
   const certified = useCertified([userId])[userId] ?? false;
   const badge = useFeaturedBadges([userId])[userId] ?? null;
+  const artwork = badge && artworkFor(badge.artwork);
   const title = certified ? "Certified athlete" : "Athlete";
   return (
     <View style={styles.row} accessible accessibilityLabel={badge ? `${title}, badge: ${badge.name}` : title}>
@@ -25,7 +25,7 @@ export function AthleteTitle({ userId }: { userId: string }) {
       {certified ? <CertifiedMark size={13} /> : null}
       {badge ? (
         <>
-          <Icon name="medal.fill" size={13} color={t.color.textMuted} />
+          {artwork ? <Print artwork={artwork} width={14} /> : null}
           <T variant="caption" tone="textMuted" numberOfLines={1} style={styles.shrink}>
             {badge.name}
           </T>
