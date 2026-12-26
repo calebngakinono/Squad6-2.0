@@ -4,7 +4,7 @@
 # Look at the captures too. An element counts as visible here even when only a sliver of it shows.
 appId: com.squadsix.app.dev
 ---
-- tapOn: "I already have an account"
+- tapOn: "Already have an account? Sign in"
 - extendedWaitUntil: { visible: "Welcome back", timeout: 5000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: 1-sign-in

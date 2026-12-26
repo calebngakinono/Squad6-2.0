@@ -2,7 +2,7 @@
 
 **Snapshot · 25 December 2026 · Mountain time**
 
-**Resume at Phase 4 · onboarding.** Caleb approved **Concept D · The Hybrid** as the visual direction. Phases 1 and 2 and the tab bar of Phase 3 ([#226](https://github.com/calebngakinono/Squad6-2.0/pull/226)) are in `dev`. The rest of Phase 3 (links, back, notifications, header buttons) is on `feature/v2-navigation-links`. The final tab arrangement is still Caleb's to choose and does not block Phase 4. Signing in, accounts and passwords are done on `feature/v2-authentication` ([review](v2-review/authentication.md)). `feature/v2-onboarding` is next and has not been started. No release, tag, deployment or merge is authorized by this handoff.
+**Resume at Phase 5 · training program.** Caleb approved **Concept D · The Hybrid** as the visual direction. Phases 1 and 2 and the tab bar of Phase 3 ([#226](https://github.com/calebngakinono/Squad6-2.0/pull/226)) are in `dev`. The rest of Phase 3 (links, back, notifications, header buttons) is on `feature/v2-navigation-links`. The final tab arrangement is still Caleb's to choose and does not block Phase 4. Phase 4 is done on `feature/v2-authentication` ([review](v2-review/authentication.md)) and `feature/v2-onboarding` ([review](v2-review/onboarding.md)). `feature/v2-training-program` is next and has not been started. No release, tag, deployment or merge is authorized by this handoff.
 
 Read [CLAUDE.md](../CLAUDE.md), [mobile instructions](../apps/mobile/AGENTS.md), [web instructions](../apps/web/AGENTS.md), [workflow](workflow.md), [functional roadmap](v2-roadmap.md), [design ledger](v2-design-roadmap.md) and [design system](../apps/mobile/DESIGN.md). The **functional** roadmap tracks product delivery. This document tracks **presentation**. The ledger's work queue has the current status of every phase. The tables below record the state at the original transfer.
 
@@ -21,6 +21,9 @@ All PRs below target `dev`. Head and integration commits are distinct. `origin/d
 | 3 · Award notification address | `feature/award-notification-link` from `98a2803` | [#229](https://github.com/calebngakinono/Squad6-2.0/pull/229) · database migration only |
 | 9 · Entrance motion | `feature/entrance-motion` from `98a2803` | [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) |
 | 4 · Authentication | `feature/v2-authentication`, contains #228 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) |
+| 4 · Onboarding | `feature/v2-onboarding`, contains #228, #230 and #231 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) |
+| 9 · Sheet headers | `feature/sheet-headers` from `98a2803` | [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232) |
+| 4 · Apple Health wording | `feature/onboarding-health-copy` from `98a2803`, database only | [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234) |
 | Transfer notes only | `feature/v2-design-handoff` | [#227](https://github.com/calebngakinono/Squad6-2.0/pull/227) · merged `d77852f` |
 
 **No outstanding failed checks on the redesign PRs at transfer.** Five GitHub entries cover App checks, Database checks, Promotion guard and two CodeQL results. The original CI failure on #218 and #219 was App checks → Dependency audit → `pnpm audit --audit-level=high`. The unchanged dev graph also contained transitive `plist` via Expo tooling and `parse5` via jsdom. The later like-for-like audit found additional advisories, including `domutils`. [#220 has the remediation details](https://github.com/calebngakinono/Squad6-2.0/pull/220). Both feature branches incorporated it. Full, high, production and development audits reported zero on #226. Recheck fresh findings before further PRs. Preserve the lockfile, thresholds and CI.
@@ -110,7 +113,7 @@ At `e525644` there are 47 screen files, six layouts and one native intent handle
 | Phase · suffix | Screen stems | Remaining work |
 |---|---|---|
 | 4 · authentication | `sign-in`, `reset-password`, plus the new `email-sign-in` and `change-password` | Done on `feature/v2-authentication`. Test real Apple and Google accounts and the way back from the confirmation email |
-| 4 · onboarding | `onboarding` | Welcome, profile, fitness goals, schedule, location, devices, consent, squad intent, commitment, free membership, optional Nutrition and completion. Preserve server branches and resume |
+| 4 · onboarding | `onboarding` | Done on `feature/v2-onboarding`. Test a release build, Android and assistive technology |
 | 5 · training-program | `strength`, `strength-plan`, `exercise-picker`, `exercise`, `reorder` | Method at setup only, generation, schedule, demos, substitutions, equipment, progression and records |
 | 5 · active-workout | `workout`, `import-workout`, `past-workout/[id]` | Session, sets, previous performance, rest, recovery, safe finish, summary, import, verification and history |
 | 6 · squad | `(tabs)/squad/index`, `squad-page/[id]`, `create-squad`, `join`, `squad-commitments` | Six people, activity, recruitment, invitations, management, rules and goals |

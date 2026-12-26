@@ -1,12 +1,12 @@
 import { ACTIVITY_LEVELS, NUTRITION_GOALS, type ActivityLevel, type NutritionGoal } from "@squad-six/shared";
 import { useUnitSystem } from "@/features/settings/units";
 import { router, Stack } from "expo-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeInDown, FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
 import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Choice } from "@/components/choice";
+import { Choice, ChoiceGroup } from "@/components/choice";
 import { useCountUp } from "@/components/count-up";
 import { landing } from "@/components/enter";
 import { Ring } from "@/components/ring";
@@ -141,19 +141,19 @@ export default function NutritionSetupScreen() {
         {step === "goal" ? (
           <>
             <StepHeading title="What do you want from your food?" />
-            <Options>
+            <ChoiceGroup>
               {NUTRITION_GOALS.map((v) => (
                 <Choice key={v} radio label={GOAL_LABEL[v].label} detail={GOAL_LABEL[v].detail} selected={goal === v} onPress={() => (setGoal(v), picked())} />
               ))}
-            </Options>
+            </ChoiceGroup>
           </>
         ) : step === "sex" ? (
           <>
             <StepHeading title="Which formula fits you?" body="The standard calorie formula has a female and a male version. Pick the one closest to your body." />
-            <Options>
+            <ChoiceGroup>
               <Choice radio label="Female" selected={sex === "female"} onPress={() => (setSex("female"), picked())} />
               <Choice radio label="Male" selected={sex === "male"} onPress={() => (setSex("male"), picked())} />
-            </Options>
+            </ChoiceGroup>
           </>
         ) : step === "age" ? (
           <>
@@ -186,25 +186,17 @@ export default function NutritionSetupScreen() {
               title="How active are you?"
               body={fromOnboarding ? `We started from the ${fromOnboarding} workouts a week you chose when you joined. Change it if your days are busier.` : undefined}
             />
-            <Options>
+            <ChoiceGroup>
               {ACTIVITY_LEVELS.map((a) => (
                 <Choice key={a} radio label={ACTIVITY[a].label} detail={ACTIVITY[a].detail} selected={activity === a} onPress={() => (setActivity(a), picked())} />
               ))}
-            </Options>
+            </ChoiceGroup>
           </>
         ) : goal && body && targets ? (
           <Result goal={goal} body={body} targets={targets} error={error} />
         ) : null}
       </Animated.View>
     </Screen>
-  );
-}
-
-function Options({ children }: { children: ReactNode }) {
-  return (
-    <View style={styles.options} accessibilityRole="radiogroup">
-      {children}
-    </View>
   );
 }
 
@@ -315,7 +307,6 @@ function Calories({ value }: { value: number }) {
 
 const styles = StyleSheet.create({
   body: { gap: space.xl },
-  options: { gap: space.sm },
   units: { flexDirection: "row", gap: space.sm, alignSelf: "center" },
   building: { alignItems: "center", gap: space.lg, paddingTop: space.xl },
   lines: { gap: space.sm },

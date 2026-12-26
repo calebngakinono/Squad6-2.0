@@ -1,5 +1,5 @@
 import { StatusBar } from "expo-status-bar";
-import { createContext, useContext, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   Platform,
   ScrollView,
@@ -45,17 +45,22 @@ type Props = {
   aboveTabBar?: boolean;
   /** For scrolling screens that react to how far down they are (Home turns the status bar dark past its header). */
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /** For a screen that shows one step after another: a new value starts at the top again. */
+  page?: string;
   testID?: string;
 };
 
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
-export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, testID }: Props) {
+export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, page, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const typingIn = useRef<FieldView | null>(null);
+  useEffect(() => {
+    if (page !== undefined) scroller.current?.scrollTo({ y: 0, animated: false });
+  }, [page]);
   // On iOS the keyboard lifts the footer. UIKit can still consider
   // a field behind that footer visible. Measure the actual scroll viewport after
   // it resizes and when focus moves between fields with the keyboard already up.

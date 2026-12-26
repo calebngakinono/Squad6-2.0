@@ -14,7 +14,7 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | 3 · navigation | Merged `98a2803` · [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226) · [Review](v2-review/navigation.md) | Tab bar, icons, badge and clearance. Current destinations kept. **Open: which five tabs (Caleb)** |
 | 3 · navigation-links | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation-links) · [Review](v2-review/navigation.md#links-back-and-header-buttons) | `feature/v2-navigation-links` from `98a2803`. Links, back, notifications, invites and header buttons. Android back, keyboard and assistive technology still need devices |
 | 4 · authentication | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) · [Review](v2-review/authentication.md) | `feature/v2-authentication`, built on navigation-links. Sign in, email, creating an account, confirming the address, reset and Change password. Real Apple and Google accounts, Android and assistive technology still to test |
-| 4 · onboarding | Queued | Auth, server flow and saved progress, all optional paths |
+| 4 · onboarding | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) · [Review](v2-review/onboarding.md) | `feature/v2-onboarding`, built on authentication. All 23 steps, their branches, resume, loading and failed states. Questions, order and saved answers unchanged. A release build, Android and assistive technology still to test |
 | 5 · training-program | Queued | Reviewed Home, existing generator and preferences, no recurring category picker |
 | 5 · active-workout | Queued | Plan, persistence, timers, interrupted sessions, import, verification |
 | 6 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
@@ -92,7 +92,15 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - Two faults went with the old screens. A reset whose last step failed lost its message and opened the app as if the new password had been saved. A new person who chose to create an account was greeted with "Welcome back".
 - New shared pieces: `ArtScreen`, `TextLink`, `PasswordField`, `CodeField`. `Screen` now lifts its pinned button above the keyboard itself, on every screen that has one.
 - The branch contains [#228](https://github.com/calebngakinono/Squad6-2.0/pull/228), because both change the root layout and the same two screens. They can be merged in either order.
-- **Found, not in that PR** · Sheets opened over the tabs (log food, quick add, new post, describe meal and others) show no title and no Cancel, on `dev` as well.
+- **Found, not in that PR** · Sheets opened over the tabs (log food, quick add, new post, describe meal and others) showed no title and no Cancel, on `dev` as well. Fixed separately in [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232).
+
+### Onboarding · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/onboarding.md). One walk through the season's landscape, from the dark foothills to the sun, which is up when the plan is ready.
+- New shared pieces: `ChoiceGroup`, `Brand`, and `page` on `Screen`. The answer list also changed in nutrition setup, strength setup, quick add and quiet hours.
+- Two silent failures went with it. Apple Health that did not open said nothing, and "Apple Health is connected" also showed after Don't Allow.
+- The branch contains [#228](https://github.com/calebngakinono/Squad6-2.0/pull/228), [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) and [#231](https://github.com/calebngakinono/Squad6-2.0/pull/231), because it changes the account step, the root layout and the strength setup they touch. All open design PRs, #229 and #232 included, were test-merged in three different orders without a conflict.
+- **Found, not in that PR** · The Apple Health step names a button that iOS 27 no longer has. Its words live in the database, so they changed separately in [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234).
 
 ## Version and exit gate
 

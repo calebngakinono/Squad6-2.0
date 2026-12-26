@@ -38,7 +38,7 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#0C0C0B",
+          "backgroundColor": "#071421",
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 160
         }
@@ -101,7 +101,7 @@
       [
         "expo-notifications",
         {
-          "color": "#2EE6C5"
+          "color": "#3BE9C9"
         }
       ]
     ],
