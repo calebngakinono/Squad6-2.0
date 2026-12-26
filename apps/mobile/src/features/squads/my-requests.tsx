@@ -25,7 +25,7 @@ export function MyRequests({ requests, today, busy, cancel }: Props) {
           onPress={() => router.push({ pathname: "/squad-page/[id]", params: { id: squadId } })}
           style={({ pressed }) => [styles.squad, pressed && { opacity: state.pressedOpacity }]}
         >
-          <SquadAvatar squadId={squadId} name={squadName} size={40} />
+          <SquadAvatar squadId={squadId} size={40} />
           <View style={styles.text}>
             <T variant="headline">{squadName}</T>
             <T variant="small" tone="textMuted">

@@ -5,20 +5,25 @@ import { lampsOutside, placesOpen, SQUAD_MAX } from "./invite";
 
 // The ways into a squad: what somebody finds behind an invite code, and what they see while they wait. Pure, so it is unit-tested.
 
-export type Invitation = {
-  squad: { id: string; name: string; city: string; members: number };
-  /** What the squad says about itself. */
-  about: string | null;
+/** Where somebody stands with a squad. */
+export type Standing = {
   /** The squad this person is in already. */
   mine: { id: string; name: string } | null;
   /** Their request to this squad, while the captain hasn't decided. */
   request: string | null;
 };
 
+export type Invitation = Standing & {
+  squad: { id: string; name: string; city: string; members: number };
+  /** What the squad says about itself. */
+  about: string | null;
+};
+type At = Standing & { squad: Pick<Invitation["squad"], "id" | "members"> };
+
 /** `open`: they can ask to join. Otherwise what stands in the way, or that they have asked. */
 export type Door = "open" | "asked" | "full" | "mine" | "elsewhere";
 
-export function doorOf({ squad, mine, request }: Invitation): Door {
+export function doorOf({ squad, mine, request }: At): Door {
   if (mine) return mine.id === squad.id ? "mine" : "elsewhere";
   if (request) return "asked";
   return squad.members >= SQUAD_MAX ? "full" : "open";
@@ -34,7 +39,7 @@ export function whoIsIn(members: number): string {
 }
 
 /** What to know when it isn't simply open. */
-export function doorWords(door: Exclude<Door, "open">, { squad, mine }: Invitation): { title: string; text: string } {
+export function doorWords(door: Exclude<Door, "open">, { squad, mine }: At): { title: string; text: string } {
   const full = squad.members >= SQUAD_MAX;
   switch (door) {
     case "asked":

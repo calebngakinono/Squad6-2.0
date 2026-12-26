@@ -50,7 +50,7 @@ export function SquadTop({ title, squad, lamps, dawn, line, place, typing = fals
           </View>
           {squad ? (
             <View style={styles.shield}>
-              <SquadAvatar squadId={squad.id} name={squad.name} size={size.avatar.profile} />
+              <SquadAvatar squadId={squad.id} size={size.avatar.profile} />
             </View>
           ) : null}
         </View>

@@ -172,7 +172,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
 // Someone who hides their achievements shows nothing here, the same as someone with none yet.
 function AthleteCabinet({ userId, name, mine }: { userId: string; name: string; mine: boolean }) {
   const cabinet = useCabinet({ kind: "athlete", id: userId });
-  return <TrophyCabinet owner={{ kind: "athlete", id: userId }} {...cabinet} emptyText={mine ? "Nothing yet. Your first workout that counts earns your first." : `Nothing to show for ${name}.`} />;
+  return <TrophyCabinet of="athlete" {...cabinet} emptyText={mine ? "Nothing yet. Your first workout that counts earns your first." : `Nothing to show for ${name}.`} />;
 }
 
 function MessageSlot({ userId, following }: { userId: string; following: boolean }) {

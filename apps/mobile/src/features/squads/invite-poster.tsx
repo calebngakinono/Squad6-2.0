@@ -49,7 +49,7 @@ export function InvitePoster({ squad, code, members, weekly, season, width, pict
               {squad.city}
             </T>
           </View>
-          <SquadAvatar squadId={squad.id} name={squad.name} size={px(56)} />
+          <SquadAvatar squadId={squad.id} size={px(56)} />
         </View>
         <View style={styles.row}>
           <PosterFact value={inTwo(code)} label="Invite code" size={42} />

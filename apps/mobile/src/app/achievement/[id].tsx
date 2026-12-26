@@ -12,7 +12,7 @@ import { Print } from "@/components/print";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { loadAchievement, loadDefinitions, loadMyFeatured, setFeatured } from "@/features/achievements/api";
-import { earnedDate } from "@/features/achievements/cabinet";
+import { earnedDate } from "@/features/achievements/shelf";
 import { loadErrorMessage } from "@/lib/errors";
 import { useSession } from "@/lib/session";
 import { artworkFor, wordsOn } from "@/theme/prints";

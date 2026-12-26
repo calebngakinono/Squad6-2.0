@@ -1,7 +1,7 @@
 import { joinRequestDetailSchema, joinRequestInputSchema } from "@squad-six/shared";
 
 import { supabase } from "@/lib/supabase";
-import type { Invitation } from "./joining";
+import type { Invitation, Standing } from "./joining";
 
 // Reads use RLS-filtered tables; every change goes through a database function (the server enforces rules).
 
@@ -183,18 +183,22 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
 export async function loadInvitation(userId: string, code: string): Promise<Invitation | null> {
   const squad = await squadApi.preview(code);
   if (!squad) return null;
-  const [about, mine, request] = await Promise.all([
+  const [about, standing] = await Promise.all([
     supabase.from("squads").select("description").eq("id", squad.squad_id).single(),
-    supabase.from("squad_members").select("squads(id, name)").eq("user_id", userId).is("left_at", null).maybeSingle(),
-    supabase.from("squad_join_requests").select("id").eq("squad_id", squad.squad_id).eq("user_id", userId).eq("status", "pending").maybeSingle(),
+    loadStanding(userId, squad.squad_id),
   ]);
-  for (const r of [about, mine, request]) if (r.error) throw r.error;
-  return {
-    squad: { id: squad.squad_id, name: squad.name, city: squad.city, members: squad.member_count },
-    about: about.data?.description ?? null,
-    mine: mine.data?.squads ?? null,
-    request: request.data?.id ?? null,
-  };
+  if (about.error) throw about.error;
+  return { squad: { id: squad.squad_id, name: squad.name, city: squad.city, members: squad.member_count }, about: about.data.description, ...standing };
+}
+
+/** The squad this person is in, and whether they have asked to join this one. */
+export async function loadStanding(userId: string, squadId: string): Promise<Standing> {
+  const [mine, request] = await Promise.all([
+    supabase.from("squad_members").select("squads(id, name)").eq("user_id", userId).is("left_at", null).maybeSingle(),
+    supabase.from("squad_join_requests").select("id").eq("squad_id", squadId).eq("user_id", userId).eq("status", "pending").maybeSingle(),
+  ]);
+  if (mine.error ?? request.error) throw mine.error ?? request.error;
+  return { mine: mine.data?.squads ?? null, request: request.data?.id ?? null };
 }
 
 async function call<T>(promise: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {

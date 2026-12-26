@@ -1,13 +1,14 @@
 import type { SocialPost } from "@squad-six/shared";
 import type { ReactElement } from "react";
-import { ActivityIndicator, FlatList, Platform, RefreshControl, StyleSheet, View } from "react-native";
+import { ActivityIndicator, FlatList, Platform, RefreshControl, StyleSheet, View, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAboveTabs } from "@/components/above-tabs";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { useClearTop } from "@/components/picture-header";
 import { SectionHeader } from "@/components/section-header";
 import { useTheme } from "@/theme/theme";
-import { layout, space } from "@/theme/tokens";
+import { layout, palette, space } from "@/theme/tokens";
 import { PostCard } from "./post-card";
 import type { useFeed } from "./use-feed";
 
@@ -16,6 +17,10 @@ type Props = {
   feed: ReturnType<typeof useFeed>;
   /** Above the posts (a profile, the composer prompt, the feed switch). */
   header?: ReactElement;
+  /** It starts with a picture, right from the top edge (components/picture-header): how far down that header reaches. */
+  picture?: { top: number; onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => void };
+  /** Whose posts they are isn't known yet, so nothing is said about them. */
+  waiting?: boolean;
   /** Shown when there are no posts at all. */
   empty: ReactElement;
   /** Shown above the first trending post (For you only). */
@@ -23,11 +28,12 @@ type Props = {
 };
 
 // A long list of posts that only renders what's on screen and loads the next page near the end.
-export function FeedList({ feed, header, empty, trendingIntro, aboveTabBar = false }: Props) {
+export function FeedList({ feed, header, picture, waiting = false, empty, trendingIntro, aboveTabBar = false }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
   const { bottom, bar } = useAboveTabs(aboveTabBar);
-  const rows = feed.rows ?? [];
+  useClearTop(!!picture);
+  const rows = waiting ? [] : (feed.rows ?? []);
 
   const renderItem = ({ item, index }: { item: SocialPost; index: number }) =>
     index === feed.trendingFrom ? (
@@ -52,21 +58,29 @@ export function FeedList({ feed, header, empty, trendingIntro, aboveTabBar = fal
         contentContainerStyle={[
           styles.content,
           // Posts run edge to edge, like an activity feed; the header and the empty state keep the gutter.
-          { paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: bottom + layout.gutter },
+          { paddingTop: picture ? 0 : layout.gutter, paddingLeft: insets.left, paddingRight: insets.right, paddingBottom: bottom + layout.gutter },
         ]}
         ListHeaderComponent={
           <View style={[styles.gap, styles.header, { paddingHorizontal: layout.gutter }]}>
             {header}
-            {feed.error ? <Notice message={feed.error} action={{ label: "Try again", onPress: () => void feed.refresh() }} /> : null}
-            {feed.rows === null && !feed.error ? <Loading label="Loading posts" /> : null}
+            {feed.error && !waiting ? <Notice message={feed.error} action={{ label: "Try again", onPress: () => void feed.refresh() }} /> : null}
+            {feed.rows === null && !feed.error && !waiting ? <Loading label="Loading posts" /> : null}
           </View>
         }
-        ListEmptyComponent={feed.rows !== null && !feed.error ? <View style={{ paddingHorizontal: layout.gutter }}>{empty}</View> : undefined}
+        ListEmptyComponent={feed.rows !== null && !feed.error && !waiting ? <View style={{ paddingHorizontal: layout.gutter }}>{empty}</View> : undefined}
         ListFooterComponent={feed.loadingMore ? <ActivityIndicator style={styles.spinner} color={t.color.textMuted} accessibilityLabel="Loading more posts" /> : undefined}
         ItemSeparatorComponent={Separator}
         onEndReached={feed.loadMore}
         onEndReachedThreshold={0.6}
-        refreshControl={<RefreshControl refreshing={feed.refreshing} onRefresh={() => void feed.refresh()} />}
+        refreshControl={
+          <RefreshControl
+            refreshing={feed.refreshing}
+            onRefresh={() => void feed.refresh()}
+            {...(picture && { tintColor: palette.field.accent, progressViewOffset: picture.top })}
+          />
+        }
+        onScroll={picture?.onScroll}
+        scrollEventThrottle={picture ? 32 : undefined}
         keyboardShouldPersistTaps="handled"
         // Only on Android: on iOS it can leave image cards of different heights blank while scrolling.
         removeClippedSubviews={Platform.OS === "android"}
@@ -81,7 +95,7 @@ export function FeedList({ feed, header, empty, trendingIntro, aboveTabBar = fal
 const Separator = () => <View style={styles.separator} />;
 
 const styles = StyleSheet.create({
-  content: { paddingTop: layout.gutter, flexGrow: 1 },
+  content: { flexGrow: 1 },
   gap: { gap: layout.sectionGap },
   header: { paddingBottom: space.md },
   separator: { height: 0 },

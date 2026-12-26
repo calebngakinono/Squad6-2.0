@@ -1,118 +1,202 @@
-import type { SocialSquad } from "@squad-six/shared";
-import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { hasCommitments, type SocialSquad } from "@squad-six/shared";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Button } from "@/components/button";
-import { EmptyState } from "@/components/empty-state";
+import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/icon-button";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { Screen } from "@/components/screen";
+import { PictureHeader, usePictureHeader } from "@/components/picture-header";
+import { Ruled } from "@/components/ruled";
 import { T } from "@/components/screen-text";
-import { loadErrorMessage } from "@/lib/errors";
-import { openTab } from "@/lib/tab-link";
-import { compactNumber, formatPoints } from "@/features/standings/view";
-import { loadSquadPage } from "@/features/social/api";
+import { SectionHeader } from "@/components/section-header";
+import { TextLink } from "@/components/text-link";
+import { TrophyCabinet } from "@/features/achievements/cabinet";
+import { reportSquadPhoto } from "@/features/photos/api";
+import { useSquadPhotoPaths } from "@/features/photos/avatars";
+import { offerPhotoReport } from "@/features/photos/report";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
-import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
-import { SquadAvatar } from "@/features/squads/squad-photo";
-import { TrophyCabinet, useCabinet } from "@/features/achievements/cabinet";
-import { SquadAgreesOn } from "@/features/squads/commitments";
 import { useFeed } from "@/features/social/use-feed";
-import { useTheme } from "@/theme/theme";
-import { layout, space } from "@/theme/tokens";
+import { squadApi } from "@/features/squads/api";
+import { SquadAgreesOn } from "@/features/squads/commitments";
+import { DoorWords } from "@/features/squads/door-words";
+import { lampsOutside } from "@/features/squads/invite";
+import { doorOf, doorWords, whoIsIn, type Standing } from "@/features/squads/joining";
+import { usePublicPage } from "@/features/squads/public-page";
+import { SquadTop } from "@/features/squads/squad-top";
+import { useSquadAction, type Act } from "@/features/squads/use-squad";
+import { compactNumber, formatPoints } from "@/features/standings/view";
+import { useSession } from "@/lib/session";
+import { openTab } from "@/lib/tab-link";
+import { currentSeason } from "@/lib/today";
+import { Field, useTheme } from "@/theme/theme";
+import { layout, size, space } from "@/theme/tokens";
 
-// A squad's public page: picture, name, city, what it's about, athletes, followers and season points, Follow, and
-// what its members share with everyone. Never its chat or its squad-only posts (unless it's my squad).
 export default function SquadPageScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const [squad, setSquad] = useState<SocialSquad | null | undefined>(undefined);
-  const [error, setError] = useState<string | null>(null);
+  const { session } = useSession();
+  return <SquadPage key={id} id={id} userId={session!.user.id} />;
+}
+
+// A squad the way everybody else sees it: all its lanterns, what it says about itself, how its season goes, what it has won, what
+// it agrees on, and what its athletes share with everyone. Never its chat, its squad-only posts or who has trained today.
+function SquadPage({ id, userId }: { id: string; userId: string }) {
+  const { top, closed, named, onWords, onScroll } = usePictureHeader();
+  const { data, today, refresh, refreshing } = usePublicPage(id, userId);
+  const { busy, act } = useSquadAction(() => refresh(false));
   const feed = useFeed({ kind: "squad", id });
-  const cabinet = useCabinet({ kind: "squad", id });
+  const photo = useSquadPhotoPaths([id])[id];
 
-  const load = useCallback(async () => {
-    try {
-      setSquad(await loadSquadPage(id));
-      setError(null);
-    } catch (e) {
-      if ((e as Error)?.message === "squad_not_found") setSquad(null);
-      else setError(loadErrorMessage("this squad", e));
-    }
-  }, [id]);
+  const gone = data?.squad === "gone";
+  const squad = data?.squad && data.squad !== "gone" ? data.squad : null;
+  const standing = data?.standing ?? null;
+  const asked = !!standing?.request && !squad?.is_mine;
+  const words = squad
+    ? { title: squad.name, line: whoIsIn(squad.members), place: squad.city }
+    : gone
+      ? { title: "Nobody’s here", line: "The last athlete has left this squad, or the link is an old one." }
+      : { title: data ? "A squad" : null, line: null };
 
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
-
-  if (squad === null) {
-    return (
-      <Screen header>
-        <Stack.Screen options={{ headerShown: true, title: "" }} />
-        <EmptyState title="This squad isn't available" action={{ label: "Back", onPress: () => router.back() }} />
-      </Screen>
-    );
-  }
-
-  const header = squad ? (
-    <HeadField>
-      <SquadAvatar squadId={squad.id} name={squad.name} size={76} reportable={!squad.is_mine} />
-      <View style={styles.text}>
-        <T variant="sign" accessibilityRole="header">
-          {squad.name}
-        </T>
-        <T variant="label" tone="textMuted">
-          {squad.city}
-        </T>
-        {squad.description ? <T>{squad.description}</T> : null}
-      </View>
-      <SeasonFigure points={formatPoints(squad.season_points)} spoken={formatPoints(squad.season_points)} label="points this season" />
-      <SocialCounts
-        items={[
-          { label: "athletes", value: `${squad.members} of 6` },
-          { label: squad.followers === 1 ? "follower" : "followers", value: compactNumber(squad.followers) },
-        ]}
-      />
-      {squad.is_mine ? (
-        <Button label="Open your squad" variant="secondary" onPress={() => openTab("/squad")} />
-      ) : (
-        <FollowButton
-          kind="squad"
-          id={squad.id}
-          following={squad.i_follow}
-          onChange={(now) => setSquad({ ...squad, i_follow: now, followers: Math.max(0, squad.followers + (now ? 1 : -1)) })}
-        />
-      )}
-      {squad.is_mine ? null : <SquadAgreesOn squadId={id} />}
-      <TrophyCabinet owner={{ kind: "squad", id }} {...cabinet} emptyText="Nothing yet. Squads earn achievements from the workouts their athletes finish as the squad." />
-    </HeadField>
-  ) : error ? (
-    <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />
-  ) : (
-    <Loading label="Loading squad" />
-  );
+  const again = async () => {
+    await Promise.all([refresh(), feed.refresh()]);
+  };
+  const report = photo && squad && !squad.is_mine ? () => offerPhotoReport(`${squad.name} squad photo`, () => reportSquadPhoto(photo)) : null;
 
   return (
     <>
-      <Stack.Screen options={{ headerShown: true, title: "" }} />
+      <PictureHeader
+        closed={closed}
+        title={named ? (words.title ?? "") : ""}
+        headerRight={
+          report
+            ? () => (
+                <Field on={!closed}>
+                  <IconButton icon="ellipsis" label="Report the squad’s photo" onPress={report} />
+                </Field>
+              )
+            : undefined
+        }
+      />
       <FeedList
-        feed={feed}
-        header={header}
-        empty={<EmptyState title="No posts from this squad yet" message={squad?.is_mine ? "Be the first to share something." : "Follow them to see what they share."} />}
+        feed={{ ...feed, refreshing: feed.refreshing || refreshing, refresh: again }}
+        picture={{ top, onScroll }}
+        waiting={!squad}
+        header={
+          <>
+            <SquadTop
+              {...words}
+              squad={squad}
+              lamps={squad ? lampsOutside(squad.members, asked ? "asked" : "open") : gone ? lampsOutside(0, "open") : null}
+              today={today}
+              header={top}
+              onWords={onWords}
+            />
+            {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: () => void again() }} /> : null}
+            {data ? null : <Loading line label="Loading this squad" />}
+            {gone ? <Button label="Back" variant="secondary" onPress={() => router.back()} /> : null}
+            {squad ? (
+              <>
+                <Meet key={squad.is_mine ? "mine" : "theirs"} squad={squad} standing={standing} busy={busy} act={act} />
+                <Ruled>
+                  <Season points={squad.season_points} />
+                </Ruled>
+                {data?.cabinet?.earned.length ? (
+                  <Ruled>
+                    <TrophyCabinet of="squad" cabinet={data.cabinet} />
+                  </Ruled>
+                ) : null}
+                {data?.agreed && hasCommitments(data.agreed.commitments, data.agreed.rules) ? (
+                  <Ruled>
+                    <SquadAgreesOn agreed={data.agreed} />
+                  </Ruled>
+                ) : null}
+                <Ruled>
+                  <SectionHeader title="Posts" />
+                </Ruled>
+              </>
+            ) : null}
+          </>
+        }
+        empty={
+          <T tone="textMuted">
+            {squad?.is_mine
+              ? "Nothing yet. What you and your teammates share with everyone shows up here."
+              : "Nothing yet. Follow them, and what they share with everyone comes up in your feed."}
+          </T>
+        }
       />
     </>
   );
 }
 
-// The squad's header edge to edge, on the screen's own ground (the list's gutter is undone, then put back inside).
-function HeadField({ children }: { children: ReactNode }) {
-  const t = useTheme();
-  return <View style={[styles.head, { backgroundColor: t.color.background }]}>{children}</View>;
+type MeetProps = { squad: SocialSquad; standing: Standing | null; busy: boolean; act: Act };
+
+/** What they say about themselves, and what I can do: follow them, see where my request is, or use their invite code. */
+function Meet({ squad, standing, busy, act }: MeetProps) {
+  // What I just tapped, until the page has been read again.
+  const [tapped, setTapped] = useState<{ on: SocialSquad; follow: boolean } | null>(null);
+  const following = tapped?.on === squad ? tapped.follow : squad.i_follow;
+  const followers = squad.followers + Number(following) - Number(squad.i_follow);
+  const large = useWindowDimensions().fontScale > layout.largeText;
+  const door = squad.is_mine ? "mine" : standing ? doorOf({ squad, ...standing }) : null;
+  return (
+    <View style={styles.meet}>
+      {squad.description ? <T tone="textSecondary">{squad.description}</T> : null}
+      {door === "mine" ? <T tone="textSecondary">This is how everybody else sees your squad.</T> : null}
+      {door === "asked" && standing ? (
+        <View>
+          <DoorWords {...doorWords(door, { squad, ...standing })} />
+          <TextLink label="Cancel request" disabled={busy} onPress={() => void act(() => squadApi.cancelRequest(standing.request!))} />
+        </View>
+      ) : null}
+      <View style={[styles.follow, large && styles.under]}>
+        <View style={large ? undefined : styles.button}>
+          {squad.is_mine ? (
+            <Button label="Open your squad" variant="secondary" onPress={() => openTab("/squad")} />
+          ) : (
+            <FollowButton kind="squad" id={squad.id} following={following} onChange={(follow) => setTapped({ on: squad, follow })} />
+          )}
+        </View>
+        <View style={[styles.followers, large && styles.across]} accessible accessibilityLabel={`${formatPoints(followers)} ${followers === 1 ? "follower" : "followers"}`}>
+          <T variant="metric" numeric>
+            {compactNumber(followers)}
+          </T>
+          <T variant="caption" tone="textMuted">
+            {followers === 1 ? "follower" : "followers"}
+          </T>
+        </View>
+      </View>
+      {door === "open" ? <TextLink lead="Have they invited you?" label="Use their code" onPress={() => router.push("/join")} /> : null}
+    </View>
+  );
+}
+
+/** The squad's points this season, from the server's ledger. */
+function Season({ points }: { points: number }) {
+  const { color } = useTheme();
+  const value = points === 0 ? "No points yet" : `${formatPoints(points)} ${points === 1 ? "point" : "points"}`;
+  return (
+    <View style={styles.season} accessible accessibilityLabel={`${currentSeason().name}, ${value}`}>
+      <Icon name="cup" size={size.icon.action} color={color.info} />
+      <T variant="heading" style={styles.name}>
+        {currentSeason().name}
+      </T>
+      <T variant="label" tone={points === 0 ? "textMuted" : "text"} numeric>
+        {value}
+      </T>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  head: { gap: space.md, marginHorizontal: -layout.gutter, paddingHorizontal: layout.gutter, paddingVertical: space.lg },
-  text: { gap: space.xxs },
+  meet: { gap: space.md },
+  follow: { flexDirection: "row", alignItems: "center", gap: space.md },
+  under: { flexDirection: "column", alignItems: "stretch" },
+  button: { flex: 1 },
+  followers: { minWidth: 72, alignItems: "center" },
+  across: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
+  season: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: space.sm, paddingTop: space.sm },
+  name: { flexGrow: 1 },
 });

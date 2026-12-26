@@ -1,7 +1,7 @@
 import { JOIN_NOTE_MAX } from "@squad-six/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Keyboard, StyleSheet, View } from "react-native";
+import { Keyboard } from "react-native";
 import { Button } from "@/components/button";
 import { CodeField, type CodeKind } from "@/components/code-field";
 import { Loading } from "@/components/loading";
@@ -12,7 +12,8 @@ import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
 import { TextLink } from "@/components/text-link";
 import { loadInvitation, squadApi } from "@/features/squads/api";
-import { SquadAgreesOn } from "@/features/squads/commitments";
+import { ReadBeforeJoining } from "@/features/squads/commitments";
+import { DoorWords } from "@/features/squads/door-words";
 import { normalizeInviteCode, squadErrorMessage } from "@/features/squads/errors";
 import { lampsOutside } from "@/features/squads/invite";
 import { inviteCharacters } from "@/features/squads/invite-link";
@@ -24,7 +25,6 @@ import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
 import { deviceToday } from "@/lib/today";
-import { space } from "@/theme/tokens";
 
 const CODE: CodeKind = { length: 8, read: inviteCharacters, input: { autoCapitalize: "characters", autoCorrect: false, autoComplete: "off", spellCheck: false } };
 
@@ -156,7 +156,7 @@ function Join({ userId, invite }: { userId: string; invite: string | null }) {
           {door === "open" ? (
             <>
               {/* Commitments come before asking to join, so nobody joins without seeing them. */}
-              <SquadAgreesOn joining squadId={invitation.squad.id} />
+              <ReadBeforeJoining squadId={invitation.squad.id} />
               <TextField
                 label="Message to the captain (optional)"
                 helper={`They also see your profile, with your city and this season’s workouts and points. ${note.length}/${JOIN_NOTE_MAX}`}
@@ -204,15 +204,3 @@ function Join({ userId, invite }: { userId: string; invite: string | null }) {
   );
 }
 
-function DoorWords({ title, text }: { title: string; text: string }) {
-  return (
-    <View style={styles.words} accessibilityLiveRegion="polite">
-      <T variant="heading" accessibilityRole="header">
-        {title}
-      </T>
-      <T tone="textSecondary">{text}</T>
-    </View>
-  );
-}
-
-const styles = StyleSheet.create({ words: { gap: space.xs } });

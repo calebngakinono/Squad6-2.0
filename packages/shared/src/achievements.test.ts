@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardContext, nextAchievement, statLines, type AchievementDefinition } from "./achievements";
+import { awardContext, awardPeriod, awardPlace, nextAchievement, statLines, type AchievementDefinition } from "./achievements";
 
 const def = (key: string, kind: AchievementDefinition["kind"], criteria: Record<string, number>): AchievementDefinition => ({
   key, kind, subject: "athlete", exclusive: false, name: key, description: "", criteria, criteria_version: 1, artwork: "", sort: 0,
@@ -51,5 +51,13 @@ describe("monthly awards", () => {
     expect(awardContext({ period_id: "2026-10", scope: null, stats: {} })).toBe("October 2026");
     expect(awardContext({ period_id: null, scope: null, stats: {} })).toBeNull();
     expect(awardContext({ period_id: "nonsense", scope: null, stats: {} })).toBeNull();
+  });
+  it("says the month or season and the place by themselves", () => {
+    expect(awardPeriod({ period_id: "2026-fall" })).toBe("Fall 2026");
+    expect(awardPeriod({ period_id: null })).toBeNull();
+    expect(awardPeriod({ period_id: "nonsense" })).toBeNull();
+    expect(awardPlace({ stats: { place: "Denver" } })).toBe("Denver");
+    expect(awardPlace({ stats: { place: "" } })).toBeNull();
+    expect(awardPlace({ stats: { place: 7 } })).toBeNull();
   });
 });

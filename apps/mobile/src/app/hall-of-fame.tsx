@@ -116,7 +116,7 @@ function ChampionRow({ row, kind, ...group }: { row: HallOfFameRow; kind: "squad
       subtitle={title}
       value={row.points === null ? undefined : `${formatPoints(row.points)} pts`}
       figure
-      leading={kind === "squad" ? <SquadAvatar squadId={row.subject_id} name={name} size={32} /> : <Avatar name={name} path={row.avatar_path} size={32} />}
+      leading={kind === "squad" ? <SquadAvatar squadId={row.subject_id} size={32} /> : <Avatar name={name} path={row.avatar_path} size={32} />}
       accessibilityLabel={`${title}: ${name}${row.points === null ? "" : `, ${formatPoints(row.points)} points`}`}
       onPress={() =>
         router.push(

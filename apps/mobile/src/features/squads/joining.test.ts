@@ -18,6 +18,11 @@ describe("doorOf", () => {
     expect(doorOf(invitation(4, { request: "r1" }))).toBe("asked");
     expect(doorOf(invitation(6, { request: "r1" }))).toBe("asked");
   });
+  it("needs no code: the squad's own page asks the same", () => {
+    const squad = { id: "sharks", members: 4 };
+    expect(doorOf({ squad, mine: null, request: null })).toBe("open");
+    expect(doorOf({ squad, mine: null, request: "r1" })).toBe("asked");
+  });
   it("knows somebody who has a squad", () => {
     expect(doorOf(invitation(4, { mine: { id: "sharks", name: "Sharks" } }))).toBe("mine");
     expect(doorOf(invitation(4, { mine: { id: "owls", name: "Owls" } }))).toBe("elsewhere");

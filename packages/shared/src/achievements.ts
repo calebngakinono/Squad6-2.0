@@ -108,21 +108,27 @@ export function statLines(stats: Record<string, unknown>): string[] {
   });
 }
 
+/** The month or season an award is for: "October 2026", "Fall 2026". Null for achievements without one. */
+export function awardPeriod({ period_id }: Pick<EarnedAchievement, "period_id">): string | null {
+  try {
+    return period_id ? periodById(period_id).name : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Where it was won, a city or a country, if it was won somewhere. */
+export const awardPlace = ({ stats }: Pick<EarnedAchievement, "stats">): string | null =>
+  typeof stats.place === "string" && stats.place ? stats.place : null;
+
 /**
  * Where and when a monthly award (or later a championship) was won: "October 2026 · Denver",
  * "October 2026 · United States (national)", or just the month. Null for achievements without a period.
  */
 export function awardContext(e: Pick<EarnedAchievement, "period_id" | "scope" | "stats">): string | null {
-  if (!e.period_id) return null;
-  let when: string;
-  try {
-    when = periodById(e.period_id).name;
-  } catch {
-    return null;
-  }
-  const place = typeof e.stats.place === "string" && e.stats.place ? e.stats.place : null;
-  if (!place) return when;
-  return `${when} · ${place}${e.scope === "country" ? " (national)" : ""}`;
+  const when = awardPeriod(e);
+  const place = awardPlace(e);
+  return when && place ? `${when} · ${place}${e.scope === "country" ? " (national)" : ""}` : when;
 }
 
 /** Cabinet sections, in display order. */

@@ -1,4 +1,3 @@
-import { useNavigation } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
@@ -19,6 +18,7 @@ import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import { useAboveTabs } from "./above-tabs";
 import { Fade } from "./fade";
+import { useClearTop } from "./picture-header";
 
 type Part = ComponentRef<typeof View>;
 type InSight = { field: (field: Part | null) => void; part: (part: Part | null) => void };
@@ -123,14 +123,7 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
       });
     },
   };
-  // iOS 26 blurs what passes under a header, unless it has told the list below not to. It only tells the list that is there when
-  // the setting changes, so a page that took another one's place in the same route asks again as soon as its own is up.
-  const navigation = useNavigation();
-  useEffect(() => {
-    if (header !== "picture" || Platform.OS !== "ios") return;
-    const timer = setTimeout(() => navigation.setOptions({ scrollEdgeEffects: { top: "hidden", left: "hidden" } }), 0);
-    return () => clearTimeout(timer);
-  }, [header, navigation]);
+  useClearTop(header === "picture");
   const { bottom, bar } = useAboveTabs(aboveTabBar);
   const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
   // The keyboard covers the home indicator, so the footer gives up the room it keeps for it.
