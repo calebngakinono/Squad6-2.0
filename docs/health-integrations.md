@@ -175,3 +175,7 @@ rate** and scored 0. iOS reports refused access as "no data", so nothing told hi
 - **Onboarding v5** asks "Do you wear an Apple Watch?" after the account step. For a yes, a screen says to
   tap *Turn On All* and opens Apple's sheet ("Allow Apple Health"). It uses the existing `how_it_works`
   layout so older builds still load the flow.
+- **iOS 27's sheet (seen on 27.2, 2026-12-25)** has no *Turn On All*. It lists Workouts and Heart Rate with one button
+  for both, then asks how much to share: the past 30 days or everything, plus what comes after. Imports look back 7
+  days, so 30 is enough. Settings then shows "Limited Access" for both, which is fine. Onboarding v9 names the two
+  switches instead of the button.
