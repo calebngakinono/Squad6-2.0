@@ -23,11 +23,14 @@ type Props = {
 /** From the top of the picture to the cord. */
 const SKY = 94;
 const SHORE = 256;
+/** A name this long reads better on two lines than shrunk to one. */
+const LONG = 23;
 
 // The picture that invites somebody: the squad's lanterns, and a sign on the first empty hook. It says how many are in it, never
 // who, because it can end up anywhere.
 export function InvitePoster({ squad, code, members, weekly, season, width, picture }: Props) {
   const facts = [placesOpen(members), weekly ? `${weekly} ${weekly === 1 ? "workout" : "workouts"} a week` : null].filter((fact) => fact !== null);
+  const long = squad.name.length > LONG;
   return (
     <Poster width={width} picture={picture} label={`An invitation to ${squad.name}, ${squad.city}. ${facts.join(". ")}. Invite code ${spelledOut(code)}.`}>
       <LanternLake season={season} lamps={lampsOutside(members, "you")} width={px(360)} header={px(SKY)} sign={{ width: px(152), height: px(SKY + 4) }} still>
@@ -39,7 +42,7 @@ export function InvitePoster({ squad, code, members, weekly, season, width, pict
       <View style={styles.words}>
         <View style={styles.title}>
           <View style={styles.name}>
-            <T variant="workoutTitle" maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.5} style={styles.large}>
+            <T variant="workoutTitle" maxFontSizeMultiplier={1} numberOfLines={long ? 2 : 1} adjustsFontSizeToFit minimumFontScale={0.5} style={long ? styles.long : styles.large}>
               {squad.name}
             </T>
             <T variant="caption" tone="textSecondary" maxFontSizeMultiplier={1} style={posterText.small}>
@@ -74,6 +77,7 @@ const styles = StyleSheet.create({
   title: { flexDirection: "row", alignItems: "center", gap: px(12) },
   name: { flex: 1 },
   large: { fontSize: px(44), lineHeight: px(50) },
+  long: { fontSize: px(27), lineHeight: px(28) },
   row: { flexDirection: "row", alignItems: "center", gap: px(12) },
   facts: { alignItems: "flex-end" },
   fact: { fontSize: px(14), lineHeight: px(20) },
