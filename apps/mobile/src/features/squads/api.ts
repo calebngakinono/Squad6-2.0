@@ -1,6 +1,7 @@
 import { joinRequestDetailSchema, joinRequestInputSchema } from "@squad-six/shared";
 
 import { supabase } from "@/lib/supabase";
+import type { Invitation } from "./joining";
 
 // Reads use RLS-filtered tables; every change goes through a database function (the server enforces rules).
 
@@ -49,7 +50,7 @@ export type MySquad = {
   inviteCode: string | null;
   requests: JoinRequest[]; // Only filled for the captain.
 };
-export type MyPendingRequest = { id: string; squadName: string; city: string; createdAt: string };
+export type MyPendingRequest = { id: string; squadId: string; squadName: string; city: string; createdAt: string };
 
 export type SquadHome =
   | { kind: "in-squad"; squad: MySquad }
@@ -103,7 +104,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
   if (!membership) {
     const { data: reqs, error: reqErr } = await supabase
       .from("squad_join_requests")
-      .select("id, created_at, squads(name, city)")
+      .select("id, squad_id, created_at, squads(name, city)")
       .eq("user_id", userId)
       .eq("status", "pending")
       .order("created_at", { ascending: false });
@@ -112,6 +113,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
       kind: "no-squad",
       pending: reqs.map((r) => ({
         id: r.id,
+        squadId: r.squad_id,
         createdAt: r.created_at,
         squadName: r.squads?.name ?? "Squad",
         city: r.squads?.city ?? "",
@@ -174,6 +176,24 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
         seasonPoints: r.season_points,
       })),
     },
+  };
+}
+
+/** The squad behind an invite code, and where this person stands with it. Null: no squad has that code. */
+export async function loadInvitation(userId: string, code: string): Promise<Invitation | null> {
+  const squad = await squadApi.preview(code);
+  if (!squad) return null;
+  const [about, mine, request] = await Promise.all([
+    supabase.from("squads").select("description").eq("id", squad.squad_id).single(),
+    supabase.from("squad_members").select("squads(id, name)").eq("user_id", userId).is("left_at", null).maybeSingle(),
+    supabase.from("squad_join_requests").select("id").eq("squad_id", squad.squad_id).eq("user_id", userId).eq("status", "pending").maybeSingle(),
+  ]);
+  for (const r of [about, mine, request]) if (r.error) throw r.error;
+  return {
+    squad: { id: squad.squad_id, name: squad.name, city: squad.city, members: squad.member_count },
+    about: about.data?.description ?? null,
+    mine: mine.data?.squads ?? null,
+    request: request.data?.id ?? null,
   };
 }
 

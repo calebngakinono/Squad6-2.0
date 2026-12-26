@@ -17,7 +17,7 @@ const RISEN = 25;
 /** How far down in their drawings the far shore and the near one are. */
 export const FEET = { range: 124, woods: 26, bank: 58 };
 /** Half as wide as each drawing that is placed by its middle. */
-export const HALF = { lantern: 18, hook: 8, shine: 32 };
+export const HALF = { lantern: 18, hook: 8, sign: 24, shine: 32 };
 
 type Point = { x: number; y: number };
 

@@ -1,7 +1,7 @@
 import { hasCommitments, weekPlan, type LeaderboardRow, type SquadActivityRow } from "@squad-six/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Share, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListRow } from "@/components/list-row";
@@ -23,7 +23,7 @@ import { useTheme } from "@/theme/theme";
 import { size, space } from "@/theme/tokens";
 import type { MySquad } from "./api";
 import type { Commitments } from "./commitments-api";
-import { inviteMessage, inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
+import { inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
 import { JoinRequests } from "./join-requests";
 import { SquadWeek } from "./squad-week";
 import { dayOfWeek, squadWeek } from "./today";
@@ -48,17 +48,22 @@ type Props = {
 // they agreed on and where they stand. Summaries only: no routes, distances or health data are ever shown to teammates.
 export function SquadOverview({ squad, data, roster, avatars, userId, today, busy, act }: Props) {
   const { activity, goals, board, commitments } = data;
-  const small = squad.members.length < RANKED_AT;
+  const alone = squad.members.length === 1;
   // Someone who asked before the last place was taken: there is nothing to approve, so the squad itself comes first.
   const full = squad.members.length >= SQUAD_MAX;
   const requests = <JoinRequests squad={squad} full={full} busy={busy} act={act} />;
   const mine = board?.find((r) => r.is_me && r.subject_id === squad.id);
   const captain = squad.myRole === "captain";
   const agreed = commitments?.commitments;
-  const invite = () => {
-    if (squad.inviteCode) void Share.share({ message: inviteMessage(squad.name, squad.inviteCode) });
-    else router.push("/squad-settings");
-  };
+  const invite = () => router.push("/invite");
+  // Somebody who has just started a squad has one thing to do. Later the people come first, and so does whoever waits for a yes.
+  const invitation =
+    squad.members.length < RANKED_AT ? (
+      <View style={styles.invite}>
+        <T tone="textSecondary">{inviteReason(squad.name, squad.members.length)}</T>
+        <Button label="Invite athletes" variant={alone && squad.requests.length === 0 ? "primary" : "secondary"} onPress={invite} />
+      </View>
+    ) : null;
   const open = (person: { id: string; mine: boolean }) => (person.mine ? router.push("/profile") : router.push({ pathname: "/athlete/[id]", params: { id: person.id } }));
   return (
     <View style={styles.page}>
@@ -67,14 +72,9 @@ export function SquadOverview({ squad, data, roster, avatars, userId, today, bus
         <Notice tone="accent" message="Your squad has changed what it agrees on." action={{ label: "Read and agree", onPress: () => router.push("/squad-commitments") }} />
       ) : null}
       <View style={styles.people}>
+        {alone ? invitation : null}
         <SquadPortraits members={roster} onMember={open} onOpenSeat={invite} />
-        {small ? (
-          <View style={styles.invite}>
-            <T tone="textSecondary">{inviteReason(squad.name, squad.members.length)}</T>
-            {/* Someone who is waiting already comes first. */}
-            <Button label="Invite athletes" variant={squad.requests.length > 0 ? "secondary" : "primary"} onPress={invite} />
-          </View>
-        ) : null}
+        {alone ? null : invitation}
       </View>
       {full && squad.requests.length > 0 ? <Ruled>{requests}</Ruled> : null}
       <Ruled>

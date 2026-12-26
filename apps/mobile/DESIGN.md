@@ -42,8 +42,8 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 
 | Need | Implementation |
 |---|---|
-| Structure | Screen (`header="picture"` lets the native header lie over a picture at the top), PictureHeader with `usePictureHeader` (that header: clear over the picture, closed before words pass under it, with the page's name once the large one has gone by), SeasonScene (a season's print from edge to edge with words at its foot), LanternLake (a squad's lanterns with words on the near shore), Facts (a few numbers and what each counts), ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, SectionLink (a heading that opens more of its section, with the most important thing in it at its end), Ruled (a section on the plain ground, with a thin line over it instead of a card around it), T, Card, ListGroup, ListRow, MessageRow (one conversation in a list), ShowMoreRow, Stat, MetricTile, ButtonRow (equal halves, and at large text each button as wide as its words). For guided setups (onboarding, training) Stage, Landscape, Statement, StepHeading, Points and OneAtATime |
-| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`, with a `leading` icon and a hidden label), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list, or `across` the screen for a week or a scale), FilterChip, Pill (`round` for one letter or digit, seven in a row for a week), Segmented, native Switch, strength/NumberField |
+| Structure | Screen (`header="picture"` lets the native header lie over a picture at the top), PictureHeader with `usePictureHeader` (that header: clear over the picture, closed before words pass under it, with the page's name once the large one has gone by), SeasonScene (a season's print from edge to edge with words at its foot), LanternLake (a squad's lanterns with words on the near shore), Poster with PosterFact and PosterFoot (a picture that leaves the app), Facts (a few numbers and what each counts), ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, SectionLink (a heading that opens more of its section, with the most important thing in it at its end), Ruled (a section on the plain ground, with a thin line over it instead of a card around it), T, Card, ListGroup, ListRow, MessageRow (one conversation in a list), ShowMoreRow, Stat, MetricTile, ButtonRow (equal halves, and at large text each button as wide as its words). For guided setups (onboarding, training) Stage, Landscape, Statement, StepHeading, Points and OneAtATime |
+| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`, with a `leading` icon and a hidden label), PasswordField, CodeField (six digits from an email, or any other code of fixed length), CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list, or `across` the screen for a week or a scale), FilterChip, Pill (`round` for one letter or digit, seven in a row for a week), Segmented, native Switch, strength/NumberField |
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, pages with the `sheet` options for forms and short tasks, native Alert for explicit confirmation and destructive prompts |
 | Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster (the squad in a row of small portraits, on Home and after a workout) and SquadPortraits (large, three by two, on its own page), Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, Enter, PrintReveal (a new print gets its colors) |
@@ -77,6 +77,17 @@ The [Squad tab](src/app/(tabs)/squad/index.tsx) is about six people, not about a
 - What a squad agrees on is a week, and each day in it is one thing: `together` (six lights in a huddle), `training` (an open disc, the one that is filled in once somebody has trained) or `rest` (a crescent moon, in `info`). The same signs stand over the week, on the page to agree on and in its editor. Use them for planned days only.
 - An agreement is social. It never touches points or money. The page shows who has agreed and only counts the others.
 - Leaving, removing, handing over and replacing the code each ask once more and say what will happen, by the server's rules (`features/squads/view.ts`).
+- Somebody who is alone in a squad has one thing to do, so the invitation stands above the empty places. From two people on they come first, and the button is a quiet one.
+
+## Coming into a squad
+
+[SquadTop](src/features/squads/squad-top.tsx) opens every page about one squad: its lanterns, its name on the shore, its emblem. Keep these:
+
+- An invitation hangs a small teal sign, "You?", on the first open hook. Teal means you. Once somebody has asked, their own lantern hangs there, dark.
+- For outsiders every member's lantern is lit (`lampsOutside`). Who has trained today is the squad's own business.
+- The code is looked up with its last character. What it means for this person (`doorOf`) decides the lanterns, the words and the one action. A page never offers what the server would refuse.
+- Say who decides and where the answer will show up. Promise a notification only for what the server really sends.
+- [CodeField](src/components/code-field.tsx) takes any code of fixed length (`CodeKind`). It ignores characters that can't be in it and finds the code in a pasted message.
 
 ## The live workout
 
@@ -110,13 +121,13 @@ The [Squad tab](src/app/(tabs)/squad/index.tsx) is about six people, not about a
 - What it earned comes first, then what is new because of it, the week, the squad, and at the end how the points add up and what was logged and measured. Points always come from the server. A page without points says why in the same calm voice.
 - With bad reception it shows what the phone knows and never moves what is being read.
 
-## The picture people share
+## The pictures people share
 
-[WorkoutPoster](src/features/history/poster.tsx) is made for people who don't know the app. Keep these:
+[Poster](src/components/poster.tsx) is the frame of every picture that leaves the app: art above, a name on dark ground, facts, and the app's mark. They are made for people who don't know it. Keep these:
 
-- One figure in the sky, and only what is true: the distance the phone measured, else the points it earned, else the time. It never says that something earned no points.
-- 1,080 × 1,350 pixels on every phone, laid out in its own units. Its words don't follow this phone's text size. Try any change with a four-digit figure and a name of forty letters.
-- Never a route, a place or a heart rate.
+- 1,080 × 1,350 pixels on every phone, laid out in its own units. Its words don't follow this phone's text size. Try any change with a name of forty letters.
+- [A workout](src/features/history/poster.tsx) has one figure in the sky, and only what is true: the distance the phone measured, else the points it earned, else the time. It never says that something earned no points. Never a route, a place or a heart rate. Try it with a four-digit figure.
+- [An invitation](src/features/squads/invite-poster.tsx) works without the app and without a link. The code is large enough to read in a chat. It says how many people there are and never who.
 
 ## Preview
 

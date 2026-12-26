@@ -6,11 +6,17 @@ import { normalizeInviteCode } from "./errors";
  * unit-tested; never throws.
  */
 export function inviteCodeFromPath(path: string): string | null {
-  const match = /(?:^|[/:])join\?(?:[^#]*&)?code=([^&#]+)/i.exec(path);
+  const match = /(?:^|[/:])join\?(?:[^#]*&)?code=([^&#\s]+)/i.exec(path);
   if (!match) return null;
   try {
     return normalizeInviteCode(decodeURIComponent(match[1]));
   } catch {
     return null;
   }
+}
+
+/** What belongs to a code in something typed or pasted. The whole invitation can be pasted too: its code is in there. */
+export function inviteCharacters(typed: string): string {
+  const written = /\bcode:\s*([a-z0-9]{4}[\s-]?[a-z0-9]{4})\b/i.exec(typed)?.[1];
+  return inviteCodeFromPath(typed) ?? (written ? normalizeInviteCode(written) : null) ?? typed.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g, "");
 }

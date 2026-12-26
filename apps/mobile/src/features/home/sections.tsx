@@ -1,4 +1,4 @@
-import { MIN_RANKED_SQUAD_MEMBERS, SEP, weekStart, type Progress, type WeekGoalRow } from "@squad-six/shared";
+import { MIN_RANKED_SQUAD_MEMBERS, weekStart, type Progress, type WeekGoalRow } from "@squad-six/shared";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
@@ -14,6 +14,8 @@ import { FeedRow } from "@/features/history/feed-row";
 import { LatestWorkouts } from "@/features/history/latest-workouts";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import type { MySquad, MyPendingRequest } from "@/features/squads/api";
+import { seekingWords } from "@/features/squads/joining";
+import { MyRequests } from "@/features/squads/my-requests";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { rosterToday } from "@/features/squads/today";
 import { openTab } from "@/lib/tab-link";
@@ -78,17 +80,17 @@ export function SquadSection({ squad, avatars, userId, today, activity, mode }: 
   );
 }
 
-export function NoSquad({ pending, busy, cancel }: { pending: MyPendingRequest[]; busy: boolean; cancel: (id: string) => void }) {
+export function NoSquad({ pending, today, busy, cancel }: { pending: MyPendingRequest[]; today: string; busy: boolean; cancel: (id: string) => void }) {
   return (
     <View style={styles.block}>
-      <SectionLink title="Find your squad" onPress={openSquad} />
-      <T variant="small" tone="textSecondary">Train with up to five teammates, or keep earning points on your own.</T>
-      {pending.map((r) => (
-        <ListRow key={r.id} title={r.squadName} subtitle={r.city ? `${r.city}${SEP}Waiting for the captain` : "Waiting for the captain"}
-          trailing={<Button label="Cancel" variant="ghost" disabled={busy} accessibilityLabel={`Cancel request to join ${r.squadName}`} onPress={() => cancel(r.id)} />} />
-      ))}
-      <Button label="Join with an invite code" variant="secondary" onPress={() => router.push("/join")} />
-      <Button label="Start a squad" variant="ghost" onPress={() => router.push("/create-squad")} />
+      <SectionLink title={seekingWords(pending).title} onPress={openSquad} />
+      {pending.length > 0 ? <View><MyRequests requests={pending} today={today} busy={busy} cancel={cancel} /></View> : (
+        <>
+          <T variant="small" tone="textSecondary">Train with up to five teammates, or keep earning points on your own.</T>
+          <Button label="Join with an invite code" variant="secondary" onPress={() => router.push("/join")} />
+          <Button label="Start a squad" variant="ghost" onPress={() => router.push("/create-squad")} />
+        </>
+      )}
     </View>
   );
 }

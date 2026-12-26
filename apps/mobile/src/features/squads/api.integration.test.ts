@@ -41,7 +41,7 @@ describe.skipIf(!isLocal)("squad API against local Supabase", () => {
 
     current.client = captain.client;
     await api.squadApi.setDisplayName(captain.id, "Cap");
-    await api.squadApi.create(name, 5419384, "");
+    await api.squadApi.create(name, 5419384, "Up before the sun.");
     const capHome = await api.loadSquadHome(captain.id);
     expect(capHome.kind).toBe("in-squad");
     const code = capHome.kind === "in-squad" ? capHome.squad.inviteCode! : "";
@@ -49,10 +49,12 @@ describe.skipIf(!isLocal)("squad API against local Supabase", () => {
 
     current.client = athlete.client;
     await api.squadApi.setDisplayName(athlete.id, "Ath");
-    expect(await api.squadApi.preview(code.toLowerCase())).toMatchObject({ name, member_count: 1 });
-    await api.squadApi.requestToJoin(code, "  I run three times a week.  ");
+    const invitation = await api.loadInvitation(athlete.id, code);
+    expect(invitation).toMatchObject({ squad: { name, city: "Denver, Colorado", members: 1 }, about: "Up before the sun.", mine: null, request: null });
+    const asked = await api.squadApi.requestToJoin(code, "  I run three times a week.  ");
+    expect(await api.loadInvitation(athlete.id, code)).toEqual({ ...invitation, request: asked });
     const waiting = await api.loadSquadHome(athlete.id);
-    expect(waiting).toMatchObject({ kind: "no-squad", pending: [{ squadName: name, city: "Denver, Colorado" }] });
+    expect(waiting).toMatchObject({ kind: "no-squad", pending: [{ squadId: invitation!.squad.id, squadName: name, city: "Denver, Colorado" }] });
 
     current.client = captain.client;
     const withRequest = await api.loadSquadHome(captain.id);
@@ -68,11 +70,13 @@ describe.skipIf(!isLocal)("squad API against local Supabase", () => {
       expect(joined.squad.members.map((m) => m.name)).toEqual(["Cap", "Ath"]);
       expect(joined.squad.requests).toEqual([]); // members don't see requests
     }
+    expect(await api.loadInvitation(athlete.id, code)).toMatchObject({ squad: { members: 2 }, mine: { id: invitation!.squad.id, name }, request: null });
   });
 
   it("returns stable error codes the app maps to text", async () => {
     const u = await newUser("solo");
     current.client = u.client;
+    expect(await api.loadInvitation(u.id, "ZZZZZZZZ")).toBeNull();
     await expect(api.squadApi.requestToJoin("ZZZZZZZZ")).rejects.toMatchObject({ message: "invalid_invite_code" });
     await api.squadApi.create(freshName("Solo"), 5574991, "");
     await expect(api.squadApi.create("Again", 5574991, "")).rejects.toMatchObject({ message: "already_in_squad" });

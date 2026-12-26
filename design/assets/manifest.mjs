@@ -309,7 +309,7 @@ export const groups = [
   {
     title: "The squad's lanterns",
     purpose: "A squad draws its own picture every day. Each athlete has a lantern on a line over a lake at night. Training lights yours, and its light falls on the water. When everybody has shown up, the sun rises between them.",
-    placement: "Top of the Squad tab. Without a squad, one lantern hangs beside five empty hooks",
+    placement: "Top of the Squad tab, joining and starting a squad, and the picture that invites somebody. Without a squad, one lantern hangs beside five empty hooks",
     ...drawn,
     dimensions: "Full width, about 402 × 280 points. A lantern is 36 × 48 units, the wide parts are 400 across",
     format: "Parts as JSON paths in tones, put together, inked for the season and the hour, and moved by the app (`components/lantern-lake.tsx`). It follows the day, so there are no ready-made pictures",
@@ -317,6 +317,7 @@ export const groups = [
     items: [
       { name: "Lantern", art: "lanterns:lantern", description: "Paper over five ribs. Amber when it is lit, the night's own color when it isn't." },
       { name: "Hook", art: "lanterns:hook", description: "A place in the squad that nobody has taken." },
+      { name: "Sign", art: "lanterns:sign", description: "Hangs on the first open place in an invitation. The app writes “You?” on it, so the word can be translated." },
       { name: "Light on the water", art: "lanterns:shine", description: "What one lit lantern puts on the lake, in thin cuts that widen toward the viewer." },
       { name: "Far range", art: "lanterns:range", description: "Three summits. The low one in the middle leaves room for the sun." },
       { name: "Far shore", art: "lanterns:woods", description: "Low hills and a wood along the water." },
@@ -367,7 +368,7 @@ export const groups = [
       { name: "Workout", description: "The mountains the workout lit, or the season's landscape for a run or a class. What it earned stands in the sky, its real numbers under its name, the squad's shield at the foot (`features/history/poster.tsx`).", dimensions: "1,080 × 1,350 px on every phone, about 1 MB", provenance: own, status: "use" },
       { name: "Achievement", description: "The print at full size with name and date." },
       { name: "Squad season", description: "Six names, the squad's place and the season's print." },
-      { name: "Open place", description: "A recruitment poster: the squad, its city and the free places." },
+      { name: "Open place", description: "The squad's lanterns, all lit, and a sign on the first empty hook that asks “You?”. Its name, city, invite code and open places stand on the shore. Never who is in it (`features/squads/invite-poster.tsx`).", dimensions: "1,080 × 1,350 px on every phone", provenance: own, status: "use" },
     ],
   },
   {

@@ -105,7 +105,7 @@ function Home({ userId }: { userId: string }) {
       ) : null}
       {data?.home?.kind === "no-squad" ? (
         <View style={divider}>
-          <NoSquad pending={data.home.pending} busy={busy} cancel={(id) => void cancelRequest(id)} />
+          <NoSquad pending={data.home.pending} today={today} busy={busy} cancel={(id) => void cancelRequest(id)} />
         </View>
       ) : null}
       {data && (data.athletes || data.progress || results.squad) ? (

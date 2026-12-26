@@ -32,7 +32,7 @@ function ShareWorkout({ card, done, name, sessionId }: Shared) {
       header
       footer={
         <>
-          <Button label="Share picture" icon="square.and.arrow.up" busy={busy} onPress={() => share(`${name}, ${shortDay(card.local_date)}`)} />
+          <Button label="Share picture" icon="square.and.arrow.up" busy={busy !== null} onPress={() => share(`${name}, ${shortDay(card.local_date)}`)} />
           {sessionId ? (
             <ButtonRow>
               {!chat.squad ? null : chat.state === "sent" ? (

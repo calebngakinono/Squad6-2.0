@@ -1,6 +1,7 @@
 // A squad's line: one lantern for every athlete, over a lake at night. Someone who has trained today lights theirs, and
-// it shines on the water. An open place is an empty hook. Once everybody has shown up, the sun comes up between them.
-// The app hangs the lanterns and puts the parts together (components/lantern-line.tsx).
+// it shines on the water. An open place is an empty hook, and an invitation hangs a sign on the first of them. Once everybody
+// has shown up, the sun comes up between them.
+// The app hangs the lanterns and puts the parts together (components/lantern-lake.tsx).
 import { between, circle, cut, firs, inks, land, massif, poly, ridge, rng } from "../kit/ink.mjs";
 import { daylight } from "./workout.mjs";
 
@@ -26,6 +27,7 @@ const SUMMITS = [
 // A paper lantern, 2.8 times five units wide. It hangs from the middle of its upper edge.
 const S = 2.8, HALF = 18, R = 5 * S, TALL = 13 * S, TOP = 5;
 const side = (from, bulge) => `Q${HALF + bulge * R} ${TOP + TALL / 2} ${HALF + from * R} ${TOP + TALL}`;
+const hook = (x) => [cut(x, 0, x, 10, 0.95), `M${x} 9a4.4 4.4 0 1 1 -4.4 4.4L${x - 2.5} 13.4a2.5 2.5 0 1 0 2.5 -2.5Z`];
 const box = (half, y, h, foot = half) => poly([[HALF - half, y], [HALF + half, y], [HALF + foot, y + h], [HALF - foot, y + h]]);
 
 export const lanterns = {
@@ -65,7 +67,13 @@ export const lanterns = {
     pen([0.26, 0.43, 0.6, 0.77].map((t) => cut(HALF - 0.9 * R, TOP + TALL * t, HALF + 0.9 * R, TOP + TALL * t, 0.2 * S, 0.55 * S)), "rib");
     pen([box(3.4 * S, TOP, 1.9 * S), box(3.2 * S, TOP + TALL - 0.6 * S, 1.9 * S, 2.5 * S)], "cap");
   }),
-  hook: part(0, [16, 20], (_, pen) => pen([cut(8, 0, 8, 10, 0.95), "M8 9a4.4 4.4 0 1 1 -4.4 4.4L5.5 13.4a2.5 2.5 0 1 0 2.5 -2.5Z"], "cord")),
+  hook: part(0, [16, 20], (_, pen) => pen(hook(8), "cord")),
+  // On the first open place in an invitation. The app writes on it (components/lantern-lake.tsx).
+  sign: part(0, [48, 48], (_, pen) => {
+    pen([...hook(24), cut(24, 16.6, 6, 28.6, 0.75), cut(24, 16.6, 42.4, 27, 0.75)], "cord");
+    pen(poly([[2.2, 29], [46, 26.6], [46.6, 45.4], [3, 47.8]]), "edge");
+    pen(poly([[2.2, 27.4], [45.6, 25], [46.6, 43.2], [3, 45.7]]), "board");
+  }),
   // What one lamp puts on the water, around its middle.
   shine: part(3, [64, 46], (r, pen) =>
     pen(Array.from({ length: 9 }, (_, i) => {
@@ -78,7 +86,9 @@ export const lanterns = {
 /** A lamp that is lit, the same in every season. */
 export const lamp = { paper: "#FFC25C", side: "#FF9A3D", flame: "#FFF1C9", rib: "#F0812E", cap: "#241820", shine: "#FFB65A" };
 const ground = "#071421";
-const night = (sky, far, near, unlit) => ({ sky, ink: { ...far, ...near, ...unlit, flame: unlit.paper, ground } });
+/** The sign is in the app's own accent: it means you. */
+const sign = { board: "#3BE9C9", edge: "#1C9F8C" };
+const night = (sky, far, near, unlit) => ({ sky, ink: { ...far, ...near, ...unlit, flame: unlit.paper, ground, ...sign } });
 const dawn = (season, near) => {
   // Its morning clouds stay with the workout's sky.
   const { cool, warm, ...far } = daylight[season].ink;

@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 116 |
+| In the app | 118 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
-| To be drawn in code | 5 |
+| To be drawn in code | 4 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -419,7 +419,7 @@ A squad draws its own picture every day. Each athlete has a lantern on a line ov
 
 |  |  |
 | --- | --- |
-| **Placement** | Top of the Squad tab. Without a squad, one lantern hangs beside five empty hooks |
+| **Placement** | Top of the Squad tab, joining and starting a squad, and the picture that invites somebody. Without a squad, one lantern hangs beside five empty hooks |
 | **Dimensions** | Full width, about 402 × 280 points. A lantern is 36 × 48 units, the wide parts are 400 across |
 | **Format** | Parts as JSON paths in tones, put together, inked for the season and the hour, and moved by the app (`components/lantern-lake.tsx`). It follows the day, so there are no ready-made pictures |
 | **Transparency** | Yes, every part |
@@ -429,6 +429,7 @@ A squad draws its own picture every day. Each athlete has a lantern on a line ov
 | --- | --- | --- | --- |
 | Lantern | Paper over five ribs. Amber when it is lit, the night's own color when it isn't. | In the app | `assets/art/lanterns/lantern` |
 | Hook | A place in the squad that nobody has taken. | In the app | `assets/art/lanterns/hook` |
+| Sign | Hangs on the first open place in an invitation. The app writes “You?” on it, so the word can be translated. | In the app | `assets/art/lanterns/sign` |
 | Light on the water | What one lit lantern puts on the lake, in thin cuts that widen toward the viewer. | In the app | `assets/art/lanterns/shine` |
 | Far range | Three summits. The low one in the middle leaves room for the sun. | In the app | `assets/art/lanterns/range` |
 | Far shore | Low hills and a wood along the water. | In the app | `assets/art/lanterns/woods` |
@@ -489,7 +490,7 @@ Let a workout, a badge or a season leave the app looking like Squad Six.
 | Workout | The mountains the workout lit, or the season's landscape for a run or a class. What it earned stands in the sky, its real numbers under its name, the squad's shield at the foot (`features/history/poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone, about 1 MB. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
 | Achievement | The print at full size with name and date. | To be drawn in code |  |
 | Squad season | Six names, the squad's place and the season's print. | To be drawn in code |  |
-| Open place | A recruitment poster: the squad, its city and the free places. | To be drawn in code |  |
+| Open place | The squad's lanterns, all lit, and a sign on the first empty hook that asks “You?”. Its name, city, invite code and open places stand on the shore. Never who is in it (`features/squads/invite-poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
 
 ## Season recap
 
