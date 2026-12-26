@@ -89,6 +89,7 @@ export default function ResetPasswordScreen() {
           title: "",
           headerStyle: { backgroundColor: palette.field.background },
           headerTintColor: palette.field.text,
+          headerUserInterfaceStyle: "dark",
           contentStyle: { backgroundColor: palette.field.background },
         }}
       />

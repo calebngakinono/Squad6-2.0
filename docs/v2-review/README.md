@@ -60,11 +60,11 @@ Use the installed S6 Dev client on a simulator. Home is the real screen. The iso
 
 To change the sample, stop Metro and regenerate from the root with `train` replaced by `active`, `paused`, `done`, `pending`, `rest`, `missed`, `returning`, `first`, `new`, `solo`, `partial`, `disconnected`, `names`, `loading`, `offline`, `error`, `opening`, `closing`, `spring`, `summer` or `fall`. With no argument the script builds the separate component showcase under `build/design`. Both projects stay outside the production routing tree.
 
-## Navigation under review
+## Navigation
 
 ![Original Concept D navigation alternatives](navigation-study.png)
 
-Keep the native five-tab structure for this PR. The current arrangement gives Nutrition a direct destination. The proposed Workout tab would shorten access to plans from elsewhere in the app and move the optional Nutrition entry into Home and profile. Returning to a season from Home currently opens the existing Standings tab, which can retain its selected filters. A deep link that resets them needs an explicit navigation decision.
+The app keeps its five tabs until Caleb chooses. [Both arrangements, how the paths compare and the recommendation](navigation.md). The current one gives Nutrition a direct destination. A Workout tab would shorten access to plans from elsewhere in the app and move Nutrition into Home and profile. Home's season link now always opens the current season, whatever was picked in Standings before.
 
 ## Verification and limits
 

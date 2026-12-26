@@ -1,6 +1,6 @@
 import { SEP } from "@squad-six/shared";
 import type { SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
-import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
@@ -33,6 +33,7 @@ import { useSession } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, radius, space, state } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
+import { useTabChoice } from "@/lib/tab-link";
 
 // The Squad tab, in segments under the title (2026-12-08, when Challenges left the tab bar for
 // Nutrition): Activity (who trained this week, recent workouts), Challenges (this week's challenges)
@@ -58,14 +59,8 @@ export default function SquadScreen() {
   const unread = useUnread();
   const avatars = useAvatarPaths([...(goals ?? []).map((g) => g.user_id), ...(rows ?? []).map((r) => r.user_id)]);
   const challenges = useChallenges();
-  const { view: asked } = useLocalSearchParams<{ view?: string }>();
-  const [picked, setPicked] = useState<View_ | null>(null);
-  // A link that names a section (Home's "Review" opens Athletes) wins over the last one picked here.
-  const [seenAsk, setSeenAsk] = useState(asked);
-  if (seenAsk !== asked) {
-    setSeenAsk(asked);
-    setPicked(null);
-  }
+  // A link that names a section (Home's open places open Athletes) wins over the last one picked here.
+  const [asked, open] = useTabChoice((link) => link.view);
 
   const load = useCallback(async () => {
     try {
@@ -119,8 +114,7 @@ export default function SquadScreen() {
         { value: "challenges", label: "Challenges" },
         { value: "find", label: "Find a squad" },
       ];
-  const wanted = picked ?? (asked as View_ | undefined) ?? (squad ? "activity" : "challenges");
-  const view = views.some((v) => v.value === wanted) ? wanted : views[0].value;
+  const view = views.find((v) => v.value === asked)?.value ?? views[0].value;
   const squadLoading = (home === null || rows === null || goals === null) && !error;
 
   return (
@@ -140,7 +134,7 @@ export default function SquadScreen() {
       }
     >
       <Stack.Screen options={{ headerShown: true, title: squad?.name ?? "Squad", headerRight: squad ? () => <ChatButton unread={unread} /> : undefined }} />
-      {home !== null && <Segmented label="Squad sections" options={views} value={view} onChange={setPicked} />}
+      {home !== null && <Segmented label="Squad sections" options={views} value={view} onChange={open} />}
 
       {view === "challenges" && challenges.content}
 
@@ -160,7 +154,7 @@ export default function SquadScreen() {
       )}
 
       {/* Join requests wait on the captain: one row here, decided in Athletes. */}
-      {view === "activity" && squad && <RequestsRow squad={squad} onPress={() => setPicked("members")} />}
+      {view === "activity" && squad && <RequestsRow squad={squad} onPress={() => open("members")} />}
 
       {/* Too few members to be ranked: getting people in comes before everything else here. */}
       {view === "activity" && squad && inviteFirst(squad) && (
