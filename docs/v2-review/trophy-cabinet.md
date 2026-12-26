@@ -53,6 +53,7 @@ No database change and no scoring change. What is earned, and when, comes from t
 - `components/mantel.tsx` draws the mantel. The stone is a new drawing (`summit:mantel`) that repeats without a seam and takes the season's inks.
 - **First proofs are ready-made pictures now**, in one ink for dark pages and one for light ones. A wall can show twenty at once, and drawing them live took one view for every shape. They add 467 KB to the app. `Medal` uses them as well and lost its tinted layers.
 - `opened.ts` tells a shelf when something has been opened, so a print has its colors as soon as you come back.
+- `lib/remembered.ts` holds what one page has read and the next one starts with. It is emptied when somebody signs out, so the next account on the phone never sees it.
 - Gone: `CABINET_SECTIONS` in the shared package, and the tinted proofs of the medals. The dusk behind the words, which the Hall of Fame's cup had for itself, is a component both use (`components/dusk.tsx`).
 
 ## Checks

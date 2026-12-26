@@ -72,6 +72,9 @@ describe.skipIf(!isLocal)("achievements against local Supabase", () => {
     expect(await next("workouts_5")).toMatchObject({ def: { key: "workouts_1" }, toward: { done: 0, total: 1, unit: "workouts" } });
     expect(await next("streak_8")).toMatchObject({ def: { key: "streak_4" }, toward: { done: 0, total: 4, unit: "weeks" } });
     expect(await next("founding_athlete")).toBeNull();
+    // What was read is there at once for the next page.
+    expect(api.knownCabinet(mine)?.earned).toEqual([]);
+    expect(api.knownCabinet({ kind: "squad", id: me })).toBeNull();
 
     expect(await api.loadMyTeam()).toEqual({ squadId: null, ids: [] });
     expect(await api.loadHolders("workouts_1", null, [])).toEqual([]);

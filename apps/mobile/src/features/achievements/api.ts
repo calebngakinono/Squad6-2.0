@@ -10,6 +10,7 @@ import {
 } from "@squad-six/shared";
 import { createIdLookup } from "@/features/photos/lookup";
 import { people } from "@/features/squads/api";
+import { remembered } from "@/lib/remembered";
 import { supabase } from "@/lib/supabase";
 import type { Cabinet } from "./shelf";
 
@@ -65,7 +66,7 @@ export type CabinetOwner = { kind: "athlete" | "squad"; id: string };
 /** One award, what it is, and whose. */
 export type Award = { award: EarnedAchievement; def: AchievementDefinition; owner: CabinetOwner };
 
-const known = new Map<string, Award>();
+const known = remembered<Award>();
 
 /** An award another page has read already, so its own page starts with it. */
 export const knownAward = (id: string) => known.get(id);
@@ -99,17 +100,10 @@ export async function loadAwardsOf(workout: { ended_at: string }, userId: string
 
 const loadEarned = ({ kind, id }: CabinetOwner) => (kind === "athlete" ? loadAthleteAchievements(id) : loadSquadAchievements(id));
 
-const cabinets = new Map<string, Cabinet>();
+const cabinets = remembered<Cabinet>();
 
 /** What another page has read of a cabinet already, so its own page starts with it. */
 export const knownCabinet = ({ kind, id }: CabinetOwner) => cabinets.get(`${kind} ${id}`) ?? null;
-
-// Whoever signs in next on this phone may not see all that I do.
-supabase.auth.onAuthStateChange((event) => {
-  if (event !== "SIGNED_OUT") return;
-  known.clear();
-  cabinets.clear();
-});
 
 /** Everything an athlete or a squad has won, with what each of them is. */
 export async function loadCabinet(owner: CabinetOwner): Promise<Cabinet> {
