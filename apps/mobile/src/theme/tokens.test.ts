@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { contrastRatio } from "./contrast";
-import { fontFaces, minTouch, palette, resolveTextStyle, size, type, type ColorRole } from "./tokens";
+import { fontFaces, minTouch, motion, palette, resolveTextStyle, size, type, type ColorRole } from "./tokens";
 
 // WCAG: 4.5:1 for normal text, 3:1 for large text and for control boundaries / focus indicators.
 const TEXT = 4.5;
@@ -105,4 +105,10 @@ test("resolveTextStyle swaps weight for a font face only when fonts loaded", () 
   expect(resolveTextStyle(type.metric, true).fontFamily).toBe("BarlowCondensed_700Bold");
   expect(loaded.fontWeight).toBeUndefined();
   expect(loaded.fontSize).toBe(type.label.fontSize);
+});
+
+// A spring's damping ratio: below 1 it passes its target and comes back, and the lower it is the longer it shakes.
+test("blocks that come in land without a visible bounce", () => {
+  const { damping, stiffness, mass } = motion.spring.enter;
+  expect(damping / (2 * Math.sqrt(stiffness * mass))).toBeGreaterThan(0.8);
 });

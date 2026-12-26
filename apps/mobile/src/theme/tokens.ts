@@ -315,5 +315,7 @@ export const motion = {
     press: { damping: 22, stiffness: 420, mass: 0.6 },
     /** Things that land (marks filling, a card arriving): one small overshoot. */
     settle: { damping: 15, stiffness: 170, mass: 0.8 },
+    /** Blocks and questions coming in: land once, no wobble. Apply it with `landing` (components/enter). */
+    enter: { damping: 19, stiffness: 170, mass: 0.8 },
   },
 } as const;
