@@ -43,7 +43,7 @@ export default function SquadSettingsScreen() {
           </Ruled>
           <Ruled>
             <ListRow title="Squad commitments" subtitle="What you have agreed on" onPress={() => router.push("/squad-commitments")} />
-            <ListRow title="Notifications" subtitle="Messages, requests and reminders" onPress={() => router.push("/notification-settings")} />
+            <ListRow title="Notifications" subtitle="Messages, workouts and reminders" onPress={() => router.push("/notification-settings")} />
             <ListRow title="Public page" subtitle="Followers, trophies and posts" divider={false} onPress={() => router.push({ pathname: "/squad-page/[id]", params: { id: squad.id } })} />
           </Ruled>
           <Ruled>
