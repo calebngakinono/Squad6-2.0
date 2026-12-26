@@ -4,7 +4,7 @@ import path from "node:path";
 import { describe, expect, it } from "vitest";
 import { onboardingFlowSchema, pathFor } from "./onboarding";
 
-// Flow v8 (the active one, 2026-12-19): v7 with the "How Squad Six works" copy brought up to date.
+// Flow v8 (2026-12-19, replaced by v9 on 2026-12-25): v7 with the "How Squad Six works" copy brought up to date.
 const dir = path.join(import.meta.dirname, "../../../supabase/migrations");
 const read = (suffix: string, marker: string) => {
   const sql = readFileSync(path.join(dir, readdirSync(dir).find((f) => f.endsWith(suffix))!), "utf8");
