@@ -119,7 +119,7 @@ export function ProgramView({ userId, setup, todayFocus, onBackToPlan, onPickFoc
             label="Pick exercises"
             onPress={() => {
               openSession(key, plan);
-              openPicker("draft");
+              openPicker("draft", { many: true });
             }}
           />
         )

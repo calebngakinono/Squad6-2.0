@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { lastTimeLine, notesOf, targetLine, weightLine } from "./lines";
+import { lastTimeLine, notesOf, setsLine, targetLine, weightLine } from "./lines";
 import type { PlanItem } from "./plan";
 import { toKg } from "./units";
 
@@ -21,6 +21,19 @@ describe("what an exercise says about itself", () => {
     expect(targetLine(item({ target: null }))).toBeNull();
     expect(lastTimeLine(item(), "lb")).toBe("Last time 25 lb × 12, 12, 12");
     expect(lastTimeLine(item({ last: null }), "lb")).toBeNull();
+  });
+
+  it("lists sets as they were done, each weight with its own reps", () => {
+    const set = (weightKg: number | null, reps: number | null, seconds: number | null = null) => ({ weightKg, reps, seconds });
+    expect(setsLine([set(lb(80), 10), set(lb(80), 10), set(lb(80), 9)], "lb")).toBe("80 lb × 10, 10, 9");
+    expect(setsLine([set(60, 8), set(60, 7), set(55, 10)], "kg")).toBe("60 kg × 8, 7 ∙ 55 kg × 10");
+    expect(setsLine([set(null, 12), set(null, 10)], "lb")).toBe("12, 10 reps");
+    expect(setsLine([set(null, 1)], "lb")).toBe("1 rep");
+    expect(setsLine([set(null, 8), set(lb(25), 5)], "lb")).toBe("8 reps ∙ 25 lb × 5");
+    expect(setsLine([set(null, null, 45), set(null, null, 90)], "lb")).toBe("45s, 1:30");
+    expect(setsLine([], "lb")).toBe("");
+    // Never the heaviest weight with the reps of a lighter one.
+    expect(lastTimeLine(item({ last: { at: 0, sets: [set(60, 8), set(50, 12)] } }), "kg")).toBe("Last time 60 kg × 8 ∙ 50 kg × 12");
   });
 
   it("gives today's weight, or the spread when the sets differ", () => {

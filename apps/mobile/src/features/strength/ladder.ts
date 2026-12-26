@@ -82,7 +82,7 @@ function stepBelow(e: Exercise, kit: Kit, ctx: Ctx, taken: ReadonlySet<string>):
 /** "a pull-up bar", "dip bars": how the equipment reads inside a sentence. */
 const SINGULAR: ReadonlySet<Equipment> = new Set(["pullup_bar", "vest", "bench", "barbell", "kettlebell", "machine", "cable", "dumbbell"]);
 const equipmentLabel = (q: Equipment) => {
-  const label = ((EQUIPMENT_LABEL as Partial<Record<Equipment, string>>)[q] ?? q).toLowerCase();
+  const label = EQUIPMENT_LABEL[q].toLowerCase();
   return SINGULAR.has(q) ? `a ${label}` : label;
 };
 

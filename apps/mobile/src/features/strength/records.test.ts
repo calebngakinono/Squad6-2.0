@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PastWorkout } from "./history";
 import type { PlanItem } from "./plan";
-import { bestsFrom, e1rm, progressSeries, recordKind, sessionRecords, sessionsOf, topSet } from "./records";
+import { bestsFrom, e1rm, latelyDone, plot, progressSeries, recordKind, sessionRecords, sessionsOf, topSet } from "./records";
 
 const w = (sessionId: string, at: number, exercises: PastWorkout["exercises"]): PastWorkout => ({ sessionId, at, exercises });
 const set = (reps: number | null, weightKg: number | null, seconds: number | null = null) => ({ reps, weightKg, seconds });
@@ -77,6 +77,47 @@ describe("one exercise's history", () => {
     expect(topSet(sessionsOf(history, "Bench press")[0].sets)).toEqual(set(6, 65));
     expect(topSet(sessionsOf(history, "Plank")[0].sets)?.seconds).toBe(40);
     expect(topSet([])).toBeNull();
+  });
+});
+
+describe("exercises done lately", () => {
+  const history = [
+    w("b", 2000, [{ name: "Bench press", sets: [set(8, 60)] }, { name: "Plank", sets: [set(null, null, 45)] }]),
+    w("a", 1000, [{ name: "bench press", sets: [set(5, 70)] }, { name: "Push-up", sets: [set(20, null)] }]),
+  ];
+
+  it("are listed once each, latest first, with the sets of the last time", () => {
+    expect(latelyDone(history, 5)).toEqual([
+      { name: "Bench press", at: 2000, sets: [set(8, 60)] },
+      { name: "Plank", at: 2000, sets: [set(null, null, 45)] },
+      { name: "Push-up", at: 1000, sets: [set(20, null)] },
+    ]);
+  });
+
+  it("stop at the limit and skip what the list shows already", () => {
+    expect(latelyDone(history, 2).map((e) => e.name)).toEqual(["Bench press", "Plank"]);
+    expect(latelyDone(history, 5, new Set(["BENCH PRESS"])).map((e) => e.name)).toEqual(["Plank", "Push-up"]);
+    expect(latelyDone([], 5)).toEqual([]);
+  });
+});
+
+describe("where the chart's points go", () => {
+  it("across by date, so a long break looks like one", () => {
+    const at = plot([{ at: 0, value: 50 }, { at: 25, value: 60 }, { at: 100, value: 70 }], 200, 100);
+    expect(at.map((p) => p.x)).toEqual([0, 50, 200]);
+    // The lowest sits on the floor, the highest at the top.
+    expect(at[0].y).toBeCloseTo(100);
+    expect(at[2].y).toBeCloseTo(0);
+  });
+
+  it("evenly when everything happened at the same moment", () => {
+    expect(plot([{ at: 5, value: 50 }, { at: 5, value: 50 }, { at: 5, value: 50 }], 200, 100).map((p) => p.x)).toEqual([0, 100, 200]);
+  });
+
+  it("keeps a small change small and a flat line in the middle", () => {
+    const [from, to] = plot([{ at: 0, value: 100 }, { at: 10, value: 101 }], 200, 100);
+    expect(from.y - to.y).toBeLessThan(15);
+    for (const p of plot([{ at: 0, value: 40 }, { at: 10, value: 40 }], 200, 100)) expect(p.y).toBeCloseTo(50);
   });
 });
 

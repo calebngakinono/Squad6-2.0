@@ -19,9 +19,13 @@ type Props = TextInputProps & {
   action?: { label: string; onPress: () => void };
   /** A small control inside the field, at its end (show password). */
   trailing?: ReactNode;
+  /** An icon inside the field, at its start. */
+  leading?: ReactNode;
+  /** Says the label without showing it: for a search field, whose icon and placeholder say what it is. */
+  labelHidden?: boolean;
 };
 
-export function TextField({ label, helper, error, action, trailing, onFocus, onBlur, editable = true, style, ...input }: Props) {
+export function TextField({ label, helper, error, action, trailing, leading, labelHidden = false, onFocus, onBlur, editable = true, style, ...input }: Props) {
   const t = useTheme();
   const keepInView = useKeepInView();
   const whole = useRef<ComponentRef<typeof View>>(null);
@@ -32,14 +36,16 @@ export function TextField({ label, helper, error, action, trailing, onFocus, onB
   const thick = focused || !!error;
   return (
     <View ref={whole} style={styles.wrap} onLayout={focused ? () => keepInView(whole.current) : undefined}>
-      <View style={styles.heading}>
-        <Text style={[t.text("label"), { color: t.color.text }]}>{label}</Text>
-        {action ? (
-          <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={(minTouch - 20) / 2} style={({ pressed }) => pressed && styles.pressed}>
-            <Text style={[t.text("label"), { color: t.color.accentText }]}>{action.label}</Text>
-          </Pressable>
-        ) : null}
-      </View>
+      {labelHidden ? null : (
+        <View style={styles.heading}>
+          <Text style={[t.text("label"), { color: t.color.text }]}>{label}</Text>
+          {action ? (
+            <Pressable accessibilityRole="button" onPress={action.onPress} hitSlop={(minTouch - 20) / 2} style={({ pressed }) => pressed && styles.pressed}>
+              <Text style={[t.text("label"), { color: t.color.accentText }]}>{action.label}</Text>
+            </Pressable>
+          ) : null}
+        </View>
+      )}
       <View>
         <TextInput
           {...(input.inputMode === "search" ? { returnKeyType: "search", autoCorrect: false, clearButtonMode: "while-editing" } as const : {})}
@@ -73,10 +79,16 @@ export function TextField({ label, helper, error, action, trailing, onFocus, onB
               paddingHorizontal: space.md - (thick ? borderWidth.thick - borderWidth.thin : 0),
             },
             trailing ? styles.beside : null,
+            leading ? styles.after : null,
             style,
           ]}
           {...input}
         />
+        {leading ? (
+          <View pointerEvents="none" style={styles.leading}>
+            {leading}
+          </View>
+        ) : null}
         {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
       </View>
       {message ? (
@@ -97,6 +109,8 @@ const styles = StyleSheet.create({
   pressed: { opacity: state.pressedOpacity },
   trailing: { position: "absolute", right: space.xs, top: 0, bottom: 0, justifyContent: "center" },
   beside: { paddingRight: minTouch + space.sm },
+  leading: { position: "absolute", left: space.md, top: 0, bottom: 0, justifyContent: "center" },
+  after: { paddingLeft: space.md + size.icon.action + space.inset },
   input: {
     minHeight: size.control,
     borderRadius: radius.field,

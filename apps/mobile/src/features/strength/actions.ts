@@ -67,7 +67,7 @@ export function saveAsRoutine(plan: Plan, saved?: (routine: Routine) => void) {
 /** An empty plan with the exercise picker open on it: the person picks every exercise. */
 export function pickOwnExercises() {
   previewPlan({ plan: { title: "My workout", focus: null, items: [] }, routineId: null });
-  router.push({ pathname: "/exercise-picker", params: { target: "draft" } });
+  openPicker("draft", { many: true });
 }
 
 /** A video search for the exercise (works for every exercise, including ones people create). */
@@ -75,9 +75,9 @@ export function openHowTo(name: string) {
   void Linking.openURL(`https://www.youtube.com/results?search_query=${encodeURIComponent(`${name} exercise how to`)}`);
 }
 
-/** The exercise screen (demo, how to, your numbers, alternatives), over whatever is open. */
-export function showHowTo(item: Pick<PlanItem, "exerciseId" | "name">) {
-  router.push({ pathname: "/exercise", params: item.exerciseId ? { id: item.exerciseId } : { name: item.name } });
+/** The exercise screen, over whatever is open. With `target`, what it suggests instead can be swapped in for this one there. */
+export function showHowTo(item: PlanItem, target?: Target) {
+  router.push({ pathname: "/exercise", params: { ...(item.exerciseId ? { id: item.exerciseId } : { name: item.name }), ...(target ? { target, swap: item.id } : {}) } });
 }
 
 /** The drag-to-reorder sheet for the plan or the open workout. */
@@ -85,9 +85,9 @@ export function openReorder(target: Target) {
   router.push({ pathname: "/reorder", params: { target } });
 }
 
-/** The exercise picker; with `always`, the swap is also kept for the program from now on. */
-export function openPicker(target: Target, swapItemId?: string, always = false) {
-  router.push({ pathname: "/exercise-picker", params: { target, ...(swapItemId ? { swap: swapItemId } : {}), ...(always ? { always: "1" } : {}) } });
+/** The exercise picker: to add one, to swap one in for `swap` (an item's id), or with `many` to pick several. */
+export function openPicker(target: Target, { swap, many }: { swap?: string; many?: boolean } = {}) {
+  router.push({ pathname: "/exercise-picker", params: { target, ...(swap ? { swap } : {}), ...(many ? { many: "1" } : {}) } });
 }
 
 /** "This hurts": confirms, leaves the exercise out of the program, and swaps it for today. */
@@ -105,31 +105,25 @@ function reportPain(target: Target, item: PlanItem) {
           // The program makes its own session again without it. Anywhere else, they pick what to do instead.
           const enough = target === "draft" && followsProgram();
           markPain(id);
-          if (!enough) openPicker(target, item.id);
+          if (!enough) openPicker(target, { swap: item.id });
         },
       },
     ],
   );
 }
 
-/** The exercise's menu: how to, swap (today or always), it hurts, move, remove. */
+/** The exercise's menu: how to, swap, it hurts, move, remove. */
 export async function itemMenu(target: Target, plan: Plan, item: PlanItem) {
   const done = item.sets.some((s) => s.doneId);
   const choice = await chooseAction(item.name, [
     { label: "How to do it", value: "howto" as const },
     { label: done ? "Swap for the remaining sets" : "Swap exercise", value: "swap" as const },
-    ...(item.exerciseId
-      ? [
-          { label: "Always use another exercise", value: "always" as const },
-          { label: "This hurts", value: "pain" as const },
-        ]
-      : []),
+    ...(item.exerciseId ? [{ label: "This hurts", value: "pain" as const }] : []),
     ...(plan.items.length > 1 ? [{ label: "Reorder exercises", value: "reorder" as const }] : []),
     { label: done ? "Remove the sets not done" : "Remove exercise", value: "remove" as const, destructive: true },
   ]);
-  if (choice === "howto") showHowTo(item);
-  else if (choice === "swap") openPicker(target, item.id);
-  else if (choice === "always") openPicker(target, item.id, true);
+  if (choice === "howto") showHowTo(item, target);
+  else if (choice === "swap") openPicker(target, { swap: item.id });
   else if (choice === "pain") reportPain(target, item);
   else if (choice === "reorder") openReorder(target);
   else if (choice === "remove") applyTo(target, (p) => removeItem(p, item.id));

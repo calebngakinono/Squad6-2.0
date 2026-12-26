@@ -17,8 +17,8 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | 4 · onboarding | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) · [Review](v2-review/onboarding.md) | `feature/v2-onboarding`, built on authentication. All 23 steps, their branches, resume, loading and failed states. Questions, order and saved answers unchanged. A release build, Android and assistive technology still to test |
 | 5 · training-setup | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-setup) · [Review](v2-review/training-setup.md) | `feature/v2-training-setup`, built on onboarding. "Start your journey", choosing the method, the questions, the finished program and changing it. Generator, answers and saved data unchanged. Android and assistive technology still to test |
 | 5 · training-program | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-program) · [Review](v2-review/training-program.md) | `feature/v2-training-program`, built on training-setup and sheet-headers. The session that is next, the week around it, and every exercise opened and changed in place. Generator and saved data unchanged. Android and assistive technology still to test |
-| 5 · exercises | Next | Exercise details, demos, the picker and the library, with swaps. Keep the video credits and the catalog |
-| 5 · training-history | Queued | Past gym workouts, records and progress charts |
+| 5 · exercises | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-exercises) · [Review](v2-review/exercises.md) | `feature/v2-exercises`, built on training-program. How to do an exercise, its numbers, the ladder, the picker, the library and reordering. Catalog, credits and saved data unchanged; one clip moved to the exercise it shows. Android and assistive technology still to test |
+| 5 · training-history | Next | Past gym workouts, records and progress charts |
 | 5 · active-workout | Queued | Plan, persistence, timers, interrupted sessions, import, verification |
 | 6 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
 | 6 · competition | Queued | Server periods, place, scopes, ranks and history, challenges and events |
@@ -121,6 +121,14 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - Three faults went with the old screens. A change made before starting was lost on the way back. A weight typed just before Start or Log set was not used. A discarded first start made the app say "Your first session" to someone with a history.
 - The branch contains [#235](https://github.com/calebngakinono/Squad6-2.0/pull/235) and what it is built on, and [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232), because it opens those sheets.
 - **For the active workout** · Correcting a set that is already logged saves only when the field is left. Check Finish with the keypad open.
+
+### Exercises · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/exercises.md). An exercise opens on the muscles it trains, with the clip over them when there is one. What is similar can be swapped in from there. One picker adds, swaps, picks several and is the library.
+- New shared pieces: `ExerciseHero`, `ExerciseLine`, `LadderView`, `MuscleCloseUp`, `setsLine`, `searchExercises` and `librarySections`. `TextField` takes a `leading` icon. `SheetClose` can lie over a picture.
+- Faults that went with the old screens: a clip that showed other equipment, a search that missed "push up" and "rdl", an own exercise that looked saved for the program but wasn't, and two weights written as one.
+- The branch contains [#237](https://github.com/calebngakinono/Squad6-2.0/pull/237) and what it is built on.
+- **Once merged** · Upload the clips again, because one has a new name ([steps](deployment.md#exercise-videos)). Until then the app plays that one from wger.de.
 
 ## Version and exit gate
 

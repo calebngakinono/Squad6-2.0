@@ -6,11 +6,12 @@ import { T } from "@/components/screen-text";
 import { TextLink } from "@/components/text-link";
 import { useTheme } from "@/theme/theme";
 import { layout, motion, radius, size, space, state } from "@/theme/tokens";
-import { itemMenu, openPicker, openReorder } from "./actions";
+import { itemMenu, openPicker, openReorder, showHowTo } from "./actions";
 import { Athlete, athleteWidth } from "./athlete/athlete";
 import { workedByPlan, workedLine } from "./athlete/worked";
 import { updateDraft } from "./draft";
-import { ExerciseRow, PICTURE } from "./exercise-row";
+import { PICTURE } from "./exercise-line";
+import { ExerciseRow } from "./exercise-row";
 import { addSet, estimateMinutes, removeSet, setCount, updateSet, type Plan } from "./plan";
 import { newId } from "./store";
 import type { WeightUnit } from "./units";
@@ -94,7 +95,11 @@ export function SessionView({ plan, unit, children, hold, links }: Props) {
             onRemoveSet={(setId) => edit((p) => removeSet(p, item.id, setId))}
             onSwap={() => {
               hold?.();
-              openPicker("draft", item.id);
+              openPicker("draft", { swap: item.id });
+            }}
+            onHowTo={() => {
+              hold?.();
+              showHowTo(item, "draft");
             }}
             onMenu={() => {
               hold?.();

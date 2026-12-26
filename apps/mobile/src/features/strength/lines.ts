@@ -1,4 +1,6 @@
+import { joinParts } from "@squad-six/shared";
 import type { Coach, PlanItem, PlanSet } from "./plan";
+import type { SetValues } from "./records";
 import { formatSeconds, formatWeight, fromKg, trim, weightStep, type WeightUnit } from "./units";
 
 // What an exercise in a plan says about itself, in words. Pure, so it is unit-tested.
@@ -11,12 +13,26 @@ export function targetLine(item: PlanItem): string | null {
   return item.measure === "time" ? `${item.sets.length} × ${range}s` : `${item.sets.length} × ${range} reps`;
 }
 
+/** Sets as they were done, in order: "60 kg × 8, 8 ∙ 55 kg × 10", "12, 10 reps", "45s, 1:30". */
+export function setsLine(sets: readonly SetValues[], unit: WeightUnit): string {
+  const runs: SetValues[][] = [];
+  for (const s of sets) {
+    const run = runs.at(-1);
+    if (run && (run[0].weightKg || 0) === (s.weightKg || 0) && (run[0].seconds === null) === (s.seconds === null)) run.push(s);
+    else runs.push([s]);
+  }
+  return joinParts(
+    ...runs.map((run) => {
+      if (run[0].seconds !== null) return run.map((s) => formatSeconds(s.seconds ?? 0)).join(", ");
+      const reps = run.map((s) => s.reps ?? 0);
+      return run[0].weightKg ? `${formatWeight(run[0].weightKg, unit)} × ${reps.join(", ")}` : `${reps.join(", ")} ${reps.length === 1 && reps[0] === 1 ? "rep" : "reps"}`;
+    }),
+  );
+}
+
 /** "Last time 60 kg × 8, 8, 7" (what was actually logged). */
 export function lastTimeLine(item: PlanItem, unit: WeightUnit): string | null {
-  if (!item.last || item.last.sets.length === 0) return null;
-  const amounts = item.last.sets.map((s) => (item.measure === "time" ? formatSeconds(s.seconds ?? 0) : String(s.reps ?? 0))).join(", ");
-  const top = heaviest(item.last.sets);
-  return top > 0 ? `Last time ${formatWeight(top, unit)} × ${amounts}` : `Last time ${amounts}`;
+  return item.last && item.last.sets.length > 0 ? `Last time ${setsLine(item.last.sets, unit)}` : null;
 }
 
 const heaviest = (sets: readonly Pick<PlanSet, "weightKg">[]) => Math.max(0, ...sets.map((s) => s.weightKg ?? 0));

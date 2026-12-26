@@ -1,3 +1,5 @@
+import { andList } from "@squad-six/shared";
+
 // The exercise library behind suggested strength workouts and the exercise picker. Plain data, no AI:
 // each exercise belongs to one movement pattern (a squat, a horizontal push...), which is how
 // templates pick exercises and how swaps find sensible alternatives (same pattern, equipment you have).
@@ -19,7 +21,13 @@ export type Equipment =
 /** What a bodyweight (calisthenics) athlete can say they have. Nothing ticked means no equipment. */
 export const BODYWEIGHT_EQUIPMENT = ["pullup_bar", "dip_bars", "bands", "rings", "parallettes", "vest"] as const;
 export type BodyweightEquipment = (typeof BODYWEIGHT_EQUIPMENT)[number];
-export const EQUIPMENT_LABEL: Record<BodyweightEquipment, string> = {
+export const EQUIPMENT_LABEL: Record<Equipment, string> = {
+  barbell: "Barbell",
+  dumbbell: "Dumbbells",
+  bench: "Bench",
+  machine: "Machine",
+  cable: "Cable",
+  kettlebell: "Kettlebell",
   pullup_bar: "Pull-up bar",
   dip_bars: "Dip bars",
   bands: "Resistance bands",
@@ -293,9 +301,9 @@ export function alternativesFor(e: Exercise, kit: Kit, exclude: readonly string[
   return [...same, ...muscle];
 }
 
-/** Free-text search over names and muscles, for the picker. */
-export function searchExercises(query: string, list: readonly Exercise[] = EXERCISES): Exercise[] {
-  const q = query.trim().toLowerCase();
-  if (!q) return [...list];
-  return list.filter((e) => e.name.toLowerCase().includes(q) || e.muscles.some((m) => MUSCLE_LABEL[m].toLowerCase().startsWith(q)));
+/** What it takes besides your body: "Barbell and bench", "No equipment". */
+export function needsLine(e: Pick<Exercise, "equipment">): string {
+  if (e.equipment.length === 0) return "No equipment";
+  const [first, ...rest] = e.equipment.map((q) => EQUIPMENT_LABEL[q]);
+  return andList([first, ...rest.map((r) => r.toLowerCase())]);
 }

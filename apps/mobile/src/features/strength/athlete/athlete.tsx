@@ -1,13 +1,13 @@
 import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import Svg, { Circle, Path } from "react-native-svg";
+import Svg, { Circle, Defs, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
 import { motion, radius } from "@/theme/tokens";
 import type { Muscle } from "../library";
 import { ATHLETE_BOX, ATHLETE_PARTS, ATHLETE_REST } from "./paths";
-import { cropFor, litParts, workedBy, type AthletePart, type Effort, type LitParts, type Worked } from "./worked";
+import { closeUpFor, cropFor, litParts, workedBy, type AthletePart, type Effort, type LitParts, type Worked } from "./worked";
 
 const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PARTS = Object.entries(ATHLETE_PARTS) as [AthletePart, string][];
@@ -83,7 +83,6 @@ export function Athlete({ height, worked, joints, onTap }: Props) {
 export function MusclePicture({ muscles, side }: { muscles: readonly Muscle[]; side: number }) {
   const t = useTheme();
   const crop = cropFor(muscles[0]);
-  const lit = litParts(workedBy([{ muscles }]));
   return (
     <View
       accessibilityElementsHidden
@@ -92,12 +91,44 @@ export function MusclePicture({ muscles, side }: { muscles: readonly Muscle[]; s
       style={[styles.picture, { width: side, height: side, backgroundColor: t.color.surface }]}
     >
       <Svg width={side} height={side} viewBox={`${crop.x} ${crop.y} ${crop.size} ${crop.size}`}>
-        <Path d={ATHLETE_REST} fill={restColor(t)} />
-        <Path d={shapeOf(lit)} fill={t.color.track} />
-        <Path d={shapeOf(lit, "also")} fill={t.color.accentText} fillOpacity={OPACITY.also} />
-        <Path d={shapeOf(lit, "main")} fill={t.color.accentText} fillOpacity={OPACITY.main} />
+        <Body muscles={muscles} />
       </Svg>
     </View>
+  );
+}
+
+/** The same across a whole screen, where an exercise's video plays: the picture until it does, or when there is none. */
+export function MuscleCloseUp({ muscles }: { muscles: readonly Muscle[] }) {
+  const t = useTheme();
+  const { x, y, width, height } = closeUpFor(muscles[0]);
+  const ground = t.color.background;
+  return (
+    <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: t.color.surface }]}>
+      <Svg width="100%" height="100%" viewBox={`${x} ${y} ${width} ${height}`} preserveAspectRatio="xMidYMid slice">
+        <Defs>
+          <LinearGradient id="floor" x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0.6" stopColor={ground} stopOpacity={0} />
+            <Stop offset="1" stopColor={ground} />
+          </LinearGradient>
+        </Defs>
+        <Body muscles={muscles} />
+        <Rect x={x} y={y} width={width} height={height} fill="url(#floor)" />
+      </Svg>
+    </View>
+  );
+}
+
+/** The figure standing still, lit for one exercise. */
+function Body({ muscles }: { muscles: readonly Muscle[] }) {
+  const t = useTheme();
+  const lit = litParts(workedBy([{ muscles }]));
+  return (
+    <>
+      <Path d={ATHLETE_REST} fill={restColor(t)} />
+      <Path d={shapeOf(lit)} fill={t.color.track} />
+      <Path d={shapeOf(lit, "also")} fill={t.color.accentText} fillOpacity={OPACITY.also} />
+      <Path d={shapeOf(lit, "main")} fill={t.color.accentText} fillOpacity={OPACITY.main} />
+    </>
   );
 }
 
