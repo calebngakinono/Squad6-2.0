@@ -1,6 +1,7 @@
 // The whole collection on one page, to look at together:  node design/assets/gallery.mjs  →  build/gallery/index.html
 // For us only. The page is written outside the app and the website, and `build/` is not committed.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { families, picture, sign, tabs } from "./build.mjs";
@@ -18,6 +19,9 @@ const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
 const data = (path, type) => `data:${type};base64,${readFileSync(join(root, path)).toString("base64")}`;
 const text = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]).replace(/`([^`]+)`/g, "<code>$1</code>");
 const font = (family, weight, file) => `@font-face{font-family:${family};font-weight:${weight};src:url(${data(`apps/web/public/fonts/${file}`, "font/ttf")})}`;
+
+/** The app's face for names, on the sign of an invitation. */
+const italic = `data:font/ttf;base64,${readFileSync(createRequire(join(root, "apps/mobile/package.json")).resolve("@expo-google-fonts/barlow-condensed/800ExtraBold_Italic/BarlowCondensed_800ExtraBold_Italic.ttf")).toString("base64")}`;
 
 // Every drawing once, as a symbol. The page then shows it at any size.
 const symbols = [];
@@ -70,10 +74,12 @@ ${rangeOf(climbs, { width: WIDE, floor, tall: floor - TOP - 88 }).map((m) => {
 const session = [4, 4, 3, 3, 3, 3];
 for (const season of ["winter", "spring", "summer", "fall"]) add(`range-${season}`, sunrise(season, session.map((sets) => ({ sets, done: sets })), 1));
 
-// A squad's lake, put together like components/lantern-lake.tsx does it. `lit` is how many have trained, `places` how many there are.
+// A squad's lake, put together like components/lantern-lake.tsx does it. `lit` is how many have trained, `members` how many there
+// are, and `next` what hangs on the first open place: a hook, the sign of an invitation, or the lantern of somebody who has asked.
 const [LAKE, LOW, CORD] = [402, 268, 62];
 const lakeAt = lakeOf(6, { width: LAKE, header: CORD });
-const lake = (season, { lit = 0, members = 6, morning = false } = {}) => {
+const HANGS = { lantern: [36, 48], hook: [16, 20], sign: [48, 48] };
+const lake = (season, { lit = 0, members = 6, morning = false, next = "hook" } = {}) => {
   const { k, shore, bank, cord, lamps, sun } = lakeAt, { night, dawn } = lakes[season];
   const piece = (name, x, y, [w, h], more = "") => `<use href="#lanterns-${name}" x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(w * k).toFixed(1)}" height="${(h * k).toFixed(1)}"${more}/>`;
   const land = (hour, ink) =>
@@ -83,7 +89,11 @@ const lake = (season, { lit = 0, members = 6, morning = false } = {}) => {
 <path fill="url(#evening)" d="M0 0H${LAKE}V${shore + 2}H0Z"/>${piece(`stars-${season}-night`, 0, CORD - 48, [400, 180])}${land("night", night.ink)}
 <g class="dawn"${morning ? ' style="opacity:1"' : ""}><path fill="url(#sunrise)" d="M0 0H${LAKE}V${shore + 2}H0Z"/><circle class="disc" cx="${sun.x}" cy="${sun.y}" r="${sun.r.toFixed(1)}" fill="${dawn.sun}"${morning ? ' style="transform:none"' : ""}/>${land("dawn", dawn.ink)}</g>
 <path d="${cord}" fill="none" stroke="${night.ink.cord}" stroke-width="1.5"/>
-${lamps.map(({ x, y }, i) => (i < members ? piece(`lantern-${season}-night`, x - HALF.lantern * k, y, [36, 48]) : piece(`hook-${season}-night`, x - HALF.hook * k, y, [16, 20]))).join("")}
+${lamps.map(({ x, y }, i) => {
+  const hangs = i < members ? "lantern" : i === members ? next : "hook";
+  const word = `<text class="you" x="${x.toFixed(1)}" y="${(y + 41.4 * k).toFixed(1)}" transform="rotate(-2.8 ${x.toFixed(1)} ${(y + 36 * k).toFixed(1)})">You?</text>`;
+  return piece(`${hangs}-${season}-night`, x - HALF[hangs] * k, y, HANGS[hangs]) + (hangs === "sign" ? word : "");
+}).join("")}
 ${lamps.slice(0, members).map(({ x, y }, i) => `<g data-lamp="${i}"${i < lit ? ' class="on"' : ""}>${piece("shine-lit", x - HALF.shine * k, shore, [64, 46])}${piece("lantern-lit", x - HALF.lantern * k, y, [36, 48])}</g>`).join("")}
 ${piece(`bank-${season}-night`, 0, bank - FEET.bank * k, [400, 96])}<path fill="#071421" d="M0 ${LOW - 9}H${LAKE}V${LOW}H0Z"/></svg>`;
 };
@@ -92,6 +102,8 @@ for (const season of ["winter", "spring", "summer", "fall"]) {
   add(`lake-${season}-dawn`, lake(season, { lit: 6, morning: true }));
 }
 add("lake-open", lake("winter", { lit: 1, members: 3 }));
+add("lake-invited", lake("winter", { lit: 4, members: 4, next: "sign" }));
+add("lake-asked", lake("winter", { lit: 4, members: 4, next: "lantern" }));
 
 const shapes = { range: [WIDE, TALL], lake: [LAKE, LOW], medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
 const shape = (id) => shapes[id.split("-")[0]] ?? [1200, 1500];
@@ -152,7 +164,7 @@ const sections = [
   ["emblems", "Squad emblems", section("emblems", "Squad emblems", group("Squad emblems").purpose, Object.keys(sets).map((set) => `<ul class="shields" aria-label="${set}">${group("Squad emblems").items.map((i) => item(i, [`${i.art.replace(":", "-")}-${set}`], `${i.art.replace(":", "/")}, ${set}`)).join("")}</ul>`).join(""))],
   ["empty", "Empty pages", section("empty", "Empty pages", group("Empty states").purpose, `<ul class="wide">${group("Empty states").items.map((i) => item(i, [i.art.replace(":", "-")], i.art.replace(":", "/"))).join("")}</ul>`)],
   ["workout", "A workout", section("workout", "The workout's mountains", group("The workout's mountains").purpose, `${live}<ul class="wide">${seasons.map((s) => item({ name: `Done in ${s}`, description: "Six exercises, every set logged." }, [`range-${s}`], "features/workout/sunrise.tsx")).join("")}</ul>`)],
-  ["lanterns", "A squad", section("lanterns", "The squad's lanterns", group("The squad's lanterns").purpose, `${squadLive}<ul class="wide">${seasons.flatMap((s) => [item({ name: `${s[0].toUpperCase()}${s.slice(1)} night`, description: "Four of six have trained." }, [`lake-${s}-night`], "components/lantern-lake.tsx"), item({ name: `${s[0].toUpperCase()}${s.slice(1)} morning`, description: "Everybody has trained." }, [`lake-${s}-dawn`], "components/lantern-lake.tsx")]).join("")}${item({ name: "Open places", description: "Three athletes and three empty hooks." }, ["lake-open"], "components/lantern-lake.tsx")}</ul>`)],
+  ["lanterns", "A squad", section("lanterns", "The squad's lanterns", group("The squad's lanterns").purpose, `${squadLive}<ul class="wide">${seasons.flatMap((s) => [item({ name: `${s[0].toUpperCase()}${s.slice(1)} night`, description: "Four of six have trained." }, [`lake-${s}-night`], "components/lantern-lake.tsx"), item({ name: `${s[0].toUpperCase()}${s.slice(1)} morning`, description: "Everybody has trained." }, [`lake-${s}-dawn`], "components/lantern-lake.tsx")]).join("")}${item({ name: "Open places", description: "Three athletes and three empty hooks." }, ["lake-open"], "components/lantern-lake.tsx")}${item({ name: "An invitation", description: "The sign on the first empty hook is about whoever holds the code." }, ["lake-invited"], "app/join.tsx, features/squads/invite-poster.tsx")}${item({ name: "Asked to join", description: "Your own lantern hangs there, unlit, until the captain says yes and you train." }, ["lake-asked"], "app/join.tsx")}</ul>`)],
   ["loading", "Loading", section("loading", "Loading", `${group("Loading").purpose} It rests between the two summits when the phone asks for less motion.`, `<div class="proofs loaders">${loaders}</div>`)],
   ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
   ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
@@ -196,7 +208,7 @@ li>button{display:block;width:100%;padding:0;border:0;background:none;transition
 .proofs>div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
 .earn{margin-top:16px}.earn button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#192F45;font-weight:600}
 .proofs span{position:relative}.proofs span svg{display:block}.proofs span svg+svg{position:absolute;inset:0;clip-path:inset(100% 0 0 0)}.earned span svg+svg{clip-path:inset(0);transition:clip-path 1.1s cubic-bezier(.65,0,.35,1)}${[2, 3, 4].map((n) => `.earned span:nth-child(${n}) svg+svg{transition-delay:${(n - 1) * 0.42}s}`).join("")}
-.wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}.wide button svg{display:block;width:100%}
+.wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}.wide button svg{display:block;width:100%}.you{font:18px Sign,sans-serif;text-transform:uppercase;text-anchor:middle;fill:#042620}
 .loaders>div{display:grid;grid-template-columns:none;place-items:center;gap:12px;padding:56px 16px 48px}.loaders svg{width:144px;height:88px}.loaders p{font-size:15px}.loaders .light p{color:#4A443E}
 .sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
 [data-lamp],.dawn{opacity:0;transition:opacity .65s}.on,.all .dawn{opacity:1}.disc{transform:translateY(64px)}.all .dawn{transition-duration:1s}.all .disc{transform:none;transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
@@ -288,7 +300,7 @@ const page = `<!DOCTYPE html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squad Six artwork</title>
 <meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, mountains that light up while somebody works out, a line of lanterns that a squad lights together, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
-<style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
+<style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}@font-face{font-family:Sign;src:url(${italic})}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">${symbols.join("")}</svg>

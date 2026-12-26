@@ -1,7 +1,7 @@
 // A squad's line: one lantern for every athlete, over a lake at night. Someone who has trained today lights theirs, and
 // it shines on the water. An open place is an empty hook, and an invitation hangs a sign on the first of them. Once everybody
 // has shown up, the sun comes up between them.
-// The app hangs the lanterns and puts the parts together (components/lantern-line.tsx).
+// The app hangs the lanterns and puts the parts together (components/lantern-lake.tsx).
 import { between, circle, cut, firs, inks, land, massif, poly, ridge, rng } from "../kit/ink.mjs";
 import { daylight } from "./workout.mjs";
 
