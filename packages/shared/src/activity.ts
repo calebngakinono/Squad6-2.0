@@ -39,6 +39,8 @@ export const myWorkoutSchema = z.object({
       detail: z.object({ reason: z.string().optional() }).loose().nullable().optional(),
     })
     .nullable(),
+  /** How far it went, once for each source that measured it. */
+  workout_metrics: z.array(z.object({ metric: z.string(), value: z.number(), source: z.string() })).default([]),
 });
 export type MyWorkout = z.infer<typeof myWorkoutSchema>;
 

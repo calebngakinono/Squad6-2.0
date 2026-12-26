@@ -1,4 +1,4 @@
-import { joinParts } from "@squad-six/shared";
+import { joinParts, spoken } from "@squad-six/shared";
 import { Pressable, StyleSheet, View } from "react-native";
 import { Icon, type SFSymbol } from "@/components/icon";
 import { T } from "@/components/screen-text";
@@ -33,8 +33,11 @@ type Props = {
   detail?: string;
   /** Writes the main muscle in front of the detail, in a list that isn't sorted by muscle. (Read aloud either way.) */
   showMuscle?: boolean;
-  /** Something about it for this person, in words: "In this workout". */
+  /** Something about it for this person, in words: "In this workout". Good news stands in the accent colour. */
   note?: string;
+  news?: boolean;
+  /** A number to read down the list by, and its unit. */
+  value?: readonly [figure: string, unit?: string];
   icon: Extract<SFSymbol, "plus" | "checkmark.circle.fill" | "chevron.right" | "arrow.left.arrow.right">;
   onPress: () => void;
   hint: string;
@@ -46,7 +49,7 @@ type Props = {
 };
 
 // One exercise in a list to look through or choose from: the library, a swap, what is similar to another.
-export function ExerciseLine({ name, exercise, detail, showMuscle, note, icon, onPress, hint, selected, onPicture, divider = true }: Props) {
+export function ExerciseLine({ name, exercise, detail, showMuscle, note, news, value, icon, onPress, hint, selected, onPicture, divider = true }: Props) {
   const t = useTheme();
   const muscles = exercise?.muscles.map((m) => MUSCLE_LABEL[m]) ?? [];
   const below = joinParts(showMuscle && muscles[0], detail);
@@ -60,7 +63,7 @@ export function ExerciseLine({ name, exercise, detail, showMuscle, note, icon, o
       ) : null}
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={[name, muscles.join(", "), detail, note].filter(Boolean).join(". ")}
+        accessibilityLabel={[name, value?.join(" "), muscles.join(", "), detail && spoken(detail), note].filter(Boolean).join(". ")}
         accessibilityHint={hint}
         accessibilityState={{ selected }}
         onPress={onPress}
@@ -75,11 +78,23 @@ export function ExerciseLine({ name, exercise, detail, showMuscle, note, icon, o
             </T>
           ) : null}
           {note ? (
-            <T variant="small" tone="textSecondary">
+            <T variant="small" tone={news ? "accent" : "textSecondary"}>
               {note}
             </T>
           ) : null}
         </View>
+        {value ? (
+          <View style={styles.value}>
+            <T variant="metric" numeric>
+              {value[0]}
+            </T>
+            {value[1] ? (
+              <T variant="caption" tone="textMuted">
+                {value[1]}
+              </T>
+            ) : null}
+          </View>
+        ) : null}
         <View style={styles.icon}>
           <Icon name={icon} size={ICON[icon]} color={icon === "chevron.right" ? t.color.textMuted : t.color.accentText} />
         </View>
@@ -96,6 +111,7 @@ const styles = StyleSheet.create({
   play: { position: "absolute", right: -5, bottom: -5, width: 22, height: 22, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
   main: { flex: 1, flexDirection: "row", alignItems: "center", minHeight: PICTURE + 2 * space.inset },
   words: { flex: 1, gap: space.xxs, paddingVertical: space.sm, paddingRight: space.sm },
+  value: { flexDirection: "row", alignItems: "baseline", gap: space.xs },
   icon: { minWidth: size.icon.navigation + 2, alignItems: "center" },
   pressed: { opacity: state.pressedOpacity },
 });

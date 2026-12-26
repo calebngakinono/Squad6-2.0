@@ -17,9 +17,9 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | 4 · onboarding | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) · [Review](v2-review/onboarding.md) | `feature/v2-onboarding`, built on authentication. All 23 steps, their branches, resume, loading and failed states. Questions, order and saved answers unchanged. A release build, Android and assistive technology still to test |
 | 5 · training-setup | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-setup) · [Review](v2-review/training-setup.md) | `feature/v2-training-setup`, built on onboarding. "Start your journey", choosing the method, the questions, the finished program and changing it. Generator, answers and saved data unchanged. Android and assistive technology still to test |
 | 5 · training-program | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-program) · [Review](v2-review/training-program.md) | `feature/v2-training-program`, built on training-setup and sheet-headers. The session that is next, the week around it, and every exercise opened and changed in place. Generator and saved data unchanged. Android and assistive technology still to test |
-| 5 · exercises | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-exercises) · [Review](v2-review/exercises.md) | `feature/v2-exercises`, built on training-program. How to do an exercise, its numbers, the ladder, the picker, the library and reordering. Catalog, credits and saved data unchanged; one clip moved to the exercise it shows. Android and assistive technology still to test |
-| 5 · training-history | Next | Past gym workouts, records and progress charts |
-| 5 · active-workout | Queued | Plan, persistence, timers, interrupted sessions, import, verification |
+| 5 · exercises | [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) · [Review](v2-review/exercises.md) | `feature/v2-exercises`, built on training-program. How to do an exercise, its numbers, the ladder, the picker, the library and reordering. Catalog, credits and saved data unchanged; one clip moved to the exercise it shows. Android and assistive technology still to test |
+| 5 · training-history | [#239](https://github.com/calebngakinono/Squad6-2.0/pull/239) · [Review](v2-review/training-history.md) | `feature/v2-training-history`, built on exercises. Every workout by month and season, records, and one past workout. Points stay the server's, no database change. Android and assistive technology remain untested |
+| 5 · active-workout | Next | Plan, persistence, timers, interrupted sessions, import, verification |
 | 6 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
 | 6 · competition | Queued | Server periods, place, scopes, ranks and history, challenges and events |
 | 6 · achievements | Queued | Real award IDs, featured badge, trophies, reveals, recap and export |
@@ -129,6 +129,14 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - Faults that went with the old screens: a clip that showed other equipment, a search that missed "push up" and "rdl", an own exercise that looked saved for the program but wasn't, and two weights written as one.
 - The branch contains [#237](https://github.com/calebngakinono/Squad6-2.0/pull/237) and what it is built on.
 - **Once merged** · Upload the clips again, because one has a new name ([steps](deployment.md#exercise-videos)). Until then the app plays that one from wger.de.
+
+### Training history · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/training-history.md). Everything a person has done, by month and season, each season under its own print. The best set of every exercise. A past workout shows what was trained and done before it explains the points.
+- New shared pieces: `SeasonScene`, `Facts`, `PictureStatusBar`, `pictureHeader`, `Screen header="picture"`, `WorkoutRow`, `useTrainingLog` and `spoken`. `ExerciseLine` can carry a number and good news.
+- A fault that went with the old reading: "heaviest" only knew about the last 45 gym workouts.
+- The branch contains [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) and what it is built on.
+- **Later** · The picture people share (`ResultCard`) keeps the earlier look until the workout summary and Social are redone. The finish screen already shows the new outcome and points sections.
 
 ## Version and exit gate
 

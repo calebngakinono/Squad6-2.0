@@ -35,8 +35,11 @@ type Props = {
    * where a thumb reaches them. Usually one or two Buttons.
    */
   footer?: ReactNode;
-  /** Set when the screen shows the native navigation header, which already covers the top inset. */
-  header?: boolean;
+  /**
+   * Set when the screen shows the native navigation header, which already covers the top inset. "picture": the header
+   * floats over a picture the content starts with, right from the top edge (theme/navigation pictureHeader).
+   */
+  header?: boolean | "picture";
   /** Default true. Set false for screens that manage their own list (FlatList) or must not scroll. */
   scroll?: boolean;
   /** Pauses scrolling without changing the layout (e.g. while dragging a row). Default true. */
@@ -110,7 +113,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   const content: StyleProp<ViewStyle> = [
     styles.content,
     {
-      paddingTop: header ? layout.gutter : insets.top + space.md,
+      paddingTop: header === "picture" ? 0 : header ? layout.gutter : insets.top + space.md,
       // Without a footer the content itself has to clear the home indicator.
       paddingBottom: footer ? layout.gutter : bottom + layout.gutter,
       paddingLeft: insets.left + layout.gutter,
@@ -120,7 +123,13 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   ];
 
   return (
-    <View testID={testID} style={[styles.fill, { backgroundColor: t.color.background, paddingBottom: lift }]}>
+    <View
+      testID={testID}
+      // React Native would draw this background as a view of its own in front of the scroll view, and the header then
+      // doesn't find the one to stop blurring.
+      collapsable={header === "picture" ? false : undefined}
+      style={[styles.fill, { backgroundColor: t.color.background, paddingBottom: lift }]}
+    >
       {scroll ? (
         <ScrollView
           ref={scroller}

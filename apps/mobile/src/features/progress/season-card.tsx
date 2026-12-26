@@ -50,7 +50,7 @@ export function SeasonCard({ progress: p, season, next }: Props) {
         </T>
       </Pressable>
       <ListGroup>
-        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure />
+        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure onPress={() => router.push("/history")} accessibilityHint="Opens your training history" />
         <ListRow title="Lifetime points" subtitle="Every season so far. Never resets" value={formatPoints(p.lifetime_points)} figure />
         {p.weekly_goal !== null ? (
           <ListRow

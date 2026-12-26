@@ -13,6 +13,9 @@ const AnimatedPath = Animated.createAnimatedComponent(Path);
 const PARTS = Object.entries(ATHLETE_PARTS) as [AthletePart, string][];
 /** The parts lit this much (none: the dark ones) as one shape: a list of pictures draws a few shapes, not one per muscle. */
 const shapeOf = (lit: LitParts, effort?: Effort) => PARTS.filter(([part]) => lit[part] === effort).map(([, d]) => d).join("");
+/** Everything at once, with a rim wide enough to close the lines between the parts. */
+const WHOLE = ATHLETE_REST + shapeOf({});
+const RIM = 14;
 const BOX = `0 0 ${ATHLETE_BOX.width} ${ATHLETE_BOX.height}`;
 const OPACITY: Record<Effort, number> = { main: 1, also: 0.42 };
 const JOINT = 24;
@@ -24,6 +27,8 @@ type Props = {
   height: number;
   /** The muscles to light up. A change fades from one to the other. */
   worked?: Worked;
+  /** In front of a picture: a solid figure, so what is behind it doesn't show between the muscles. */
+  solid?: boolean;
   /** Joints to mark instead: a ring on each, filled in amber when picked. */
   joints?: readonly { at: readonly (readonly [number, number])[]; picked: boolean }[];
   /** Tapped at this share of the figure's width and height. The same choice must also be offered in words. */
@@ -32,12 +37,13 @@ type Props = {
 
 // One athlete who shows what a session trains: front on the left, back on the right. A picture of what the words next to
 // it already say, so screen readers skip it.
-export function Athlete({ height, worked, joints, onTap }: Props) {
+export function Athlete({ height, worked, solid = false, joints, onTap }: Props) {
   const t = useTheme();
   const width = athleteWidth(height);
   const lit: LitParts = worked ? litParts(worked) : {};
   const figure = (
     <Svg width={width} height={height} viewBox={BOX}>
+      {solid ? <Path d={WHOLE} fill={t.color.background} stroke={t.color.background} strokeWidth={RIM} strokeLinejoin="round" /> : null}
       <Path d={ATHLETE_REST} fill={restColor(t)} />
       <Path d={shapeOf({})} fill={t.color.track} />
       {worked ? PARTS.map(([part, d], i) => <Light key={part} d={d} color={t.color.accentText} to={lit[part] ? OPACITY[lit[part]] : 0} order={i} />) : null}

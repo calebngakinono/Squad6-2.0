@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, FadeIn, LinearTransition } from "react-native-reanimated";
+import { Facts } from "@/components/facts";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import { TextLink } from "@/components/text-link";
@@ -27,9 +28,6 @@ type Props = {
   links?: ReactNode;
 };
 
-/** Room for two figures, so what they count lines up. */
-const NUMBER = 28;
-
 // A session before it starts, whatever it came from: its name with the athlete lit for what it trains, then its
 // exercises. Everything is a suggestion and can be changed right here, so Start always starts what is on screen.
 export function SessionView({ plan, unit, children, hold, links }: Props) {
@@ -44,10 +42,12 @@ export function SessionView({ plan, unit, children, hold, links }: Props) {
     hold?.();
     updateDraft(fn);
   };
-  const facts: [number, string][] = [
-    [count, count === 1 ? "exercise" : "exercises"],
-    [setCount(plan), setCount(plan) === 1 ? "set" : "sets"],
-    [estimateMinutes(plan), "minutes or so"],
+  const sets = setCount(plan);
+  const minutes = estimateMinutes(plan);
+  const facts = [
+    { value: `${count}`, label: count === 1 ? "exercise" : "exercises" },
+    { value: `${sets}`, label: sets === 1 ? "set" : "sets" },
+    { value: `${minutes}`, label: "minutes or so" },
   ];
 
   return (
@@ -61,18 +61,7 @@ export function SessionView({ plan, unit, children, hold, links }: Props) {
             {children}
           </View>
           {count > 0 ? (
-            <View accessible accessibilityLabel={`${facts[0].join(" ")}, ${facts[1].join(" ")}, about ${facts[2][0]} minutes. ${workedLine(worked)}`}>
-              {facts.map(([n, label]) => (
-                <View key={label} style={styles.fact}>
-                  <T variant="metric" numeric style={{ minWidth: NUMBER * Math.min(fontScale, 1.5) }}>
-                    {n}
-                  </T>
-                  <T variant="small" tone="textMuted">
-                    {label}
-                  </T>
-                </View>
-              ))}
-            </View>
+            <Facts stacked facts={facts} label={`${count} ${facts[0].label}, ${sets} ${facts[1].label}, about ${minutes} minutes. ${workedLine(worked)}`} />
           ) : null}
         </View>
         {large ? null : (
@@ -145,7 +134,6 @@ const styles = StyleSheet.create({
   hero: { flexDirection: "row", gap: space.inset },
   words: { flex: 1, justifyContent: "space-between", gap: space.md },
   name: { gap: space.sm },
-  fact: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
   add: { flexDirection: "row", alignItems: "center", gap: space.inset, paddingVertical: space.inset },
   tile: { width: PICTURE, height: PICTURE, borderRadius: radius.field, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
   pressed: { opacity: state.pressedOpacity },

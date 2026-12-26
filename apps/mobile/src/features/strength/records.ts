@@ -1,11 +1,11 @@
 import type { PastWorkout } from "./history";
 import { isDone, type PlanItem, type PlanSet } from "./plan";
 import { historyKey } from "./templates";
+import { formatSeconds, fromKg, trim, type WeightUnit } from "./units";
 
 // Personal bests per exercise, from the person's own logged sets (manual entries; see
 // docs/data-integrity.md: they are labelled as entered by the person and never used for points).
-// "Best" means best in the history this phone has read from the server (store.ts HISTORY_ROWS). Pure,
-// so it is unit-tested.
+// "Best" means best of every set the person ever logged (store.ts reads them all). Pure, so it is unit-tested.
 
 export type Best = {
   /** Heaviest weight lifted for at least one rep. */
@@ -93,6 +93,26 @@ export function sessionRecords(item: PlanItem, best: Best | undefined): Map<stri
   return out;
 }
 
+/** The new bests each past workout set at the time, by session and then by exercise (historyKey). */
+export function recordsBySession(workouts: readonly PastWorkout[]): Map<string, Map<string, RecordKind>> {
+  const out = new Map<string, Map<string, RecordKind>>();
+  const bests = new Map<string, Best>();
+  for (const w of [...workouts].sort((a, b) => a.at - b.at)) {
+    for (const e of w.exercises) {
+      const k = historyKey(e.name);
+      const before = bests.get(k);
+      let running: Best = before ?? { ...EMPTY, at: w.at, sessions: 0 };
+      for (const s of e.sets) {
+        const kind = before ? recordKind(running, s) : null;
+        if (kind) out.set(w.sessionId, (out.get(w.sessionId) ?? new Map<string, RecordKind>()).set(k, kind));
+        running = { ...running, ...fold(running, s) };
+      }
+      bests.set(k, running);
+    }
+  }
+  return out;
+}
+
 export const RECORD_LABEL: Record<RecordKind, string> = {
   weight: "Heaviest yet",
   e1rm: "Best set yet",
@@ -128,10 +148,60 @@ export function latelyDone(workouts: readonly PastWorkout[], limit: number, leav
   return out;
 }
 
+/** Heavier is better, then more reps, then longer. */
+const compare = (a: SetValues, b: SetValues) => (a.weightKg ?? 0) - (b.weightKg ?? 0) || (a.reps ?? 0) - (b.reps ?? 0) || (a.seconds ?? 0) - (b.seconds ?? 0);
+
 /** The heaviest set of a session ("60 kg × 8"), or the most reps / longest hold without weight. */
 export function topSet(sets: readonly SetValues[]): SetValues | null {
-  if (sets.length === 0) return null;
-  return [...sets].sort((a, b) => (b.weightKg ?? 0) - (a.weightKg ?? 0) || (b.reps ?? 0) - (a.reps ?? 0) || (b.seconds ?? 0) - (a.seconds ?? 0))[0];
+  return sets.length === 0 ? null : sets.reduce((top, s) => (compare(s, top) > 0 ? s : top));
+}
+
+export type PersonalBest = {
+  name: string;
+  /** The heaviest set, with the most reps at that weight; without weight the most reps or the longest hold. */
+  set: SetValues;
+  /** When it was first done, and in which workout. */
+  at: number;
+  sessionId: string;
+  /** Whether it beat an earlier one, instead of being the first try. */
+  beaten: boolean;
+  /** The best set of the first workout with it. */
+  first: { at: number; set: SetValues };
+  sessions: number;
+};
+
+/** The best set of every exercise ever logged, the newest best first. */
+export function personalBests(workouts: readonly PastWorkout[]): PersonalBest[] {
+  const out = new Map<string, PersonalBest>();
+  for (const w of [...workouts].sort((a, b) => a.at - b.at)) {
+    for (const e of w.exercises) {
+      const top = topSet(e.sets);
+      if (!top) continue;
+      const k = historyKey(e.name);
+      const before = out.get(k);
+      const better = !before || compare(top, before.set) > 0;
+      out.set(k, {
+        ...(better ? { set: top, at: w.at, sessionId: w.sessionId, beaten: !!before } : before),
+        name: e.name,
+        first: before?.first ?? { at: w.at, set: top },
+        sessions: (before?.sessions ?? 0) + 1,
+      });
+    }
+  }
+  return [...out.values()].sort((a, b) => b.at - a.at);
+}
+
+/** How far an exercise has come since the first workout with it: "Up 45 lb since July". Null when that is the best still. */
+export function gainLine(best: PersonalBest, unit: WeightUnit): string | null {
+  const { set, first } = best;
+  const weight = fromKg(set.weightKg ?? 0, unit) - fromKg(first.set.weightKg ?? 0, unit);
+  const reps = (set.reps ?? 0) - (first.set.reps ?? 0);
+  const seconds = (set.seconds ?? 0) - (first.set.seconds ?? 0);
+  const by = weight > 0 ? `${trim(weight)} ${unit}` : weight < 0 ? null : reps > 0 ? `${reps} ${reps === 1 ? "rep" : "reps"}` : seconds > 0 ? formatSeconds(seconds) : null;
+  if (!by) return null;
+  const from = new Date(first.at);
+  const year = from.getFullYear() === new Date(best.at).getFullYear() ? undefined : "numeric";
+  return `Up ${by} since ${from.toLocaleDateString("en-US", { month: "long", year })}`;
 }
 
 /** Where each point goes in a chart this size: across by date, up by value, with a small change never drawn as a big one. */

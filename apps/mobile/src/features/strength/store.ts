@@ -3,7 +3,7 @@ import { useUnitSystem, weightUnitFor } from "@/features/settings/units";
 import Storage from "expo-sqlite/kv-store";
 import { useEffect, useSyncExternalStore } from "react";
 import { supabase } from "@/lib/supabase";
-import { summarize, type LoggedRow, type PastWorkout } from "./history";
+import { readAllRows, summarize, type LoggedRow, type PastWorkout } from "./history";
 import { exerciseByName, kitFor, type Access, type BodyweightEquipment, type Measure, type Method } from "./library";
 import type { Plan } from "./plan";
 import { DEFAULT_PREFS, localCopy, readLocalPrefs, syncDecision, withoutPain, withoutSwap, withPain, withSwap, type Prefs } from "./prefs";
@@ -25,6 +25,8 @@ export type CustomExercise = { name: string; measure: Measure };
 type State = {
   userId: string | null;
   rows: LoggedRow[];
+  /** Whether `rows` holds every set ever logged, and not only the latest. */
+  complete: boolean;
   history: History;
   workouts: PastWorkout[];
   loaded: boolean;
@@ -40,7 +42,7 @@ type State = {
   finishes: number[];
 };
 
-let state: State = { userId: null, rows: [], history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [], finishes: [] };
+let state: State = { userId: null, rows: [], complete: false, history: new Map(), workouts: [], loaded: false, prefs: DEFAULT_PREFS, prefsAt: 0, routines: [], custom: [], finishes: [] };
 
 /** The saved training method: decides the exercises offered and whether a workout is named Calisthenics. */
 export const trainingMethod = () => state.prefs.method;
@@ -52,6 +54,7 @@ const emit = (next: Partial<State>) => {
 
 const keys = (uid: string) => ({
   rows: `squadsix.strength.lifts.v1.${uid}`,
+  complete: `squadsix.strength.lifts.complete.v1.${uid}`,
   prefs: `squadsix.strength.prefs.v1.${uid}`,
   routines: `squadsix.strength.routines.v1.${uid}`,
   custom: `squadsix.strength.custom.v1.${uid}`,
@@ -73,12 +76,11 @@ function load(userId: string) {
   const rows = read<LoggedRow[]>(k.rows, []);
   // Called while rendering, so it sets the state without notifying (the caller reads it right after).
   const local = readLocalPrefs(read<unknown>(k.prefs, null));
-  state = { userId, rows, ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []), finishes: read<number[]>(k.finishes, []) };
+  state = { userId, rows, complete: read<boolean>(k.complete, false), ...summarize(rows), loaded: false, prefs: local.prefs, prefsAt: local.at, routines: read<Routine[]>(k.routines, []), custom: read<CustomExercise[]>(k.custom, []), finishes: read<number[]>(k.finishes, []) };
 }
 
-// Roughly the last 60–70 gym workouts: "last time", repeat last workout and personal bests (records.ts)
-// all read from this. A few small columns per row, so about 100 KB.
-const HISTORY_ROWS = 2000;
+/** Sets read at once, about 20 gym workouts. The server never sends more than 1,000 (max_rows), whatever is asked for. */
+const PAGE = 500;
 /** How far back finished gym workouts are read for the weekly plan's place. */
 const FINISHES_DAYS = 60;
 
@@ -93,23 +95,38 @@ export function liftsChanged() {
   refreshedAt = 0;
 }
 
-/** Reads the latest logged sets from the server. Offline, the copy saved on the phone is used. */
+/** Logged sets, newest first: the latest ones, or those from this time back. */
+async function readSets(from?: string): Promise<LoggedRow[]> {
+  const latest = supabase
+    .from("strength_sets")
+    .select("id, session_id, exercise, reps, duration_s, weight_kg, effective_at, workout_sessions!inner(state)")
+    .is("deleted_at", null)
+    .neq("workout_sessions.state", "abandoned"); // discarded workouts aren't history
+  const { data, error } = await (from ? latest.lte("effective_at", from) : latest)
+    .order("effective_at", { ascending: false })
+    .order("id")
+    .limit(PAGE);
+  if (error) throw error;
+  return data.map(({ id, session_id, exercise, reps, duration_s, weight_kg, effective_at }) => ({ id, session_id, exercise, reps, duration_s, weight_kg, effective_at }));
+}
+
+/**
+ * Reads the logged sets from the server: the latest every time, and all the older ones once, because a best is only a
+ * best among all of them. They stay on the phone, which is also what is used offline.
+ */
 export function refreshLifts(): Promise<void> {
   const userId = state.userId;
   if (!userId) return Promise.resolve();
   if (!refreshing && state.loaded && Date.now() - refreshedAt < FRESH_MS) return Promise.resolve();
   refreshing ??= (async () => {
     try {
-      const { data, error } = await supabase
-        .from("strength_sets")
-        .select("session_id, exercise, reps, duration_s, weight_kg, effective_at, workout_sessions!inner(state)")
-        .is("deleted_at", null)
-        .neq("workout_sessions.state", "abandoned") // discarded workouts aren't history
-        .order("effective_at", { ascending: false })
-        .limit(HISTORY_ROWS);
-      if (error || state.userId !== userId) return;
-      const rows: LoggedRow[] = data.map(({ session_id, exercise, reps, duration_s, weight_kg, effective_at }) => ({ session_id, exercise, reps, duration_s, weight_kg, effective_at }));
+      const rows = await readAllRows(readSets, PAGE, state.complete ? state.rows : null, (some) => {
+        // The latest are enough for "last time". A copy that goes further back is better, though.
+        if (state.userId === userId && some.length >= state.rows.length) emit({ rows: some, ...summarize(some) });
+      });
+      if (state.userId !== userId) return;
       Storage.setItemSync(keys(userId).rows, JSON.stringify(rows));
+      Storage.setItemSync(keys(userId).complete, "true");
       refreshedAt = Date.now();
       const summary = summarize(rows);
       // Finished gym workouts of the last few weeks, also those without logged sets (Apple Health imports).
@@ -125,7 +142,7 @@ export function refreshLifts(): Promise<void> {
       if (state.userId !== userId) return;
       const finishes = sessions.error ? state.finishes : planFinishes(sessions.data, new Set(summary.workouts.map((w) => w.sessionId)));
       Storage.setItemSync(keys(userId).finishes, JSON.stringify(finishes));
-      emit({ rows, ...summary, finishes });
+      emit({ rows, complete: true, ...summary, finishes });
     } catch {
       // Offline: keep what is saved on the phone.
     } finally {
