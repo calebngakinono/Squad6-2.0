@@ -97,7 +97,7 @@ export function workoutOutcome(i: OutcomeInput): Outcome {
 }
 
 /** The earliest switch-on time among the scoring rule versions (null when none is on). */
-export function scoringStart(versions: { active_from: string | null }[]): string | null {
+export function scoringStart(versions: readonly { active_from: string | null }[]): string | null {
   const times = versions.map((v) => v.active_from).filter((t): t is string => !!t).sort();
   return times[0] ?? null;
 }

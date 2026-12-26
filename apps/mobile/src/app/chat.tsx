@@ -326,7 +326,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
         who,
         time(m.created_at),
         share &&
-          `shared a ${activityLabel(share.activity, share.name)} workout, ${share.active_minutes} minutes, ${
+          `shared a workout, ${activityLabel(share.activity, share.name)}, ${share.active_minutes} minutes, ${
             share.outcome === "counted" ? `${formatPoints(share.points)} points` : share.outcome === "unverified" ? "unverified" : "not scored"
           }`,
         photo && "sent a photo",

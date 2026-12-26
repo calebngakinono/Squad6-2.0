@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, localDateIn, monthOf, nextPeriod, periodById, periodFinalAt, periodProgress, previousPeriod, seasonOf } from "./seasons";
+import { addDays, localDateIn, monthOf, nextPeriod, periodById, periodFinalAt, periodProgress, previousPeriod, seasonOf, weekStart } from "./seasons";
 
 describe("seasons (same calendar as the SQL functions)", () => {
   it.each([
@@ -58,5 +58,14 @@ describe("seasons (same calendar as the SQL functions)", () => {
     expect(periodProgress(w, "2027-02-28")).toEqual({ daysLeft: 0, progress: 1, status: "active" });
     expect(periodProgress(w, "2027-03-01").status).toBe("over");
     expect(periodProgress(w, "2026-11-30").status).toBe("upcoming");
+  });
+});
+
+describe("weekStart", () => {
+  it("is the Monday of that week, across months and years", () => {
+    expect(weekStart("2026-12-08")).toBe("2026-12-07");
+    expect(weekStart("2026-12-13")).toBe("2026-12-07");
+    expect(weekStart("2026-12-07")).toBe("2026-12-07");
+    expect(weekStart("2027-01-02")).toBe("2026-12-28");
   });
 });

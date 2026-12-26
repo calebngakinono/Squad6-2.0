@@ -1,6 +1,6 @@
 import type { FoodRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { addDays, cmToIn, dayKey, displayName, explainTargets, feetText, inToCm, kgToLb, lbToKg, fuelToday, weekStart, gramStep, itemFromEstimate, itemFromFood, itemFromProduct, maintenanceCalories, parseFeet, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
+import { addDays, cmToIn, dayKey, displayName, explainTargets, feetText, inToCm, kgToLb, lbToKg, fuelToday, gramStep, itemFromEstimate, itemFromFood, itemFromProduct, maintenanceCalories, parseFeet, portionLabel, remaining, scaleItem, slotFor, suggestTargets, sum } from "./model";
 
 const rice: FoodRow = {
   id: 1, source: "usda_fndds", source_id: "2708408", name: "Rice, white, cooked, no added fat", category: "Rice",
@@ -93,11 +93,6 @@ describe("itemFromEstimate", () => {
 });
 
 describe("Fuel", () => {
-  it("weeks start on Monday", () => {
-    expect(weekStart("2026-12-08")).toBe("2026-12-07");
-    expect(weekStart("2026-12-13")).toBe("2026-12-07");
-    expect(weekStart("2026-12-07")).toBe("2026-12-07");
-  });
   it("today counts with 2 meals at least 2 hours apart, whatever was eaten", () => {
     expect(fuelToday([]).counts).toBe(false);
     expect(fuelToday([{ eaten_at: "2026-12-08T08:00:00Z" }]).counts).toBe(false);

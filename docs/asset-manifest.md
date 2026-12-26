@@ -16,7 +16,7 @@ The face of a season. The first collection, First Light, is approved and is the 
 
 |  |  |
 | --- | --- |
-| **Placement** | Home, onboarding, the training program, training history, workouts in Social posts, season headers and archives |
+| **Placement** | Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, season headers and archives |
 | **Dimensions** | 1,320 × 660 px in the app. Originals 1,774 × 887 px |
 | **Format** | WebP. Near-lossless originals in `design/assets/originals/first-light` |
 | **Transparency** | No |
@@ -400,7 +400,7 @@ Makes showing up feel like something, in the two seconds after Finish.
 
 |  |  |
 | --- | --- |
-| **Placement** | The page after a workout. An imported workout comes next, and opening an achievement in its own phase |
+| **Placement** | The page after every workout. Opening an achievement follows in its own phase |
 | **Dimensions** | Full width, about 402 × 422 points. Prints 152 to 180 points wide |
 | **Format** | No files of its own: the workout's mountains and the prints, moved by the app (`features/workout/finish/dawn.tsx`, `components/print-reveal.tsx`) |
 | **Transparency** | No |

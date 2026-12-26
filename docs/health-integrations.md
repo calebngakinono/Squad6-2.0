@@ -141,11 +141,13 @@ People can train with Ladder, Apple Fitness or a watch and still have the workou
 - **What's offered** (`features/workout/import/candidates.ts`): auto-recorded by another app, ≥ 5 minutes,
   ended in the last 7 days, not already added or dismissed, and not the same session as a Squad Six workout
   (half of the shorter one overlaps). A notification ("Workout detected") opens `import-workout`, which
-  also shows whether a watch recorded heart rate, so the person knows before adding whether it can earn
-  points. Home lists waiting ones. An optional setting adds them without asking.
+  says before adding whether it can earn points. It uses the heart rate that came with the workout and the
+  scoring rules of the day it was done (`import/counts.ts`, rules from `scoring_rule_versions`), and says only
+  what it knows. Home lists waiting ones. An optional setting adds them without asking.
 - **Adding** (`import_health_workout`): creates a finished workout with `origin = 'imported'`, the record's
   times and duration, **the squad the person was in when it started** (or none), and the record attached as evidence (overlap 1). The
-  normal scorer runs; see the scoring decision of 2026-12-01 for the extra heart-rate condition.
+  normal scorer runs; see the scoring decision of 2026-12-01 for the extra heart-rate condition. The same screen
+  then becomes the page every workout ends with ([review](v2-review/import-workout.md)).
 - **Duplicates.** A record id backs one workout ever (`workout_evidence` unique); an overlapping workout is
   returned instead of creating one, and takes the record as its evidence if it has none. Heart rate from outside the
   workout doesn't count.
@@ -166,7 +168,7 @@ rate** and scored 0. iOS reports refused access as "no data", so nothing told hi
   `20261213120000_heart_rate_recheck`, and the import now stores no coverage without readings.
 - **Warning.** If a record came from a watch (device or source name contains "Watch") and no heart rate is
   readable, the app says Squad Six can't see heart rate and where to turn it on
-  (`features/workout/heart-rate-access.tsx`), on "Workout detected", after adding, and on the workout.
+  (`features/workout/heart-rate-access.tsx`), before adding, after adding, and on the workout.
   `import-workout` reads again when the person comes back from Settings.
 - **Check heart rate again.** On a past workout whose watch record has no heart rate (within 7 days), the
   app re-reads Apple Health for that record's time and calls `recheck_workout_heart_rate`. The server

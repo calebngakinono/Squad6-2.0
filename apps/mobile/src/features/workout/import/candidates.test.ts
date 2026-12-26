@@ -25,7 +25,7 @@ const opts = { handled: new Set<string>(), mine: [], now };
 describe("which Apple Health workouts to offer", () => {
   it("offers a recent workout from another app, mapped to a Squad Six activity", () => {
     const [c] = findCandidates([w("a")], opts);
-    expect(c).toMatchObject({ id: "a", squadActivity: "strength", title: "Strength training" });
+    expect(c).toMatchObject({ id: "a", squadActivity: "strength", title: "Traditional Strength Training" });
   });
 
   it("never offers hand-typed records, Squad Six's own, very short or old ones", () => {
@@ -65,9 +65,20 @@ describe("activities and names", () => {
   });
 
   it("names them the way people say them", () => {
-    expect(activityTitle("traditionalStrengthTraining")).toBe("Strength training");
-    expect(activityTitle("stairClimbing")).toBe("Stair climbing");
+    expect(activityTitle("running")).toBe("Run");
+    expect(activityTitle("stairClimbing")).toBe("Stair Climbing");
     expect(activityTitle(null)).toBe("Workout");
+    expect(activityTitle("other")).toBe("Workout");
+  });
+
+  it("gives them the server's names, so a workout keeps its name when it is added", async () => {
+    // @ts-expect-error Tests run in Node, but its types stay out of the app.
+    const { readdirSync, readFileSync } = await import("node:fs");
+    const folder = new URL("../../../../../../supabase/migrations/", import.meta.url);
+    const sql: string[] = readdirSync(folder).map((file: string) => readFileSync(new URL(file, folder), "utf8"));
+    const names = sql.filter((text) => text.includes("insert into public.platform_activity_types")).flatMap((text) => [...text.matchAll(/\('healthkit', '(\w+)', '([^']+)'\)/g)]);
+    expect(names.length).toBeGreaterThan(80);
+    for (const [, code, name] of names) expect(activityTitle(code), code).toBe(name);
   });
 
   it("calls two records the same session when they share half of the shorter one", () => {

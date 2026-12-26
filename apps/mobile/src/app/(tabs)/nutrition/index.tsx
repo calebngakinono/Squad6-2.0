@@ -1,5 +1,5 @@
 import { router, Stack } from "expo-router";
-import { FUEL, type FuelWeek } from "@squad-six/shared";
+import { FUEL, weekStart, type FuelWeek } from "@squad-six/shared";
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Alert, Image, Pressable, RefreshControl, StyleSheet, Text, View } from "react-native";
 import { useCountUp } from "@/components/count-up";
@@ -17,7 +17,7 @@ import { useSession } from "@/lib/session";
 import { dayTotals, refreshAll, setWater, skipSetup, useDiary, type LocalMeal } from "@/features/nutrition/diary";
 import { loadFuel } from "@/features/nutrition/fuel";
 import { MealThumb } from "@/features/nutrition/meal-photo";
-import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, weekStart, type Totals } from "@/features/nutrition/model";
+import { addDays, dayKey, fuelToday, kcalText, remaining, SLOT_LABEL, type Totals } from "@/features/nutrition/model";
 import { editMeal } from "@/features/nutrition/plate";
 import { dismissScan, openScan, retryScan, useScans, type Scan } from "@/features/nutrition/scans";
 import { Bar, Figure, LaneBlock, Stepper } from "@/features/nutrition/ui";

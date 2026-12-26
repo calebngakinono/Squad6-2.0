@@ -2,12 +2,13 @@ import {
   EVIDENCE_WINDOW_HOURS,
   attachedEvidenceSchema,
   heartRateRecheckSchema,
-  scoringStart,
+  scoringVersionSchema,
   workoutMetricSchema,
   workoutScoreSchema,
   type AttachedEvidence,
   type HeartRateRecheck,
   type PlatformEvidence,
+  type ScoringVersion,
   type WorkoutMetric,
   type WorkoutScore,
 } from "@squad-six/shared";
@@ -183,21 +184,18 @@ export async function fetchWorkoutScore(serverSessionId: string): Promise<Workou
   return parsed.success ? parsed.data : null;
 }
 
-let scoringStartPromise: Promise<string | null> | null = null;
-/**
- * When points started being awarded in this environment (the earliest switched-on rule), or null when
- * scoring is off. Read once per app run; on failure it is read again next time.
- */
-export function fetchScoringStart(): Promise<string | null> {
-  scoringStartPromise ??= (async () => {
-    const { data, error } = await supabase.from("scoring_rule_versions").select("active_from");
+let scoringVersions: Promise<ScoringVersion[]> | null = null;
+/** The versions of the scoring rules in this environment. Read once per app run; on failure they are read again next time. */
+export function fetchScoringVersions(): Promise<ScoringVersion[]> {
+  scoringVersions ??= (async () => {
+    const { data, error } = await supabase.from("scoring_rule_versions").select("active_from, config");
     if (error) {
-      scoringStartPromise = null;
+      scoringVersions = null;
       throw classify(error);
     }
-    return scoringStart(data ?? []);
+    return (data ?? []).map((v) => scoringVersionSchema.parse(v));
   })();
-  return scoringStartPromise;
+  return scoringVersions;
 }
 
 /** Try again: asks the server to score one of my finished workouts. Never awards points twice. */
