@@ -173,7 +173,7 @@ costs no points.
   evidence category.
 - `notification_preferences` (RLS: the owner reads, inserts and updates their row; pgTAP in
   `imported_workouts.test.sql`): workout detection, auto-import, scoring, weekly goal, squad activity, squad
-  messages, challenges, reminders, and quiet hours. No row means the defaults.
+  messages, requests to join, challenges, reminders, and quiet hours. No row means the defaults.
 
 ### Push notifications (2026-12-01)
 
@@ -181,7 +181,9 @@ costs no points.
 - `notification_outbox` (owner reads own): what to push, with `dedupe_key` (unique), `send_after` (after quiet
   hours), and delivery state. Queued only by `enqueue_notification`, which checks `notification_preferences` and a
   per-kind daily cap. Producers: `notify_on_score` (workout verified; teammates' workouts), `notify_on_squad_message`
-  (bundled per 10 minutes), `notify_on_award` (challenge tiers), `queue_scheduled_notifications` (hourly: weekly-goal
+  (bundled per 10 minutes), `notify_on_join_request` (2026-12-26, kind `join_requests`: the captain when somebody asks to
+  join, that person when they are in. Once a day per person and squad, at most 6 a day, never the note, never a "no", not
+  across a block. An unsent one goes when the request ends), `notify_on_award` (challenge tiers), `queue_scheduled_notifications` (hourly: weekly-goal
   nudge, opt-in reminders, at 5 PM in the person's home time zone).
 - `push_config` (no client access): one row; `enabled` switches sending on for the environment.
 - pg_cron: `squadsix-send-notifications` every minute (`process_push_responses`, `send_due_notifications` via pg_net);
