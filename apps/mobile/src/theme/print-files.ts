@@ -99,6 +99,18 @@ export const lanterns = {
   sign: { drawing: () => require("@/assets/art/lanterns/sign.json") },
   shine: { drawing: () => require("@/assets/art/lanterns/shine.json") },
 };
+export const summit = {
+  winter: { drawing: () => require("@/assets/art/summit/winter.json") },
+  spring: { drawing: () => require("@/assets/art/summit/spring.json") },
+  summer: { drawing: () => require("@/assets/art/summit/summer.json") },
+  fall: { drawing: () => require("@/assets/art/summit/fall.json") },
+  left: { drawing: () => require("@/assets/art/summit/left.json") },
+  middle: { drawing: () => require("@/assets/art/summit/middle.json") },
+  right: { drawing: () => require("@/assets/art/summit/right.json") },
+  streaks: { drawing: () => require("@/assets/art/summit/streaks.json") },
+  stars: { drawing: () => require("@/assets/art/summit/stars.json") },
+  face: { drawing: () => require("@/assets/art/summit/face.json") },
+};
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
 export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   1: { glint: "#FFF7DC", top: "#FFE08A", mid: "#F2B33C", deep: "#B8741F", line: "#7A4513" },
@@ -193,3 +205,52 @@ export const lakes: Record<"winter" | "spring" | "summer" | "fall", { night: { s
 };
 /** A lantern that is lit, and what it puts on the water. */
 export const lamp: Ink = { paper: "#FFC25C", side: "#FF9A3D", flame: "#FFF1C9", rib: "#F0812E", cap: "#241820", shine: "#FFB65A" };
+/** The summit in each season by day and by night. The places are drawn in the colors of their day; the night has another ink for each of them. */
+export const summits: Record<"winter" | "spring" | "summer" | "fall", { day: { sun: string; sky: Sky; ink: Ink }; night: { sky: Sky; ink: Ink } }> = {
+  winter: {
+    day: {
+      sun: "#FF4F1E",
+      sky: [[0, "#071421"], [0.36, "#0A1F42"], [0.66, "#0F3E68"], [0.92, "#2B7A97"]],
+      ink: { warm: "#FFC08A", glow: "#F58A4B", rock: "#071421", rim: "#FCE9D2", lit: "#4C93BE", half: "#2F6C9C", deep: "#1C4A73" },
+    },
+    night: {
+      sky: [[0, "#071421"], [0.42, "#0A1534"], [0.72, "#1B2F66"], [0.95, "#3F5D98"]],
+      ink: { "#2B66A1": "#2C4367", "#FCE9D2": "#8EACD0", "#FFC58C": "#7E94B4", "#4C93BE": "#425E82", "#1B4170": "#1D2F50", "#8FD5E5": "#6B8DB2", "#153862": "#192A4B", "#1C4A73": "#1F3354", star: "#DCE8F4", warm: "#3A5074", glow: "#2A3D5F", rock: "#071421", rim: "#8BB0DD", lit: "#506A91", half: "#324769", deep: "#1E2E4F" },
+    },
+  },
+  spring: {
+    day: {
+      sun: "#FFB23F",
+      sky: [[0, "#071421"], [0.38, "#14284F"], [0.65, "#4A5F86"], [0.87, "#F5A878"]],
+      ink: { warm: "#FFC79A", glow: "#F79A6E", rock: "#071421", rim: "#C5E07A", lit: "#6DB45F", half: "#3C8C63", deep: "#1F5E4B" },
+    },
+    night: {
+      sky: [[0, "#071421"], [0.42, "#0A2138"], [0.72, "#17505F"], [0.95, "#3F8F8E"]],
+      ink: { "#3A7DB3": "#2E596A", "#FFF6E3": "#80BDBE", "#FFDFA6": "#76ACAA", "#5EA6C8": "#417380", "#2A5B8C": "#214657", "#A9E2EA": "#65A1A7", "#22527F": "#1D4052", "#4FA25A": "#37676A", "#7CC26A": "#4B7F7E", "#8CCB6B": "#518784", "#C5E07A": "#669D99", "#3B8C57": "#2D5A60", "#6DB45F": "#437575", "#1F5E4B": "#1C424D", "#5A3A3C": "#213B49", "#FFB9AE": "#6B9A9E", "#E0605E": "#48646D", star: "#DCE8F4", warm: "#305A67", glow: "#224755", rock: "#071421", rim: "#74BABD", lit: "#42747E", half: "#29515E", deep: "#173848" },
+    },
+  },
+  summer: {
+    day: {
+      sun: "#FF5F45",
+      sky: [[0, "#071421"], [0.4, "#16285A"], [0.63, "#8A4C78"], [0.79, "#F77F52"], [0.86, "#FFCB7D"]],
+      ink: { warm: "#FFCB92", glow: "#FF9A62", rock: "#071421", rim: "#FFB46A", lit: "#E08A4C", half: "#B85C36", deep: "#7E3A34" },
+    },
+    night: {
+      sky: [[0, "#071421"], [0.42, "#131A48"], [0.72, "#3A3286"], [0.95, "#7C66B8"]],
+      ink: { "#1F7F9C": "#394073", "#7FD6D6": "#7172AC", "#FFD08A": "#8D7FB5", "#D9783F": "#615281", "#8A3F36": "#3C3260", "#FFB46A": "#8171A5", "#1D3B40": "#232551", "#C96A3A": "#584A78", "#F3FBF7": "#A196D7", star: "#DCE8F4", warm: "#46417A", glow: "#353267", rock: "#071421", rim: "#998CD6", lit: "#5C5693", half: "#3D3A71", deep: "#282759" },
+    },
+  },
+  fall: {
+    day: {
+      sun: "#FFC02E",
+      sky: [[0, "#071421"], [0.36, "#111C4A"], [0.6, "#4C3472"], [0.8, "#D9545A"], [0.92, "#FFA45C"]],
+      ink: { warm: "#FFA76B", glow: "#E8694F", rock: "#071421", rim: "#FFD06B", lit: "#D9582F", half: "#8A3340", deep: "#571F3C" },
+    },
+    night: {
+      sky: [[0, "#071421"], [0.42, "#1A183E"], [0.72, "#4C2F62"], [0.95, "#96608A"]],
+      ink: { "#6A549A": "#523C5F", "#D9C3E6": "#A57D99", "#F0D9DE": "#B68AA2", "#8D74B4": "#6A4E6F", "#4A3A7C": "#3F2D50", "#A28CC6": "#7A5B7C", "#A8323A": "#513350", "#F2A233": "#906877", "#FFD06B": "#AD818F", "#F3DCC0": "#B58A9F", "#D9502F": "#68445C", "#F58A4B": "#896074", "#8A2B3A": "#472D4B", "#3B1A2E": "#2D1E3D", "#E23B2E": "#633D58", "#F07A2C": "#7F576A", star: "#DCE8F4", warm: "#5D4463", glow: "#483454", rock: "#071421", rim: "#C591AC", lit: "#7A5976", half: "#533C5B", deep: "#382849" },
+    },
+  },
+};
+/** The moon over a month, and what gives it a face. */
+export const moon = { disc: "#F8ECCB", mark: "#E4D09C" };

@@ -1,22 +1,20 @@
 import type { SeasonType } from "@squad-six/shared";
-import { useEffect, useEffectEvent, useId, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
-import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
+import Animated, { Easing, useAnimatedStyle } from "react-native-reanimated";
+import Svg, { ClipPath, G, Path, Rect } from "react-native-svg";
+import { useOnce } from "@/lib/use-once";
 import { lakes, lamp, lanterns } from "@/theme/print-files";
-import type { Layer } from "@/theme/prints";
 import { Field } from "@/theme/theme";
 import { motion, palette, space } from "@/theme/tokens";
 import { FEET, HALF, lakeOf } from "./lantern-line";
-import { Shapes } from "./print";
+import { Piece, Sky, type Ink } from "./scenery";
 import { T } from "./screen-text";
 
 /** Trained today, not yet, or a place that nobody has taken. In an invitation the first of those asks "You?", and once you have
  * asked to join, your own lantern hangs there. */
 export type Lamp = "lit" | "out" | "open" | "you" | "asked";
 
-/** The drawings are in tenths of a unit. */
-const TENTH = 0.1;
 /** Lamps light one after the other, and morning waits for the last of them. */
 const EACH = 3 * motion.stagger;
 const DAWN = 1600;
@@ -63,7 +61,7 @@ export function LanternLake({ season, lamps, dawn = false, width: given, still =
               </ClipPath>
             ) : null}
             <G clipPath={sign ? "url(#stars)" : undefined}>
-              <Piece part="stars" ink={night.ink} y={header - space.xxl} k={k} />
+              <Piece of={lanterns.stars} ink={night.ink} y={header - space.xxl} k={k} />
             </G>
           </Sky>
           <Land ink={night.ink} width={width} shore={shore} k={k} />
@@ -77,7 +75,7 @@ export function LanternLake({ season, lamps, dawn = false, width: given, still =
             {line.map(({ is, x, y }, i) => {
               if (is === "you" || is === "asked") return null;
               const part = is === "open" ? "hook" : "lantern";
-              return <Piece key={i} part={part} ink={night.ink} x={x - HALF[part] * k} y={y} k={k} />;
+              return <Piece key={i} of={lanterns[part]} ink={night.ink} x={x - HALF[part] * k} y={y} k={k} />;
             })}
           </Svg>
           {line.map(({ is, x, y }, i) => {
@@ -95,7 +93,7 @@ export function LanternLake({ season, lamps, dawn = false, width: given, still =
             );
           })}
           <Svg width={width} height={96 * k} style={[styles.part, { top: bank - FEET.bank * k }]}>
-            <Piece part="bank" ink={night.ink} k={k} />
+            <Piece of={lanterns.bank} ink={night.ink} k={k} />
           </Svg>
         </View>
         <View onLayout={onWords} style={{ marginTop: bank + space.xs }}>
@@ -106,38 +104,6 @@ export function LanternLake({ season, lamps, dawn = false, width: given, still =
   );
 }
 
-type Ink = Record<string, string>;
-
-/** One drawing, with its upper left corner at (x, y). */
-function Piece({ part, ink, x = 0, y = 0, k }: { part: keyof typeof lanterns; ink: Ink; x?: number; y?: number; k: number }) {
-  const art: Layer[] = lanterns[part].drawing().art;
-  return (
-    <G transform={`translate(${x} ${y}) scale(${TENTH * k})`}>
-      <Shapes art={art} ink={(tone) => ink[tone]} id={part} />
-    </G>
-  );
-}
-
-type SkyProps = { stops: readonly (readonly [at: number, color: string])[]; width: number; height: number; children?: ReactNode };
-
-// Its size is in numbers: react-native-svg keeps the first size of a rectangle in percent when the page gets wider.
-function Sky({ stops, width, height, children }: SkyProps) {
-  const id = `sky${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
-  return (
-    <Svg width={width} height={height} style={styles.part}>
-      <Defs>
-        <LinearGradient id={id} x1="0" y1="0" x2="0.1" y2="1">
-          {stops.map(([at, color]) => (
-            <Stop key={at} offset={at} stopColor={color} />
-          ))}
-        </LinearGradient>
-      </Defs>
-      <Rect width={width} height={height} fill={`url(#${id})`} />
-      {children}
-    </Svg>
-  );
-}
-
 /** The mountains, the far shore and the water. */
 function Land({ ink, width, shore, k }: { ink: Ink; width: number; shore: number; k: number }) {
   const top = Math.floor(shore - FEET.range * k);
@@ -145,10 +111,10 @@ function Land({ ink, width, shore, k }: { ink: Ink; width: number; shore: number
   const height = Math.ceil((FEET.range + 65) * k);
   return (
     <Svg width={width} height={height} viewBox={`0 ${top} ${width} ${height}`} style={[styles.part, { top }]}>
-      <Piece part="range" ink={ink} y={shore - FEET.range * k} k={k} />
+      <Piece of={lanterns.range} ink={ink} y={shore - FEET.range * k} k={k} />
       <Rect y={shore} width={width} height={height} fill={ink.water} />
-      <Piece part="woods" ink={ink} y={shore - FEET.woods * k} k={k} />
-      <Piece part="water" ink={ink} y={shore} k={k} />
+      <Piece of={lanterns.woods} ink={ink} y={shore - FEET.woods * k} k={k} />
+      <Piece of={lanterns.water} ink={ink} y={shore} k={k} />
     </Svg>
   );
 }
@@ -182,7 +148,7 @@ function Hung({ part, after = 0, x, y, k, ink, still, children }: HungProps) {
   return (
     <Animated.View style={[styles.part, styles.hung, { left: x - wide / 2, top: y, width: wide }, swing]}>
       <Svg width={wide} height={48 * k}>
-        <Piece part={part} ink={ink} k={k} />
+        <Piece of={lanterns[part]} ink={ink} k={k} />
       </Svg>
       {children}
     </Animated.View>
@@ -199,28 +165,16 @@ function Light({ turn, x, y, shore, k, cord, still }: LightProps) {
     <>
       <Animated.View style={[styles.part, { left: x - HALF.lantern * k, top: y }, glow]}>
         <Svg width={2 * HALF.lantern * k} height={48 * k}>
-          <Piece part="lantern" ink={{ ...lamp, cord }} k={k} />
+          <Piece of={lanterns.lantern} ink={{ ...lamp, cord }} k={k} />
         </Svg>
       </Animated.View>
       <Animated.View style={[styles.part, { left: x - HALF.shine * k, top: shore }, glow]}>
         <Svg width={2 * HALF.shine * k} height={46 * k}>
-          <Piece part="shine" ink={lamp} k={k} />
+          <Piece of={lanterns.shine} ink={lamp} k={k} />
         </Svg>
       </Animated.View>
     </>
   );
-}
-
-/** From 0 to 1, once, when this first shows. There at once on a picture, and for someone who asked for less motion. */
-function useOnce(delay: number, duration: number, { still = false, easing = Easing.out(Easing.quad) } = {}) {
-  const calm = useReducedMotion() || still;
-  const value = useSharedValue(calm ? 1 : 0);
-  // Only the first time: a squad that grows doesn't light its lamps again.
-  const start = useEffectEvent(() => {
-    if (!calm) value.set(withDelay(delay, withTiming(1, { duration, easing })));
-  });
-  useEffect(() => start(), []);
-  return value;
 }
 
 const styles = StyleSheet.create({

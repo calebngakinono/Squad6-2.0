@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 118 |
+| In the app | 130 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 4 |
@@ -278,7 +278,7 @@ Stands for results where a print would be too much.
 
 |  |  |
 | --- | --- |
-| **Placement** | Home, beside the standings |
+| **Placement** | Home and squad pages beside a place, and every row of the standings |
 | **Dimensions** | 24 × 24 grid, shown at 14 to 150 points |
 | **Format** | Outlines for `react-native-svg` in one file (`src/theme/sign-files.ts`), in the color of the text beside them |
 | **Transparency** | Yes |
@@ -287,6 +287,8 @@ Stands for results where a print would be too much.
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
 | Cup | The open cup of a city title. | In the app | [icons.mjs](../design/assets/icons.mjs) `cup` |
+| Up | A summit. Places gained since yesterday, always with their number. | In the app | [icons.mjs](../design/assets/icons.mjs) `up` |
+| Down | The same summit upside down. Never red: a lost place is not a mistake. | In the app | [icons.mjs](../design/assets/icons.mjs) `down` |
 
 ## Squad emblems
 
@@ -436,6 +438,31 @@ A squad draws its own picture every day. Each athlete has a lantern on a line ov
 | Water | Still water in level cuts. | In the app | `assets/art/lanterns/water` |
 | Near shore | Dark ground with firs at both sides. The squad's name stands on it. | In the app | `assets/art/lanterns/bank` |
 | Stars | The sky until morning. | In the app | `assets/art/lanterns/stars` |
+
+## The summit
+
+The top three of every board. It is the rock a champion's cup stands on, seen from further back, in the season the points were earned in: the sun stands behind first place in a season and the moon in a month. Equal results stand equally high, and a ledge nobody has reached stays open.
+
+|  |  |
+| --- | --- |
+| **Placement** | Top of the Standings tab |
+| **Dimensions** | Full width, about 402 × 226 points, under a sky that begins behind the page's title. A season's place is 400 × 214 units, a ledge 140 × 130 |
+| **Format** | Parts as JSON paths, put together, inked for the season and the hour, and moved by the app (`components/summit.tsx`). Who stands on it changes all the time, so there are no ready-made pictures |
+| **Transparency** | Yes, every part |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Winter | Two snow massifs with a gap for the sun, firs at their feet. | In the app | `assets/art/summit/winter` |
+| Spring | Green hills, a late mountain and a branch in blossom. | In the app | `assets/art/summit/spring` |
+| Summer | The open sea, a pine on a cliff and a rock in the surf. | In the app | `assets/art/summit/summer` |
+| Fall | Violet mountains over two rows of burning trees, maple leaves in the wind. | In the app | `assets/art/summit/fall` |
+| Second ledge | Near-black rock with light only at its edges, so that a number can stand on it. | In the app | `assets/art/summit/left` |
+| First ledge | The same rock, lit from both sides. | In the app | `assets/art/summit/middle` |
+| Third ledge | The lowest. Its cuts are short, so the names below stay clear. | In the app | `assets/art/summit/right` |
+| Clouds | Long cuts that rise to the right. Over all time, where it is always night, they are the Milky Way. | In the app | `assets/art/summit/streaks` |
+| Stars | For the nights. None stands behind words. | In the app | `assets/art/summit/stars` |
+| The moon's face | Four cuts that turn a plain disc into the moon. | In the app | `assets/art/summit/face` |
 
 ## Workout completion
 
