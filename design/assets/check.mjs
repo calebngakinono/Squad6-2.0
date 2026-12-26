@@ -27,7 +27,7 @@ export function unlisted() {
   return [...real.filter((x) => !named.includes(x)), ...named.filter((x) => !real.includes(x) && !existsSync(join(root, x)))];
 }
 
-/** Every small picture with its size in pixels, read from the file itself. */
+/** Every ready-made picture with its size in pixels, read from the file itself. */
 export const pictures = () =>
   Object.keys(families)
     .flatMap((family) => list(`apps/mobile/assets/art/${family}`))

@@ -1,5 +1,5 @@
 // Draws every print and writes what the app loads (apps/mobile/assets/art): the drawing itself (.json), which stays sharp
-// at any size and can move, and a small ready-made picture (.webp) for lists, which costs the phone almost nothing.
+// at any size and can move, and ready-made pictures (.webp) for lists and shelves, which cost the phone almost nothing.
 // The signs (icons.mjs) become one file of outlines, and pictures for the tab bar, which can't draw.
 //   node design/assets/build.mjs           draw and write
 //   node design/assets/build.mjs --svg     also export each print as an SVG into build/art, to open in Figma or Illustrator
@@ -103,33 +103,38 @@ export const families = {
   workout,
   lanterns,
 };
-/** Width of a small picture in pixels, for a phone with three pixels to the point: 56 points, or a shield 40 points tall. */
-const widthOf = (family) => (family === "emblems" ? 108 : 168);
+/**
+ * How wide the ready-made pictures are, in pixels, for a phone with three pixels to the point. Small is for a list: 56 points,
+ * or a shield 40 points tall. Medium is for a shelf of prints: 124 points.
+ */
+const widths = { small: 168, shield: 108, medium: 372 };
 
 /** Families that are always drawn: a scene stands alone and large, and the loader, a workout's picture and a squad's lanterns move. */
 const live = ["scenes", "loader", "workout", "lanterns"];
 
 /**
- * The small pictures of one drawing. A cup has one per metal and an emblem one per color set. A medal also has a proof:
+ * The ready-made pictures of one drawing. A cup has one per metal and an emblem one per color set. A medal also has a proof:
  * only how light it is, as transparency, so the app can print it in the theme's own ink.
  */
-const pictures = (family, name) =>
-  live.includes(family)
-    ? []
-    : family === "cups"
-      ? Object.entries(metals).map(([metal, colors]) => ({ file: `${name}-${metal}`, key: metal, colors }))
-      : family === "emblems"
-        ? Object.entries(sets).map(([set, colors]) => ({ file: `${name}-${set}`, key: set, colors }))
-        : [{ file: name }, ...(family === "medals" ? [{ file: `${name}-proof`, proof: true }] : [])];
+function pictures(family, name) {
+  const small = widths.small;
+  if (live.includes(family)) return [];
+  if (family === "emblems") return Object.entries(sets).map(([set, colors]) => ({ size: "small", key: set, file: `${name}-${set}`, width: widths.shield, colors }));
+  if (family === "medals") return [{ size: "small", file: name, width: small }, { size: "proof", file: `${name}-proof`, width: small }];
+  const kinds = family === "cups" ? Object.entries(metals).map(([key, colors]) => ({ key, colors, file: `${name}-${key}` })) : [{ file: name }];
+  return [...kinds.map((kind) => ({ ...kind, size: "small", width: small })), ...kinds.map((kind) => ({ ...kind, size: "medium", file: `${kind.file}-medium`, width: widths.medium }))];
+}
 
 /** The app's list of these files. Each is read only when it is first shown. */
 const index = "apps/mobile/src/theme/print-files.ts";
 const list = () => {
   const load = (path) => `() => require("@/assets/art/${path}")`;
   const entry = (family, name) => {
-    const all = pictures(family, name).map(({ file, key, proof }) => [key ?? (proof ? "proof" : "small"), load(`${family}/${file}.webp`)].join(": "));
-    const small = pictures(family, name)[0]?.key ? [`small: { ${all.join(", ")} }`] : all;
-    return `  ${/^\w+$/.test(name) ? name : `"${name}"`}: { ${[`drawing: ${load(`${family}/${name}.json`)}`, ...small].join(", ")} },`;
+    const sizes = Object.entries(Object.groupBy(pictures(family, name), ({ size }) => size)).map(([size, all]) => {
+      const each = all.map(({ key, file }) => [key ?? size, load(`${family}/${file}.webp`)].join(": ")).join(", ");
+      return all[0].key ? `${size}: { ${each} }` : each;
+    });
+    return `  ${/^\w+$/.test(name) ? name : `"${name}"`}: { ${[`drawing: ${load(`${family}/${name}.json`)}`, ...sizes].join(", ")} },`;
   };
   const inks = (all) => `{ ${Object.entries(all).map(([tone, color]) => `${tone}: "${color}"`).join(", ")} }`;
   const tones = (table) => Object.entries(table).map(([name, all]) => `  ${name}: ${inks(all)},`);
@@ -247,7 +252,7 @@ async function lightness(sharp, drawn) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   // The web app's framework already brings an image library, so this needs no package of its own.
   const sharp = createRequire(createRequire(join(root, "apps/web/package.json")).resolve("next/package.json"))("sharp");
-  const size = { drawings: 0, pictures: 0, tabs: 0 };
+  const size = { drawings: 0, small: 0, medium: 0, tabs: 0 };
   for (const family of [...Object.keys(families), "tabs"]) {
     rmSync(join(root, out, family), { recursive: true, force: true });
     mkdirSync(join(root, out, family), { recursive: true });
@@ -257,12 +262,12 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   for (const [family, all] of Object.entries(families))
     for (const name of Object.keys(all)) {
       size.drawings += drawing(family, name).length;
-      for (const { file, colors, proof } of pictures(family, name)) {
-        const drawn = sharp(Buffer.from(picture(family, name, { width: widthOf(family), colors })));
-        const webp = await (proof ? await lightness(sharp, drawn) : drawn).webp({ quality: 84, smartSubsample: true }).toBuffer();
+      for (const { size: kind, file, width, colors } of pictures(family, name)) {
+        const drawn = sharp(Buffer.from(picture(family, name, { width, colors })));
+        const webp = await (kind === "proof" ? await lightness(sharp, drawn) : drawn).webp({ quality: kind === "medium" ? 80 : 84, smartSubsample: true }).toBuffer();
         writeFileSync(join(root, out, family, `${file}.webp`), webp);
-        size.pictures += webp.length;
-        if (process.argv.includes("--svg") && !proof) writeFileSync(join(root, "build/art", `${family}-${file}.svg`), picture(family, name, { colors }));
+        size[kind === "medium" ? "medium" : "small"] += webp.length;
+        if (process.argv.includes("--svg") && kind === "small") writeFileSync(join(root, "build/art", `${family}-${file}.svg`), picture(family, name, { colors }));
       }
     }
   for (const name of tabs)
@@ -272,5 +277,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
         writeFileSync(join(root, out, "tabs", `${name}${on ? "-on" : ""}${scale > 1 ? `@${scale}x` : ""}.png`), png);
         size.tabs += png.length;
       }
-  console.log(`Drawings ${Math.round(size.drawings / 1024)} KB, small pictures ${Math.round(size.pictures / 1024)} KB, tab bar ${Math.round(size.tabs / 1024)} KB.`);
+  console.log(`Drawings ${Math.round(size.drawings / 1024)} KB, small pictures ${Math.round(size.small / 1024)} KB, medium ones ${Math.round(size.medium / 1024)} KB, tab bar ${Math.round(size.tabs / 1024)} KB.`);
 }

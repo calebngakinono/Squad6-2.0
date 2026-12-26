@@ -16,8 +16,8 @@ export const statuses = {
 
 const own = "Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source.";
 const drawn = {
-  dimensions: "Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points",
-  format: "Drawing as JSON paths for `react-native-svg`, small picture as WebP",
+  dimensions: "Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points",
+  format: "Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP",
   transparency: "Yes, outside the uneven block edge",
   provenance: own,
   status: "use",

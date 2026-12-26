@@ -31,6 +31,7 @@ import { compactNumber, formatPoints } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
 import { currentSeason } from "@/lib/today";
+import { useArrived } from "@/lib/use-arrived";
 import { Field, useTheme } from "@/theme/theme";
 import { layout, size, space } from "@/theme/tokens";
 
@@ -44,7 +45,9 @@ export default function SquadPageScreen() {
 // it agrees on, and what its athletes share with everyone. Never its chat, its squad-only posts or who has trained today.
 function SquadPage({ id, userId }: { id: string; userId: string }) {
   const { top, closed, named, onWords, onScroll } = usePictureHeader();
-  const { data, today, refresh, refreshing } = usePublicPage(id, userId);
+  const { data: read, today, refresh, refreshing } = usePublicPage(id, userId);
+  const arrived = useArrived();
+  const data = arrived ? read : null;
   const { busy, act } = useSquadAction(() => refresh(false));
   const feed = useFeed({ kind: "squad", id });
   const photo = useSquadPhotoPaths([id])[id];
@@ -94,7 +97,7 @@ function SquadPage({ id, userId }: { id: string; userId: string }) {
               onWords={onWords}
             />
             {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: () => void again() }} /> : null}
-            {data ? null : <Loading line label="Loading this squad" />}
+            {arrived && !data ? <Loading line label="Loading this squad" /> : null}
             {gone ? <Button label="Back" variant="secondary" onPress={() => router.back()} /> : null}
             {squad ? (
               <>
