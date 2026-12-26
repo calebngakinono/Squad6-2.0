@@ -63,6 +63,9 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **The standings** are a summit: three ledges of one near-black rock before the place of the season. They differ in height, not in
   width, and equal places stand equally high. The sun stands behind first place in a season and the moon in a month. Over all time it
   is night, under the stars. The number of a place has its metal's ink, and whoever stands there is what people came to see.
+- **A week of challenges** is a climb: a mountain for every level, each higher than the one before, over the lake's night. The light
+  comes down from the summit in the metal of the level, bronze, silver or gold, as far as the athlete is. Every mountain has its
+  name at its foot, so the level never rests on its color.
 - **Motion** follows the light: things rise, come up or clear. Nothing spins or bounces, and everything stands still when the
   phone asks for less motion.
 - **Not ours, not in.** No stock photographs, emoji, or drawings traced from other apps. Licensed material is listed in the manifest.
@@ -87,6 +90,7 @@ the app's own thread is busy until the picture is on the page. An empty box take
 | One scene, the whole width of the page | 14 ms | not needed, there is one at a time |
 | A workout's range with six exercises | 36 ms, once per rest. After that it only moves | not possible, it is never the same twice |
 | A squad's lake with its lanterns | 29 ms with four lit, 36 ms in the morning, once. After that it only fades | not possible, it follows the day |
+| The week's climb | 101 views with three levels reached, no more than one print | not possible, it follows the week |
 | Memory for one print | 2.2 MB at 224 points | 138 KB in a list, 680 KB on a shelf |
 | Size in the app, all prints | 520 KB of paths | 274 KB small, 657 KB medium |
 

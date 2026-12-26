@@ -20,3 +20,8 @@ export async function joinChallenge(challenge: string, week: ChallengeWeek): Pro
   const { error } = await supabase.rpc("join_challenge", input);
   if (error) throw error;
 }
+
+/** Joins several, one after the other. What was joined before one of them is refused stays joined. */
+export async function joinChallenges(challenges: readonly string[], week: ChallengeWeek): Promise<void> {
+  for (const challenge of challenges) await joinChallenge(challenge, week);
+}

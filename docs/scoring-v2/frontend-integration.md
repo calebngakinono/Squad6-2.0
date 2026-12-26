@@ -223,14 +223,16 @@ and becomes an achievement.
 { "key": "distance_week", "title": "Distance week", "points": 0, "goal": "25 km run or 40 km walk in a week" }
 ```
 
-- `medal-ladder.tsx`: draw the tiers the server sends, not a fixed three.
+- Draw the tiers the server sends, not a fixed three. Done: `climb-line.ts` places as many mountains as there are tiers, and `levelsOf()` in
+  `features/challenges/view.ts` makes a row for each. **Still to do in PR 10:** `measure` knows `accepted_workouts` and `distance_goal` only. A
+  new one has to go into `myChallengeSchema` first, or the app leaves the whole challenge out.
 - Show collectibles apart from challenges, without "+0".
 - Gold won under v1 keeps its medal **and** its points.
 
 ## 8. Files that will change in PR 13
 
 `features/workout/{score-summary,score-card,outcome-card}`, `packages/shared/src/{scoring,outcome}.ts`,
-`features/challenges/medal-ladder.tsx`, Home, Squad, Join and Standings, web support and privacy text. My side brings schemas,
+`features/challenges/{view,week}`, Home, Squad, Join and Standings, web support and privacy text. My side brings schemas,
 texts and tests; Astra's side the components. **Whoever starts first says so in the [checklist](checklist.md).**
 
 ## 9. Check before release

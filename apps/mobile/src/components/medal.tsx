@@ -20,8 +20,9 @@ export function Medal({ level, reached = true, size = 56 }: Props) {
   const layers: { source: number; ink?: string }[] = reached ? [{ source: small() }] : [{ source: small(), ink: dark }, { source: proof(), ink: light }];
   return (
     <View style={{ width: size, height: size }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {/* A coin and its proof never share a view: iOS keeps an image a stencil once it had a tint, and would fill it with the tab bar's color. */}
       {layers.map(({ source, ink }, i) => (
-        <Image key={i} source={source} tintColor={ink} style={{ position: "absolute", width: size, height: size }} accessible={false} accessibilityIgnoresInvertColors />
+        <Image key={ink ? `proof ${i}` : "coin"} source={source} tintColor={ink} style={{ position: "absolute", width: size, height: size }} accessible={false} accessibilityIgnoresInvertColors />
       ))}
     </View>
   );

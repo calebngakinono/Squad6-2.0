@@ -350,6 +350,20 @@ export const groups = [
     ],
   },
   {
+    title: "The week's climb",
+    purpose: "This week's challenges as a range: a mountain for every level, in bronze, silver and gold, each higher than the one before. The light comes down from the summit as far as you are, like it does in a workout. A level that is reached stands in its full metal.",
+    placement: "Top of the challenges in the Squad tab, in the same night and the same place as the squad's lanterns",
+    dimensions: "Full width, about 402 × 280 points",
+    format: "No files of its own: the workout's mountains and ground in the metals of the medals, under the lanterns' stars, put together and moved by the app (`features/challenges/climb.tsx`). It follows the week, so there are no ready-made pictures",
+    transparency: "No",
+    provenance: own,
+    status: "use",
+    items: [
+      { name: "Three levels", description: "As many mountains as the server has levels. Every one carries its name at its foot, so the level never rests on its color." },
+      { name: "A line of lanterns", description: "The squad's own challenge: a lantern for everybody who was there when the week began. It is lit once they have done their part." },
+    ],
+  },
+  {
     title: "Workout completion",
     purpose: "Makes showing up feel like something, in the two seconds after Finish.",
     placement: "The page after every workout. Opening an achievement follows in its own phase",

@@ -47,7 +47,7 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, pages with the `sheet` options for forms and short tasks, native Alert for explicit confirmation and destructive prompts |
 | Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster (the squad in a row of small portraits, on Home and after a workout) and SquadPortraits (large, three by two, on its own page), Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, Enter, PrintReveal (a new print gets its colors) |
-| Competition | Summit, standings/BoardTitle, standings/MyPlace (your place between the two next to it) and standings/BoardRow, SeasonArt, RankSummary, Print, Medal, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
+| Competition | Summit, standings/BoardTitle, standings/MyPlace (your place between the two next to it) and standings/BoardRow, SeasonArt, RankSummary, Print, Medal, achievements/Cabinet, challenges/Climb and challenges/WeekChallenges, LanternRow, progress/SeasonCard |
 | Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan, to change them), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, workout/finish/AfterWorkout (the end of every workout) and its parts Dawn, SeasonDawn, NewAwards, WhatYouDid and Measured (see After the workout), workout/import/AddWorkout (one from another app: the question, then its end) and FoundWorkouts (the ones that wait, on Home), history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score and outcome cards, WorkoutPoster (a workout as the picture that leaves the app), social/PostedWorkout (a workout in a post) |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
@@ -101,6 +101,18 @@ The [Standings tab](src/app/(tabs)/standings/index.tsx) answers three questions 
 - The title is the choice. "Winter ’27" and "Denver" open the lists they come from, so there is no second row of filters.
 - Practice is called practice. It has no countdown and promises no title, and it never becomes official later.
 - Above 1.25× text the names on the ledges stop growing, so the table starts with first place again.
+
+## The week's challenges
+
+The second half of the [Squad tab](src/app/(tabs)/squad/index.tsx) is about this week: how much time is left, what comes next, and what it pays. Keep these:
+
+- [Climb](src/features/challenges/climb.tsx) stands in the same night and the same place as the squad's lanterns. Going from one half of the tab to the other changes the picture, and nothing below it moves.
+- A level is a mountain in its metal. The light comes down from the summit as far as somebody is, like in a workout. As many mountains as the server has levels, each with its name at its foot.
+- The large words are the time that is left, and the line under them is the one next step: "1 more counted workout to Bronze". Whoever isn't in this week reads when they can be.
+- A level that isn't reached is a proof of its medal. Only the highest one pays, so only that one says "earned".
+- What the squad does together hangs from the line over it: a lantern for everybody who was there when the week began. The server counts them and doesn't say who, and neither does the page.
+- One button for the page. It joins everything that is open. For somebody who is in this week, next week is a quiet link at the end of the page, because it must not outshout the week under way.
+- Levels, progress and points come from the server. Distances are in the athlete's own units, what is done rounded down and what is left rounded up, so nothing looks finished before it is.
 
 ## The live workout
 

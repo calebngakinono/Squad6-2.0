@@ -14,6 +14,7 @@ import { daylight } from "./prints/workout.mjs";
 // The app's own layout, so the picture here is the one in the app.
 import { FEET, HALF, lakeOf } from "../../apps/mobile/src/components/lantern-line.ts";
 import { ledgesOf, SKY, summitOf } from "../../apps/mobile/src/components/summit-line.ts";
+import { climbOf } from "../../apps/mobile/src/features/challenges/climb-line.ts";
 import { lightPath, rangeOf } from "../../apps/mobile/src/features/workout/mountains.ts";
 import { groups, prompts, statuses } from "./manifest.mjs";
 
@@ -139,7 +140,30 @@ add("peak-always", peak("winter", "stars"));
 add("peak-equal", peak("fall", "moon", [1, 1, 3]));
 add("peak-open", peak("spring", "sun", []));
 
-const shapes = { range: [WIDE, TALL], lake: [LAKE, LOW], peak: [PEAK, PEAKS], medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
+// The mountains of a week, put together like features/challenges/climb.tsx does it: one for every level, in its metal, with the
+// light as far down as `shares` say.
+const CLIMB = 252, climbAt = climbOf(3, { width: LAKE, header: CORD }), LEVELS = ["Bronze", "Silver", "Gold"];
+const struck = ({ glint, top, mid, deep, line }) => ({ lit: glint, gold: top, half: mid, rock: line, shade: deep, ice: mid, deep: line });
+climbAt.peaks.forEach(({ shape }, i) => {
+  add(`workout-mountain_${shape}-${LEVELS[i]}`, picture("workout", `mountain_${shape}`, { colors: struck(cupInks[3 - i]) }));
+  for (const [season, { night }] of Object.entries(lakes)) add(`workout-mountain_${shape}-${season}-week`, picture("workout", `mountain_${shape}`, { colors: night.ink }));
+});
+const climb = (season, shares) => {
+  const { k, floor, peaks } = climbAt;
+  const mountains = peaks.map(({ shape, x, y, scaleX, scaleY }, i) => {
+    const one = (ink) => `<use href="#workout-mountain_${shape}-${ink}" width="120" height="100"/>`;
+    return `<g class="level l${i}"><g transform="translate(${x} ${y}) scale(${scaleX.toFixed(3)} ${scaleY.toFixed(3)})">${one(`${season}-week`)}<clipPath id="far${i}"><path data-far="${i}" d="${shares[i] ? lightPath(shares[i]) : ""}"/></clipPath><g clip-path="url(#far${i})">${one(LEVELS[i])}</g></g></g>`;
+  });
+  return `<svg viewBox="0 0 ${LAKE} ${CLIMB}">
+<defs>${sky("dark", lakes[season].night.sky)}</defs>
+<path fill="url(#dark)" d="M0 0H${LAKE}V${floor + 2}H0Z"/><use href="#lanterns-stars-${season}-night" y="${CORD - 48}" width="${LAKE}" height="${180 * k}"/>${mountains.reverse().join("")}
+<use href="#workout-ground-night" y="${(floor - 38 * k).toFixed(1)}" width="${LAKE}" height="${70 * k}"/><path fill="#071421" d="M0 ${floor + 30}H${LAKE}V${CLIMB}H0Z"/>
+${LEVELS.map((name, i) => `<text class="foot" x="${(LAKE * (i + 0.5)) / 3}" y="${floor + 24}">${name}</text>`).join("")}</svg>`;
+};
+const weeks = { start: [0, 0, 0], under: [2 / 3, 2 / 5, 0.17], bronze: [1, 4 / 5, 0.45], done: [1, 1, 1] };
+for (const season of ["winter", "spring", "summer", "fall"]) for (const [week, shares] of Object.entries(weeks)) if (season === "winter" || week === "bronze") add(`climb-${season}-${week}`, climb(season, shares));
+
+const shapes = { climb: [LAKE, CLIMB], range: [WIDE, TALL], lake: [LAKE, LOW], peak: [PEAK, PEAKS], medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
 const shape = (id) => shapes[id.split("-")[0]] ?? [1200, 1500];
 const use = (...ids) => `<svg viewBox="0 0 ${shape(ids[0]).join(" ")}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
 const item = (i, ids, note = "") =>
@@ -196,6 +220,11 @@ ${seasons.flatMap((s, i) => Object.keys(lights).map((l, j) => `<div data-peak="$
 <p><button type="button" data-again>Once more</button></p>
 <p role="group" aria-label="Period">${Object.entries(lights).map(([l, name], i) => `<button type="button" data-light="${l}" aria-pressed="${!i}">${name}</button>`).join(" ")}</p>
 <p role="group" aria-label="Season">${seasons.map((s, i) => `<button type="button" data-to="${s}" aria-pressed="${!i}">${s[0].toUpperCase()}${s.slice(1)}</button>`).join(" ")}</p></div>`;
+// A week to climb: workouts light the first two mountains and running the third.
+const climbLive = `<div class="climb-live" data-ways='${JSON.stringify({ workouts: Array.from({ length: 6 }, (_, n) => [3, 5].map((of) => (n ? lightPath(Math.min(1, n / of)) : ""))), km: Array.from({ length: 6 }, (_, n) => (n ? lightPath(n / 5) : "")) })}'>
+${seasons.map((s, i) => `<div data-season="${s}"${i ? " hidden" : ""}>${climb(s, [0, 0, 0]).replace(/(id="|url\(#)/g, `$1week-${s}-`)}</div>`).join("")}
+<p><button type="button" data-train>Work out</button> <button type="button" data-run>Run 5 km</button> <button type="button" data-monday>New week</button> <output>0 workouts, 0 km</output></p>
+<p role="group" aria-label="Season">${seasons.map((s, i) => `<button type="button" data-to="${s}" aria-pressed="${!i}">${s[0].toUpperCase()}${s.slice(1)}</button>`).join(" ")}</p></div>`;
 const all = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g, status: i.status ?? g.status })));
 const count = (status) => all.filter((i) => i.status === status).length;
 const landscapes = group("Seasonal landscapes").items;
@@ -212,6 +241,13 @@ const sections = [
   ["workout", "A workout", section("workout", "The workout's mountains", group("The workout's mountains").purpose, `${live}<ul class="wide">${seasons.map((s) => item({ name: `Done in ${s}`, description: "Six exercises, every set logged." }, [`range-${s}`], "features/workout/sunrise.tsx")).join("")}</ul>`)],
   ["lanterns", "A squad", section("lanterns", "The squad's lanterns", group("The squad's lanterns").purpose, `${squadLive}<ul class="wide">${seasons.flatMap((s) => [item({ name: `${s[0].toUpperCase()}${s.slice(1)} night`, description: "Four of six have trained." }, [`lake-${s}-night`], "components/lantern-lake.tsx"), item({ name: `${s[0].toUpperCase()}${s.slice(1)} morning`, description: "Everybody has trained." }, [`lake-${s}-dawn`], "components/lantern-lake.tsx")]).join("")}${item({ name: "Open places", description: "Three athletes and three empty hooks." }, ["lake-open"], "components/lantern-lake.tsx")}${item({ name: "An invitation", description: "The sign on the first empty hook is about whoever holds the code." }, ["lake-invited"], "app/join.tsx, features/squads/invite-poster.tsx")}${item({ name: "Asked to join", description: "Your own lantern hangs there, unlit, until the captain says yes and you train." }, ["lake-asked"], "app/join.tsx")}</ul>`)],
   ["summit", "The top three", section("summit", "The summit", group("The summit").purpose, `${peakLive}<ul class="wide">${seasons.flatMap((s) => ["sun", "moon"].map((l) => item({ name: `${s[0].toUpperCase()}${s.slice(1)}, a ${l === "sun" ? "season" : "month"}`, description: l === "sun" ? "The sun stands behind first place." : "The moon does, and the same land lies in its light." }, [`peak-${s}-${l}`], "components/summit.tsx"))).join("")}${item({ name: "All time", description: "Always night, under the Milky Way." }, ["peak-always"], "components/summit.tsx")}${item({ name: "Equal places", description: "Two squads with the same points stand equally high." }, ["peak-equal"], "components/summit.tsx")}${item({ name: "Open places", description: "Nobody is ranked yet, or the board is still being read." }, ["peak-open"], "components/summit.tsx")}</ul>`)],
+  ["climb", "A week", section("climb", "The week's climb", group("The week's climb").purpose, `${climbLive}<ul class="wide">${[
+    ["winter-start", "Monday", "Nothing counted yet."],
+    ["winter-under", "Under way", "Two workouts and a short run."],
+    ["winter-bronze", "Bronze reached", "One more workout to Silver."],
+    ["winter-done", "All three", "Nothing is left in the dark."],
+    ...seasons.slice(1).map((s) => [`${s}-bronze`, `${s[0].toUpperCase()}${s.slice(1)}`, "The same week in another season's night."]),
+  ].map(([id, name, description]) => item({ name, description }, [`climb-${id}`], "features/challenges/climb.tsx")).join("")}</ul>`)],
   ["loading", "Loading", section("loading", "Loading", `${group("Loading").purpose} It rests between the two summits when the phone asks for less motion.`, `<div class="proofs loaders">${loaders}</div>`)],
   ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
   ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
@@ -260,12 +296,12 @@ li>button{display:block;width:100%;padding:0;border:0;background:none;transition
 .loaders>div{display:grid;grid-template-columns:none;place-items:center;gap:12px;padding:56px 16px 48px}.loaders svg{width:144px;height:88px}.loaders p{font-size:15px}.loaders .light p{color:#4A443E}
 .sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
 [data-lamp],.dawn{opacity:0;transition:opacity .65s}.on,.all .dawn{opacity:1}.disc{transform:translateY(64px)}.all .dawn{transition-duration:1s}.all .disc{transform:none;transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
-.live,.squad-live,.peak-live{max-width:786px;margin-top:28px}.live div,.squad-live div,.peak-live div{overflow:hidden;border-radius:6px 6px 0 0}.live svg,.squad-live svg,.peak-live svg{display:block;width:100%;margin-bottom:-1px}.live .up{transform:translateY(var(--sun))}.live .morning{opacity:var(--light);transform:translateY(var(--sky))}
-.place{font-family:Sign,sans-serif;text-anchor:middle}
+.live,.squad-live,.peak-live,.climb-live{max-width:786px;margin-top:28px}.live div,.squad-live div,.peak-live div,.climb-live div{overflow:hidden;border-radius:6px 6px 0 0}.live svg,.squad-live svg,.peak-live svg,.climb-live svg{display:block;width:100%;margin-bottom:-1px}.live .up{transform:translateY(var(--sun))}.live .morning{opacity:var(--light);transform:translateY(var(--sky))}
+.place{font-family:Sign,sans-serif;text-anchor:middle}.foot{font:600 15px Figtree,sans-serif;text-anchor:middle;fill:#E8EFF5}
 .peak-live .ledge{animation:ledge .46s cubic-bezier(.25,.46,.45,.94) backwards}.peak-live .mark{animation:mark .32s ease-out .3s backwards}.peak-live .glow{animation:glow 1.1s ease-out .78s backwards}
 .peak-live .left,.peak-live .left .mark{animation-delay:.16s}.peak-live .middle{animation-delay:.32s}.peak-live .left .mark{animation-delay:.46s}.peak-live .middle .mark{animation-delay:.62s}
 @keyframes ledge{from{transform:translateY(${DEEP}px)}}@keyframes mark{from{opacity:0;transform:translateY(16px)}}@keyframes glow{from{transform:translateY(${Math.round(peakAt.base - peakAt.sun.y + peakAt.sun.r)}px)}}
-.live p,.live label,.squad-live p,.peak-live p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.live input{flex:1;height:44px;accent-color:#3BE9C9}.live button,.squad-live button,.peak-live button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#192F45;font-weight:600}.live button[aria-pressed=true],.squad-live button[aria-pressed=true],.peak-live button[aria-pressed=true]{background:#3BE9C9;color:#071421}.live output,.squad-live output{margin-left:8px;color:#CAD7E3}
+.live p,.live label,.squad-live p,.peak-live p,.climb-live p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.live input{flex:1;height:44px;accent-color:#3BE9C9}.live button,.squad-live button,.peak-live button,.climb-live button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#192F45;font-weight:600}.live button[aria-pressed=true],.squad-live button[aria-pressed=true],.peak-live button[aria-pressed=true],.climb-live button[aria-pressed=true]{background:#3BE9C9;color:#071421}.live output,.squad-live output,.climb-live output{margin-left:8px;color:#CAD7E3}
 .inks{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}.inks div div{display:flex;height:72px;border-radius:6px;overflow:hidden}.inks i{flex:1}.inks h3{margin-top:8px}
 dl{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px}dt{font:700 24px/1.2 "Barlow Condensed",Impact,sans-serif;padding-bottom:4px}dd{margin:0;padding-block:12px;border-bottom:1px solid #26415C}dd p{font-size:15px}
 summary{cursor:pointer;padding-block:12px;color:#42ECCB;font-weight:600}pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;color:#CAD7E3}
@@ -332,6 +368,21 @@ const script = `{
     squad.querySelector("output").textContent = trained === 6 ? "All 6 trained today" : trained + " of 6 trained today";
     squad.querySelector("[data-train]").textContent = trained === 6 ? "Next day" : "Somebody trains";
   });
+  const week = document.querySelector(".climb-live"), ways = JSON.parse(week.dataset.ways);
+  let workouts = 0, run = 0;
+  week.addEventListener("click", (e) => {
+    const to = e.target.closest("[data-to]");
+    if (to) {
+      for (const b of week.querySelectorAll("[data-to]")) b.setAttribute("aria-pressed", b === to);
+      for (const s of week.querySelectorAll("[data-season]")) s.hidden = s.dataset.season !== to.dataset.to;
+    }
+    if (e.target.closest("[data-monday]")) workouts = run = 0;
+    if (e.target.closest("[data-run]")) run = Math.min(5, run + 1);
+    if (e.target.closest("[data-run],[data-train]")) workouts = Math.min(5, workouts + 1);
+    const light = [...ways.workouts[workouts], ways.km[run]];
+    for (const p of week.querySelectorAll("[data-far]")) p.setAttribute("d", light[p.dataset.far]);
+    week.querySelector("output").textContent = workouts + (workouts === 1 ? " workout, " : " workouts, ") + run * 5 + " km";
+  });
   const top = document.querySelector(".peak-live");
   top.addEventListener("click", (e) => {
     const picked = e.target.closest("[data-to],[data-light]");
@@ -361,7 +412,7 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squad Six artwork</title>
-<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, mountains that light up while somebody works out, a line of lanterns that a squad lights together, a summit for the top three of the standings, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
+<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, mountains that light up while somebody works out, a line of lanterns that a squad lights together, a summit for the top three of the standings, three mountains in bronze, silver and gold for a week of challenges, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
 <style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}@font-face{font-family:Sign;src:url(${italic})}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
 </head>
 <body>
