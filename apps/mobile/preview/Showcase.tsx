@@ -12,7 +12,6 @@ import { Loading, Skeleton } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Print } from "@/components/print";
 import { Progress } from "@/components/progress";
-import { RankSummary } from "@/components/rank-summary";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SeasonArt } from "@/components/season-art";
@@ -86,8 +85,7 @@ export default function Showcase() {
         <SquadRoster members={people} onMember={(p) => sample(p.name ?? "Member")} onOpenSeat={() => sample("Open place")} />
         <FeedRow name="Jules" nameForInitials="Jules Li" mine={false} activity="Gym" when="Today" minutes={50} outcome="+218 pts" earned avatarPath={null} />
       </View>
-      <SectionHeader title="City standings" subtitle={print.period.name} />
-      <RankSummary athlete={{ rank: 42, points: 1684 }} squad={{ rank: 8, points: 9984 }} pointsToNext={37} />
+      <SectionHeader title="Trophies" subtitle={print.period.name} />
       <View style={styles.row}>
         {[1, 2, 3].map((place) => <Print key={place} artwork={artworkFor(`trophy:city-${place}`, print.period.id)!} width={96} proof={place === 3} />)}
       </View>

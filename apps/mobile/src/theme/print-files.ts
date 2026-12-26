@@ -107,6 +107,7 @@ export const summit = {
   left: { drawing: () => require("@/assets/art/summit/left.json") },
   middle: { drawing: () => require("@/assets/art/summit/middle.json") },
   right: { drawing: () => require("@/assets/art/summit/right.json") },
+  stand: { drawing: () => require("@/assets/art/summit/stand.json") },
   streaks: { drawing: () => require("@/assets/art/summit/streaks.json") },
   stars: { drawing: () => require("@/assets/art/summit/stars.json") },
   face: { drawing: () => require("@/assets/art/summit/face.json") },
@@ -117,6 +118,8 @@ export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   2: { glint: "#FFFFFF", top: "#E6EEF4", mid: "#A9BCCB", deep: "#6C8296", line: "#3E5268" },
   3: { glint: "#FFE9D2", top: "#F2B584", mid: "#CF7D48", deep: "#8E4A2A", line: "#5A2B1B" },
 };
+/** And before anybody has won it. */
+export const unlit: Ink = { glint: "#4A6480", top: "#2B435C", mid: "#1D3349", deep: "#12263A", line: "#0A1828" };
 /** What an emblem's tones are in each color set. */
 export const emblemSets: Record<string, Record<string, string>> = {
   frost: { rim: "#9ADFFA", sky: "#14406B", air: "#4C93BE", disc: "#FF6A32", lit: "#FCE9D2", mid: "#3E86B8", shade: "#1F5788", dark: "#0A1E38" },

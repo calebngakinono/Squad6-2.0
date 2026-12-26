@@ -82,7 +82,7 @@ function Home({ userId }: { userId: string }) {
   return (
     <Screen aboveTabBar
       contentStyle={styles.content}
-      onScroll={appearance === "light" ? (event) => setPastHeader(event.nativeEvent.contentOffset.y > headerHeight.current - insets.top) : undefined}
+      onScroll={appearance === "light" ? (event) => setPastHeader(event.nativeEvent.contentOffset.y > headerHeight.current - insets.top / 2) : undefined}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={retry} tintColor={palette.field.accent}
         progressViewOffset={insets.top} />}
     >
@@ -112,7 +112,7 @@ function Home({ userId }: { userId: string }) {
       ) : null}
       {data && (data.athletes || data.progress || results.squad) ? (
         <View style={divider}>
-          <Standings results={results} squad={squad} today={today} progress={data.progress} />
+          <Standings results={results} today={today} progress={data.progress} />
         </View>
       ) : null}
       {data?.home?.kind === "no-squad" && data.history?.length ? <View style={divider}><Recent history={data.history} /></View> : null}

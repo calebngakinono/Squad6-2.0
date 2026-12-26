@@ -6,8 +6,8 @@ import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
 import { size, space, state } from "@/theme/tokens";
-import { Mark, nameOf } from "./rows";
-import { formatPoints, movementOf, type Race } from "./view";
+import { Mark } from "./rows";
+import { formatPoints, movementOf, nameOf, raceWords, type Race } from "./view";
 
 type Props = { race: Race; squads: boolean; /** "of 61 athletes in Denver" */ among: string; onOpen: (id: string) => void };
 
@@ -18,8 +18,7 @@ export function MyPlace({ race, squads, among, onOpen }: Props) {
   const moved = movementOf(me);
   const name = nameOf(me, squads);
   const shares = level ? `Level with ${nameOf(level, squads)}` : null;
-  const next = ahead ? `${ahead.words}${ahead.row ? ` ${nameOf(ahead.row, squads)}` : " the next place"}` : null;
-  const last = behind ? `${behind.words} ${nameOf(behind.row, squads)}` : null;
+  const words = raceWords(race, squads);
   return (
     <View style={styles.all}>
       <PressScale
@@ -74,7 +73,7 @@ export function MyPlace({ race, squads, among, onOpen }: Props) {
           </View>
         </View>
       ) : (
-        (next ?? last) && <T variant="button">{next ?? last}</T>
+        words && <T variant="button">{words}</T>
       )}
     </View>
   );

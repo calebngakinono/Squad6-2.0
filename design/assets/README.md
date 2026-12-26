@@ -63,6 +63,8 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **The standings** are a summit: three ledges of one near-black rock before the place of the season. They differ in height, not in
   width, and equal places stand equally high. The sun stands behind first place in a season and the moon in a month. Over all time it
   is night, under the stars. The number of a place has its metal's ink, and whoever stands there is what people came to see.
+- **A champion's cup** stands on that rock too, but close by, in front of the approved landscape of the season it was won in. The
+  light comes over it from the side the sun is on. A cup nobody has won yet is the same one in night blue.
 - **A week of challenges** is a climb: a mountain for every level, each higher than the one before, over the lake's night. The light
   comes down from the summit in the metal of the level, bronze, silver or gold, as far as the athlete is. Every mountain has its
   name at its foot, so the level never rests on its color.

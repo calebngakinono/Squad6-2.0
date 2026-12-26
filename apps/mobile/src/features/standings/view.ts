@@ -21,6 +21,11 @@ export type Mine = Record<Board, StandingsPlace | null> & { inSquad: boolean };
 /** What a link names or somebody picked. Any of it can be missing, or be something this board doesn't have. */
 export type Asked = { board?: string; scope?: string };
 
+/** What a line of a board says. Its points are missing only where a title doesn't have them. */
+export type Entry = Pick<LeaderboardRow, "subject_id" | "rank" | "name" | "avatar_path" | "city" | "is_me" | "previous_rank"> & { points: number | null };
+
+export const nameOf = (row: Entry, squads: boolean) => (squads ? row.name?.trim() || "Squad" : row.is_me ? "You" : row.name?.trim() || "Athlete");
+
 /** The board to show: my squad's in my city, unless something else is asked for. `scope` is null without a city and a squad. */
 export function boardOf(asked: Asked, mine: Mine) {
   const board: Board = asked.board === "squads" || asked.board === "people" ? asked.board : mine.inSquad ? "squads" : "people";
@@ -33,24 +38,33 @@ export function boardOf(asked: Asked, mine: Mine) {
   return { board, places, scope: place?.value ?? null, area: place ? areaOf(place) : null };
 }
 
+/** The same with the name that the board's own rows have for its place: a month or season that is over was ranked in the city I, or my squad, had then. */
+export function placedBy<Chosen extends ReturnType<typeof boardOf>>(chosen: Chosen, [row]: readonly LeaderboardRow[]): Chosen {
+  const { scope } = chosen;
+  const label = row && (scope === "city" ? row.city : scope === "country" ? row.country : null);
+  if (!scope || !label) return chosen;
+  return { ...chosen, places: chosen.places.map((p) => (p.value === scope ? { ...p, label } : p)), area: areaOf({ value: scope, label }) };
+}
+
 /** The place inside a sentence: "in your squad", "in Denver", "in the United States". */
 const areaOf = ({ value, label }: { value: LeaderboardScope; label: string }) =>
   value === "squad" ? "your squad" : value === "country" && /^(United|Netherlands|Philippines|Bahamas|Gambia|Maldives|Seychelles|Comoros)\b|Republic|Islands$/.test(label) ? `the ${label}` : label;
 
-/** The period filter: the four standard choices, then finished seasons newest first (the archive). */
-export function periodOptions(today: string): { value: string; label: string }[] {
-  const options = [
-    { value: "this_month", label: "This month" },
-    { value: "last_month", label: "Last month" },
-    { value: "this_season", label: "This season" },
-    { value: "all_time", label: "All time" },
-  ];
-  const first = periodById(FIRST_SEASON_ID);
-  for (let s = previousPeriod(seasonOf(today)); s.startsOn >= first.startsOn; s = previousPeriod(s)) {
-    options.push({ value: s.id, label: s.name });
-  }
-  return options;
+/** The seasons that are over, the latest first. */
+export function pastSeasons(today: string): Period[] {
+  const first = periodById(FIRST_SEASON_ID), past = [];
+  for (let s = previousPeriod(seasonOf(today)); s.startsOn >= first.startsOn; s = previousPeriod(s)) past.push(s);
+  return past;
 }
+
+/** The period filter: the four standard choices, then the seasons that are over. */
+export const periodOptions = (today: string): { value: string; label: string }[] => [
+  { value: "this_month", label: "This month" },
+  { value: "last_month", label: "Last month" },
+  { value: "this_season", label: "This season" },
+  { value: "all_time", label: "All time" },
+  ...pastSeasons(today).map(({ id, name }) => ({ value: id, label: name })),
+];
 
 /** The month or season a choice stands for today. Null for all time. */
 export function periodOf(choice: string, today: string): Period | null {
@@ -60,7 +74,8 @@ export function periodOf(choice: string, today: string): Period | null {
   return choice === "last_month" ? previousPeriod(monthOf(today)) : periodById(choice);
 }
 
-const dayOf = (at: string) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+/** "Dec 14", or "December 14" in a sentence. */
+export const dayOf = (at: string, month: "short" | "long" = "short") => new Date(at).toLocaleDateString("en-US", { month, day: "numeric", timeZone: "UTC" });
 
 /** Where a month or season is. Practice has an end but no countdown, because nothing is decided then. */
 export function statusOf(period: CompetitionPeriod): string | null {
@@ -76,7 +91,7 @@ export function statusOf(period: CompetitionPeriod): string | null {
 }
 
 /** Places gained or lost since yesterday. Null when there is nothing to say. */
-export function movementOf({ rank, previous_rank: before }: Pick<LeaderboardRow, "rank" | "previous_rank">): { up: boolean; places: number; words: string } | null {
+export function movementOf({ rank, previous_rank: before }: Pick<Entry, "rank" | "previous_rank">): { up: boolean; places: number; words: string } | null {
   if (rank === null || before === null || rank === before) return null;
   const places = Math.abs(before - rank);
   return { up: rank < before, places, words: `${rank < before ? "Up" : "Down"} ${places} ${places === 1 ? "place" : "places"} since yesterday` };
@@ -151,6 +166,10 @@ export function raceOf(rows: readonly LeaderboardRow[], over: boolean): Race | n
     at: next && below ? (me.points - below.points) / (next.points - below.points) : null,
   };
 }
+
+/** What it takes to pass the next one, or for whoever is first, how far ahead of the second they are. */
+export const raceWords = ({ ahead, behind }: Race, squads: boolean) =>
+  ahead ? `${ahead.words} ${ahead.row ? nameOf(ahead.row, squads) : "the next place"}` : behind ? `${behind.words} ${nameOf(behind.row, squads)}` : null;
 
 /** How many rows before and after me belong to where I am. The server sends as many. */
 const NEAR = 2;

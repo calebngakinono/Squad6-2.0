@@ -5,7 +5,7 @@ import type { Layer } from "@/theme/prints";
 import { Shapes } from "./print";
 
 // What the larger pictures are put together from, so that their parts can move: a sky, and drawings that get their inks here
-// (lantern-lake.tsx, summit.tsx).
+// (lantern-lake.tsx, summit.tsx, cup-stand.tsx).
 
 /** A color for every tone of a drawing. */
 export type Ink = Record<string, string>;

@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 132 |
+| In the app | 134 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 4 |
@@ -16,7 +16,7 @@ The face of a season. The first collection, First Light, is approved and is the 
 
 |  |  |
 | --- | --- |
-| **Placement** | Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, season headers and archives |
+| **Placement** | Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, and behind the latest champions in the Hall of Fame |
 | **Dimensions** | 1,320 × 660 px in the app. Originals 1,774 × 887 px |
 | **Format** | WebP. Near-lossless originals in `design/assets/originals/first-light` |
 | **Transparency** | No |
@@ -463,6 +463,23 @@ The top three of every board. It is the rock a champion's cup stands on, seen fr
 | Clouds | Long cuts that rise to the right. Over all time, where it is always night, they are the Milky Way. | In the app | `assets/art/summit/streaks` |
 | Stars | For the nights. None stands behind words. | In the app | `assets/art/summit/stars` |
 | The moon's face | Four cuts that turn a plain disc into the moon. | In the app | `assets/art/summit/face` |
+
+## The champion's cup
+
+Who holds a season's title: its cup on a rock in front of the season's approved landscape. Until somebody has won it, it stands there in the dark. Then the light comes on over it, once, from the side the sun is on.
+
+|  |  |
+| --- | --- |
+| **Placement** | Top of the Hall of Fame |
+| **Dimensions** | Full width, about 402 × 245 points, under a sky that begins behind the page's title. The rock is 400 × 98 units |
+| **Format** | The rock as JSON paths, with the cups and the landscapes that are there already, put together and moved by the app (`components/cup-stand.tsx`) |
+| **Transparency** | Yes, everything but the rock |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| The rock | Near-black and rough, with a flat place on the left for the cup and steps down to the right. Light only on the edges that look at the sun, in the season's own color. | In the app | `assets/art/summit/stand` |
+| A cup nobody has won | The same four cups in night blue: no sun on them yet. Also what a title looks like before it is given. | In the app |  |
 
 ## The week's climb
 

@@ -1,3 +1,4 @@
+import type { LeaderboardRow } from "@squad-six/shared";
 import { describe, expect, test } from "vitest";
 import { competition, completedDates, resultLabel, trainingState } from "./presentation";
 
@@ -37,32 +38,42 @@ describe("accountability", () => {
   });
 });
 
-describe("competition period and scope", () => {
-  const athlete = { period_id: "2027-winter", subject_id: "p", is_me: true, city: "Denver, CO", rank: 3, is_ranked: true, points: 94, points_to_next: 17 };
-  const team = { ...athlete, subject_id: "s", rank: 1, points: 320 };
-  test("uses the server season and gap even on a phone in a different season", () => {
-    const result = competition([athlete], [team], null, "s", "2027-spring");
+describe("my squad's place and mine", () => {
+  const row = (rank: number | null, name: string, points: number, more: Partial<LeaderboardRow> = {}): LeaderboardRow => ({
+    rank, subject_id: name, name, avatar_path: null, city: "Denver, Colorado", country: "United States", points, members: null, is_ranked: rank !== null,
+    is_me: false, previous_rank: null, points_to_next: null, total_ranked: 9, period_id: "2027-winter", period_name: "Winter 2027", period_kind: "season", ...more,
+  });
+  const me = row(3, "me", 94, { is_me: true, points_to_next: 17 });
+  const people = [row(2, "Skye", 110), me];
+  const team = row(1, "s", 320, { is_me: true, members: 6 });
+  const teams = [team, row(2, "Mile High Six", 280, { members: 5 })];
+
+  test("uses the server's season and gap, also on a phone in a different season", () => {
+    const result = competition(people, teams, null, "s", "2027-spring");
     expect(result.title).toBe("Denver standings");
     expect(result.period.id).toBe("2027-winter");
-    expect(result.pointsToNext).toBe(17);
-    expect(result.squad?.rank).toBe(1);
+    expect(result.athlete).toEqual({ row: me, note: "17 more to pass Skye" });
+    expect(result.squad).toEqual({ row: team, note: "40 ahead of Mile High Six" });
   });
-  test("keeps squad and personal home cities separate", () => {
-    const result = competition([athlete], [{ ...team, city: "Austin" }], null, "s", "2027-winter");
+  test("keeps the squad's city and mine apart", () => {
+    const result = competition(people, [{ ...team, city: "Austin, Texas" }], null, "s", "2027-winter");
     expect(result.title).toBe("City standings");
-    expect(result.athlete?.place).toBe("Denver");
-    expect(result.squad?.place).toBe("Austin");
+    expect(result.athlete?.note).toBe("Denver ∙ 17 more to pass Skye");
+    expect(result.squad?.note).toBe("Austin");
   });
-  test("never combines old squad or previous season results", () => {
-    expect(competition([], [team], null, undefined, "2027-winter").squad).toBeNull();
-    const result = competition([{ ...athlete, period_id: "2027-spring" }], [team], null, "s", "2027-winter");
-    expect(result.squad).toBeNull();
-    expect(competition(null, null, { period_name: "Winter 2027", season_points: 35 }, undefined, "2027-spring").athlete).toBeNull();
+  test("never combines another squad or season", () => {
+    expect(competition([], teams, null, undefined, "2027-winter").squad).toBeNull();
+    expect(competition(people.map((r) => ({ ...r, period_id: "2027-spring" })), teams, null, "s", "2027-winter").squad).toBeNull();
+    expect(competition(null, null, { period_name: "Winter 2027", season_points: 35 }, undefined, "2027-spring").points).toBeNull();
   });
-  test("preserves real zeroes and respects rank visibility", () => {
-    const result = competition([{ ...athlete, points: 0, is_ranked: false }], [], null, undefined, "2027-winter");
-    expect(result.athlete).toMatchObject({ rank: null, points: 0 });
-    expect(result.pointsToNext).toBeNull();
-    expect(competition([{ ...athlete, rank: 1 }], [], null, undefined, "2027-winter").pointsToNext).toBeNull();
+  test("says why there is no place yet, and never makes one up", () => {
+    const unranked = competition([row(null, "me", 0, { is_me: true })], [row(null, "s", 90, { is_me: true, members: 2 })], null, "s", "2027-winter");
+    expect(unranked.athlete).toMatchObject({ row: { rank: null, points: 0 }, note: "One counted workout puts you on the board" });
+    expect(unranked.squad?.note).toBe("2 more athletes to be ranked");
+  });
+  test("without a city, shows my own points and asks for one; without an answer, only the points", () => {
+    const mine = { period_name: "Winter 2027", season_points: 35 };
+    expect(competition([], null, mine, undefined, "2027-winter")).toMatchObject({ athlete: null, points: 35, noCity: true });
+    expect(competition(null, null, mine, undefined, "2027-winter")).toMatchObject({ athlete: null, points: 35, noCity: false });
   });
 });

@@ -47,7 +47,7 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, pages with the `sheet` options for forms and short tasks, native Alert for explicit confirmation and destructive prompts |
 | Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster (the squad in a row of small portraits, on Home and after a workout) and SquadPortraits (large, three by two, on its own page), Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, Enter, PrintReveal (a new print gets its colors) |
-| Competition | Summit, standings/BoardTitle, standings/MyPlace (your place between the two next to it) and standings/BoardRow, SeasonArt, RankSummary, Print, Medal, achievements/Cabinet, challenges/Climb and challenges/WeekChallenges, LanternRow, progress/SeasonCard |
+| Competition | Summit, CupStand (a champion's cup in front of the season it was won in), standings/BoardTitle, standings/MyPlace (your place between the two next to it), standings/BoardRow (also for the squad and you on Home) and standings/PastSeason, SeasonArt, Print, Medal, achievements/Cabinet, challenges/Climb and challenges/WeekChallenges, LanternRow, progress/SeasonCard |
 | Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan, to change them), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, workout/finish/AfterWorkout (the end of every workout) and its parts Dawn, SeasonDawn, NewAwards, WhatYouDid and Measured (see After the workout), workout/import/AddWorkout (one from another app: the question, then its end) and FoundWorkouts (the ones that wait, on Home), history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score and outcome cards, WorkoutPoster (a workout as the picture that leaves the app), social/PostedWorkout (a workout in a post) |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
@@ -101,6 +101,19 @@ The [Standings tab](src/app/(tabs)/standings/index.tsx) answers three questions 
 - The title is the choice. "Winter ’27" and "Denver" open the lists they come from, so there is no second row of filters.
 - Practice is called practice. It has no countdown and promises no title, and it never becomes official later.
 - Above 1.25× text the names on the ledges stop growing, so the table starts with first place again.
+
+## The Hall of Fame
+
+The [Hall of Fame](src/app/hall-of-fame.tsx) shows who won, the latest season first. Keep these:
+
+- [CupStand](src/components/cup-stand.tsx) puts the champion's cup on a rock in front of the season it was won in: the approved landscape, not a new drawing of it. The light comes over the first cup of a visit, from the side the sun is on, and that is all that moves. The rest of the page doesn't wait for it.
+- A cup that nobody has won stands in the dark, in the same place. Under it is when it is decided, or that this season has no titles. It never promises one.
+- The champion is the largest thing under the picture. Then come the others, my own place among them in teal, wherever it was.
+- A season before the latest one is a print with its first three beside it. The name of a season leads to its final standings.
+- One board at a time, with the title, the place and the switch of the standings. It opens on the board somebody came from.
+- Titles belong to the city I live in now, final standings to the one I had then. Where they are two different ones, the page doesn't mix them, and the standings use the name of the city they were ranked in.
+- Whoever hides their achievements isn't named. The page says that somebody isn't shown.
+- Gold, silver and bronze for numbers come from `useTheme().medal`. They are darker on a light page, so they can be read there.
 
 ## The week's challenges
 

@@ -21,7 +21,7 @@ import { BoardTitle } from "@/features/standings/board-title";
 import { MyPlace } from "@/features/standings/my-place";
 import { BoardRow, Break } from "@/features/standings/rows";
 import { useBoard } from "@/features/standings/use-board";
-import { boardOf, excerpt, periodOf, periodOptions, raceOf, statusOf, whyUnranked, type Board } from "@/features/standings/view";
+import { boardOf, excerpt, periodOf, periodOptions, placedBy, raceOf, statusOf, whyUnranked, type Board } from "@/features/standings/view";
 import { part } from "@/lib/page-parts";
 import { useSession } from "@/lib/session";
 import { useTabChoice } from "@/lib/tab-link";
@@ -54,9 +54,11 @@ function Standings({ userId }: { userId: string }) {
   const [asked, pick] = useTabChoice(({ period, board, scope }) => ({ period, board, scope }));
   const periods = periodOptions(today);
   const choice = asked.period && periods.some((p) => p.value === asked.period) ? asked.period : "this_season";
-  const chosen = mine ? boardOf(asked, { squads: mine.squads, people: mine.people, inSquad: mine.home?.kind === "in-squad" }) : null;
-  const board: Board = chosen?.board ?? (asked.board === "people" ? "people" : "squads");
-  const { data, failed, read, add, adding } = useBoard(chosen?.scope ? { board, scope: chosen.scope, period: choice } : null, today);
+  const picked = mine ? boardOf(asked, { squads: mine.squads, people: mine.people, inSquad: mine.home?.kind === "in-squad" }) : null;
+  const board: Board = picked?.board ?? (asked.board === "people" ? "people" : "squads");
+  const { data, failed, read, add, adding } = useBoard(picked?.scope ? { board, scope: picked.scope, period: choice } : null, today);
+  const rows = data?.rows ?? [];
+  const chosen = picked && placedBy(picked, rows);
   // The board that is shown in full. Another one starts short again.
   const [full, setFull] = useState<string | null>(null);
   const shown = [board, chosen?.scope, choice].join();
@@ -65,7 +67,6 @@ function Standings({ userId }: { userId: string }) {
   const squads = board === "squads";
   const noun = squads ? "squads" : "athletes";
   const area = chosen?.area ?? "";
-  const rows = data?.rows ?? [];
   // The server's own day decides which month and season it is.
   const id = rows[0] ? rows[0].period_id : (periodOf(choice, today)?.id ?? null);
   const period = id ? periodById(id) : null;
@@ -88,6 +89,8 @@ function Standings({ userId }: { userId: string }) {
 
   const problem = mine?.error ? { message: mine.error, offline: mine.offline } : failed;
   const retry = () => void Promise.all([refresh(), read()]);
+  // The same board there, unless it is my squad's own.
+  const hall = () => router.push({ pathname: "/hall-of-fame", params: { board, scope: chosen?.scope === "country" ? "country" : "city" } });
   const open = (subject: string) => router.push(squads ? { pathname: "/squad-page/[id]", params: { id: subject } } : { pathname: "/athlete/[id]", params: { id: subject } });
 
   return (
@@ -103,7 +106,7 @@ function Standings({ userId }: { userId: string }) {
         title={named ? title : ""}
         headerRight={() => (
           <Field on={field}>
-            <IconButton icon="cup" label="Hall of Fame" onPress={() => router.push("/hall-of-fame")} />
+            <IconButton icon="cup" label="Hall of Fame" onPress={hall} />
           </Field>
         )}
       />
@@ -155,7 +158,7 @@ function Standings({ userId }: { userId: string }) {
       {/* On an empty board the words above say the same to an athlete. */}
       {me && why && (squads || total > 0 || over) ? (
         <View>
-          <BoardRow row={me} squads={squads} why={why} onOpen={open} />
+          <BoardRow row={me} squads={squads} note={why} onOpen={open} />
         </View>
       ) : null}
 
@@ -175,7 +178,7 @@ function Standings({ userId }: { userId: string }) {
         <View>
           <SectionHeader title={over ? "Not ranked" : "Not ranked yet"} />
           {waiting.slice(0, FIRST).map((row) => (
-            <BoardRow key={row.subject_id} row={row} squads why={whyUnranked(row, over && period ? period.name : null)} onOpen={open} />
+            <BoardRow key={row.subject_id} row={row} squads note={whyUnranked(row, over && period ? period.name : null)} onOpen={open} />
           ))}
         </View>
       ) : null}
@@ -183,7 +186,7 @@ function Standings({ userId }: { userId: string }) {
       {/* Not before the rows, which would push it down. */}
       {data || problem || (chosen && !chosen.scope) ? (
         <>
-          <SectionLink title="Hall of Fame" leading={<Icon name="cup" size={size.icon.action} color={color.achievement} />} hint="The champions of every season" onPress={() => router.push("/hall-of-fame")} />
+          <SectionLink title="Hall of Fame" leading={<Icon name="cup" size={size.icon.action} color={color.achievement} />} hint="The champions of every season" onPress={hall} />
           <T variant="small" tone="textMuted">
             {[
               practice && `This ${competition.kind} is for practice. Points count as always, but it has no titles and never becomes official.`,

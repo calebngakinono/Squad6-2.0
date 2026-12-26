@@ -7,7 +7,7 @@ import { SquadAvatar } from "@/features/squads/squad-photo";
 import { useOnce } from "@/lib/use-once";
 import { moon, summit, summits } from "@/theme/print-files";
 import { Field, useTheme } from "@/theme/theme";
-import { layout, medal, palette, space, state } from "@/theme/tokens";
+import { layout, palette, space, state } from "@/theme/tokens";
 import { Avatar } from "./avatar";
 import { PressScale } from "./press-scale";
 import { Piece, Sky, type Ink } from "./scenery";
@@ -142,7 +142,7 @@ type ColumnProps = { place: Place; row: LeaderboardRow | null; at: ReturnType<ty
 
 /** Whoever stands on a ledge, their place on its rock, and under it their name and points. */
 function Column({ place, row, at, rim, up, here, squads, city, open, onOpen }: ColumnProps) {
-  const { color } = useTheme();
+  const { color, medal } = useTheme();
   const { size, top } = at.mark(place);
   const rise = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - up.get()) * DEEP * at.k }] }));
   const arrive = useAnimatedStyle(() => ({ opacity: here.get(), transform: [{ translateY: (1 - up.get()) * DEEP * at.k + (1 - here.get()) * space.md }] }));

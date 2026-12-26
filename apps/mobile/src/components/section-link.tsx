@@ -25,7 +25,7 @@ export function SectionLink({ title, value, leading, emphasis, onPress, hint }: 
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", gap: space.sm, alignItems: "center", minHeight: minTouch },
+  header: { flexDirection: "row", gap: space.sm, alignItems: "center", minHeight: minTouch, paddingVertical: space.sm },
   heading: { flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: space.sm, rowGap: space.xs },
   headline: { flexGrow: 1, maxWidth: "100%" },
 });

@@ -1,128 +1,189 @@
-import { groupHallOfFame, PLACE_WORDS, type HallOfFameRow, type StandingsPlace } from "@squad-six/shared";
-import { router, Stack, useFocusEffect } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
-import { View } from "react-native";
-import { Avatar } from "@/components/avatar";
-import { EmptyState } from "@/components/empty-state";
-import { ListGroup } from "@/components/list-group";
-import { ListRow } from "@/components/list-row";
+import { seasonOf } from "@squad-six/shared";
+import { router, useLocalSearchParams } from "expo-router";
+import { useState } from "react";
+import { RefreshControl, StyleSheet, View } from "react-native";
+import Animated, { FadeIn } from "react-native-reanimated";
+import { Button } from "@/components/button";
+import { CupStand } from "@/components/cup-stand";
 import { Loading } from "@/components/loading";
+import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 import { Notice } from "@/components/notice";
+import { PictureHeader, usePictureHeader } from "@/components/picture-header";
+import { PressScale } from "@/components/press-scale";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
-import { Segmented } from "@/components/segmented";
-import { SquadAvatar } from "@/features/squads/squad-photo";
-import { loadHallOfFame, loadMyAthletePlace } from "@/features/standings/api";
-import { formatPoints } from "@/features/standings/view";
-import { loadErrorMessage } from "@/lib/errors";
-import { layout } from "@/theme/tokens";
+import { SectionLink } from "@/components/section-link";
+import { BoardTitle } from "@/features/standings/board-title";
+import { comingOf, comingWords, isBoardOf, linesOf, openWords, pointsOf, seasonsOf, titleWords, type HallSeason } from "@/features/standings/hall";
+import { PastSeason } from "@/features/standings/past-season";
+import { BoardRow, Mark } from "@/features/standings/rows";
+import { useFinalBoards, useHall } from "@/features/standings/use-hall";
+import { boardOf, nameOf, type Asked, type Entry } from "@/features/standings/view";
+import { useSession } from "@/lib/session";
+import { openTab } from "@/lib/tab-link";
+import { artworkFor } from "@/theme/prints";
+import { layout, motion, palette, space, state } from "@/theme/tokens";
 
-type Scope = "city" | "country";
-
-// Hall of Fame: every closed season's champions (1st to 3rd, squads and athletes) in my city or my country,
-// newest season first. Titles are given by the server when a season closes, 14 days after it ends.
 export default function HallOfFameScreen() {
-  const [place, setPlace] = useState<StandingsPlace | null | undefined>(undefined);
-  const [scope, setScope] = useState<Scope>("city");
-  const [rows, setRows] = useState<{ scope: Scope; rows: HallOfFameRow[] } | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { session } = useSession();
+  return session ? <Hall key={session.user.id} userId={session.user.id} /> : null;
+}
 
-  useEffect(() => {
-    loadMyAthletePlace().then(setPlace, () => setPlace(null));
-  }, []);
+// The Hall of Fame: the latest champions with their cup in the season they won it in, then the seasons before, each with its print
+// and its first three. Squads and athletes, in my city or my country. Titles are the server's: it gives them when a season's
+// results become final, two weeks after its last day.
+function Hall({ userId }: { userId: string }) {
+  const link = useLocalSearchParams<{ board?: string; scope?: string }>();
+  const [asked, pick] = useState<Asked>(link);
+  const { top, closed, named, field, onWords, onPicture, onScroll } = usePictureHeader();
+  const { data, today, refresh, refreshing } = useHall(userId);
+  const squad = data?.home?.kind === "in-squad" ? data.home.squad.id : undefined;
+  const chosen = data ? boardOf(asked, { squads: data.place, people: data.place, inSquad: !!squad }) : null;
+  const places = chosen?.places.filter(({ value }) => value !== "squad") ?? [];
+  const board = chosen?.board ?? (asked.board === "people" ? "people" : "squads");
+  const squads = board === "squads";
+  const scope = places.find(({ value }) => value === asked.scope)?.value ?? places[0]?.value ?? null;
+  const area = data && scope ? boardOf({ board, scope }, { squads: data.place, people: data.place, inSquad: false }).area : null;
+  const rows = data && scope ? data[scope === "country" ? "country" : "city"] : null;
+  const seasons = seasonsOf(rows ?? [], board, [userId, squad]);
+  const boards = useFinalBoards(board, scope, seasons);
+  const [latest, ...earlier] = seasons;
+  const coming = comingOf([...(data?.last ?? []), ...(data?.now ?? [])]);
+  const champions = latest?.podium.filter((row) => row.rank === 1) ?? [];
+  const nobody = data && !latest && (scope ? rows : !data.error) ? openWords(coming, { squads, area }) : null;
 
-  const load = useCallback(async () => {
-    try {
-      setRows({ scope, rows: await loadHallOfFame(scope) });
-      setError(null);
-    } catch (e) {
-      setError(loadErrorMessage("the Hall of Fame", e));
-    }
-  }, [scope]);
-
-  useFocusEffect(
-    useCallback(() => {
-      void load();
-    }, [load]),
-  );
-
-  const current = rows?.scope === scope ? rows.rows : null;
-  const seasons = current ? groupHallOfFame(current) : [];
-  const area = scope === "city" ? place?.city : place?.country;
+  const cup = `${scope === "country" ? "national" : "city"}${squads ? "-squad" : ""}` as const;
+  const open = (id: string) => router.push(squads ? { pathname: "/squad-page/[id]", params: { id } } : { pathname: "/athlete/[id]", params: { id } });
+  const standings = (period: string) => openTab(`/standings?period=${period}&board=${board}${scope ? `&scope=${scope}` : ""}`);
+  // Not where the standings would open another city's table.
+  const table = (season: HallSeason) => {
+    const final = boards?.[season.id];
+    return !final || isBoardOf(season, final) ? () => standings(season.id) : undefined;
+  };
+  const onFinal = latest && table(latest);
+  const next = coming && comingWords(coming);
+  const onNext = () => standings(coming?.status === "closing" ? coming.id : "this_season");
 
   return (
-    <Screen header>
-      <Stack.Screen options={{ headerShown: true, title: "Hall of Fame" }} />
-      {place === null ? (
-        <Notice tone="info" message="Set your city in Settings to see the champions of your city and country." />
-      ) : place ? (
-        <Segmented
-          label="Where"
-          value={scope}
-          onChange={setScope}
-          options={[
-            { value: "city", label: place.city },
-            { value: "country", label: place.country },
-          ]}
-        />
+    <Screen header="picture" onScroll={onScroll} refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={palette.field.accent} progressViewOffset={top} />}>
+      <PictureHeader closed={closed} field={field} title={named ? "Hall of Fame" : ""} />
+      <View onLayout={onPicture} style={styles.wide}>
+        <CupStand
+          season={!data ? null : (latest?.id ?? coming?.id ?? seasonOf(today).id)}
+          cup={latest || nobody ? { name: cup, won: !!latest } : null}
+          header={top}
+          onWords={onWords}
+          waiting={<Loading label="Loading the Hall of Fame" fill />}
+          words={
+            <BoardTitle
+              title="Hall of Fame"
+              place={scope ? { value: scope, options: places, onChange: (to) => pick({ board, scope: to }) } : null}
+              board={board}
+              onBoard={(to) => pick({ ...asked, board: to })}
+            />
+          }
+        >
+          <View style={data && styles.winners}>
+            {champions.map((row) => (
+              <Champion key={row.subject_id} row={row} squads={squads} title={titleWords(seasons, row, squads)} onOpen={open} />
+            ))}
+            {latest && champions.length === 0 ? (
+              <View>
+                <T variant="sign">{latest.name}</T>
+                <T tone="textSecondary">Its champion isn’t shown here.</T>
+              </View>
+            ) : null}
+            {nobody ? (
+              <View style={styles.open}>
+                <T variant="sign">{nobody.title}</T>
+                <T tone="textSecondary">{nobody.line}</T>
+              </View>
+            ) : null}
+          </View>
+        </CupStand>
+      </View>
+
+      {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: () => void refresh() }} /> : null}
+      {nobody && scope ? <Button label="See the standings" onPress={onNext} /> : null}
+      {nobody && !scope ? <Button label="Set your city" onPress={() => router.push("/settings")} /> : null}
+
+      {/* All at once, so nothing moves when my own place comes in. */}
+      {latest && boards ? (
+        <Animated.View key={`${board} ${scope}`} entering={FadeIn.duration(motion.duration.base)} style={styles.rest}>
+          <View>
+            {linesOf(latest, boards[latest.id])
+              .filter((row) => !champions.includes(row))
+              .map((row) => (
+                <BoardRow key={row.subject_id} row={row} squads={squads} onOpen={open} />
+              ))}
+            {onFinal ? <SectionLink title="Final standings" value={latest.name} onPress={onFinal} /> : null}
+            {next ? <SectionLink title={next.title} value={next.value ?? undefined} hint="Opens the standings" onPress={onNext} /> : null}
+          </View>
+          {earlier.length > 0 ? (
+            <View style={styles.earlier}>
+              <SectionHeader title="Earlier champions" />
+              {earlier.map((season) => (
+                <PastSeason
+                  key={season.id}
+                  id={season.id}
+                  name={season.name}
+                  lines={linesOf(season, boards[season.id])}
+                  artwork={artworkFor(`trophy:${squads ? "squad-" : ""}${scope === "country" ? "national" : "city"}-1`, season.id)}
+                  squads={squads}
+                  onOpen={open}
+                  onSeason={table(season)}
+                />
+              ))}
+            </View>
+          ) : null}
+        </Animated.View>
       ) : null}
-      {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
-      {place !== null && !current && !error && <Loading label="Loading the Hall of Fame" />}
-      {current && current.length === 0 && (
-        <EmptyState
-          scene="no_standings"
-          title={`No champions${area ? ` in ${area}` : ""} yet`}
-          message="Each season's top three squads and athletes are added here when the season closes, 14 days after it ends."
-        />
-      )}
-      {seasons.map((s) => (
-        <View key={s.periodId} style={{ gap: layout.headingGap }}>
-          <SectionHeader title={s.name} subtitle={area} />
-          {s.squads.length > 0 && (
-            <ListGroup>
-              {s.squads.map((r) => (
-                <ChampionRow key={`s${r.subject_id}${r.place_rank}`} row={r} kind="squad" />
-              ))}
-            </ListGroup>
-          )}
-          {s.athletes.length > 0 && (
-            <ListGroup>
-              {s.athletes.map((r) => (
-                <ChampionRow key={`a${r.subject_id}${r.place_rank}`} row={r} kind="athlete" />
-              ))}
-            </ListGroup>
-          )}
-        </View>
-      ))}
-      {current && current.length > 0 && (
-        <T variant="small" tone="textMuted">
-          Final standings, frozen when each season closed. Ties share a place only when points and the day they were reached are equal.
-        </T>
-      )}
     </Screen>
   );
 }
 
-function ChampionRow({ row, kind, ...group }: { row: HallOfFameRow; kind: "squad" | "athlete"; inset?: boolean; divider?: boolean }) {
-  const name = row.name?.trim() || (kind === "squad" ? "Squad" : "Athlete");
-  const word = PLACE_WORDS[row.place_rank as 1 | 2 | 3];
-  const title = `${kind === "squad" ? "Squad" : "Athlete"} · ${word}`;
+/** Whoever won the latest season, under their cup. */
+function Champion({ row, squads, title, onOpen }: { row: Entry; squads: boolean; title: string; onOpen: (id: string) => void }) {
+  const name = nameOf(row, squads);
+  const marks = useNameMarkLabels([squads ? null : row.subject_id])[row.subject_id];
+  const points = row.points === null ? null : pointsOf(row.points).split(" ");
   return (
-    <ListRow
-      {...group}
-      title={name}
-      titleLines={1}
-      subtitle={title}
-      value={row.points === null ? undefined : `${formatPoints(row.points)} pts`}
-      figure
-      leading={kind === "squad" ? <SquadAvatar squadId={row.subject_id} size={32} /> : <Avatar name={name} path={row.avatar_path} size={32} />}
-      accessibilityLabel={`${title}: ${name}${row.points === null ? "" : `, ${formatPoints(row.points)} points`}`}
-      onPress={() =>
-        router.push(
-          kind === "squad" ? { pathname: "/squad-page/[id]", params: { id: row.subject_id } } : { pathname: "/athlete/[id]", params: { id: row.subject_id } },
-        )
-      }
-    />
+    <PressScale
+      accessibilityRole="button"
+      accessibilityLabel={[[name, marks, squads && row.is_me ? "your squad" : null].filter(Boolean).join(", "), title, points?.join(" ")].filter(Boolean).join(". ")}
+      onPress={() => onOpen(row.subject_id)}
+      style={({ pressed }) => [styles.champion, pressed && { opacity: state.pressedOpacity }]}
+    >
+      <Mark row={row} squads={squads} size={72} />
+      <View style={styles.words}>
+        <View style={styles.name}>
+          <T variant="sign" tone={row.is_me ? "accent" : "text"} style={styles.shrink}>
+            {name}
+          </T>
+          {marks ? <NameMarks userId={row.subject_id} size={18} /> : null}
+        </View>
+        <T variant="small" tone="textSecondary" lineBreakStrategyIOS="push-out">
+          {title}
+        </T>
+        {points ? (
+          <T variant="small" tone="textSecondary">
+            <T variant="metric">{points[0]}</T> {points[1]}
+          </T>
+        ) : null}
+      </View>
+    </PressScale>
   );
 }
+
+const styles = StyleSheet.create({
+  wide: { marginHorizontal: -layout.gutter },
+  winners: { gap: space.md, paddingHorizontal: layout.gutter, paddingBottom: space.md },
+  open: { gap: space.sm },
+  champion: { flexDirection: "row", alignItems: "center", gap: space.md },
+  words: { flex: 1, gap: space.xxs },
+  name: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  shrink: { flexShrink: 1 },
+  rest: { gap: layout.sectionGap },
+  earlier: { gap: space.lg },
+});

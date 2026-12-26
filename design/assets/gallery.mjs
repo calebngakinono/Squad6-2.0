@@ -9,9 +9,10 @@ import { inks } from "./kit/ink.mjs";
 import { sets } from "./prints/emblems.mjs";
 import { lakes, lamp } from "./prints/lanterns.mjs";
 import { moon, summits } from "./prints/summit.mjs";
-import { metals as cupInks } from "./prints/titles.mjs";
+import { metals as cupInks, unlit } from "./prints/titles.mjs";
 import { daylight } from "./prints/workout.mjs";
 // The app's own layout, so the picture here is the one in the app.
+import { standOf } from "../../apps/mobile/src/components/cup-stand-line.ts";
 import { FEET, HALF, lakeOf } from "../../apps/mobile/src/components/lantern-line.ts";
 import { ledgesOf, SKY, summitOf } from "../../apps/mobile/src/components/summit-line.ts";
 import { climbOf } from "../../apps/mobile/src/features/challenges/climb-line.ts";
@@ -163,7 +164,24 @@ ${LEVELS.map((name, i) => `<text class="foot" x="${(LAKE * (i + 0.5)) / 3}" y="$
 const weeks = { start: [0, 0, 0], under: [2 / 3, 2 / 5, 0.17], bronze: [1, 4 / 5, 0.45], done: [1, 1, 1] };
 for (const season of ["winter", "spring", "summer", "fall"]) for (const [week, shares] of Object.entries(weeks)) if (season === "winter" || week === "bronze") add(`climb-${season}-${week}`, climb(season, shares));
 
-const shapes = { climb: [LAKE, CLIMB], range: [WIDE, TALL], lake: [LAKE, LOW], peak: [PEAK, PEAKS], medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
+// A champion's cup in front of its season, put together like components/cup-stand.tsx does it. Nobody has won an unlit one yet.
+const [STAND, WORDS] = [402, 40], suns = { winter: 0.688, spring: 0.717, summer: 0.725, fall: 0.733 };
+for (const name of Object.keys(families.cups)) add(`cups-${name}-unlit`, picture("cups", name, { colors: unlit }));
+const stand = (season, cup, won) => {
+  const { k, tall, land, rock, cup: at } = standOf(STAND, suns[season]), foot = tall + 24;
+  const file = groups.find((g) => g.title === "Seasonal landscapes").items.find((i) => i.name.toLowerCase() === season).file;
+  const metal = (ink) => `<use href="#cups-${cup}-${ink}" width="${at.width}" height="${at.height}"/>`;
+  return `<svg viewBox="0 ${-WORDS} ${STAND} ${foot + WORDS}">
+<defs>${`<linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#071421"/><stop offset=".42" stop-color="#071421" stop-opacity=".7"/><stop offset="1" stop-color="#071421" stop-opacity="0"/></linearGradient>`}<clipPath id="light"><path class="edge" d="M-140 -140H340V400H-140Z"/></clipPath></defs>
+<image href="${data(file, "image/webp")}" x="${land.left}" y="${land.top}" width="${land.width}" height="${land.height}"/><path fill="url(#dusk)" d="M0 ${land.top}H${STAND}V${50 * k}H0Z"/>
+<use href="#summit-stand-${season}-day" y="${rock.top}" width="${STAND}" height="${rock.height}"/><path fill="#071421" d="M0 ${tall - 1}H${STAND}V${foot}H0Z"/>
+<g transform="translate(${at.left + at.width} ${at.top}) scale(-1 1)">${metal("unlit")}${won ? `<g clip-path="url(#light)">${metal(1)}</g>` : ""}</g></svg>`;
+};
+const holders = { winter: "city-squad", spring: "city", summer: "national", fall: "national-squad" };
+for (const [season, cup] of Object.entries(holders)) add(`stand-${season}`, stand(season, cup, true));
+add("stand-open", stand("winter", "city-squad", false));
+
+const shapes = { stand: [STAND, Math.round((244 * STAND) / 400) + 24 + WORDS], climb: [LAKE, CLIMB], range: [WIDE, TALL], lake: [LAKE, LOW], peak: [PEAK, PEAKS], medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
 const shape = (id) => shapes[id.split("-")[0]] ?? [1200, 1500];
 const use = (...ids) => `<svg viewBox="0 0 ${shape(ids[0]).join(" ")}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
 const item = (i, ids, note = "") =>
@@ -220,6 +238,9 @@ ${seasons.flatMap((s, i) => Object.keys(lights).map((l, j) => `<div data-peak="$
 <p><button type="button" data-again>Once more</button></p>
 <p role="group" aria-label="Period">${Object.entries(lights).map(([l, name], i) => `<button type="button" data-light="${l}" aria-pressed="${!i}">${name}</button>`).join(" ")}</p>
 <p role="group" aria-label="Season">${seasons.map((s, i) => `<button type="button" data-to="${s}" aria-pressed="${!i}">${s[0].toUpperCase()}${s.slice(1)}</button>`).join(" ")}</p></div>`;
+// A season ends, and the light comes over the cup.
+const standLive = `<div class="stand-live won"><div>${stand("winter", "city-squad", true).replace(/(id="|url\(#)/g, "$1won-")}</div>
+<p><button type="button" data-win>Before it is won</button></p></div>`;
 // A week to climb: workouts light the first two mountains and running the third.
 const climbLive = `<div class="climb-live" data-ways='${JSON.stringify({ workouts: Array.from({ length: 6 }, (_, n) => [3, 5].map((of) => (n ? lightPath(Math.min(1, n / of)) : ""))), km: Array.from({ length: 6 }, (_, n) => (n ? lightPath(n / 5) : "")) })}'>
 ${seasons.map((s, i) => `<div data-season="${s}"${i ? " hidden" : ""}>${climb(s, [0, 0, 0]).replace(/(id="|url\(#)/g, `$1week-${s}-`)}</div>`).join("")}
@@ -241,6 +262,12 @@ const sections = [
   ["workout", "A workout", section("workout", "The workout's mountains", group("The workout's mountains").purpose, `${live}<ul class="wide">${seasons.map((s) => item({ name: `Done in ${s}`, description: "Six exercises, every set logged." }, [`range-${s}`], "features/workout/sunrise.tsx")).join("")}</ul>`)],
   ["lanterns", "A squad", section("lanterns", "The squad's lanterns", group("The squad's lanterns").purpose, `${squadLive}<ul class="wide">${seasons.flatMap((s) => [item({ name: `${s[0].toUpperCase()}${s.slice(1)} night`, description: "Four of six have trained." }, [`lake-${s}-night`], "components/lantern-lake.tsx"), item({ name: `${s[0].toUpperCase()}${s.slice(1)} morning`, description: "Everybody has trained." }, [`lake-${s}-dawn`], "components/lantern-lake.tsx")]).join("")}${item({ name: "Open places", description: "Three athletes and three empty hooks." }, ["lake-open"], "components/lantern-lake.tsx")}${item({ name: "An invitation", description: "The sign on the first empty hook is about whoever holds the code." }, ["lake-invited"], "app/join.tsx, features/squads/invite-poster.tsx")}${item({ name: "Asked to join", description: "Your own lantern hangs there, unlit, until the captain says yes and you train." }, ["lake-asked"], "app/join.tsx")}</ul>`)],
   ["summit", "The top three", section("summit", "The summit", group("The summit").purpose, `${peakLive}<ul class="wide">${seasons.flatMap((s) => ["sun", "moon"].map((l) => item({ name: `${s[0].toUpperCase()}${s.slice(1)}, a ${l === "sun" ? "season" : "month"}`, description: l === "sun" ? "The sun stands behind first place." : "The moon does, and the same land lies in its light." }, [`peak-${s}-${l}`], "components/summit.tsx"))).join("")}${item({ name: "All time", description: "Always night, under the Milky Way." }, ["peak-always"], "components/summit.tsx")}${item({ name: "Equal places", description: "Two squads with the same points stand equally high." }, ["peak-equal"], "components/summit.tsx")}${item({ name: "Open places", description: "Nobody is ranked yet, or the board is still being read." }, ["peak-open"], "components/summit.tsx")}</ul>`)],
+  ["stand", "A champion", section("stand", "The champion's cup", group("The champion's cup").purpose, `${standLive}<ul class="wide">${[
+    ["spring", "Spring", "The best athlete of a city."],
+    ["summer", "Summer", "The best athlete of a country."],
+    ["fall", "Fall", "The best squad of a country."],
+    ["open", "Still to be won", "Nobody has won here yet, so there is no sun on the cup."],
+  ].map(([id, name, description]) => item({ name, description }, [`stand-${id}`], "components/cup-stand.tsx")).join("")}</ul>`)],
   ["climb", "A week", section("climb", "The week's climb", group("The week's climb").purpose, `${climbLive}<ul class="wide">${[
     ["winter-start", "Monday", "Nothing counted yet."],
     ["winter-under", "Under way", "Two workouts and a short run."],
@@ -294,20 +321,21 @@ li>button{display:block;width:100%;padding:0;border:0;background:none;transition
 .proofs span{position:relative}.proofs span svg{display:block}.proofs span svg+svg{position:absolute;inset:0;clip-path:inset(100% 0 0 0)}.earned span svg+svg{clip-path:inset(0);transition:clip-path 1.1s cubic-bezier(.65,0,.35,1)}${[2, 3, 4].map((n) => `.earned span:nth-child(${n}) svg+svg{transition-delay:${(n - 1) * 0.42}s}`).join("")}
 .wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}.wide button svg{display:block;width:100%}.you{font:18px Sign,sans-serif;text-transform:uppercase;text-anchor:middle;fill:#042620}
 .loaders>div{display:grid;grid-template-columns:none;place-items:center;gap:12px;padding:56px 16px 48px}.loaders svg{width:144px;height:88px}.loaders p{font-size:15px}.loaders .light p{color:#4A443E}
-.sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
+.sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}.away .sun{animation-play-state:paused}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
 [data-lamp],.dawn{opacity:0;transition:opacity .65s}.on,.all .dawn{opacity:1}.disc{transform:translateY(64px)}.all .dawn{transition-duration:1s}.all .disc{transform:none;transition:transform 1.6s cubic-bezier(.2,.7,.2,1)}
-.live,.squad-live,.peak-live,.climb-live{max-width:786px;margin-top:28px}.live div,.squad-live div,.peak-live div,.climb-live div{overflow:hidden;border-radius:6px 6px 0 0}.live svg,.squad-live svg,.peak-live svg,.climb-live svg{display:block;width:100%;margin-bottom:-1px}.live .up{transform:translateY(var(--sun))}.live .morning{opacity:var(--light);transform:translateY(var(--sky))}
+.live,.squad-live,.peak-live,.climb-live,.stand-live{max-width:786px;margin-top:28px}.live div,.squad-live div,.peak-live div,.climb-live div,.stand-live div{overflow:hidden;border-radius:6px 6px 0 0}.live svg,.squad-live svg,.peak-live svg,.climb-live svg,.stand-live svg{display:block;width:100%;margin-bottom:-1px}.live .up{transform:translateY(var(--sun))}.live .morning{opacity:var(--light);transform:translateY(var(--sky))}
 .place{font-family:Sign,sans-serif;text-anchor:middle}.foot{font:600 15px Figtree,sans-serif;text-anchor:middle;fill:#E8EFF5}
+.stand-live .edge{transform-origin:100px 128px;transform:rotate(32deg) translateX(-322px)}.stand-live.won .edge{transform:rotate(32deg) translateX(-77px);transition:transform 1.8s linear .2s}
 .peak-live .ledge{animation:ledge .46s cubic-bezier(.25,.46,.45,.94) backwards}.peak-live .mark{animation:mark .32s ease-out .3s backwards}.peak-live .glow{animation:glow 1.1s ease-out .78s backwards}
 .peak-live .left,.peak-live .left .mark{animation-delay:.16s}.peak-live .middle{animation-delay:.32s}.peak-live .left .mark{animation-delay:.46s}.peak-live .middle .mark{animation-delay:.62s}
 @keyframes ledge{from{transform:translateY(${DEEP}px)}}@keyframes mark{from{opacity:0;transform:translateY(16px)}}@keyframes glow{from{transform:translateY(${Math.round(peakAt.base - peakAt.sun.y + peakAt.sun.r)}px)}}
-.live p,.live label,.squad-live p,.peak-live p,.climb-live p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.live input{flex:1;height:44px;accent-color:#3BE9C9}.live button,.squad-live button,.peak-live button,.climb-live button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#192F45;font-weight:600}.live button[aria-pressed=true],.squad-live button[aria-pressed=true],.peak-live button[aria-pressed=true],.climb-live button[aria-pressed=true]{background:#3BE9C9;color:#071421}.live output,.squad-live output,.climb-live output{margin-left:8px;color:#CAD7E3}
+.live p,.live label,.squad-live p,.peak-live p,.climb-live p,.stand-live p{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:16px}.live input{flex:1;height:44px;accent-color:#3BE9C9}.live button,.squad-live button,.peak-live button,.climb-live button,.stand-live button{min-height:44px;padding:0 20px;border:0;border-radius:22px;background:#192F45;font-weight:600}.live button[aria-pressed=true],.squad-live button[aria-pressed=true],.peak-live button[aria-pressed=true],.climb-live button[aria-pressed=true]{background:#3BE9C9;color:#071421}.live output,.squad-live output,.climb-live output{margin-left:8px;color:#CAD7E3}
 .inks{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}.inks div div{display:flex;height:72px;border-radius:6px;overflow:hidden}.inks i{flex:1}.inks h3{margin-top:8px}
 dl{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px}dt{font:700 24px/1.2 "Barlow Condensed",Impact,sans-serif;padding-bottom:4px}dd{margin:0;padding-block:12px;border-bottom:1px solid #26415C}dd p{font-size:15px}
 summary{cursor:pointer;padding-block:12px;color:#42ECCB;font-weight:600}pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;color:#CAD7E3}
 .copy{min-height:44px;padding:0 16px;margin-bottom:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
 dialog{border:0;padding:0;background:none;color:inherit;margin:auto;width:min(92vw,74vh*var(--shape),900px)}dialog::backdrop{background:#071421F2}dialog svg{display:block;width:100%;max-height:74vh}dialog h3{font:700 28px/1.1 "Barlow Condensed",Impact,sans-serif;margin-top:16px}dialog button{min-height:44px;padding:0 20px;margin-top:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}[data-lamp],.dawn,.all .dawn,.all .disc{transition:none}li>button{transition:none}li>button:hover{transform:none}.earned span svg+svg{transition:none}.peak-live *{animation:none!important}}`;
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}[data-lamp],.dawn,.all .dawn,.all .disc{transition:none}li>button{transition:none}li>button:hover{transform:none}.earned span svg+svg{transition:none}.peak-live *{animation:none!important}.stand-live.won .edge{transition:none}}`;
 
 const script = `{
   const box = document.querySelector("dialog"), show = (b) => {
@@ -383,6 +411,11 @@ const script = `{
     for (const p of week.querySelectorAll("[data-far]")) p.setAttribute("d", light[p.dataset.far]);
     week.querySelector("output").textContent = workouts + (workouts === 1 ? " workout, " : " workouts, ") + run * 5 + " km";
   });
+  const cup = document.querySelector(".stand-live"), win = cup.querySelector("[data-win]");
+  win.addEventListener("click", () => (win.textContent = cup.classList.toggle("won") ? "Before it is won" : "A season ends"));
+  // The loader only moves while somebody can see it.
+  const loaders = document.querySelector(".loaders");
+  new IntersectionObserver(([{ isIntersecting }]) => loaders.classList.toggle("away", !isIntersecting)).observe(loaders);
   const top = document.querySelector(".peak-live");
   top.addEventListener("click", (e) => {
     const picked = e.target.closest("[data-to],[data-light]");
@@ -412,7 +445,7 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squad Six artwork</title>
-<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, mountains that light up while somebody works out, a line of lanterns that a squad lights together, a summit for the top three of the standings, three mountains in bronze, silver and gold for a week of challenges, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
+<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, mountains that light up while somebody works out, a line of lanterns that a squad lights together, a summit for the top three of the standings, three mountains in bronze, silver and gold for a week of challenges, a champion's cup in front of the season it was won in, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
 <style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}@font-face{font-family:Sign;src:url(${italic})}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
 </head>
 <body>
