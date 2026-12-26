@@ -2,7 +2,7 @@ import { router, useLocalSearchParams, type Href } from "expo-router";
 import { useState } from "react";
 import { tabLink } from "@/theme/tabs";
 
-// Links into a tab: "/squad?view=members", "/standings". Following one shows what it names, every time, and the
+// Links into a tab: "/squad?view=challenges", "/standings". Following one shows what it names, every time, and the
 // tab then keeps whatever is picked there.
 //
 // The screen holds that choice, not the address. Expo Router 58 puts a tab's first parameters back each time the

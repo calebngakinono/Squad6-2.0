@@ -23,6 +23,13 @@ export async function loadMessages(squadId: string, before?: string): Promise<Ch
   return parse(data);
 }
 
+/** The newest message that wasn't deleted. */
+export async function loadLatestMessage(squadId: string): Promise<ChatMessage | null> {
+  const { data, error } = await supabase.from("squad_messages").select(COLUMNS).eq("squad_id", squadId).is("deleted_at", null).order("created_at", { ascending: false }).limit(1);
+  if (error) throw error;
+  return parse(data)[0] ?? null;
+}
+
 /** One message (after a realtime notice). */
 export async function loadMessage(id: string): Promise<ChatMessage | null> {
   const { data, error } = await supabase.from("squad_messages").select(COLUMNS).eq("id", id).maybeSingle();

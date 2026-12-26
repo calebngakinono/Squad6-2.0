@@ -1,7 +1,7 @@
 import { commitmentLines, hasCommitments } from "@squad-six/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Alert, View } from "react-native";
+import { Alert, View, type StyleProp, type ViewStyle } from "react-native";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Notice } from "@/components/notice";
@@ -19,6 +19,8 @@ type Props = {
    */
   as: "preview" | "member" | "captain";
   userId?: string;
+  /** For the section as a whole, when there is one. */
+  style?: StyleProp<ViewStyle>;
 };
 
 /** Loads a squad's commitments whenever the screen comes back (after the captain edits them, say). */
@@ -44,7 +46,7 @@ export function useCommitments(squadId: string | null, userId?: string) {
 // A squad's commitments: the weekly expectation, days, rules and voluntary consequence, said plainly as the
 // squad's own agreement, never as scoring. Any rule can be reported. Members are asked to agree when the
 // captain makes a material change; not agreeing changes nothing.
-export function CommitmentsSection({ squadId, as, userId }: Props) {
+export function CommitmentsSection({ squadId, as, userId, style }: Props) {
   const { data, reload } = useCommitments(squadId, as === "preview" ? undefined : userId);
   const [agreeing, setAgreeing] = useState(false);
   if (!data) return null;
@@ -84,7 +86,7 @@ export function CommitmentsSection({ squadId, as, userId }: Props) {
   }
 
   return (
-    <View style={{ gap: layout.headingGap }}>
+    <View style={[{ gap: layout.headingGap }, style]}>
       <SectionHeader title="Squad commitments" subtitle="What this squad agrees to. Never affects points." action={edit} />
       {needsAgreement ? (
         <Notice

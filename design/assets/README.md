@@ -57,6 +57,9 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **A workout** is a range before sunrise: a mountain for every exercise, as high as it has sets. A logged set brings the light
   further down, and the sun is the rest. White figures stand in that sky, so every season's sky keeps 3:1 behind them, and no star
   stands where a number or the phone's clock does.
+- **A squad** is a line of lanterns over a lake at night, one for each athlete, in the order the page shows them. Training lights
+  yours, and it shines on the water. An open place is an empty hook. When everybody has shown up the sun rises behind the low summit
+  in the middle, clear of the lamps. Amber is the lamps' own color: in the app's type and signs it means a warning, and "done" is mint.
 - **Motion** follows the light: things rise, come up or clear. Nothing spins or bounces, and everything stands still when the
   phone asks for less motion.
 - **Not ours, not in.** No stock photographs, emoji, or drawings traced from other apps. Licensed material is listed in the manifest.
@@ -79,6 +82,7 @@ the app's own thread is busy until the picture is on the page. An empty box take
 | Fifty emblems | 124 ms | 28 ms, the same as fifty round portraits |
 | One scene, the whole width of the page | 14 ms | not needed, there is one at a time |
 | A workout's range with six exercises | 36 ms, once per rest. After that it only moves | not possible, it is never the same twice |
+| A squad's lake with its lanterns | 29 ms with four lit, 36 ms in the morning, once. After that it only fades | not possible, it follows the day |
 | Memory for one print | 2.2 MB at 224 points | 138 KB |
 | Size in the app, all prints | 533 KB of paths | 281 KB |
 

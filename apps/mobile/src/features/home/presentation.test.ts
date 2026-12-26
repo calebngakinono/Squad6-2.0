@@ -1,5 +1,5 @@
 import { describe, expect, test } from "vitest";
-import { competition, completedDates, memberStatus, resultLabel, rosterToday, squadToday, trainingState } from "./presentation";
+import { competition, completedDates, resultLabel, trainingState } from "./presentation";
 
 describe("Home training priority", () => {
   test("does not offer a second start during hydration", () => {
@@ -34,36 +34,6 @@ describe("accountability", () => {
     expect(completedDates(goal, history.slice(0, 2))).toBeNull();
     expect(completedDates(goal, null)).toBeNull();
     expect(completedDates({ ...goal, days_this_week: 0 }, [])).toEqual([]);
-  });
-  test("a teammate's rest or live state cannot be inferred from the viewer's program", () => {
-    expect(memberStatus(false, "active", false, true)).toBe("quiet");
-    expect(memberStatus(false, "rest", false, false)).toBe("unknown");
-    expect(memberStatus(true, "active", false, true)).toBe("training");
-    expect(memberStatus(true, "rest", false, true)).toBe("rest");
-    expect(memberStatus(true, "rest", true, true)).toBe("done");
-    expect(memberStatus(false, "rest", true, true)).toBe("done");
-    expect(memberStatus(true, "paused", false, true)).not.toBe("training");
-  });
-  test("one person with several workouts contributes one check today", () => {
-    const row = { user_id: "a", local_date: "2026-12-31" };
-    expect([...squadToday([row, row, { user_id: "b", local_date: "2026-12-30" }], row.local_date)]).toEqual(["a"]);
-  });
-});
-
-describe("the squad today", () => {
-  const members = [{ userId: "b", name: "Ben" }, { userId: "me", name: "Maya" }, { userId: "c", name: "Cam" }];
-  const day = { userId: "me", avatars: { b: "b.jpg" }, today: "2026-12-25", state: "finished" as const };
-  test("puts me first and counts each person who trained today once", () => {
-    const activity = ["me", "me", "b"].map((user_id) => ({ user_id, local_date: "2026-12-25" }));
-    const { roster, trained } = rosterToday(members, { ...day, activity: [...activity, { user_id: "c", local_date: "2026-12-24" }] });
-    expect(roster.map((p) => [p.id, p.status])).toEqual([["me", "done"], ["b", "done"], ["c", "quiet"]]);
-    expect(roster[1].path).toBe("b.jpg");
-    expect(trained).toBe(2);
-  });
-  test("claims nothing about anyone when activity couldn't be read", () => {
-    const { roster, trained } = rosterToday(members, { ...day, activity: null });
-    expect(roster.map((p) => p.status)).toEqual(["unknown", "unknown", "unknown"]);
-    expect(trained).toBe(0);
   });
 });
 

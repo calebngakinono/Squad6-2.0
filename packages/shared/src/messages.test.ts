@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dmDraftSchema, dmIdSchema, dmPreview, mergeDms, type DmMessage } from "./messages";
+import { dmDraftSchema, dmIdSchema, dmPreview, mergeDms, messageTime, type DmMessage } from "./messages";
 
 const msg = (id: string, at: string, body: string | null = "hi"): DmMessage => ({
   id,
@@ -21,6 +21,14 @@ describe("direct messages", () => {
     expect(dmPreview({ last_body: "Run  at\n6?", last_from_me: false })).toBe("Run at 6?");
     expect(dmPreview({ last_body: "In.", last_from_me: true })).toBe("You: In.");
     expect(dmPreview({ last_body: null, last_from_me: false })).toBe("Message deleted");
+  });
+
+  it("says when a message came, shorter the older it is", () => {
+    const now = new Date(2026, 11, 25, 18, 0);
+    const at = (day: number, month = 11) => new Date(2026, month, day, 15, 5).toISOString();
+    expect(messageTime(at(25), now)).toMatch(/^3:05\sPM$/);
+    expect(messageTime(at(22), now)).toBe("Tue");
+    expect(messageTime(at(27, 10), now)).toBe("Nov 27");
   });
 
   it("checks a draft before it is sent", () => {

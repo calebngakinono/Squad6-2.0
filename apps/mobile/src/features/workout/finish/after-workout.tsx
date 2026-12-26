@@ -13,16 +13,17 @@ import { Notice } from "@/components/notice";
 import { PictureHeader, usePictureHeader } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
+import { SectionLink } from "@/components/section-link";
 import { SquadRoster } from "@/components/squad-roster";
 import { NewAwards } from "@/features/achievements/new-awards";
 import { whenLine } from "@/features/history/log";
 import { openShare } from "@/features/history/share";
 import { shareCard, type Done } from "@/features/history/share-card";
-import { rosterToday } from "@/features/home/presentation";
-import { SectionLink, WeeklyGoal } from "@/features/home/sections";
+import { WeeklyGoal } from "@/features/home/sections";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { WorkoutPlaceRow } from "@/features/places/workout-place";
 import { SquadAvatar } from "@/features/squads/squad-photo";
+import { rosterToday, squadTodayLine } from "@/features/squads/today";
 import { WEEKDAY_LABEL } from "@/features/strength/schedule";
 import { useGymToday } from "@/features/strength/today";
 import { haptic } from "@/lib/haptics";
@@ -34,7 +35,7 @@ import type { Climb } from "../mountains";
 import { OutcomeCard } from "../outcome-card";
 import { useOutcome } from "../use-outcome";
 import { Dawn, DAWN, SAID, useOpening } from "./dawn";
-import { dayAdded, squadTodayLine, weekOf } from "./lines";
+import { dayAdded, weekOf } from "./lines";
 import { useAfter } from "./use-after";
 
 /** The picture and what the workout was: the views before the first section. */
@@ -153,7 +154,8 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
   const avatars = useAvatarPaths(squad?.members.map((m) => m.userId) ?? []);
   const { roster, trained } = rosterToday(squad?.members ?? [], { userId, avatars, activity: after?.activity ?? null, today: day, state: "finished" });
   // Said about the day it was: a workout that ended after midnight, or a page opened the next morning, isn't about today.
-  const together = after?.activity && day === today ? squadTodayLine(trained, roster.length) : null;
+  const line = trained <= 1 ? "You're the first to train today" : squadTodayLine(trained, roster.length);
+  const together = after?.activity && day === today && roster.length > 1 ? `${line}.` : null;
   const week = after?.me ? weekOf(after.me, after.history, day) : null;
   // One that was added days later says nothing about who trains today, or about what comes next.
   const older = !!from && day !== today;
@@ -226,7 +228,7 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
               <SquadRoster
                 members={roster.map((p) => (p.mine ? { ...p, landed: fresh } : p))}
                 onMember={(p) => (p.mine ? router.push("/profile") : router.push({ pathname: "/athlete/[id]", params: { id: p.id } }))}
-                onOpenSeat={() => openTab("/squad?view=members")}
+                onOpenSeat={() => openTab("/squad?view=squad")}
               />
             )}
             {together ? (

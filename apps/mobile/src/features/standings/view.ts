@@ -1,4 +1,4 @@
-import { FIRST_SEASON_ID, MIN_RANKED_SQUAD_MEMBERS, periodById, previousPeriod, seasonOf, SEP } from "@squad-six/shared";
+import { FIRST_SEASON_ID, MIN_RANKED_SQUAD_MEMBERS, periodById, previousPeriod, seasonOf, SEP, type LeaderboardRow } from "@squad-six/shared";
 
 // Display helpers for the standings screen. Pure, so they are unit-tested.
 
@@ -55,6 +55,17 @@ export function squadSubtitle(squad: SquadLineInput): string {
   if (squad.is_ranked) return squad.city ? `${squad.city}${SEP}${size}` : size;
   const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - members);
   return `${squad.city ? `${squad.city}${SEP}` : ""}${size}${SEP}${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
+}
+
+/** Where my squad stands, for its own page: "#2 in Las Vegas", and what it takes to get further. Every number is the server's. */
+export function squadPlace(row: Pick<LeaderboardRow, "rank" | "is_ranked" | "city" | "points" | "points_to_next">): { place: string | null; points: string } {
+  const points = `${formatPoints(row.points)} ${row.points === 1 ? "point" : "points"}`;
+  if (!row.is_ranked || !row.rank) return { place: null, points: `${points} so far` };
+  const city = row.city?.split(",")[0].trim();
+  return {
+    place: city ? `#${row.rank} in ${city}` : `#${row.rank}`,
+    points: row.rank > 1 && row.points_to_next ? `${points}, ${formatPoints(row.points_to_next)} more to move up` : points,
+  };
 }
 
 /** What a row needs for the "your place" card. */

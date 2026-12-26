@@ -27,7 +27,7 @@ describe("native tab boundaries", () => {
   });
 
   test("an address is a tab with or without a query, and a screen that only sounds like one is not", () => {
-    for (const address of ["/", "/squad", "/squad?view=members", "/standings", "/nutrition", "/social", "squadsix://squad?view=members", "squadsix-dev:///social"]) {
+    for (const address of ["/", "/squad", "/squad?view=challenges", "/standings", "/nutrition", "/social", "squadsix://squad?view=challenges", "squadsix-dev:///social"]) {
       expect(isTabAddress(address)).toBe(true);
     }
     for (const address of ["/index", "/squad-page/1", "/squad-commitments", "/social-post/1", "/nutrition-week", "squadsix://settings", "squadsix://join?code=FE4FDC5L"]) {
@@ -37,7 +37,7 @@ describe("native tab boundaries", () => {
 
   test("a link into a tab says when it was followed, and no other address is touched", () => {
     expect(tabLink("/squad", 5)).toBe("/squad?at=5");
-    expect(tabLink("squadsix://squad?view=members", 5)).toBe("squadsix://squad?view=members&at=5");
+    expect(tabLink("squadsix://squad?view=challenges", 5)).toBe("squadsix://squad?view=challenges&at=5");
     for (const address of ["/past-workout/1", "squadsix://join?code=FE4FDC5L", "squadsix://sign-in#token=a&type=b"]) {
       expect(tabLink(address, 5)).toBe(address);
     }

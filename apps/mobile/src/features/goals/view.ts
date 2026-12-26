@@ -10,6 +10,9 @@ export function initials(name: string | null): string {
   return letters.join("").toUpperCase();
 }
 
+/** What a teammate is called where there is little room: "Noor". */
+export const firstName = (name: string | null | undefined, unnamed = "Athlete"): string => name?.trim().split(/\s+/)[0] || unnamed;
+
 /** "2 of 4 days", or "2 days" when there is no goal. Days past the goal still count ("5 of 4 days"). */
 export function goalLabel(days: number, goal: number | null): string {
   const unit = (n: number) => (n === 1 ? "day" : "days");

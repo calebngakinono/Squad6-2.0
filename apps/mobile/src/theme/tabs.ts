@@ -9,7 +9,7 @@ export const primaryTabs = [
   { name: "social", label: "Social", sign: "social" },
 ] as const;
 
-/** Whether an address ("/squad?view=members", "squadsix://squad") is one of the tabs, not a screen over them. */
+/** Whether an address ("/squad?view=challenges", "squadsix://squad") is one of the tabs, not a screen over them. */
 export function isTabAddress(address: string) {
   const path = address.replace(/^[a-z][\w+.-]*:\/*/i, "/").split(/[?#]/, 1)[0];
   return primaryTabs.some(({ name }) => path === (name === "index" ? "/" : `/${name}`));

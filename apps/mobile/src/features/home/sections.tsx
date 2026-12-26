@@ -1,49 +1,32 @@
 import { MIN_RANKED_SQUAD_MEMBERS, SEP, weekStart, type Progress, type WeekGoalRow } from "@squad-six/shared";
 import { router } from "expo-router";
-import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListRow } from "@/components/list-row";
-import { PressScale } from "@/components/press-scale";
 import { RankSummary } from "@/components/rank-summary";
 import { T } from "@/components/screen-text";
+import { SectionLink } from "@/components/section-link";
 import { SquadRoster } from "@/components/squad-roster";
 import { WeekCalendar } from "@/components/week-calendar";
-import { goalLabel } from "@/features/goals/view";
+import { firstName, goalLabel } from "@/features/goals/view";
 import { FeedRow } from "@/features/history/feed-row";
 import { LatestWorkouts } from "@/features/history/latest-workouts";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import type { MySquad, MyPendingRequest } from "@/features/squads/api";
 import { SquadAvatar } from "@/features/squads/squad-photo";
+import { rosterToday } from "@/features/squads/today";
 import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
-import { minTouch, size, space, state } from "@/theme/tokens";
-import { completedDates, resultLabel, rosterToday, type competition, type TrainingState } from "./presentation";
+import { size, space } from "@/theme/tokens";
+import { completedDates, resultLabel, type competition, type TrainingState } from "./presentation";
 import type { HomeData } from "./use-home";
 
 const profile = () => router.push("/profile");
 const trainingHistory = () => router.push("/history");
 const openSquad = () => openTab("/squad");
-const members = () => openTab("/squad?view=members");
+const members = () => openTab("/squad?view=squad");
 const standings = () => openTab("/standings");
-
-type LinkProps = { title: string; value?: string; leading?: ReactNode; emphasis?: boolean; onPress: () => void; hint?: string };
-
-export function SectionLink({ title, value, leading, emphasis, onPress, hint }: LinkProps) {
-  const { color } = useTheme();
-  return (
-    <PressScale accessibilityRole="button" accessibilityLabel={[title, value].filter(Boolean).join(", ")}
-      accessibilityHint={hint} onPress={onPress} style={({ pressed }) => [styles.header, pressed && { opacity: state.pressedOpacity }]}>
-      {leading}
-      <View style={styles.heading}>
-        <T variant="heading" style={styles.headline}>{title}</T>
-        {value ? <T variant={emphasis ? "button" : "label"} tone={emphasis ? "accent" : "textMuted"} numeric>{value}</T> : null}
-      </View>
-      <Icon name="chevron.right" size={size.icon.detail} color={color.textMuted} />
-    </PressScale>
-  );
-}
 
 export function WeeklyGoal({ me, history, progress, today, landed }: {
   me: WeekGoalRow; history: HomeData["history"]; progress: Progress | null; today: string;
@@ -85,7 +68,7 @@ export function SquadSection({ squad, avatars, userId, today, activity, mode }: 
       <SquadRoster members={roster} onOpenSeat={members}
         onMember={(person) => person.mine ? profile() : router.push({ pathname: "/athlete/[id]", params: { id: person.id } })} />
       {latest ? (
-        <FeedRow name={latest.display_name?.trim().split(/\s+/)[0] || "Teammate"} nameForInitials={latest.display_name}
+        <FeedRow name={firstName(latest.display_name, "Teammate")} nameForInitials={latest.display_name}
           mine={false} reportable={false} activity={activityLabel(latest.activity, latest.activity_name)} when={dayLabel(latest.local_date, new Date(today + "T12:00:00"))}
           minutes={latest.active_minutes} outcome={resultLabel({ status: latest.status, total: latest.points })} earned={latest.status === "accepted"}
           avatarPath={avatars[latest.user_id] ?? null} divider={false} onPress={openSquad} />
@@ -144,7 +127,4 @@ export function Recent({ history }: { history: NonNullable<HomeData["history"]> 
 
 const styles = StyleSheet.create({
   block: { gap: space.sm },
-  header: { flexDirection: "row", gap: space.sm, alignItems: "center", minHeight: minTouch },
-  heading: { flex: 1, flexDirection: "row", alignItems: "center", flexWrap: "wrap", columnGap: space.sm, rowGap: space.xs },
-  headline: { flexGrow: 1, maxWidth: "100%" },
 });
