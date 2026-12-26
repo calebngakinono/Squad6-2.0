@@ -57,10 +57,13 @@ export function pastSeasons(today: string): Period[] {
   return past;
 }
 
-/** The period filter: the four standard choices, then the seasons that are over. */
-export const periodOptions = (today: string): { value: string; label: string }[] => [
+const MONTH = /^\d{4}-(0[1-9]|1[0-2])$/;
+
+/** The period filter: the four standard choices, then the seasons that are over. A month further back is there while it is `chosen`. */
+export const periodOptions = (today: string, chosen = ""): { value: string; label: string }[] => [
   { value: "this_month", label: "This month" },
   { value: "last_month", label: "Last month" },
+  ...(MONTH.test(chosen) ? [{ value: chosen, label: periodById(chosen).name }] : []),
   { value: "this_season", label: "This season" },
   { value: "all_time", label: "All time" },
   ...pastSeasons(today).map(({ id, name }) => ({ value: id, label: name })),
@@ -72,6 +75,14 @@ export function periodOf(choice: string, today: string): Period | null {
   if (choice === "this_season") return seasonOf(today);
   if (choice === "this_month") return monthOf(today);
   return choice === "last_month" ? previousPeriod(monthOf(today)) : periodById(choice);
+}
+
+/** The choice for what a link names. The award of a month says "2026-11", which is "last month" in December. */
+export function choiceOf(asked: string | undefined, today: string): string {
+  if (!asked) return "this_season";
+  const choice = periodOptions(today).find(({ value }) => value === asked || periodOf(value, today)?.id === asked)?.value;
+  if (choice) return choice;
+  return MONTH.test(asked) && asked < monthOf(today).id && asked >= monthOf(periodById(FIRST_SEASON_ID).startsOn).id ? asked : "this_season";
 }
 
 /** "Dec 14", or "December 14" in a sentence. */
