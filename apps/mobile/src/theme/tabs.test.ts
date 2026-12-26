@@ -14,6 +14,13 @@ describe("native tab boundaries", () => {
     expect(tabBottomInset(0, "android", true)).toBe(0);
   });
 
+  test("a bar above the tabs gets its room on both, and only there", () => {
+    expect(tabBottomInset(34, "ios", true, 60)).toBe(layout.tabClearance + 60);
+    expect(tabBottomInset(170, "ios", true, 60)).toBe(170);
+    expect(tabBottomInset(16, "android", true, 60)).toBe(76);
+    expect(tabBottomInset(34, "ios", false, 60)).toBe(34);
+  });
+
   test("the five published destinations keep their routes and order", () => {
     expect(primaryTabs.map(tab => tab.name)).toEqual(["index", "squad", "standings", "nutrition", "social"]);
     expect(new Set(primaryTabs.map(tab => tab.label)).size).toBe(5);

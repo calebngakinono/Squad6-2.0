@@ -1,5 +1,5 @@
 import { joinParts } from "@squad-six/shared";
-import { isDone, type Coach, type Plan, type PlanItem, type PlanSet } from "./plan";
+import { isDone, type Coach, type NextSet, type Plan, type PlanItem, type PlanSet } from "./plan";
 import type { SetValues } from "./records";
 import { formatSeconds, formatWeight, fromKg, trim, weightStep, type WeightUnit } from "./units";
 
@@ -46,6 +46,12 @@ export function progressLine(plan: Plan): string {
   const { done, all } = count(plan);
   return done < all ? `${done} of ${all} sets done` : all === 1 ? "The set is done" : `All ${all} sets done`;
 }
+
+/** "set 3 of 4". */
+export const setOf = ({ item, index }: NextSet): string => `set ${index + 1} of ${item.sets.length}`;
+
+/** What comes after a rest, for someone who isn't looking at the workout. */
+export const nextLine = (next: NextSet): string => `Next: ${next.item.name}, ${setOf(next)}`;
 
 /** What someone needs to hear during a timed set. */
 export function holdLine(phase: "ready" | "holding" | "reached", aim: number | null): string {

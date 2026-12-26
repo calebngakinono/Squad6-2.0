@@ -74,6 +74,15 @@ Keep the initial collection immutable. Register a new edition by its first autho
 - What stands on the screen is what gets logged, also for someone who leaves in the middle of a correction.
 - The screen stays on until ten minutes after the last set. The end of a rest buzzes and makes its sound, for a phone that lies on a bench. Someone who is on another screen or in another app also gets a banner that leads back. Sound and banner need the permission for notifications, which is asked for once, when a gym workout starts.
 
+## The way back to a workout
+
+[WorkoutBar](src/features/workout/bar/workout-bar.tsx) stands above the tab bar of every tab for as long as a workout is open. Keep these:
+
+- It says one thing in two short lines, what is next, and shows one figure, the time or the rest that is left. It leads back and does nothing else: pause and finish are in the workout.
+- Its mountain and sun are the workout's own, so a glance is enough. It has one height and its text grows only a little.
+- It never covers anything for good. Every tab asks `useAboveTabs` how much of its bottom is taken, and its last row and pinned button stand clear.
+- While it is in sight, the end of a rest needs no banner.
+
 ## After the workout
 
 [AfterWorkout](src/features/workout/finish/after-workout.tsx) is the end of every workout, logged here or added from another app. It celebrates with what the person did, and nothing else. Keep these:

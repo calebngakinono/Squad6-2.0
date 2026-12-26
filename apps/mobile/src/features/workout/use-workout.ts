@@ -1,7 +1,10 @@
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { workoutStore } from "./store";
+import { isOpen, workoutStore } from "./store";
 
 export const useWorkout = () => useSyncExternalStore(workoutStore.subscribe, workoutStore.getSnapshot);
+
+/** Whether a workout is going on, or paused. Renders only when that changes. */
+export const useWorkoutOpen = () => useSyncExternalStore(workoutStore.subscribe, () => isOpen(workoutStore.getSnapshot().workout));
 
 /**
  * Re-renders every second while `running`, for a clock that counts from or to `from`: just after each whole second of it,

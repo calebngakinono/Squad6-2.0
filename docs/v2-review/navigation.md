@@ -1,6 +1,6 @@
 # Phase 3 · Primary navigation
 
-**Recommendation, Caleb to decide** · Keep Home, Squad, Standings, Nutrition and Social. Starting a workout is one tap from Home in both arrangements, so a Workout tab only shortens the trip to the full program. It would cost the food diary its tab, and a diary is opened for every meal. If training should be easier to find, a clearer program entry on Home (Phase 5) does that without moving anything. We have no usage data yet.
+**Recommendation, Caleb to decide** · Keep Home, Squad, Standings, Nutrition and Social. Starting a workout is one tap from Home in both arrangements, so a Workout tab only shortens the trip to the full program. It would cost the food diary its tab, and a diary is opened for every meal. If training should be easier to find, a clearer program entry on Home (Phase 5) does that without moving anything. The other reason for a Workout tab was coming back to a session from elsewhere in the app. [A bar above the tabs](workout-bar.md) does that now, from every tab. We have no usage data yet.
 
 | Before · Home on dev | Current order · updated | Alternative · Workout in center |
 |---|---|---|

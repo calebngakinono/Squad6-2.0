@@ -1,11 +1,11 @@
 import { seasonTypeOf } from "@squad-six/shared";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeOut, LayoutAnimationConfig, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { FadeIn, FadeOut, LayoutAnimationConfig, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import type { LocalWorkout } from "@/features/workout/store";
-import { DAYBREAK, Sunrise } from "@/features/workout/sunrise";
+import { Sunrise } from "@/features/workout/sunrise";
 import { useNow } from "@/features/workout/use-workout";
 import { deviceToday } from "@/lib/today";
 import { Field, useTheme } from "@/theme/theme";
@@ -15,11 +15,10 @@ import { MuscleCloseUp } from "../athlete/athlete";
 import { holdShare, secondsHeld, secondsToGo, type Hold } from "../hold";
 import { exerciseById } from "../library";
 import { doneCount, type Plan, type PlanItem } from "../plan";
-import { formatRest, restLeft, restShare, spokenRest, type Rest } from "../rest";
+import { formatRest, restLeft, spokenRest, type Rest } from "../rest";
 import { videoFor } from "../videos";
-
-/** What the picture at the top is about: a rest and its end, a timed set, a pause, everything done, or no exercises yet. */
-export type Moment = "rest" | "go" | "hold" | "paused" | "done" | "empty";
+import { useSun } from "./hooks";
+import type { Moment } from "./moment";
 
 type Props = {
   width: number;
@@ -93,27 +92,12 @@ function Exercise({ item, frame, hidden }: { item: PlanItem; frame: { width: num
 /** The countdown's figures: how large they are on a tall phone, and the room they take in the sky. */
 const FIGURE = 94;
 const ROOM = 88;
-/** Up to where a rest brings the sun. The last of it is for the moment the rest is over. */
-const NEARLY = 0.85;
-const RISE = 900;
 /** What stands in the sky when nothing counts down. */
 const SAYS: Partial<Record<Moment, string>> = { go: "Go", paused: "Paused", done: "Done" };
 
 function Scene({ width, height, top, workout, plan, item, hold, moment, words, news, away }: Props & { moment: Moment }) {
   const rest = moment === "rest" ? (workout.rest ?? null) : null;
-  const [start] = useState(() => (rest ? NEARLY * restShare(rest, Date.now()) : 0));
-  const up = useSharedValue(start);
-  useEffect(() => {
-    if (!rest) {
-      up.set(withTiming(moment === "go" ? 1 : moment === "done" ? DAYBREAK : 0, { duration: RISE, easing: Easing.out(Easing.cubic) }));
-      return;
-    }
-    // One step a second like the figures: a picture that never moves in between costs the battery nothing.
-    const now = () => NEARLY * restShare(rest, Date.now());
-    up.set(withTiming(now(), { duration: motion.duration.slow }));
-    const timer = setInterval(() => up.set(now()), 1000);
-    return () => clearInterval(timer);
-  }, [moment, rest, up]);
+  const up = useSun(moment, rest);
 
   // While a set is held, the light it earns gets brighter by the second.
   const glow = useSharedValue(0);

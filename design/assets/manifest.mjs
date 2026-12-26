@@ -281,7 +281,7 @@ export const groups = [
   {
     title: "The workout's mountains",
     purpose: "A workout draws its own picture. Every exercise is a mountain, as high as it has sets, and each logged set brings the light further down it. The sun comes up during a rest and stands in the sky when it is over.",
-    placement: "Top of a live gym workout: every rest, timed sets, a pause and the end. Top of the page after a workout",
+    placement: "Top of a live gym workout: every rest, timed sets, a pause and the end. Top of the page after a workout. One mountain and the sun in the bar above the tabs while a workout is open",
     ...drawn,
     dimensions: "Full width, about 393 × 286 points. A mountain is 120 × 100 units, the other parts are 400 wide",
     format: "Parts as JSON paths in tones, put together, inked by night or in the season's light, and moved by the app (`features/workout/sunrise.tsx`). It is never the same twice, so there are no ready-made pictures",

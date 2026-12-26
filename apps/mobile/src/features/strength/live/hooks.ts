@@ -2,26 +2,30 @@ import { activateKeepAwakeAsync, deactivateKeepAwake } from "expo-keep-awake";
 import { useIsFocused } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { AccessibilityInfo } from "react-native";
+import { Easing, useSharedValue, withTiming, type SharedValue } from "react-native-reanimated";
 import { endRestIfOver, refreshRestCue, type LocalWorkout } from "@/features/workout/store";
+import { DAYBREAK } from "@/features/workout/sunrise";
 import { haptic } from "@/lib/haptics";
 import { watchWorkout } from "@/lib/notifications";
+import { motion } from "@/theme/tokens";
 import { scheduleCue } from "../cue";
 import { holdPhase, type Hold } from "../hold";
-import { REST_OVER_S, restPhase, type Rest } from "../rest";
+import { REST_OVER_S, restPhase, restShare, type Rest } from "../rest";
+import type { Moment } from "./moment";
 
 /** Coming back to the app this long after a rest ended is no reason for a buzz. */
 const LATE = 2000;
 
 /**
  * Where a rest is. It renders when that changes and not every second, says when a rest is up, with a buzz and to a screen
- * reader, and clears it once that is old news.
+ * reader, and clears it once that is old news. Not `inSight`: something else says it.
  */
-export function useRestPhase(rest: Rest | null, next: string) {
+export function useRestPhase(rest: Rest | null, next: string, inSight = true) {
   const [now, setNow] = useState(() => Date.now());
   const phase = restPhase(rest, now);
   const before = useRef(phase);
   const over = useEffectEvent(() => {
-    if (!rest || Date.now() - rest.endsAt > LATE) return;
+    if (!rest || !inSight || Date.now() - rest.endsAt > LATE) return;
     haptic.success();
     AccessibilityInfo.announceForAccessibility(`The rest is up. ${next}`);
   });
@@ -73,20 +77,42 @@ export function useHold(hold: Hold | null, what: string) {
   return phase;
 }
 
+/** Up to where a rest brings the sun. The last of it is for the moment the rest is over. */
+const NEARLY = 0.85;
+const RISE = 900;
+
+/** The sun behind a workout's mountains, 0 to 1: it comes up through a rest, stands high at its end, and waits below otherwise. */
+export function useSun(moment: Moment | null, rest: Rest | null): SharedValue<number> {
+  const resting = moment === "rest" ? rest : null;
+  const [start] = useState(() => (resting ? NEARLY * restShare(resting, Date.now()) : 0));
+  const up = useSharedValue(start);
+  useEffect(() => {
+    if (!resting) {
+      up.set(withTiming(moment === "go" ? 1 : moment === "done" ? DAYBREAK : 0, { duration: RISE, easing: Easing.out(Easing.cubic) }));
+      return;
+    }
+    // One step a second like the figures: a picture that never moves in between costs the battery nothing.
+    const now = () => NEARLY * restShare(resting, Date.now());
+    up.set(withTiming(now(), { duration: motion.duration.slow }));
+    const timer = setInterval(() => up.set(now()), 1000);
+    return () => clearInterval(timer);
+  }, [moment, resting, up]);
+  return up;
+}
+
+/** While the end of a rest can be seen on this screen, it needs no banner, only its sound. */
+export function useCountdownInSight(inSight: boolean) {
+  useEffect(() => (inSight ? watchWorkout() : undefined), [inSight]);
+}
+
 const AWAKE = "squadsix.workout";
 /** Without a set for this long, the screen may go dark: someone forgot the workout, or went for a run. */
 const AWAKE_FOR = 10 * 60_000;
 
-/**
- * Keeps the screen on while a workout is being logged on it, so nobody unlocks a phone between two sets. While its countdown
- * is in sight, the end of a rest needs no banner, only its sound.
- */
+/** Keeps the screen on while a workout is being logged on it, so nobody unlocks a phone between two sets. */
 export function useInFront(workout: LocalWorkout, running: boolean) {
   const inFront = useIsFocused();
-  useEffect(() => {
-    watchWorkout(inFront);
-    return () => watchWorkout(false);
-  }, [inFront]);
+  useCountdownInSight(inFront);
   const until = Math.max(...workout.events.map((e) => e.at), ...workout.sets.map((s) => s.at), workout.rest?.endsAt ?? 0) + AWAKE_FOR;
   useEffect(() => {
     const left = until - Date.now();

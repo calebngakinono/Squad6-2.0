@@ -10,10 +10,11 @@ import { AppState, Platform } from "react-native";
 // that lies on a bench, and shows its banner to someone who is on another screen.
 
 let N: typeof NotificationsModule | null = null;
-let watching = false;
-/** Whether the workout and its countdown are in sight, so the end of it needs no banner. */
-export const watchWorkout = (inSight: boolean) => {
-  watching = inSight;
+let watching = 0;
+/** For what shows the workout's countdown while it is in sight, so the end of that needs no banner. Returns what to call when it no longer is. */
+export const watchWorkout = () => {
+  watching++;
+  return () => void watching--;
 };
 /** What marks the end of a rest or of a timed set among the notifications. */
 export const WORKOUT_CUE = "workout";

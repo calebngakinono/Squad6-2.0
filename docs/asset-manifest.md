@@ -373,7 +373,7 @@ A workout draws its own picture. Every exercise is a mountain, as high as it has
 
 |  |  |
 | --- | --- |
-| **Placement** | Top of a live gym workout: every rest, timed sets, a pause and the end. Top of the page after a workout |
+| **Placement** | Top of a live gym workout: every rest, timed sets, a pause and the end. Top of the page after a workout. One mountain and the sun in the bar above the tabs while a workout is open |
 | **Dimensions** | Full width, about 393 × 286 points. A mountain is 120 × 100 units, the other parts are 400 wide |
 | **Format** | Parts as JSON paths in tones, put together, inked by night or in the season's light, and moved by the app (`features/workout/sunrise.tsx`). It is never the same twice, so there are no ready-made pictures |
 | **Transparency** | Yes, every part |
