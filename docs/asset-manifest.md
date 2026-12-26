@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 103 |
+| In the app | 104 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
-| To be drawn in code | 6 |
+| To be drawn in code | 5 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -16,7 +16,7 @@ The face of a season. The first collection, First Light, is approved and is the 
 
 |  |  |
 | --- | --- |
-| **Placement** | Home, onboarding, the training program, training history, season headers and archives |
+| **Placement** | Home, onboarding, the training program, training history, workouts in Social posts, season headers and archives |
 | **Dimensions** | 1,320 × 660 px in the app. Originals 1,774 × 887 px |
 | **Format** | WebP. Near-lossless originals in `design/assets/originals/first-light` |
 | **Transparency** | No |
@@ -437,14 +437,14 @@ Let a workout, a badge or a season leave the app looking like Squad Six.
 |  |  |
 | --- | --- |
 | **Placement** | Share sheets, invitations, Social |
-| **Dimensions** | 1,080 × 1,350 and 1,080 × 1,920 px |
+| **Dimensions** | 1,080 × 1,350 px, later also 1,080 × 1,920 px |
 | **Format** | Composed in the app from prints and type, exported as PNG |
 | **Transparency** | No |
 | **Provenance** | Will be original, drawn in code in `design/assets`. |
 
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
-| Workout | The season's print, the workout and its real numbers. | To be drawn in code |  |
+| Workout | The mountains the workout lit, or the season's landscape for a run or a class. What it earned stands in the sky, its real numbers under its name, the squad's shield at the foot (`features/history/poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone, about 1 MB. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
 | Achievement | The print at full size with name and date. | To be drawn in code |  |
 | Squad season | Six names, the squad's place and the season's print. | To be drawn in code |  |
 | Open place | A recruitment poster: the squad, its city and the free places. | To be drawn in code |  |

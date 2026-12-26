@@ -1,7 +1,7 @@
 # Training history: every workout by month and season, the best of every exercise, one past workout, sharing it and
 # doing it again.
-# Needs S6 Dev on Home, signed in as someone with finished gym workouts and no workout open, on a LOCAL backend
-# (docs/mobile-setup.md). It only reads.
+# Needs S6 Dev on Home, signed in as someone with finished gym workouts in two seasons and no workout open, on a LOCAL
+# backend (docs/mobile-setup.md). It only reads. With one season the last step has nothing to find.
 #   maestro test apps/mobile/preview/flows/training-history.yaml
 appId: com.squadsix.app.dev
 ---
@@ -24,7 +24,7 @@ appId: com.squadsix.app.dev
 - waitForAnimationToEnd: { timeout: 3000 }
 - takeScreenshot: 04-past-workout
 - tapOn: "Share this workout"
-- extendedWaitUntil: { visible: "Share as image", timeout: 5000 }
+- extendedWaitUntil: { visible: "Share picture", timeout: 5000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: 05-share
 - tapOn: "Close"

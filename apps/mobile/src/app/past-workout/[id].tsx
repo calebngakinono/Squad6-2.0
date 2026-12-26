@@ -17,7 +17,7 @@ import { splitUnit } from "@/components/stat";
 import { loadMyWorkout } from "@/features/history/api";
 import { timeFact, whenLine, workoutName } from "@/features/history/log";
 import { shareCard } from "@/features/history/share-card";
-import { ShareSheet } from "@/features/history/share-sheet";
+import { openShare } from "@/features/history/share";
 import { WorkoutPlaceRow } from "@/features/places/workout-place";
 import { useUnitSystem } from "@/features/settings/units";
 import { previewPlan } from "@/features/strength/actions";
@@ -75,7 +75,6 @@ export default function PastWorkoutScreen() {
   // Bumped to load the workout again (after its heart rate was added and it was rescored).
   const [reload, setReload] = useState(0);
   const [recheck, setRecheck] = useState<"idle" | "busy" | "none" | "failed">("idle");
-  const [sharing, setSharing] = useState(false);
   // Past the picture, the header stops being see-through and says which workout this is.
   const [past, setPast] = useState(false);
 
@@ -189,7 +188,11 @@ export default function PastWorkoutScreen() {
           headerRight: shared
             ? () => (
                 <Field on={!past}>
-                  <IconButton icon="square.and.arrow.up" label="Share this workout" onPress={() => setSharing(true)} />
+                  <IconButton
+                    icon="square.and.arrow.up"
+                    label="Share this workout"
+                    onPress={() => openShare({ card: shared, done: { sets: lifted?.exercises.map((e) => e.sets.length), bests: records?.size }, name, sessionId: id })}
+                  />
                 </Field>
               )
             : undefined,
@@ -250,7 +253,6 @@ export default function PastWorkoutScreen() {
 
       {loaded ? <Measured seconds={loaded.workout.active_seconds ?? 0} metrics={loaded.metrics} app={loaded.source} imported={imported} /> : null}
       {workout ? <WorkoutPlaceRow sessionId={workout.id} /> : null}
-      {sharing && shared ? <ShareSheet {...shared} sessionId={id} onDismiss={() => setSharing(false)} /> : null}
     </Screen>
   );
 }

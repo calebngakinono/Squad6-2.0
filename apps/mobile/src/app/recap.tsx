@@ -11,7 +11,7 @@ import {
   type SquadRecap,
 } from "@squad-six/shared";
 import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useState } from "react";
 import { Share, StyleSheet, Switch, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
@@ -30,7 +30,7 @@ import { inviteMessage, SQUAD_MAX } from "@/features/squads/invite";
 import { periodOptions } from "@/features/standings/view";
 import { loadErrorMessage } from "@/lib/errors";
 import { useSession } from "@/lib/session";
-import { shareCardImage, type CardHandle } from "@/lib/share-image";
+import { useSharePicture } from "@/lib/share-image";
 import { useTheme } from "@/theme/theme";
 import { layout, radius, space } from "@/theme/tokens";
 
@@ -52,7 +52,7 @@ export default function RecapScreen() {
   const [invite, setInvite] = useState<Invite>(null);
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Set<RecapField>>(() => new Set(DEFAULT_RECAP_FIELDS));
-  const cardRef = useRef<CardHandle>(null);
+  const { picture, busy, share } = useSharePicture();
 
   const load = useCallback(async () => {
     try {
@@ -111,7 +111,7 @@ export default function RecapScreen() {
       {r && card && (
         <>
           <View
-            ref={cardRef}
+            ref={picture}
             collapsable={false}
             style={[styles.card, { backgroundColor: t.color.accentSoft }]}
             accessible
@@ -150,7 +150,7 @@ export default function RecapScreen() {
               </T>
             ))}
           </View>
-          <Button label="Share as image" onPress={() => void shareCardImage(cardRef)} accessibilityHint="Opens the share sheet with this card as a picture" />
+          <Button label="Share picture" icon="square.and.arrow.up" busy={busy} onPress={() => share(`${r.period_name} recap`)} />
           {invite && (
             <Button
               label="Invite someone to the squad"

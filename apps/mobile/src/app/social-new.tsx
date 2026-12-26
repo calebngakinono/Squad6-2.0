@@ -1,4 +1,4 @@
-import { SOCIAL_POST_MAX } from "@squad-six/shared";
+import { SOCIAL_POST_MAX, socialWorkoutCardSchema, type SocialWorkoutCard } from "@squad-six/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
@@ -11,19 +11,20 @@ import { T } from "@/components/screen-text";
 import { Segmented } from "@/components/segmented";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
-import { activityLabel } from "@/features/history/view";
+import { deviceToday } from "@/lib/today";
 import { loadSquadHome } from "@/features/squads/api";
+import { PostedWorkout } from "@/features/social/posted-workout";
 import { publish, shareAward, shareWorkout, socialErrorMessage, type Visibility } from "@/features/social/api";
 import { refreshFeeds } from "@/features/social/use-feed";
 import { pickMedia, type MediaChoice } from "@/features/social/video";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { layout, minTouch, radius, space } from "@/theme/tokens";
 
 // Writing a post. Opened from Social (words, a photo or a short video) or from a finished workout or a
 // reached challenge tier (params), whose card the server builds from the record: nothing is shared
 // until the person taps Post, and distance only if they tick it.
 export default function NewPostScreen() {
-  const params = useLocalSearchParams<{ workout?: string; activity?: string; name?: string; minutes?: string; points?: string; award?: string; awardLabel?: string }>();
+  const params = useLocalSearchParams<{ workout?: string; card?: string; award?: string; awardLabel?: string }>();
   const { session } = useSession();
   const userId = session!.user.id;
   const t = useTheme();
@@ -34,6 +35,7 @@ export default function NewPostScreen() {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const sharing = params.workout ? "workout" : params.award ? "award" : null;
+  const [card] = useState(() => cardFrom(params.card));
 
   useEffect(() => {
     loadSquadHome(userId).then((h) => setInSquad(h.kind === "in-squad"), () => setInSquad(false));
@@ -72,19 +74,11 @@ export default function NewPostScreen() {
     <Screen header footer={<Button label={busy ?? "Post"} busy={!!busy} disabled={!canPost} onPress={() => void post()} />}>
       <Stack.Screen options={{ title: sharing === "workout" ? "Share your workout" : sharing === "award" ? "Share your achievement" : "New post" }} />
 
-      {sharing === "workout" && (
-        <View style={[styles.share, { backgroundColor: t.color.board }]}>
-          <T variant="headline" tone="onBoard">
-            {activityLabel(params.activity ?? "", params.name)}
-          </T>
-          <T variant="small" tone="onBoardMuted">
-            {[params.minutes ? `${params.minutes} min` : null, Number(params.points) > 0 ? `${params.points} points` : null].filter(Boolean).join(" · ")}
-          </T>
-          <T variant="caption" tone="onBoardMuted">
-            Never your route, heart rate or location.
-          </T>
+      {card ? (
+        <View style={styles.posted}>
+          <PostedWorkout card={card} postedOn={deviceToday()} />
         </View>
-      )}
+      ) : null}
       {sharing === "award" && (
         <View style={[styles.share, { backgroundColor: t.color.board }]}>
           <T variant="headline" tone="onBoard">
@@ -130,11 +124,25 @@ export default function NewPostScreen() {
       <T variant="caption" tone="textMuted">
         {visibility === "squad"
           ? "Only your squad sees this."
-          : "Everyone can see this. Location is removed from photos and videos."}
+          : sharing
+            ? "Everyone can see this."
+            : "Everyone can see this. Location is removed from photos and videos."}
+        {sharing === "workout" ? " Your route, heart rate and location are never part of it." : ""}
       </T>
       {error && <Notice message={error} tone="warning" />}
     </Screen>
   );
+}
+
+/** The workout as the post will show it. The server writes the post from its own record, with whole minutes. */
+function cardFrom(param: string | undefined): SocialWorkoutCard | null {
+  if (!param) return null;
+  try {
+    const card = socialWorkoutCardSchema.parse(JSON.parse(param));
+    return { ...card, active_minutes: Math.round(card.active_minutes), distance_m: undefined };
+  } catch {
+    return null;
+  }
 }
 
 function AttachButton({ icon, label, onPress }: { icon: "photo.on.rectangle" | "camera"; label: string; onPress: () => void }) {
@@ -188,6 +196,7 @@ function LocalVideo({ uri }: { uri: string }) {
 }
 
 const styles = StyleSheet.create({
+  posted: { marginHorizontal: -layout.gutter },
   share: { padding: space.md, gap: space.xxs, borderRadius: radius.tile, borderCurve: "continuous" },
   input: { minHeight: 120, textAlignVertical: "top", paddingVertical: space.sm },
   attachRow: { flexDirection: "row", gap: space.sm },

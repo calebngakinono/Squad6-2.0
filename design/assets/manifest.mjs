@@ -35,7 +35,7 @@ export const groups = [
   {
     title: "Seasonal landscapes",
     purpose: "The face of a season. The first collection, First Light, is approved and is the reference for everything below.",
-    placement: "Home, onboarding, the training program, training history, season headers and archives",
+    placement: "Home, onboarding, the training program, training history, workouts in Social posts, season headers and archives",
     dimensions: "1,320 × 660 px in the app. Originals 1,774 × 887 px",
     format: "WebP. Near-lossless originals in `design/assets/originals/first-light`",
     transparency: "No",
@@ -328,12 +328,12 @@ export const groups = [
     title: "Share pictures",
     purpose: "Let a workout, a badge or a season leave the app looking like Squad Six.",
     placement: "Share sheets, invitations, Social",
-    dimensions: "1,080 × 1,350 and 1,080 × 1,920 px",
+    dimensions: "1,080 × 1,350 px, later also 1,080 × 1,920 px",
     format: "Composed in the app from prints and type, exported as PNG",
     transparency: "No",
     ...planned,
     items: [
-      { name: "Workout", description: "The season's print, the workout and its real numbers." },
+      { name: "Workout", description: "The mountains the workout lit, or the season's landscape for a run or a class. What it earned stands in the sky, its real numbers under its name, the squad's shield at the foot (`features/history/poster.tsx`).", dimensions: "1,080 × 1,350 px on every phone, about 1 MB", provenance: own, status: "use" },
       { name: "Achievement", description: "The print at full size with name and date." },
       { name: "Squad season", description: "Six names, the squad's place and the season's print." },
       { name: "Open place", description: "A recruitment poster: the squad, its city and the free places." },

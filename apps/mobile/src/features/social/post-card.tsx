@@ -10,14 +10,16 @@ import { Medal } from "@/components/medal";
 import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
-import { ResultCard } from "@/features/workout/result-card";
-import { shareCardImage, type CardHandle } from "@/lib/share-image";
+import { openShare } from "@/features/history/share";
+import { activityLabel } from "@/features/history/view";
+import { deviceToday } from "@/lib/today";
 import { usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
 import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
+import { PostedWorkout } from "./posted-workout";
 
 type Props = {
   post: SocialPost;
@@ -43,8 +45,6 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const marks = useNameMarkLabels([post.author_id])[post.author_id];
 
   const workout = post.workout;
-  // The result card, captured as a picture when I share my own workout.
-  const cardRef = useRef<CardHandle>(null);
   const hasMedia = (post.kind === "photo" || post.kind === "video") && !!post.media_path;
   const body = post.body ? (
     <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
@@ -100,10 +100,10 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
       {hasMedia ? null : body}
 
       {hasMedia ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
-      {workout ? <View style={styles.inset}><ResultCard card={workout} cardRef={cardRef} /></View> : null}
+      {workout ? <PostedWorkout card={workout} postedOn={deviceToday(new Date(post.created_at))} /> : null}
       {post.achievement ? <AchievementTile card={post.achievement} /> : null}
 
-      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => void shareCardImage(cardRef) : undefined} />
+      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => openShare({ card: workout, done: {}, name: activityLabel(workout.activity, workout.name) }) : undefined} />
       {/* On a photo the words are its caption, under the likes, like any photo feed. */}
       {hasMedia ? body : null}
     </View>
@@ -291,7 +291,7 @@ function Actions({ post, onComments, onShare }: { post: SocialPost; onComments?:
         ) : null}
       </Pressable>
       {onShare ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Share workout card" accessibilityHint="Opens the share sheet with a picture of this card" onPress={onShare} style={[styles.action, styles.share]}>
+        <Pressable accessibilityRole="button" accessibilityLabel="Share workout" accessibilityHint="Shows it as a picture to send" onPress={onShare} style={[styles.action, styles.share]}>
           <Icon name="square.and.arrow.up" size={22} color={t.color.text} />
         </Pressable>
       ) : null}

@@ -1,6 +1,6 @@
 import type { Outcome } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { shareCard } from "./share-card";
+import { posterWords, shareCard } from "./share-card";
 
 const gym = { activity: "strength", activity_name: null, active_seconds: 2820, local_date: "2026-12-25" };
 const outcome = (kind: Outcome["kind"], points = 0): Outcome => ({ kind, points, reason: null, evidenceOpenUntil: null, personal: true });
@@ -8,20 +8,48 @@ const outcome = (kind: Outcome["kind"], points = 0): Outcome => ({ kind, points,
 describe("shareCard", () => {
   it("shows what the server decided", () => {
     expect(shareCard(gym, outcome("counted", 220))).toEqual({
-      card: { activity: "strength", name: undefined, active_minutes: 47, local_date: "2026-12-25", outcome: "counted", points: 220, distance_m: undefined },
-      note: undefined,
+      activity: "strength",
+      name: undefined,
+      active_minutes: 47,
+      local_date: "2026-12-25",
+      outcome: "counted",
+      points: 220,
+      distance_m: undefined,
     });
-    expect(shareCard({ ...gym, activity_name: "Calisthenics" }, outcome("counted", 90), 5200)?.card).toMatchObject({ name: "Calisthenics", distance_m: 5200 });
+    expect(shareCard({ ...gym, activity_name: "Calisthenics" }, outcome("counted", 90), 5200)).toMatchObject({ name: "Calisthenics", distance_m: 5200 });
   });
 
-  it("says why there are no points", () => {
-    expect(shareCard(gym, outcome("unverified"))).toMatchObject({ card: { outcome: "unverified", points: 0 }, note: undefined });
-    expect(shareCard(gym, outcome("in_review"))).toMatchObject({ card: { outcome: "other" }, note: "In review, no points yet" });
-    expect(shareCard(gym, outcome("not_scored"))).toMatchObject({ card: { outcome: "other" }, note: "No points" });
+  it("claims no points where there are none", () => {
+    expect(shareCard(gym, outcome("unverified"))).toMatchObject({ outcome: "unverified", points: 0 });
+    expect(shareCard(gym, outcome("in_review"))).toMatchObject({ outcome: "other", points: 0 });
+    expect(shareCard(gym, outcome("not_scored"))).toMatchObject({ outcome: "other", points: 0 });
   });
 
   it("has nothing to share before the result is known, or for a workout that wasn't kept", () => {
     for (const kind of ["scoring", "stuck", "merged", "expired", "rejected"] as const) expect(shareCard(gym, outcome(kind))).toBeNull();
     expect(shareCard(gym, null)).toBeNull();
+  });
+});
+
+describe("posterWords", () => {
+  const card = shareCard(gym, outcome("counted", 220))!;
+  const read = (words: ReturnType<typeof posterWords>) => [words.figure, ...words.facts].map((f) => `${f.value} ${f.label}`);
+
+  it("puts what it earned in the sky, and what was done under its name", () => {
+    expect(read(posterWords(card, { sets: [4, 4, 3], bests: 2 }, true))).toEqual(["220 points", "47 minutes", "3 exercises", "11 sets", "2 new bests"]);
+    expect(read(posterWords({ ...card, points: 1 }, { sets: [1], bests: 1 }, true))).toEqual(["1 point", "47 minutes", "1 exercise", "1 set", "1 new best"]);
+  });
+
+  it("leads with the time when it earned nothing, and doesn't mention points", () => {
+    expect(read(posterWords({ ...card, outcome: "unverified", points: 0 }, { sets: [4] }, true))).toEqual(["47 minutes", "1 exercise", "4 sets"]);
+    expect(read(posterWords({ ...card, active_minutes: 72, outcome: "other", points: 0 }, {}, true))).toEqual(["1:12 hours"]);
+    // The timer ran for 17 seconds.
+    expect(read(posterWords({ ...card, active_minutes: 17 / 60, outcome: "other", points: 0 }, {}, true))).toEqual(["17 seconds"]);
+  });
+
+  it("leads with how far it went", () => {
+    const run = { ...card, activity: "run", distance_m: 8078 };
+    expect(read(posterWords(run, {}, true))).toEqual(["5.02 miles", "47 minutes", "220 points"]);
+    expect(read(posterWords(run, {}, false))).toEqual(["8.08 kilometers", "47 minutes", "220 points"]);
   });
 });

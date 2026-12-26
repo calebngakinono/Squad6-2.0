@@ -16,7 +16,7 @@ import { SquadRoster } from "@/components/squad-roster";
 import { NewAwards } from "@/features/achievements/new-awards";
 import { timeFact, whenLine } from "@/features/history/log";
 import { shareCard } from "@/features/history/share-card";
-import { ShareSheet } from "@/features/history/share-sheet";
+import { openShare } from "@/features/history/share";
 import { rosterToday } from "@/features/home/presentation";
 import { SectionLink, WeeklyGoal } from "@/features/home/sections";
 import { useAvatarPaths } from "@/features/photos/avatars";
@@ -81,7 +81,6 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
   const { unit } = strength;
   const [away, setAway] = useState(false);
   const [past, setPast] = useState(false);
-  const [sharing, setSharing] = useState(false);
   const startedAt = workout.events[0].at;
   const endedAt = workout.events.at(-1)!.at;
   const [fresh] = useState(() => Date.now() - endedAt < JUST_NOW);
@@ -256,9 +255,14 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
         if (!seen) setScrolled(contentOffset.y);
       }}
       footer={
-        shared ? (
+        shared && server ? (
           <ButtonRow>
-            <Button label="Share" icon="square.and.arrow.up" variant="secondary" onPress={() => setSharing(true)} />
+            <Button
+              label="Share"
+              icon="square.and.arrow.up"
+              variant="secondary"
+              onPress={() => openShare({ card: shared, done: { sets: plan.items.map((i) => i.sets.length), bests: count.bests }, name, sessionId: server.id })}
+            />
             {leave}
           </ButtonRow>
         ) : (
@@ -289,7 +293,6 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
       {notice ? <Notice message={notice} /> : null}
       {ready || step !== "page" ? null : <Loading line label={saved ? "Scoring your workout" : "Saving your workout"} />}
       {sections.map((section, k) => (section ? <Enter key={k} index={k}>{section}</Enter> : null))}
-      {sharing && shared && server ? <ShareSheet {...shared} sessionId={server.id} onDismiss={() => setSharing(false)} /> : null}
     </Screen>
   );
 }
