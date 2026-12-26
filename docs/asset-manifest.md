@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 112 |
+| In the app | 116 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 5 |
@@ -254,6 +254,24 @@ Each season's place, reduced to a sign.
 | Summer | The sun over two waves. | In the app | [icons.mjs](../design/assets/icons.mjs) `summer` |
 | Fall | A leaf in front of the sun. | In the app | [icons.mjs](../design/assets/icons.mjs) `fall` |
 
+## Signs: a planned week
+
+Says what a squad has agreed on for a day. An outline is planned and a full disc is done, as in the squad's week.
+
+|  |  |
+| --- | --- |
+| **Placement** | Squad, the squad's commitments, joining a squad |
+| **Dimensions** | 24 × 24 grid, shown at 14 to 150 points |
+| **Format** | Outlines for `react-native-svg` in one file (`src/theme/sign-files.ts`), in the color of the text beside them |
+| **Transparency** | Yes |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/icons.mjs`). No outside source. The phone's own symbols stay for what every app has: close, share, search, camera. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Training | An open disc, to be filled on the day. | In the app | [icons.mjs](../design/assets/icons.mjs) `training` |
+| Together | Six lights in a huddle: the whole squad. | In the app | [icons.mjs](../design/assets/icons.mjs) `together` |
+| Rest | The moon. | In the app | [icons.mjs](../design/assets/icons.mjs) `rest` |
+
 ## Signs: competition
 
 Stands for results where a print would be too much.
@@ -337,7 +355,7 @@ Gives a first day a quiet picture of its own instead of a blank page or a stock 
 
 |  |  |
 | --- | --- |
-| **Placement** | Squad, Social, standings, Hall of Fame, messages, recap |
+| **Placement** | Squad, squad commitments, Social, standings, Hall of Fame, messages, recap |
 | **Dimensions** | Drawing at any size, 5:3. Shown up to 390 × 234 points |
 | **Format** | Drawing as JSON paths for `react-native-svg`. One at a time, so there are no ready-made pictures |
 | **Transparency** | Yes, outside the uneven block edge |
@@ -350,6 +368,7 @@ Gives a first day a quiet picture of its own instead of a blank page or a stock 
 | No workouts yet | Fresh snow and a trail post, no track. | In the app | `assets/art/scenes/no_workouts` |
 | No messages yet | One goose on its way from one summit to the other. | In the app | `assets/art/scenes/no_messages` |
 | No standings yet | Three stones before sunrise. Nobody stands on them. | In the app | `assets/art/scenes/no_standings` |
+| Nothing agreed yet | Six seats in a clearing, around a fire that nobody has lit yet. | In the app | `assets/art/scenes/no_commitments` |
 
 ## Loading
 

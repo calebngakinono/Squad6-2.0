@@ -125,4 +125,52 @@ const far = { ...inks.night, lit: "#8CA5D6", gold: "#B4C7EC", half: "#4D6AA6", i
     stone(52, 82, 80); stone(120, 149, 87); stone(83, 119, 68);
     land(r, pen, 103, 102, "#0A1030", 1.3, 12);
   }),
+  // Six seats around a fire that nobody has lit yet.
+  no_commitments: scene("no_commitments", 506, [[0, "#122B47"], [0.42, "#2D6A6C"], [0.78, "#CBD096"]], (r, pen) => {
+    stars(r, pen, 10, 20);
+    pen(circle(152, 52, 15), "#FFE3AE");
+    sky(r, pen, [22, 36], ["#437F7C", "#7BAA8B"], { x: [-10, 110], len: [46, 84], thick: [0.6, 1.5] });
+    const ink = { lit: "#EFD9A6", gold: "#FFECC0", half: "#4F8A80", rock: "#1C4B4F", shade: "#2B6767", ice: "#7DB39B", deep: "#174045" };
+    pen.massif({ top: [58, 24], left: [-18, 78], right: [122, 80], base: 84, sun: 1, ink, size: 0.8, faces: 8 });
+    pen.massif({ top: [196, 40], left: [150, 78], right: [240, 80], base: 84, sun: -1, ink, size: 0.5, faces: 5 });
+    const back = land(r, pen, 74, 72, "#1F5349", 1.4, 11);
+    firs(r, pen, back, "#1F5349", { from: 2, to: 200, gap: [5, 10], high: [8, 17] });
+    // The clearing, and the trees that stand around it.
+    pen(`M-4 84Q46 75 100 75Q158 75 204 83V124H-4Z`, "#3F7F61");
+    pen([cut(12, 88, 74, 83, 1), cut(116, 81, 186, 85, 1.1), cut(24, 103, 66, 106, 1), cut(132, 107, 190, 101, 1.2)], "#326C54");
+    const oval = (x, y, a, b) => `M${f(x - a)} ${f(y)}A${f(a)} ${f(b)} 0 1 0 ${f(x + a)} ${f(y)}A${f(a)} ${f(b)} 0 1 0 ${f(x - a)} ${f(y)}Z`;
+    const seat = (x, y, s) => {
+      const w = 9 * s, h = 8.5 * s, t = 3 * s;
+      pen(cut(x - w, y + h + 0.6, x - w - 17 * s, y + h + 3.4 * s, 1.5 * s), "#275C4A");
+      pen(`M${f(x - w)} ${f(y)}L${f(x - w * 1.08)} ${f(y + h)}Q${f(x)} ${f(y + h + t * 1.5)} ${f(x + w * 1.08)} ${f(y + h)}L${f(x + w)} ${f(y)}Z`, "#10332F");
+      pen([0.34, 0.62, 0.86].map((k) => cut(x + w * k, y + t * 0.9, x + w * (k + 0.05), y + h * between(r, 0.8, 1.1), 0.7 * s)), "#C08B5C");
+      pen([-0.6, -0.2].map((k) => cut(x + w * k, y + t * 1.1, x + w * k, y + h * between(r, 0.8, 1.1), 0.5 * s)), "#235549");
+      pen(oval(x, y, w, t), "#F4D6A2");
+      pen(oval(x - w * 0.06, y + 0.1, w * 0.6, t * 0.56), "#DDAE73");
+      pen(oval(x - w * 0.08, y + 0.1, w * 0.42, t * 0.38), "#F4D6A2");
+    };
+    const place = (deg) => [100 + 55 * Math.cos((deg * Math.PI) / 180), 87 + 11.5 * Math.sin((deg * Math.PI) / 180)];
+    for (const deg of [240, 300]) seat(...place(deg), 0.78);
+    for (const deg of [180, 0]) seat(...place(deg), 0.98);
+    // Wood that is laid but not burning, in a ring of stones.
+    const ring = Array.from({ length: 10 }, (_, i) => { const a = ((i + 0.5) / 10) * Math.PI * 2; return [100 + 15.5 * Math.cos(a), 93 + 4.8 * Math.sin(a), between(r, 2.1, 2.7)]; });
+    const stones = (list) => {
+      pen(list.map(([x, y, q]) => poly([[x - q, y + q * 0.75], [x - q * 1.25, y], [x - q * 0.75, y - q * 0.75], [x + q * 0.5, y - q * 0.9], [x + q * 1.2, y - q * 0.15], [x + q * 1.05, y + q * 0.75]])), "#17433D");
+      pen(list.map(([x, y, q]) => poly([[x - q * 0.75, y - q * 0.75], [x + q * 0.5, y - q * 0.9], [x + q * 1.2, y - q * 0.15], [x + q * 0.7, y - q * 0.05], [x - q * 0.1, y - q * 0.4]])), "#A9C2A0");
+    };
+    stones(ring.filter(([, y]) => y < 93));
+    pen(oval(100, 93.4, 12, 3.4), "#17433D");
+    const log = (x1, y1, x2, y2, w, dark, lit) => {
+      const l = Math.hypot(x2 - x1, y2 - y1), nx = (-(y2 - y1) / l) * w, ny = ((x2 - x1) / l) * w;
+      pen(poly([[x1 - nx, y1 - ny], [x2 - nx * 0.7, y2 - ny * 0.7], [x2 + nx * 0.7, y2 + ny * 0.7], [x1 + nx, y1 + ny]]), dark);
+      pen(poly([[x1 + nx * 0.1, y1 + ny * 0.1], [x2 + nx * 0.1, y2 + ny * 0.1], [x2 + nx * 0.7, y2 + ny * 0.7], [x1 + nx, y1 + ny]]), lit);
+    };
+    log(107.5, 93, 97.4, 73, -1.5, "#5B3327", "#B4703F"); log(92.5, 93, 102.8, 72.4, -1.5, "#5B3327", "#8C5334");
+    log(103.6, 95.4, 98.8, 71, -1.6, "#6E3E2B", "#D08A50"); log(96, 95.4, 101.4, 70.6, -1.6, "#5B3327", "#A9673C");
+    stones(ring.filter(([, y]) => y >= 93));
+    for (const deg of [120, 60]) seat(...place(deg), 1.2);
+    const front = land(r, pen, 109, 108, "#071F1F", 1.3, 12);
+    firs(r, pen, front, "#071F1F", { from: -2, to: 18, gap: [7, 11], high: [22, 44] });
+    firs(r, pen, front, "#071F1F", { from: 184, to: 204, gap: [7, 11], high: [22, 48] });
+  }),
 };

@@ -52,6 +52,10 @@ export const icons = {
   spring: { line: [`M${at(6.7, -36, 12, 12.4)}${petals.map((a) => `A4.1 4.1 0 0 1 ${at(6.7, a, 12, 12.4)}`).join("")}Z`], solid: [dot(12, 12.4, 2.6)] },
   summer: { line: ["M2.4 16q2.4-2 4.8 0t4.8 0 4.8 0 4.8 0", "M2.4 20q2.4-2 4.8 0t4.8 0 4.8 0 4.8 0"], solid: [dot(12, 8.2, 4.6)] },
   fall: { line: ["M3.4 21.4 11 13", "M6.2 18.4C2.6 12.6 5.6 7.4 14.8 6.8 16.2 16.4 11.6 20.8 6.2 18.4Z"], solid: ["M12.6 5.1A4.6 4.6 0 1 1 17 11.4 19 19 0 0 0 16.5 5.2Z"] },
+  // A planned week: an outline until it is done, the squad in a huddle, and a moon for a day off
+  training: { line: [dot(12, 12, 8.1)], solid: [] },
+  together: { line: [], solid: six.map((a) => dot(...at(6.9, a + 30).split(" ").map(Number), 3.2)) },
+  rest: { line: [], solid: ["M10.19 3.92A8.9 8.9 0 1 0 19.56 14.36 7.1 7.1 0 0 1 10.19 3.92Z"] },
   // Competition
   cup: { line: ["M7 3.8h10v6.4a5 5 0 0 1-10 0Z", "M7 5.8H3.8v1.4a3.6 3.6 0 0 0 3.6 3.6", "M17 5.8h3.2v1.4a3.6 3.6 0 0 1-3.6 3.6", "M12 15.2v5", "M8 20.4h8"], solid: [dot(12, 8.6, 2.2)] },
 };

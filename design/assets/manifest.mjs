@@ -197,6 +197,17 @@ export const groups = [
     ],
   },
   {
+    title: "Signs: a planned week",
+    purpose: "Says what a squad has agreed on for a day. An outline is planned and a full disc is done, as in the squad's week.",
+    placement: "Squad, the squad's commitments, joining a squad",
+    ...sign,
+    items: [
+      { name: "Training", sign: "training", description: "An open disc, to be filled on the day." },
+      { name: "Together", sign: "together", description: "Six lights in a huddle: the whole squad." },
+      { name: "Rest", sign: "rest", description: "The moon." },
+    ],
+  },
+  {
     title: "Signs: competition",
     purpose: "Stands for results where a print would be too much.",
     placement: "Home, beside the standings",
@@ -255,7 +266,7 @@ export const groups = [
   {
     title: "Empty states",
     purpose: "Gives a first day a quiet picture of its own instead of a blank page or a stock photograph. In each of them, something waits for someone. They stand only where the missing thing is the whole page.",
-    placement: "Squad, Social, standings, Hall of Fame, messages, recap",
+    placement: "Squad, squad commitments, Social, standings, Hall of Fame, messages, recap",
     ...drawn,
     dimensions: "Drawing at any size, 5:3. Shown up to 390 × 234 points",
     format: "Drawing as JSON paths for `react-native-svg`. One at a time, so there are no ready-made pictures",
@@ -266,6 +277,7 @@ export const groups = [
       { name: "No workouts yet", art: "scenes:no_workouts", description: "Fresh snow and a trail post, no track." },
       { name: "No messages yet", art: "scenes:no_messages", description: "One goose on its way from one summit to the other." },
       { name: "No standings yet", art: "scenes:no_standings", description: "Three stones before sunrise. Nobody stands on them." },
+      { name: "Nothing agreed yet", art: "scenes:no_commitments", description: "Six seats in a clearing, around a fire that nobody has lit yet." },
     ],
   },
   {

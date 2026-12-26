@@ -92,8 +92,8 @@ function OwnSign({ name, size, color }: { name: Sign; size: number; color: strin
   const { line, solid } = signs[name];
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Path d={line} fill="none" stroke={color} strokeWidth={LINE} strokeLinejoin="round" />
-      <Path d={solid} fill={color} fillRule="evenodd" />
+      {line ? <Path d={line} fill="none" stroke={color} strokeWidth={LINE} strokeLinejoin="round" /> : null}
+      {solid ? <Path d={solid} fill={color} fillRule="evenodd" /> : null}
     </Svg>
   );
 }

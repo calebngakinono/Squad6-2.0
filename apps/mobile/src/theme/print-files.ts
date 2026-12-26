@@ -69,6 +69,7 @@ export const scenes = {
   no_workouts: { drawing: () => require("@/assets/art/scenes/no_workouts.json") },
   no_messages: { drawing: () => require("@/assets/art/scenes/no_messages.json") },
   no_standings: { drawing: () => require("@/assets/art/scenes/no_standings.json") },
+  no_commitments: { drawing: () => require("@/assets/art/scenes/no_commitments.json") },
 };
 export const loader = {
   ridge: { drawing: () => require("@/assets/art/loader/ridge.json") },
