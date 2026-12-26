@@ -176,7 +176,7 @@ export default function SettingsScreen() {
               ))}
             </View>
             {feedback("goal")}
-            <ListGroup card>
+            <ListGroup>
               <ListRow
                 title="Home time zone"
                 subtitle="Decides which day a workout counts for. It can change once a week."
@@ -274,7 +274,7 @@ export default function SettingsScreen() {
           {/* Two one-row sections became one card (2026-12-10). */}
           <View style={styles.section}>
             <SectionHeader title="Notifications and privacy" />
-            <ListGroup card>
+            <ListGroup>
               <ListRow title="Notifications" chevron onPress={() => router.push("/notification-settings")} />
               <ListRow title="Blocked people" chevron onPress={() => router.push("/blocked-people")} />
             </ListGroup>
@@ -306,7 +306,7 @@ export default function SettingsScreen() {
           nobody should be stuck signed in. */}
       <View style={styles.section}>
         <SectionHeader title="Account" />
-        <ListGroup card>
+        <ListGroup>
           <ListRow title="Email" subtitle={session?.user.email ?? settings?.email ?? "–"} />
           {/* Only accounts that sign in with email have a password to change. */}
           {session?.user.identities?.some((i) => i.provider === "email") ? (
@@ -327,7 +327,7 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <SectionHeader title="About" />
         {website && (
-          <ListGroup card>
+          <ListGroup>
             <ListRow title="Privacy policy" chevron onPress={() => Linking.openURL(`${website}/privacy`)} />
             <ListRow title="Terms of use" chevron onPress={() => Linking.openURL(`${website}/terms`)} />
             <ListRow title="Help and support" chevron onPress={() => Linking.openURL(`${website}/support`)} />
