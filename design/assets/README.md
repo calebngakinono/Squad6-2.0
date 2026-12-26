@@ -60,6 +60,9 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **A squad** is a line of lanterns over a lake at night, one for each athlete, in the order the page shows them. Training lights
   yours, and it shines on the water. An open place is an empty hook. When everybody has shown up the sun rises behind the low summit
   in the middle, clear of the lamps. Amber is the lamps' own color: in the app's type and signs it means a warning, and "done" is mint.
+- **The standings** are a summit: three ledges of one near-black rock before the place of the season. They differ in height, not in
+  width, and equal places stand equally high. The sun stands behind first place in a season and the moon in a month. Over all time it
+  is night, under the stars. The number of a place has its metal's ink, and whoever stands there is what people came to see.
 - **Motion** follows the light: things rise, come up or clear. Nothing spins or bounces, and everything stands still when the
   phone asks for less motion.
 - **Not ours, not in.** No stock photographs, emoji, or drawings traced from other apps. Licensed material is listed in the manifest.

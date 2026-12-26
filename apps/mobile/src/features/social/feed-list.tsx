@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAboveTabs } from "@/components/above-tabs";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { useClearTop } from "@/components/picture-header";
+import { AbovePicture, useClearTop } from "@/components/picture-header";
 import { SectionHeader } from "@/components/section-header";
 import { useTheme } from "@/theme/theme";
 import { layout, palette, space } from "@/theme/tokens";
@@ -63,6 +63,7 @@ export function FeedList({ feed, header, picture, waiting = false, empty, trendi
         ListHeaderComponent={
           <View style={[styles.gap, styles.header, { paddingHorizontal: layout.gutter }]}>
             {header}
+            {picture ? <AbovePicture refreshing={feed.refreshing} /> : null}
             {feed.error && !waiting ? <Notice message={feed.error} action={{ label: "Try again", onPress: () => void feed.refresh() }} /> : null}
             {feed.rows === null && !feed.error && !waiting ? <Loading label="Loading posts" /> : null}
           </View>

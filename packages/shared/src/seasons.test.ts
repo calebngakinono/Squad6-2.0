@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, localDateIn, monthOf, nextPeriod, periodById, periodFinalAt, periodProgress, previousPeriod, seasonOf, weekStart } from "./seasons";
+import { addDays, localDateIn, monthOf, nextPeriod, periodById, periodFinalAt, periodProgress, periodTitle, previousPeriod, seasonOf, weekStart } from "./seasons";
 
 describe("seasons (same calendar as the SQL functions)", () => {
   it.each([
@@ -67,5 +67,11 @@ describe("weekStart", () => {
     expect(weekStart("2026-12-13")).toBe("2026-12-07");
     expect(weekStart("2026-12-07")).toBe("2026-12-07");
     expect(weekStart("2027-01-02")).toBe("2026-12-28");
+  });
+});
+
+describe("periodTitle", () => {
+  it("is short enough for a headline", () => {
+    expect(["2027-winter", "2026-fall", "2026-09", "2000-spring"].map((id) => periodTitle(periodById(id)))).toEqual(["Winter ’27", "Fall ’26", "September", "Spring ’00"]);
   });
 });

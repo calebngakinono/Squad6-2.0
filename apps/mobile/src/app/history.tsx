@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { PictureHeader, usePictureHeader } from "@/components/picture-header";
+import { AbovePicture, PictureHeader, usePictureHeader } from "@/components/picture-header";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { Segmented } from "@/components/segmented";
@@ -152,6 +152,7 @@ export default function HistoryScreen() {
         ListHeaderComponent={
           <>
             <SeasonOpening season={season} tall={tall} header={top} onWords={onWords} workouts={opened && countIn(opened)} points={opened && scoringFrom !== undefined ? earnedIn(opened, scoringFrom) : null} />
+            <AbovePicture refreshing={log.refreshing} />
             <View style={[gutter, styles.top]}>
               {lifted.length > 0 ? (
                 <Segmented
