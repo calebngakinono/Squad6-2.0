@@ -1,6 +1,6 @@
 import { SEP, squadStandingSchema, standingsPlaceSchema } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { compactNumber, formatPoints, movement, myPlace, periodOptions, squadLine, squadSubtitle } from "./view";
+import { compactNumber, formatPoints, movement, myPlace, periodOptions, squadLine, squadPlace, squadSubtitle } from "./view";
 
 describe("periodOptions", () => {
   it("offers the four standard periods, then finished seasons back to the first one", () => {
@@ -17,6 +17,23 @@ describe("movement", () => {
     expect(movement(2, 2)).toBeNull();
     expect(movement(2, null)).toBeNull();
     expect(movement(null, 2)).toBeNull();
+  });
+});
+
+describe("squadPlace", () => {
+  const row = { rank: 2, is_ranked: true, city: "Las Vegas, Nevada", points: 1240, points_to_next: 85 };
+
+  it("says where the squad stands and what it takes to move up", () => {
+    expect(squadPlace(row)).toEqual({ place: "#2 in Las Vegas", points: "1,240 points, 85 more to move up" });
+  });
+
+  it("has nothing to move up to in first place, and no town without a home city", () => {
+    expect(squadPlace({ ...row, rank: 1, points_to_next: null })).toEqual({ place: "#1 in Las Vegas", points: "1,240 points" });
+    expect(squadPlace({ ...row, city: null })).toEqual({ place: "#2", points: "1,240 points, 85 more to move up" });
+  });
+
+  it("gives no place to a squad that isn't ranked yet", () => {
+    expect(squadPlace({ ...row, rank: null, is_ranked: false, points: 1, points_to_next: null })).toEqual({ place: null, points: "1 point so far" });
   });
 });
 

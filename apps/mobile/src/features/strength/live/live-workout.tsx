@@ -1,12 +1,10 @@
 import { joinParts, spoken } from "@squad-six/shared";
-import { Stack } from "expo-router";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { Alert, Keyboard, Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { IconButton } from "@/components/icon-button";
 import { Notice } from "@/components/notice";
-import { PictureStatusBar } from "@/components/picture-status-bar";
+import { PictureHeader, usePictureHeader } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
@@ -16,8 +14,7 @@ import { useWorkout } from "@/features/workout/use-workout";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
-import { pictureHeader } from "@/theme/navigation";
-import { Field, useTheme } from "@/theme/theme";
+import { Field } from "@/theme/theme";
 import { layout, minTouch, space, state as look } from "@/theme/tokens";
 import { itemMenu, openPicker, openReorder, showHowTo } from "../actions";
 import { ExerciseLine } from "../exercise-line";
@@ -37,7 +34,6 @@ import { useHold, useInFront, useRestPhase } from "./hooks";
 import { momentOf } from "./moment";
 import { SetChips } from "./set-chips";
 
-const NAV = 44;
 /** The picture below the header, on a phone tall enough for it. */
 const BAND = 183;
 /** Scrolled this far, the figures in the picture would reach the header; and its words do that this long before its end. */
@@ -51,15 +47,12 @@ const LONG = 24;
 // then this exercise's sets and the numbers of the one to do, large enough to read from the floor and to change with a
 // thumb. Log set is always at the bottom. Below the fold: what comes after it, and what is done.
 export function LiveWorkout({ workout, onLeave }: { workout: LocalWorkout; /** Leaves the screen after doing this. */ onLeave: (first: () => void) => void }) {
-  const t = useTheme();
-  const insets = useSafeAreaInsets();
   const { width, height } = useWindowDimensions();
   const { session } = useSession();
   const strength = useStrength(session!.user.id);
   const { unit } = strength;
   const { server, pending, offline, notice } = useWorkout();
   const [away, setAway] = useState(false);
-  const [past, setPast] = useState(false);
   // A set someone tapped: the numbers of a logged one are corrected here first, and saved once.
   const [picked, setPicked] = useState<{ itemId: string; set: PlanSet } | null>(null);
   const following = useRef<{ setId: string; ids: string[] } | null>(null);
@@ -182,8 +175,8 @@ export function LiveWorkout({ workout, onLeave }: { workout: LocalWorkout; /** L
     else if (choice === "discard") discard();
   };
 
-  const top = insets.top + NAV;
-  const tall = top + Math.round(Math.min(BAND, height * 0.215));
+  const band = Math.round(Math.min(BAND, height * 0.215));
+  const { top, closed, onScroll } = usePictureHeader(band - WORDS);
   const ahead = plan.items.filter((i) => i.id !== item?.id && !isFinished(i));
   const behind = plan.items.filter((i) => i.id !== item?.id && isFinished(i));
 
@@ -225,31 +218,28 @@ export function LiveWorkout({ workout, onLeave }: { workout: LocalWorkout; /** L
       header="picture"
       // To the top for another exercise, and for the countdown after a set.
       page={`${item?.id} ${lastLogged?.id} ${hold?.goAt}`}
-      onScroll={({ nativeEvent: { contentOffset } }) => {
-        setAway(contentOffset.y > AWAY);
-        setPast(contentOffset.y > tall - top - WORDS);
+      onScroll={(e) => {
+        setAway(e.nativeEvent.contentOffset.y > AWAY);
+        onScroll(e);
       }}
       footer={<WorkoutDock {...dock} rest={phase === "running" ? (workout.rest ?? null) : null} hold={hold} away={away} />}
     >
-      <Stack.Screen
-        options={{
-          ...pictureHeader(t, past),
-          headerTitleAlign: "center",
-          headerTitle: () => (
-            <Field on={!past}>
-              <WorkoutClock />
-            </Field>
-          ),
-          headerRight: () => (
-            <Field on={!past}>
-              <Finish onPress={() => void finish()} />
-            </Field>
-          ),
-        }}
+      <PictureHeader
+        closed={closed}
+        headerTitleAlign="center"
+        headerTitle={() => (
+          <Field on={!closed}>
+            <WorkoutClock />
+          </Field>
+        )}
+        headerRight={() => (
+          <Field on={!closed}>
+            <Finish onPress={() => void finish()} />
+          </Field>
+        )}
       />
-      <PictureStatusBar past={past} />
       <View style={styles.band}>
-        <WorkoutBand {...{ width, height: tall, top, workout, plan, item, hold, moment, words, news, away }} />
+        <WorkoutBand {...{ width, height: top + band, top, workout, plan, item, hold, moment, words, news, away }} />
       </View>
       {notice ? <Notice message={notice} /> : null}
 

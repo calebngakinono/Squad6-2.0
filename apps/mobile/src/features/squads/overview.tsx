@@ -1,0 +1,145 @@
+import type { LeaderboardRow, SquadActivityRow } from "@squad-six/shared";
+import { router } from "expo-router";
+import { useState } from "react";
+import { Share, StyleSheet, View } from "react-native";
+import { Button } from "@/components/button";
+import { Icon } from "@/components/icon";
+import { ListRow } from "@/components/list-row";
+import { T } from "@/components/screen-text";
+import { SectionHeader } from "@/components/section-header";
+import { SectionLink } from "@/components/section-link";
+import { ShowMoreRow } from "@/components/show-more-row";
+import { SquadPortraits, type Portrait } from "@/components/squad-roster";
+import { LatestMessage } from "@/features/chat/latest-message";
+import { firstName } from "@/features/goals/view";
+import { FeedRow } from "@/features/history/feed-row";
+import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
+import { squadPlace } from "@/features/standings/view";
+import { needsToggle, previewRows } from "@/lib/preview";
+import { openTab } from "@/lib/tab-link";
+import { useTheme } from "@/theme/theme";
+import { size, space } from "@/theme/tokens";
+import type { MySquad } from "./api";
+import { CommitmentsSection } from "./commitments-card";
+import { inviteMessage, inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
+import { JoinRequests } from "./join-requests";
+import { SquadWeek } from "./squad-week";
+import { dayOfWeek, squadWeek } from "./today";
+import type { Act, SquadData } from "./use-squad";
+
+/** How many of the squad's workouts show before "Show all". */
+const PREVIEW = 4;
+
+type Props = {
+  squad: MySquad;
+  data: SquadData;
+  roster: readonly Portrait[];
+  avatars: Record<string, string | null | undefined>;
+  userId: string;
+  today: string;
+  busy: boolean;
+  act: Act;
+};
+
+// The squad as its members see each other: who wants to join, who has trained today, what was said last, everybody's week, what
+// they agreed on and where they stand. Summaries only: no routes, distances or health data are ever shown to teammates.
+export function SquadOverview({ squad, data, roster, avatars, userId, today, busy, act }: Props) {
+  const { color } = useTheme();
+  const { activity, goals, board } = data;
+  const ruled = [styles.ruled, { borderTopColor: color.border }];
+  const small = squad.members.length < RANKED_AT;
+  // Someone who asked before the last place was taken: there is nothing to approve, so the squad itself comes first.
+  const full = squad.members.length >= SQUAD_MAX;
+  const requests = <JoinRequests squad={squad} full={full} busy={busy} act={act} />;
+  const mine = board?.find((r) => r.is_me && r.subject_id === squad.id);
+  const invite = () => {
+    if (squad.inviteCode) void Share.share({ message: inviteMessage(squad.name, squad.inviteCode) });
+    else router.push("/squad-settings");
+  };
+  const open = (person: { id: string; mine: boolean }) => (person.mine ? router.push("/profile") : router.push({ pathname: "/athlete/[id]", params: { id: person.id } }));
+  return (
+    <View style={styles.page}>
+      {full ? null : requests}
+      <View style={styles.people}>
+        <SquadPortraits members={roster} onMember={open} onOpenSeat={invite} />
+        {small ? (
+          <View style={styles.invite}>
+            <T tone="textSecondary">{inviteReason(squad.name, squad.members.length)}</T>
+            {/* Someone who is waiting already comes first. */}
+            <Button label="Invite athletes" variant={squad.requests.length > 0 ? "secondary" : "primary"} onPress={invite} />
+          </View>
+        ) : null}
+      </View>
+      {full && squad.requests.length > 0 ? <View style={ruled}>{requests}</View> : null}
+      <View style={ruled}>
+        <LatestMessage squad={squad} userId={userId} avatars={avatars} />
+      </View>
+      {goals && activity ? (
+        <View style={ruled}>
+          <SquadWeek week={squadWeek(goals, activity, today)} today={dayOfWeek(today)} />
+        </View>
+      ) : null}
+      <CommitmentsSection squadId={squad.id} as={squad.myRole === "captain" ? "captain" : "member"} userId={userId} style={ruled} />
+      {activity ? (
+        <View style={ruled}>
+          <Workouts rows={activity} avatars={avatars} today={today} />
+        </View>
+      ) : null}
+      <View style={ruled}>
+        {mine ? <Place row={mine} /> : null}
+        <ListRow title="Season recap" subtitle="Your squad’s season in numbers, to share" divider={false} onPress={() => router.push({ pathname: "/recap", params: { kind: "squad" } })} />
+      </View>
+    </View>
+  );
+}
+
+/** What the squad did lately. */
+function Workouts({ rows, avatars, today }: { rows: readonly SquadActivityRow[]; avatars: Props["avatars"]; today: string }) {
+  const [all, setAll] = useState(false);
+  const now = new Date(`${today}T12:00:00`);
+  const shown = previewRows(rows, PREVIEW, all);
+  return (
+    <>
+      <SectionHeader title="Recent workouts" />
+      {rows.length === 0 ? <T tone="textMuted">No workouts in the last two weeks. Be the first to get one in.</T> : null}
+      {shown.map((r, i) => (
+        <FeedRow
+          key={r.session_id}
+          name={r.is_me ? "You" : firstName(r.display_name)}
+          nameForInitials={r.display_name}
+          mine={r.is_me}
+          activity={activityLabel(r.activity, r.activity_name)}
+          when={dayLabel(r.local_date, now)}
+          minutes={r.active_minutes}
+          outcome={outcomeLabel(r.status, r.points)}
+          earned={r.status === "accepted"}
+          avatarPath={avatars[r.user_id] ?? null}
+          divider={i < shown.length - 1 || needsToggle(rows, PREVIEW)}
+        />
+      ))}
+      {needsToggle(rows, PREVIEW) ? <ShowMoreRow expanded={all} total={rows.length} noun="workouts" onToggle={() => setAll((v) => !v)} divider={false} /> : null}
+    </>
+  );
+}
+
+/** Where the squad stands this season. */
+function Place({ row }: { row: LeaderboardRow }) {
+  const { color } = useTheme();
+  const { place, points } = squadPlace(row);
+  return (
+    <View style={styles.place}>
+      <SectionLink title={row.period_name} leading={<Icon name="cup" size={size.icon.action} color={color.info} />} value={place ?? undefined} emphasis onPress={() => openTab("/standings?board=squads")} />
+      <T variant="small" tone="textMuted" numeric>
+        {points}
+      </T>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { gap: space.lg },
+  people: { gap: space.lg },
+  invite: { gap: space.inset },
+  ruled: { borderTopWidth: 1, paddingTop: space.sm },
+  place: { gap: space.xxs },
+});

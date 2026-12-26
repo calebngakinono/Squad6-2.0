@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 104 |
+| In the app | 112 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 5 |
@@ -393,6 +393,29 @@ A workout draws its own picture. Every exercise is a mountain, as high as it has
 | Hills | Low hills far behind, for a workout with one or two exercises. | In the app | `assets/art/workout/hills` |
 | Stars | The sky before sunrise. None where the phone's clock and the countdown stand. | In the app | `assets/art/workout/stars` |
 | Clouds | Morning streaks, rising to the right. | In the app | `assets/art/workout/cloud` |
+
+## The squad's lanterns
+
+A squad draws its own picture every day. Each athlete has a lantern on a line over a lake at night. Training lights yours, and its light falls on the water. When everybody has shown up, the sun rises between them.
+
+|  |  |
+| --- | --- |
+| **Placement** | Top of the Squad tab. Without a squad, one lantern hangs beside five empty hooks |
+| **Dimensions** | Full width, about 402 × 280 points. A lantern is 36 × 48 units, the wide parts are 400 across |
+| **Format** | Parts as JSON paths in tones, put together, inked for the season and the hour, and moved by the app (`components/lantern-lake.tsx`). It follows the day, so there are no ready-made pictures |
+| **Transparency** | Yes, every part |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Lantern | Paper over five ribs. Amber when it is lit, the night's own color when it isn't. | In the app | `assets/art/lanterns/lantern` |
+| Hook | A place in the squad that nobody has taken. | In the app | `assets/art/lanterns/hook` |
+| Light on the water | What one lit lantern puts on the lake, in thin cuts that widen toward the viewer. | In the app | `assets/art/lanterns/shine` |
+| Far range | Three summits. The low one in the middle leaves room for the sun. | In the app | `assets/art/lanterns/range` |
+| Far shore | Low hills and a wood along the water. | In the app | `assets/art/lanterns/woods` |
+| Water | Still water in level cuts. | In the app | `assets/art/lanterns/water` |
+| Near shore | Dark ground with firs at both sides. The squad's name stands on it. | In the app | `assets/art/lanterns/bank` |
+| Stars | The sky until morning. | In the app | `assets/art/lanterns/stars` |
 
 ## Workout completion
 

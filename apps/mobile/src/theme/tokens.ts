@@ -236,7 +236,7 @@ export const minTouch = 48;
 
 export const size = {
   icon: { detail: 16, action: 20, navigation: 24 },
-  avatar: { small: 36, member: 48, profile: 80 },
+  avatar: { small: 36, member: 48, profile: 80, portrait: 84 },
   artwork: { minHeight: 206, maxHeight: 248 },
   /** Height of a standard button or text field. Grows with larger text, never clips. */
   control: 56,

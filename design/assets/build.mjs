@@ -12,6 +12,7 @@ import { icons, LINE } from "./icons.mjs";
 import { climb } from "./prints/climb.mjs";
 import { emblems, sets } from "./prints/emblems.mjs";
 import { grove } from "./prints/grove.mjs";
+import { lakes, lamp, lanterns } from "./prints/lanterns.mjs";
 import { loader } from "./prints/loader.mjs";
 import { medals } from "./prints/medals.mjs";
 import { months, special } from "./prints/moon.mjs";
@@ -100,12 +101,13 @@ export const families = {
   scenes,
   loader,
   workout,
+  lanterns,
 };
 /** Width of a small picture in pixels, for a phone with three pixels to the point: 56 points, or a shield 40 points tall. */
 const widthOf = (family) => (family === "emblems" ? 108 : 168);
 
-/** Families that are always drawn: a scene stands alone and large, and the loader and a workout's picture move. */
-const live = ["scenes", "loader", "workout"];
+/** Families that are always drawn: a scene stands alone and large, and the loader, a workout's picture and a squad's lanterns move. */
+const live = ["scenes", "loader", "workout", "lanterns"];
 
 /**
  * The small pictures of one drawing. A cup has one per metal and an emblem one per color set. A medal also has a proof:
@@ -129,9 +131,15 @@ const list = () => {
     const small = pictures(family, name)[0]?.key ? [`small: { ${all.join(", ")} }`] : all;
     return `  ${/^\w+$/.test(name) ? name : `"${name}"`}: { ${[`drawing: ${load(`${family}/${name}.json`)}`, ...small].join(", ")} },`;
   };
-  const tones = (table) => Object.entries(table).map(([name, all]) => `  ${name}: { ${Object.entries(all).map(([tone, color]) => `${tone}: "${color}"`).join(", ")} },`);
+  const inks = (all) => `{ ${Object.entries(all).map(([tone, color]) => `${tone}: "${color}"`).join(", ")} }`;
+  const tones = (table) => Object.entries(table).map(([name, all]) => `  ${name}: ${inks(all)},`);
+  const names = (table) => Object.keys(table).map((name) => `"${name}"`).join(" | ");
+  const light = ({ sun, sky, ink }, tab) =>
+    [...(sun ? [`sun: "${sun}",`] : []), `sky: [${sky.map(([at, color]) => `[${at}, "${color}"]`).join(", ")}],`, `ink: ${inks(ink)},`].map((line) => tab + line);
   return [
     "// Written by design/assets/build.mjs. Don't edit: change the drawing and run it again.",
+    "type Sky = [at: number, color: string][];",
+    "type Ink = Record<string, string>;",
     ...Object.entries(families).flatMap(([family, all]) => [`export const ${family} = {`, ...Object.keys(all).map((name) => entry(family, name)), "};"]),
     "/** What a cup's tones are in gold (1), silver (2) and bronze (3). */",
     "export const metals: Record<1 | 2 | 3, Record<string, string>> = {",
@@ -142,15 +150,15 @@ const list = () => {
     ...tones(sets),
     "};",
     "/** A workout's picture before sunrise, and in each season's light: its sun, its sky from top to bottom, and its inks. */",
-    `export const daylight: Record<${Object.keys(daylight).map((name) => `"${name}"`).join(" | ")}, { sun: string; sky: [at: number, color: string][]; ink: Record<string, string> }> = {`,
-    ...Object.entries(daylight).flatMap(([name, { sun, sky, ink }]) => [
-      `  ${name}: {`,
-      `    sun: "${sun}",`,
-      `    sky: [${sky.map(([at, color]) => `[${at}, "${color}"]`).join(", ")}],`,
-      `    ink: { ${Object.entries(ink).map(([tone, color]) => `${tone}: "${color}"`).join(", ")} },`,
-      "  },",
-    ]),
+    `export const daylight: Record<${names(daylight)}, { sun: string; sky: Sky; ink: Ink }> = {`,
+    ...Object.entries(daylight).flatMap(([name, one]) => [`  ${name}: {`, ...light(one, "    "), "  },"]),
     "};",
+    "/** The lake under a squad's lanterns in each season, by night and when the sun comes up. The night's inks have the lamps that aren't lit. */",
+    `export const lakes: Record<${names(lakes)}, { night: { sky: Sky; ink: Ink }; dawn: { sun: string; sky: Sky; ink: Ink } }> = {`,
+    ...Object.entries(lakes).flatMap(([name, hours]) => [`  ${name}: {`, ...Object.entries(hours).flatMap(([hour, one]) => [`    ${hour}: {`, ...light(one, "      "), "    },"]), "  },"]),
+    "};",
+    "/** A lantern that is lit, and what it puts on the water. */",
+    `export const lamp: Ink = ${inks(lamp)};`,
     "",
   ].join("\n");
 };

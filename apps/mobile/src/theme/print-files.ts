@@ -1,4 +1,6 @@
 // Written by design/assets/build.mjs. Don't edit: change the drawing and run it again.
+type Sky = [at: number, color: string][];
+type Ink = Record<string, string>;
 export const prints = {
   workouts_1: { drawing: () => require("@/assets/art/prints/workouts_1.json"), small: () => require("@/assets/art/prints/workouts_1.webp") },
   workouts_5: { drawing: () => require("@/assets/art/prints/workouts_5.json"), small: () => require("@/assets/art/prints/workouts_5.webp") },
@@ -85,6 +87,16 @@ export const workout = {
   stars: { drawing: () => require("@/assets/art/workout/stars.json") },
   cloud: { drawing: () => require("@/assets/art/workout/cloud.json") },
 };
+export const lanterns = {
+  stars: { drawing: () => require("@/assets/art/lanterns/stars.json") },
+  range: { drawing: () => require("@/assets/art/lanterns/range.json") },
+  woods: { drawing: () => require("@/assets/art/lanterns/woods.json") },
+  water: { drawing: () => require("@/assets/art/lanterns/water.json") },
+  bank: { drawing: () => require("@/assets/art/lanterns/bank.json") },
+  lantern: { drawing: () => require("@/assets/art/lanterns/lantern.json") },
+  hook: { drawing: () => require("@/assets/art/lanterns/hook.json") },
+  shine: { drawing: () => require("@/assets/art/lanterns/shine.json") },
+};
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
 export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   1: { glint: "#FFF7DC", top: "#FFE08A", mid: "#F2B33C", deep: "#B8741F", line: "#7A4513" },
@@ -103,7 +115,7 @@ export const emblemSets: Record<string, Record<string, string>> = {
   gold: { rim: "#F5CD77", sky: "#7A2E3E", air: "#C4614A", disc: "#FFC93C", lit: "#FFE7B4", mid: "#CF6A34", shade: "#98402F", dark: "#2E0F22" },
 };
 /** A workout's picture before sunrise, and in each season's light: its sun, its sky from top to bottom, and its inks. */
-export const daylight: Record<"night" | "winter" | "spring" | "summer" | "fall", { sun: string; sky: [at: number, color: string][]; ink: Record<string, string> }> = {
+export const daylight: Record<"night" | "winter" | "spring" | "summer" | "fall", { sun: string; sky: Sky; ink: Ink }> = {
   night: {
     sun: "#F8ECCB",
     sky: [[0, "#071421"], [0.5, "#0E2547"], [1, "#24406F"]],
@@ -130,3 +142,52 @@ export const daylight: Record<"night" | "winter" | "spring" | "summer" | "fall",
     ink: { lit: "#FFD0A0", gold: "#FFB060", half: "#A85A78", rock: "#43285C", shade: "#61397A", ice: "#B4789C", deep: "#352050", cool: "#E8694F", warm: "#FFA76B" },
   },
 };
+/** The lake under a squad's lanterns in each season, by night and when the sun comes up. The night's inks have the lamps that aren't lit. */
+export const lakes: Record<"winter" | "spring" | "summer" | "fall", { night: { sky: Sky; ink: Ink }; dawn: { sun: string; sky: Sky; ink: Ink } }> = {
+  winter: {
+    night: {
+      sky: [[0, "#071421"], [0.4, "#0D2347"], [0.72, "#1D3F74"]],
+      ink: { lit: "#557DB2", gold: "#6B93C6", half: "#2A5088", ice: "#3A659C", shade: "#1B3A68", deep: "#132C54", rock: "#15305A", hill: "#1A3661", wood: "#0C1F3D", water: "#16325C", wave: "#24497C", gleam: "#3A659C", star: "#CFE3F4", cord: "#93A7C0", paper: "#4F70AB", side: "#37558F", rib: "#2A477F", cap: "#0A182C", flame: "#4F70AB", ground: "#071421" },
+    },
+    dawn: {
+      sun: "#FF6A32",
+      sky: [[0, "#123A66"], [0.56, "#35799F"], [0.88, "#F7C08E"]],
+      ink: { lit: "#FCE9D2", gold: "#FFC58C", half: "#4C93BE", rock: "#1B4170", shade: "#2B66A1", ice: "#8FD5E5", deep: "#153862", hill: "#24568A", wood: "#0F2E52", water: "#3E86AE", wave: "#5FA9C9", gleam: "#F9B98A", ground: "#071421" },
+    },
+  },
+  spring: {
+    night: {
+      sky: [[0, "#071421"], [0.4, "#0E2A45"], [0.72, "#1F5168"]],
+      ink: { lit: "#5E97A6", gold: "#79B0B8", half: "#2F6678", ice: "#417F90", shade: "#1C4A5E", deep: "#143B4E", rock: "#184255", hill: "#184A55", wood: "#0B2A35", water: "#17414F", wave: "#256071", gleam: "#438696", star: "#D6EFE9", cord: "#8FB3B5", paper: "#4E8894", side: "#356C7A", rib: "#265663", cap: "#081D26", flame: "#4E8894", ground: "#071421" },
+    },
+    dawn: {
+      sun: "#FFB23F",
+      sky: [[0, "#2A4A7E"], [0.56, "#6B7AA2"], [0.88, "#F8B48A"]],
+      ink: { lit: "#FFF6E3", gold: "#FFDFA6", half: "#5EA6C8", rock: "#2A5B8C", shade: "#3A7DB3", ice: "#A9E2EA", deep: "#22527F", hill: "#3E5F86", wood: "#1A3552", water: "#6F87A8", wave: "#93A6BC", gleam: "#FFC79A", ground: "#071421" },
+    },
+  },
+  summer: {
+    night: {
+      sky: [[0, "#0A1428"], [0.4, "#1F2555"], [0.72, "#57407E"]],
+      ink: { lit: "#8A7BC0", gold: "#A892CC", half: "#554B95", ice: "#6B5EA9", shade: "#393674", deep: "#2B2A61", rock: "#322F69", hill: "#2D2C62", wood: "#17193F", water: "#2C2C63", wave: "#474286", gleam: "#7567AE", star: "#EFE3F4", cord: "#A79DCB", paper: "#7568B2", side: "#574B93", rib: "#463C7E", cap: "#121230", flame: "#7568B2", ground: "#071421" },
+    },
+    dawn: {
+      sun: "#FF5F45",
+      sky: [[0, "#2B2C66"], [0.5, "#A0557E"], [0.75, "#F77F52"], [0.92, "#FFCB7D"]],
+      ink: { lit: "#FFE0B0", gold: "#FFC070", half: "#C9695A", rock: "#5B2F55", shade: "#7E4468", ice: "#D08A84", deep: "#47264C", hill: "#6E3F69", wood: "#38234A", water: "#B8607A", wave: "#D98374", gleam: "#FFCB92", ground: "#071421" },
+    },
+  },
+  fall: {
+    night: {
+      sky: [[0, "#0A1322"], [0.4, "#26234A"], [0.72, "#5E3F5E"]],
+      ink: { lit: "#A47A8B", gold: "#C08F8C", half: "#664863", ice: "#7F5B74", shade: "#46334F", deep: "#372942", rock: "#3F2E49", hill: "#3A2A44", wood: "#1D1A30", water: "#352B47", wave: "#523C5A", gleam: "#8A6276", star: "#F4E6DD", cord: "#BFA0A6", paper: "#8B667C", side: "#6C4C63", rib: "#583C53", cap: "#17131F", flame: "#8B667C", ground: "#071421" },
+    },
+    dawn: {
+      sun: "#FFC02E",
+      sky: [[0, "#1C2A62"], [0.42, "#5C3F82"], [0.68, "#D9545A"], [0.85, "#FFA45C"]],
+      ink: { lit: "#FFD0A0", gold: "#FFB060", half: "#A85A78", rock: "#43285C", shade: "#61397A", ice: "#B4789C", deep: "#352050", hill: "#6B3C4C", wood: "#35202F", water: "#B26A4E", wave: "#D28E5C", gleam: "#FFD79A", ground: "#071421" },
+    },
+  },
+};
+/** A lantern that is lit, and what it puts on the water. */
+export const lamp: Ink = { paper: "#FFC25C", side: "#FF9A3D", flame: "#FFF1C9", rib: "#F0812E", cap: "#241820", shine: "#FFB65A" };

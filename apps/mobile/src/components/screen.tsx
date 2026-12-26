@@ -1,6 +1,6 @@
 import { useNavigation } from "expo-router";
 import { StatusBar } from "expo-status-bar";
-import { createContext, useContext, useEffect, useId, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   Platform,
   ScrollView,
@@ -14,11 +14,11 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useKeyboard } from "@/lib/keyboard";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import { useAboveTabs } from "./above-tabs";
+import { Fade } from "./fade";
 
 type Part = ComponentRef<typeof View>;
 type InSight = { field: (field: Part | null) => void; part: (part: Part | null) => void };
@@ -45,7 +45,7 @@ type Props = {
   footerWhileTyping?: boolean;
   /**
    * Set when the screen shows the native navigation header, which already covers the top inset. "picture": the header
-   * floats over a picture the content starts with, right from the top edge (theme/navigation pictureHeader).
+   * floats over a picture the content starts with, right from the top edge (components/picture-header).
    */
   header?: boolean | "picture";
   /** Default true. Set false for screens that manage their own list (FlatList) or must not scroll. */
@@ -190,30 +190,15 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
             },
           ]}
         >
-          {scroll ? <Fade color={t.color.background} /> : null}
+          {scroll ? (
+            <View pointerEvents="none" style={styles.fade} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+              <Fade color={t.color.background} solid="bottom" />
+            </View>
+          ) : null}
           {footer}
         </View>
       ) : null}
       {bar}
-    </View>
-  );
-}
-
-/** Lets what scrolls out below fade away, so no line of text is cut in half above a pinned button. */
-function Fade({ color }: { color: string }) {
-  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  return (
-    // A view of its own: a width in percent would leave out the footer's side padding.
-    <View pointerEvents="none" style={styles.fade} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Svg width="100%" height="100%" viewBox="0 0 1 1" preserveAspectRatio="none">
-        <Defs>
-          <LinearGradient id={id} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={color} stopOpacity={0} />
-            <Stop offset="1" stopColor={color} />
-          </LinearGradient>
-        </Defs>
-        <Rect width={1} height={1} fill={`url(#${id})`} />
-      </Svg>
     </View>
   );
 }

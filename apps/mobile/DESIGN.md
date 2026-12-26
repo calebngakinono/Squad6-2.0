@@ -42,10 +42,10 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 
 | Need | Implementation |
 |---|---|
-| Structure | Screen (`header="picture"` lets the native header lie over a picture at the top), SeasonScene (a season's print from edge to edge with words at its foot), Facts (a few numbers and what each counts), ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow (equal halves, and at large text each button as wide as its words). For guided setups (onboarding, training) Stage, Landscape, Statement, StepHeading, Points and OneAtATime |
+| Structure | Screen (`header="picture"` lets the native header lie over a picture at the top), PictureHeader with `usePictureHeader` (that header: clear over the picture, closed before words pass under it, with the page's name once the large one has gone by), SeasonScene (a season's print from edge to edge with words at its foot), LanternLake (a squad's lanterns with words on the near shore), Facts (a few numbers and what each counts), ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, SectionLink (a heading that opens more of its section, with the most important thing in it at its end), T, Card, ListGroup, ListRow, MessageRow (one conversation in a list), ShowMoreRow, Stat, MetricTile, ButtonRow (equal halves, and at large text each button as wide as its words). For guided setups (onboarding, training) Stage, Landscape, Statement, StepHeading, Points and OneAtATime |
 | Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`, with a `leading` icon and a hidden label), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list, or `across` the screen for a week or a scale), FilterChip, Pill, Segmented, native Switch, strength/NumberField |
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, pages with the `sheet` options for forms and short tasks, native Alert for explicit confirmation and destructive prompts |
-| Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
+| Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster (the squad in a row of small portraits, on Home and after a workout) and SquadPortraits (large, three by two, on its own page), Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, Enter, PrintReveal (a new print gets its colors) |
 | Competition | SeasonArt, RankSummary, ListRow, Print, Medal, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
 | Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan, to change them), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, workout/finish/AfterWorkout (the end of every workout) and its parts Dawn, SeasonDawn, NewAwards, WhatYouDid and Measured (see After the workout), workout/import/AddWorkout (one from another app: the question, then its end) and FoundWorkouts (the ones that wait, on Home), history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score and outcome cards, WorkoutPoster (a workout as the picture that leaves the app), social/PostedWorkout (a workout in a post) |
@@ -62,6 +62,18 @@ Keep the initial collection immutable. Register a new edition by its first autho
 ## The athlete
 
 [Athlete](src/features/strength/athlete/athlete.tsx) shows which muscles something trains. Half is a woman from the front and half a man from the back, without a face. Keep it that way: it stands for anyone, and one figure shows both sides. Full mint is what an exercise is for, dimmer mint what helps. Amber marks a joint to go easy on. Light only what the exercise library or the person's own answer says, and always put the words next to it. It is also what stands in for a clip that is missing, loading or broken, so the top of an exercise is never empty. The outlines are adapted from react-native-body-highlighter under MIT, with the notice in [paths.ts](src/features/strength/athlete/paths.ts).
+
+## The squad's page
+
+The [Squad tab](src/app/(tabs)/squad/index.tsx) is about six people, not about a score. Keep these:
+
+- [LanternLake](src/components/lantern-lake.tsx) has one lantern for every athlete, in the order of the portraits below it. Training lights yours. When everybody has shown up, the sun rises. The line under the squad's name says the same in words.
+- People come first, points last: who wants to join, the six and how today went for each of them, what was said last, everybody's week, what they agreed on, what they did lately, and then where the squad stands.
+- Someone who hasn't trained is "Not yet", never late, missing or behind. A week counts days, and days past the goal still count.
+- An open place is a place. It says so and invites, on the lanterns as an empty hook.
+- Summaries only. A teammate sees activity, minutes and points, never a route, a distance or anything from Apple Health.
+- Every lamp and every tick comes from the server's list of workouts. If it can't be read, the page shows no lamp rather than an unlit one.
+- From 1.5× text the portraits become a list, and the week's numbers move above its days.
 
 ## The live workout
 

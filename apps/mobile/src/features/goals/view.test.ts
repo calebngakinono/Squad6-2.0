@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { goalLabel, initials } from "./view";
+import { firstName, goalLabel, initials } from "./view";
 
 describe("initials", () => {
   it("takes the first and last word, or one letter for one word", () => {
@@ -7,6 +7,15 @@ describe("initials", () => {
     expect(initials("ana maría de la cruz")).toBe("AC");
     expect(initials("Jo")).toBe("J");
     expect(initials(null)).toBe("?");
+  });
+});
+
+describe("firstName", () => {
+  it("is the first word of a name, or what stands in for a missing one", () => {
+    expect(firstName("Noor QA")).toBe("Noor");
+    expect(firstName("  Maximiliana Featherstonehaugh ")).toBe("Maximiliana");
+    expect(firstName(null)).toBe("Athlete");
+    expect(firstName("  ", "Someone")).toBe("Someone");
   });
 });
 

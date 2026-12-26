@@ -1,5 +1,4 @@
-import { addDays, periodById, seasonIdSchema, type LeaderboardRow, type MyWorkout, type Progress, type SquadActivityRow, type WeekGoalRow } from "@squad-six/shared";
-import type { MemberStatus, Portrait } from "@/components/squad-roster";
+import { addDays, periodById, seasonIdSchema, type LeaderboardRow, type MyWorkout, type Progress, type WeekGoalRow } from "@squad-six/shared";
 import { isKept } from "@/features/history/log";
 import { outcomeLabel } from "@/features/history/view";
 import type { ProgramDay } from "@/features/strength/schedule";
@@ -30,35 +29,6 @@ export function completedDates(goal: Pick<WeekGoalRow, "week_start" | "days_this
     .map((w) => w.local_date)
     .filter((d) => d >= goal.week_start && d < end));
   return dates.size === goal.days_this_week ? [...dates] : null;
-}
-
-export function memberStatus(mine: boolean, state: TrainingState, logged: boolean, available: boolean): MemberStatus {
-  if (mine && state === "active") return "training";
-  if (logged) return "done";
-  if (mine && state === "rest") return "rest";
-  return available ? "quiet" : "unknown";
-}
-
-export function squadToday(rows: Pick<SquadActivityRow, "local_date" | "user_id">[], today: string) {
-  return new Set(rows.filter((r) => r.local_date === today).map((r) => r.user_id));
-}
-
-type Today = {
-  userId: string;
-  avatars: Record<string, string | null | undefined>;
-  /** Null when it couldn't be read. */
-  activity: Pick<SquadActivityRow, "local_date" | "user_id">[] | null;
-  today: string;
-  state: TrainingState;
-};
-
-/** The squad with what each member did today, mine first, and how many have trained. */
-export function rosterToday(members: readonly { userId: string; name: string | null }[], { userId, avatars, activity, today, state }: Today): { roster: Portrait[]; trained: number } {
-  const trained = squadToday(activity ?? [], today);
-  const roster = members
-    .map((m) => ({ id: m.userId, name: m.name, mine: m.userId === userId, path: avatars[m.userId], status: memberStatus(m.userId === userId, state, trained.has(m.userId), activity !== null) }))
-    .sort((a, b) => Number(b.mine) - Number(a.mine));
-  return { roster, trained: roster.filter((p) => trained.has(p.id)).length };
 }
 
 type Board = Pick<LeaderboardRow, "is_me" | "subject_id" | "period_id" | "city" | "points_to_next" | "rank" | "is_ranked" | "points">;

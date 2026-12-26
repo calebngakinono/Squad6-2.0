@@ -1,6 +1,6 @@
 import type { ComponentProps } from "react";
 import { DarkTheme, DefaultTheme, type Stack, type Theme } from "expo-router";
-import { useTheme, type Theme as AppTheme } from "./theme";
+import { useTheme } from "./theme";
 import { palette } from "./tokens";
 
 type StackOptions = NonNullable<ComponentProps<typeof Stack>["screenOptions"]>;
@@ -24,27 +24,6 @@ export const fieldHeader = {
 
 /** The same, floating over a picture that reaches the top of the screen (components/art-screen). */
 export const artHeader = { ...fieldHeader, headerTransparent: true, headerStyle: undefined };
-
-/** Over a picture at the top of a scrolling screen: floating on it, then like any other header once it has gone by. */
-export function pictureHeader(t: AppTheme, past: boolean) {
-  const { fontFamily, fontSize, fontWeight } = t.text("heading");
-  const text = past ? t.color.text : palette.field.text;
-  return {
-    headerShown: true,
-    headerTransparent: true,
-    headerStyle: { backgroundColor: past ? t.color.background : "transparent" },
-    headerTintColor: text,
-    headerTitleStyle: { color: text, fontFamily, fontSize, fontWeight },
-    headerUserInterfaceStyle: past && t.mode === "light" ? "light" : "dark",
-    // iOS 26 blurs what passes under a header, with a hard edge right across the picture.
-    scrollEdgeEffects: { top: "hidden" },
-  } as const;
-}
-
-/** An ordinary header again, on a route that had a picture at its top before: what a screen sets stays until it is set back. */
-export function plainHeader(t: AppTheme) {
-  return { ...pictureHeader(t, true), headerTransparent: false, scrollEdgeEffects: { top: "automatic" }, headerTitle: undefined, headerRight: undefined } as const;
-}
 
 /**
  * The native header look for every Stack (the root one and the one inside each tab): theme ground,
