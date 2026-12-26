@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 71 |
+| In the app | 83 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 2 |
-| To be drawn in code | 15 |
+| To be drawn in code | 14 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -272,19 +272,30 @@ Stands for results where a print would be too much.
 
 ## Squad emblems
 
-Gives every squad a face from its first day, before anyone uploads a picture.
+Gives every squad a face from its first day, before anyone uploads a photo. People are round, squads are shields. Twelve scenes in eight color sets make 96 emblems, and the squad's id decides, so an emblem never changes.
 
 |  |  |
 | --- | --- |
-| **Placement** | Squad, standings, invitations, squad pages, share pictures |
-| **Dimensions** | 36 × 40 to 120 × 133 points |
-| **Format** | JSON paths for `react-native-svg`, WebP for lists |
+| **Placement** | Home, standings, Hall of Fame, followers, squad pages, the squad's own page |
+| **Dimensions** | Drawing at any size, 9:10. Small picture 108 × 120 px, for up to 40 points tall |
+| **Format** | Drawing as JSON paths for `react-native-svg`, colored by the set. Small pictures as WebP, one per color set |
 | **Transparency** | Yes, outside the shield |
-| **Provenance** | Will be original, drawn in code in `design/assets`. |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
-| Twelve emblems in eight color sets | The approved shield with a simple scene: summit, river, fir, lantern, goose, wave, moon, sun, cairn, trail, leaf, star. The squad's name decides which one it gets. | To be drawn in code |  |
+| Summit | One mountain, the sun at its shoulder. | In the app | `assets/art/emblems/summit` |
+| River | A river out of the hills. | In the app | `assets/art/emblems/river` |
+| Fir | Three firs in front of a large sun. | In the app | `assets/art/emblems/fir` |
+| Lantern | A burning lantern. | In the app | `assets/art/emblems/lantern` |
+| Geese | Three geese cross the moon. | In the app | `assets/art/emblems/geese` |
+| Wave | A breaking wave. | In the app | `assets/art/emblems/wave` |
+| Moon | A crescent over two summits. | In the app | `assets/art/emblems/moon` |
+| Sun | The sun on the water. | In the app | `assets/art/emblems/sun` |
+| Cairn | Four stacked stones. | In the app | `assets/art/emblems/cairn` |
+| Paddles | Two crossed paddles. | In the app | `assets/art/emblems/paddles` |
+| Lighthouse | A striped lighthouse, its light over the sea. | In the app | `assets/art/emblems/lighthouse` |
+| Fire | A campfire. | In the app | `assets/art/emblems/fire` |
 
 ## Rank insignias: medals
 
@@ -293,7 +304,7 @@ Struck coins in the three metals of the cups. More peaks, higher honor, so the l
 |  |  |
 | --- | --- |
 | **Placement** | Challenge levels, shared challenge results |
-| **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points |
+| **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and a second one for the proof |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
 | **Transparency** | Yes, outside the coin |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |

@@ -19,7 +19,8 @@ import { SeasonArt } from "@/components/season-art";
 import { SectionHeader } from "@/components/section-header";
 import { Segmented } from "@/components/segmented";
 import { Sheet } from "@/components/sheet";
-import { SquadEmblem, SquadRoster, type Portrait } from "@/components/squad-roster";
+import { SquadRoster, type Portrait } from "@/components/squad-roster";
+import { SquadShield } from "@/components/squad-shield";
 import { TextField } from "@/components/text-field";
 import { Toast } from "@/components/toast";
 import { WeekCalendar } from "@/components/week-calendar";
@@ -72,7 +73,7 @@ export default function Showcase() {
       </View>
       <View style={styles.group}>
         <View style={styles.row}>
-          <SquadEmblem name="Early Birds" />
+          <SquadShield squadId="early-birds" size={40} />
           <T variant="heading" style={styles.title}>Early Birds</T>
           <IconButton icon="person.badge.plus" label="Invite" onPress={() => setSheet("Open place")} />
         </View>

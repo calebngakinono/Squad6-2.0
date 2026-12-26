@@ -8,7 +8,8 @@ import { ListRow } from "@/components/list-row";
 import { PressScale } from "@/components/press-scale";
 import { RankSummary } from "@/components/rank-summary";
 import { T } from "@/components/screen-text";
-import { SquadEmblem, SquadRoster, type Portrait } from "@/components/squad-roster";
+import { SquadRoster, type Portrait } from "@/components/squad-roster";
+import { SquadAvatar } from "@/features/squads/squad-photo";
 import { WeekCalendar } from "@/components/week-calendar";
 import { goalLabel } from "@/features/goals/view";
 import { FeedRow } from "@/features/history/feed-row";
@@ -63,7 +64,6 @@ export function WeeklyGoal({ me, history, progress, today }: {
 
 type SquadProps = {
   squad: MySquad;
-  photo?: string | null;
   avatars: Record<string, string | null | undefined>;
   userId: string;
   today: string;
@@ -71,7 +71,7 @@ type SquadProps = {
   mode: TrainingState;
 };
 
-export function SquadSection({ squad, photo, avatars, userId, today, activity, mode }: SquadProps) {
+export function SquadSection({ squad, avatars, userId, today, activity, mode }: SquadProps) {
   const trained = squadToday(activity ?? [], today);
   const roster: Portrait[] = squad.members.map((m) => ({
     id: m.userId, name: m.name, mine: m.userId === userId, path: avatars[m.userId],
@@ -82,7 +82,7 @@ export function SquadSection({ squad, photo, avatars, userId, today, activity, m
   const requests = squad.requests.length;
   return (
     <View style={styles.block}>
-      <SectionLink title={squad.name} leading={<SquadEmblem name={squad.name} path={photo} />} onPress={openSquad}
+      <SectionLink title={squad.name} leading={<SquadAvatar squadId={squad.id} name={squad.name} size={40} />} onPress={openSquad}
         value={activity ? `${count} of ${roster.length} trained today` : "View squad"} />
       <SquadRoster members={roster} onOpenSeat={members}
         onMember={(person) => person.mine ? profile() : router.push({ pathname: "/athlete/[id]", params: { id: person.id } })} />

@@ -1,19 +1,33 @@
 import { useState } from "react";
-import { ActivityIndicator, Alert, StyleSheet, View } from "react-native";
-import { Avatar } from "@/components/avatar";
+import { ActivityIndicator, Alert, Pressable, StyleSheet, View } from "react-native";
 import { Icon } from "@/components/icon";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
+import { SquadShield } from "@/components/squad-shield";
 import { causeMessage } from "@/lib/errors";
-import { choosePhoto, photoErrorMessage, removeSquadPhoto, setSquadPhoto } from "@/features/photos/api";
-import { rememberSquadPhoto, useSquadPhotoPaths } from "@/features/photos/avatars";
+import { choosePhoto, photoErrorMessage, removeSquadPhoto, reportSquadPhoto, setSquadPhoto } from "@/features/photos/api";
+import { rememberSquadPhoto, usePhotoUrl, useSquadPhotoPaths } from "@/features/photos/avatars";
+import { offerPhotoReport } from "@/features/photos/report";
 import { useTheme } from "@/theme/theme";
 import { radius, space } from "@/theme/tokens";
 
-/** A squad's round picture, or its initials on volt until one is set. */
+/** A squad's shield with its photo, or with its emblem until it has one. Someone else's photo can be reported. */
 export function SquadAvatar({ squadId, name, size, reportable = false }: { squadId: string; name: string | null; size: number; reportable?: boolean }) {
   const path = useSquadPhotoPaths([squadId])[squadId] ?? null;
-  return <Avatar kind="squad" name={name} path={path} size={size} tone="accent" reportable={reportable} />;
+  const url = usePhotoUrl("squad-avatars", path);
+  const shield = <SquadShield squadId={squadId} photo={url} size={size} />;
+  if (!reportable || !path || !url) return shield;
+  const what = `${name ?? "Their"} squad photo`;
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={what}
+      accessibilityHint="Options for this photo, including report"
+      onPress={() => offerPhotoReport(what, () => reportSquadPhoto(path))}
+    >
+      {shield}
+    </Pressable>
+  );
 }
 
 /**
@@ -45,7 +59,7 @@ export function SquadPhotoHeader({ squadId, name, city, count, isCaptain }: { sq
     }
   }
 
-  const picture = <Avatar kind="squad" name={name} path={path} size={64} tone="accent" />;
+  const picture = <SquadAvatar squadId={squadId} name={name} size={76} />;
   return (
     <View style={styles.wrap}>
       {isCaptain ? (
@@ -73,7 +87,7 @@ export function SquadPhotoHeader({ squadId, name, city, count, isCaptain }: { sq
         </T>
         {isCaptain && !path ? (
           <T variant="small" tone="textMuted">
-            Tap the circle to add a squad photo
+            Tap the shield to add a squad photo
           </T>
         ) : null}
       </View>
