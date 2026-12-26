@@ -103,12 +103,3 @@ export function awardPeriod({ period_id }: Pick<EarnedAchievement, "period_id">)
 /** Where it was won, a city or a country, if it was won somewhere. */
 export const awardPlace = ({ stats }: Pick<EarnedAchievement, "stats">): string | null =>
   typeof stats.place === "string" && stats.place ? stats.place : null;
-
-/** Cabinet sections, in display order. */
-export const CABINET_SECTIONS: { title: string; kinds: AchievementKind[] }[] = [
-  { title: "Championships", kinds: ["championship", "season_trophy"] },
-  { title: "Monthly awards", kinds: ["monthly_award"] },
-  { title: "Special", kinds: ["special"] },
-  { title: "Consistency", kinds: ["consistency"] },
-  { title: "Milestones", kinds: ["milestone"] },
-];

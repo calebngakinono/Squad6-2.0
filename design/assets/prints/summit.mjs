@@ -1,7 +1,8 @@
 // The standings: three ledges of one rock, seen against the season the points were earned in. It is the rock a champion's cup
 // stands on (titles.mjs), from further back. A season has its sun behind the first place and a month its moon.
 // The app puts the parts together and sets each ledge as high as its place (components/summit.tsx).
-// And the rock for the champion's cup itself, in the Hall of Fame (components/cup-stand.tsx).
+// And the rock for the champion's cup itself, in the Hall of Fame (components/cup-stand.tsx), and the mantel for all the cups
+// somebody has won, in their trophy cabinet (components/mantel.tsx).
 import { between, circle, cut, firs, heightAt, inks, land, massif, poly, ridge, rng, sliver, sweep } from "../kit/ink.mjs";
 
 const WIDE = 400;
@@ -165,13 +166,38 @@ const stand = part(11, [WIDE, 98], (r, pen) => {
   for (const [i, w] of [[3, 2.2], [4, 1.5], [5, 1.9], [6, 1.3], [7, 1.5], [8, 1.1], [9, 1.2], [10, 0.9]]) run(steps[i], w, i % 2 ? 1 : 0.75);
   pen(light, "rim");
 });
+/**
+ * The mantel in a trophy cabinet: a stone shelf from edge to edge that goes on for as many cups as there are, so both of its ends
+ * are the same height. Seen a little from above, with its front broken off in blocks. Under it is the page's own ground.
+ */
+const mantel = part(23, [WIDE, 74], (r, pen) => {
+  const far = ridge(r, [0, 12.6], [WIDE, 12.6], 26, 0.9), near = ridge(r, [0, 21], [WIDE, 21], 30, 1.4), low = ridge(r, [0, 37], [WIDE, 37], 22, 4.2);
+  const back = (pts) => [...pts].reverse();
+  pen(poly([...far, [WIDE, 78], [0, 78]]), "rock");
+  pen(poly([...far, ...back(near)]), "deep", 0.3);
+  pen(poly([...near, ...back(low)]), "deep", 0.62);
+  // Each block has a crack, and next to it the side that looks at the light.
+  const cracks = [], half = [], lit = [];
+  for (let x = between(r, 8, 20); x < 388; x += between(r, 26, 58)) {
+    const lean = between(r, -5, 3), y = heightAt(low, x + lean);
+    cracks.push(cut(x, 21, x + lean, y + 1, between(r, 1.2, 2.2)));
+    half.push(poly([[x + 1.4, 22.4], [x + between(r, 9, 20), 22.4], [x + lean + between(r, 5, 9), Math.min(y, 35)], [x + lean + 1.4, y - 0.5]]));
+    if (r() < 0.65) lit.push(cut(x + between(r, 5, 9), 23.5, x + between(r, 3, 6), 23.5 + between(r, 4, 9), between(r, 1, 1.8)));
+  }
+  pen(half, "half", 0.34);
+  pen(lit, "lit", 0.6);
+  pen(cracks, "rock");
+  const rim = [];
+  for (let i = 1; i < near.length; i++) if (r() < 0.88) { const [x1, y1] = near[i - 1], [x2, y2] = near[i]; rim.push(cut(x1, y1 + 0.5, Math.min(WIDE, x2 + 1.2), y2 + 0.5, between(r, 1.3, 2.1), -0.2)); }
+  pen(rim, "rim");
+});
 /** What gives a moon its face: a few cuts, drawn for a radius of 40. */
 const face = part(5, [80, 80], (_, pen) => pen([[-0.42, -0.3, 0.5, 0.1], [-0.1, -0.52, 0.42, 0.07], [0.1, -0.12, 0.62, 0.12], [-0.6, 0.1, 0.44, 0.09], [-0.28, 0.34, 0.7, 0.12], [0.18, 0.56, 0.34, 0.06], [0.3, 0.2, 0.36, 0.07], [-0.34, -0.06, 0.26, 0.05]].map(([a, b, l, w]) => cut(40 + a * 40, 40 + b * 40, 40 + (a + l) * 40, 40 + (b - l * 0.38) * 40, w * 40)), "mark"));
 
 /** Over the words nothing is drawn, so these begin below them. */
 const stars = part(77, [WIDE, 100], (r, pen) => pen(Array.from({ length: 24 }, () => circle(between(r, 6, 394), between(r, 6, 94), between(r, 0.5, 1.15))), "star"));
 
-export const summit = { ...Object.fromEntries(Object.entries(places).map(([name, draw], i) => [name, part(40 + i, [WIDE, TALL], draw)])), ...ledges, stand, streaks, stars, face };
+export const summit = { ...Object.fromEntries(Object.entries(places).map(([name, draw], i) => [name, part(40 + i, [WIDE, TALL], draw)])), ...ledges, stand, mantel, streaks, stars, face };
 
 /** What moonlight makes of the darkest and of the lightest color of each season. */
 const moonlight = {

@@ -89,7 +89,8 @@ export default function ProfileScreen() {
       <ProfileHeader userId={userId} name={profile?.name ?? ""} city={profile?.city ?? null} />
       {progress && <SeasonCard progress={progress} season={progress.period_name || season} next={next} />}
       <TrophyCabinet
-        of="athlete"
+        owner={{ kind: "athlete", id: userId }}
+        mine
         {...cabinet}
         title="Your trophy cabinet"
         featuredId={featuredId}

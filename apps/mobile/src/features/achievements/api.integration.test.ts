@@ -68,7 +68,7 @@ describe.skipIf(!isLocal)("achievements against local Supabase", () => {
     expect(await api.loadOwnerName(mine)).toBe("Ari");
 
     // The next one of the same kind, and how far I am.
-    const next = (key: string, owner: { kind: "athlete" | "squad"; id: string } = mine) => api.loadNext({ def: defs.get(key)!, owner });
+    const next = (key: string, owner: { kind: "athlete" | "squad"; id: string } = mine) => api.loadNext(defs.get(key)!, api.loadCabinet(owner));
     expect(await next("workouts_5")).toMatchObject({ def: { key: "workouts_1" }, toward: { done: 0, total: 1, unit: "workouts" } });
     expect(await next("streak_8")).toMatchObject({ def: { key: "streak_4" }, toward: { done: 0, total: 4, unit: "weeks" } });
     expect(await next("founding_athlete")).toBeNull();

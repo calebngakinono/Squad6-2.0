@@ -4,7 +4,8 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { families, picture, sign, tabs } from "./build.mjs";
+import { inProof } from "../../apps/mobile/src/theme/proof.ts";
+import { families, picture, proofInks, sign, tabs } from "./build.mjs";
 import { inks } from "./kit/ink.mjs";
 import { sets } from "./prints/emblems.mjs";
 import { lakes, lamp } from "./prints/lanterns.mjs";
@@ -59,13 +60,9 @@ for (const [family, all] of Object.entries(families))
     else if (family !== "loader") add(`${family}-${name}`, picture(family, name));
 
 // The app's first proof, on dark and on light.
-const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-const mix = (a, b, share) => `#${channels(a).map((v, i) => Math.round(v + (channels(b)[i] - v) * share).toString(16).padStart(2, "0")).join("")}`;
-const light = (hex) => channels(hex).reduce((sum, v, i) => sum + v * [0.299, 0.587, 0.114][i], 0) / 255;
 const proofs = ["streak_12", "workouts_250", "squad_workouts_500", "perfect_month"];
 for (const name of proofs)
-  for (const [theme, low, high] of [["dark", "#192F45", "#AFC1D1"], ["light", mix("#4A443E", "#FFFFFF", 0.35), "#FFFFFF"]])
-    add(`proof-${theme}-${name}`, picture("prints", name).replace(/#[0-9A-Fa-f]{6}/g, (hex) => mix(low, high, Math.min(1, Math.max(0, light(hex) - 0.1) * 1.1))));
+  for (const [paper, inks] of Object.entries(proofInks)) add(`proof-${paper}-${name}`, picture("prints", name).replace(/#[0-9A-Fa-f]{6}/g, (hex) => inProof(hex, inks)));
 
 // A workout's picture, put together like features/workout/sunrise.tsx does it. `up` is the sun: 0 below the ground, 1 all the way up.
 const [WIDE, TALL, TOP] = [393, 286, 52];

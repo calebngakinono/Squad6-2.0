@@ -13,15 +13,19 @@ const defs = new Map([def("hundred", "milestone"), def("month", "monthly_award")
 describe("shelfOf", () => {
   it("puts titles first, then what came last", () => {
     const earned = [award("hundred", "2026-12-20T10:00:00Z"), award("month", "2026-11-03T10:00:00Z"), award("champion", "2026-09-15T10:00:00Z"), award("month", "2026-12-03T10:00:00Z")];
-    expect(shelfOf({ earned, defs }).map(({ award: a }) => a.id)).toEqual([
+    expect(shelfOf({ earned, defs }, new Set()).map(({ award: a }) => a.id)).toEqual([
       "champion2026-09-15T10:00:00Z",
       "month2026-12-03T10:00:00Z",
       "month2026-11-03T10:00:00Z",
       "hundred2026-12-20T10:00:00Z",
     ]);
   });
+  it("puts what waits to be opened before all of it", () => {
+    const earned = [award("hundred", "2026-12-20T10:00:00Z"), award("champion", "2026-09-15T10:00:00Z")];
+    expect(shelfOf({ earned, defs }, new Set(["hundred2026-12-20T10:00:00Z"])).map(({ def: d }) => d.key)).toEqual(["hundred", "champion"]);
+  });
   it("leaves out what this version of the app doesn't know", () => {
-    expect(shelfOf({ earned: [award("something_new", "2026-12-20T10:00:00Z")], defs })).toEqual([]);
+    expect(shelfOf({ earned: [award("something_new", "2026-12-20T10:00:00Z")], defs }, new Set())).toEqual([]);
   });
 });
 

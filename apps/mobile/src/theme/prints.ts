@@ -12,6 +12,8 @@ export type Drawing = { size: [number, number]; edge: string; sky: { d: string; 
 /** A print, or for a championship the season's own place with a cup in gold, silver or bronze in front of it. */
 export type Artwork = Pictures & {
   drawing: () => Drawing;
+  /** The first proof, ready-made for dark and for light paper. A title has none. */
+  proof?: Record<"dark" | "light", () => number>;
   cup?: Pictures & { drawing: () => Pick<Drawing, "art">; metal: Metal };
 };
 type Metal = keyof typeof metals;
@@ -28,18 +30,22 @@ function seasonIn(periodId: string | null | undefined): SeasonType | null {
   }
 }
 
+/** The cup of a title: "trophy:squad-city-1" is the squads' city cup in gold. Null for everything else. */
+export function cupOf(name: string): { name: keyof typeof cups; metal: Metal } | null {
+  const [, squad, place, rank] = /^trophy:(squad-)?(city|national)-([123])$/.exec(name) ?? [];
+  const cup = `${place}${squad ? "-squad" : ""}`;
+  return has(cups, cup) ? { name: cup, metal: Number(rank) as Metal } : null;
+}
+
 /**
  * The drawing for an achievement. `periodId` is the season a title was won in, which decides where its cup stands.
  * Null for artwork this version of the app doesn't have yet: say it in words then.
  */
 export function artworkFor(name: string, periodId?: string | null): Artwork | null {
-  const title = /^trophy:(squad-)?(city|national)-([123])$/.exec(name);
+  const title = cupOf(name);
   if (title) {
-    const cup = `${title[2]}${title[1] ? "-squad" : ""}`;
-    const metal = Number(title[3]) as Metal;
-    if (!has(cups, cup)) return null;
-    const { drawing, small, medium } = cups[cup];
-    return { ...places[seasonIn(periodId) ?? "winter"], cup: { drawing, small: small[metal], medium: medium[metal], metal } };
+    const { drawing, small, medium } = cups[title.name];
+    return { ...places[seasonIn(periodId) ?? "winter"], cup: { drawing, small: small[title.metal], medium: medium[title.metal], metal: title.metal } };
   }
   const print = name.replace(/^(badge|award):/, "").replaceAll("-", "_");
   return has(prints, print) ? prints[print] : null;

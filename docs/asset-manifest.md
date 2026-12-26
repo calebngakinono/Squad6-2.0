@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 134 |
+| In the app | 135 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 4 |
@@ -55,7 +55,7 @@ One mountain, seen from further up at every milestone. The number is part of the
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen, next achievement in the profile |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -79,7 +79,7 @@ One fir for every week. Thirteen weeks fill a season's ridge, and four ridges ma
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen, next achievement in the profile |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -100,7 +100,7 @@ Six summits for six people. The same range every time, with daylight coming furt
 |  |  |
 | --- | --- |
 | **Placement** | The squad's trophy cabinet, achievement screen |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -120,7 +120,7 @@ Marks something that can't be earned again. The only print in the app's own mint
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen (with the athlete's number) |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -136,7 +136,7 @@ A month is a moon. The month and year are set into the print on the achievement 
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -159,7 +159,7 @@ Where a season's cup stands. A title won in fall always stands in fall.
 |  |  |
 | --- | --- |
 | **Placement** | Behind every cup: trophy cabinet, achievement screen |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -178,7 +178,7 @@ Tells the title at a glance: open or with a summit lid, plain or fluted, in gold
 |  |  |
 | --- | --- |
 | **Placement** | In front of the season's place: trophy cabinet, achievement screen. Alone: a season's announcement |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, everything but the cup |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -324,7 +324,7 @@ Struck coins in the three metals of the cups. More peaks, higher honor, so the l
 |  |  |
 | --- | --- |
 | **Placement** | Challenge levels, shared challenge results |
-| **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and a second one for the proof |
+| **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and first proofs in two inks |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the coin |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
@@ -480,6 +480,22 @@ Who holds a season's title: its cup on a rock in front of the season's approved 
 | --- | --- | --- | --- |
 | The rock | Near-black and rough, with a flat place on the left for the cup and steps down to the right. Light only on the edges that look at the sun, in the season's own color. | In the app | `assets/art/summit/stand` |
 | A cup nobody has won | The same four cups in night blue: no sun on them yet. Also what a title looks like before it is given. | In the app |  |
+
+## The mantel
+
+All the cups somebody has won, side by side on one stone shelf, each in front of the season it was won in. The landscapes are cut off from each other along one slanted line. A new cup stands there in the dark until it is opened.
+
+|  |  |
+| --- | --- |
+| **Placement** | Top of a trophy cabinet with at least one title in it |
+| **Dimensions** | Full width, about 402 × 268 points. More than three cups run on to the right. The stone is 400 × 74 units |
+| **Format** | The stone as JSON paths, with the cups and the landscapes that are there already, put together by the app (`components/mantel.tsx`) |
+| **Transparency** | No |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| The stone | Hewn blocks with cracks between them, and light only along the upper edge. It repeats every 400 units without a seam, and takes the inks of the season behind it. | In the app | `assets/art/summit/mantel` |
 
 ## The week's climb
 

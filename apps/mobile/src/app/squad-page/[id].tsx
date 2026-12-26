@@ -107,7 +107,7 @@ function SquadPage({ id, userId }: { id: string; userId: string }) {
                 </Ruled>
                 {data?.cabinet?.earned.length ? (
                   <Ruled>
-                    <TrophyCabinet of="squad" cabinet={data.cabinet} />
+                    <TrophyCabinet owner={{ kind: "squad", id }} mine={squad.is_mine} cabinet={data.cabinet} />
                   </Ruled>
                 ) : null}
                 {data?.agreed && hasCommitments(data.agreed.commitments, data.agreed.rules) ? (

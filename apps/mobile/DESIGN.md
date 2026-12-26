@@ -34,7 +34,7 @@ A person opens Home to find today's session, check in with up to five teammates 
 
 ## Original artwork
 
-Pictures are ours: drawn for Squad Six in the style of the First Light landscapes. `artworkFor(name, period)` finds an achievement's print and `Print` shows it, as a ready-made picture up to 168 points wide, drawn live above that. `inked` says how much of it has its colors, from the ground up: 0 is a first proof in one ink, and that is how something looks that nobody has earned yet. What somebody has won stands on a shelf that runs past the edge of the page (`features/achievements/cabinet.tsx`). It replaces the old `Trophy`. `Medal` is the coin of a challenge level. People are round (`Avatar`), squads are shields: `SquadAvatar` shows a squad's photo or its emblem in a shield, and replaces `SquadEmblem`. `Icon` draws our own signs (tabs, activities, seasons, the cup) and the phone's symbols by the same name prop: what is ours has a sign of ours, what every phone has keeps the phone's. A page with nothing on it yet shows a `Scene` through `EmptyState`, one that says what is missing, and a waiting page shows `Loading`, our sun behind a ridge. Sections and lists inside a page keep one line of words. A live workout draws its own picture with `Sunrise`: a mountain for every exercise, light for every logged set, and a sun that comes up while someone rests and once more over the finished range. A print that was just earned gets its colors with `PrintReveal`. Sources, style rules and performance are in [design/assets](../../design/assets/README.md), and every asset we have or still need is in the [manifest](../../docs/asset-manifest.md). No stock photographs, emoji or traced art.
+Pictures are ours: drawn for Squad Six in the style of the First Light landscapes. `artworkFor(name, period)` finds an achievement's print and `Print` shows it, as a ready-made picture up to 168 points wide, drawn live above that. `inked` says how much of it has its colors, from the ground up: 0 is a first proof in one ink, and that is how something looks that nobody has earned yet. What somebody has won stands on a shelf that runs past the edge of the page (`features/achievements/cabinet.tsx`), and all of it in their [trophy cabinet](#a-trophy-cabinet). It replaces the old `Trophy`. `Medal` is the coin of a challenge level. People are round (`Avatar`), squads are shields: `SquadAvatar` shows a squad's photo or its emblem in a shield, and replaces `SquadEmblem`. `Icon` draws our own signs (tabs, activities, seasons, the cup) and the phone's symbols by the same name prop: what is ours has a sign of ours, what every phone has keeps the phone's. A page with nothing on it yet shows a `Scene` through `EmptyState`, one that says what is missing, and a waiting page shows `Loading`, our sun behind a ridge. Sections and lists inside a page keep one line of words. A live workout draws its own picture with `Sunrise`: a mountain for every exercise, light for every logged set, and a sun that comes up while someone rests and once more over the finished range. A print that was just earned gets its colors with `PrintReveal`. Sources, style rules and performance are in [design/assets](../../design/assets/README.md), and every asset we have or still need is in the [manifest](../../docs/asset-manifest.md). No stock photographs, emoji or traced art.
 
 ## Shared component inventory
 
@@ -125,6 +125,17 @@ The [Hall of Fame](src/app/hall-of-fame.tsx) shows who won, the latest season fi
 - A new award of mine waits as a proof and gets its colors once, when it is opened ([opened.ts](src/features/achievements/opened.ts)). After two weeks it simply has them.
 - What goes with it comes in at once, after the print. What can't be read is left out.
 - Numbers and dates are the server's, as they were when it was earned.
+
+## A trophy cabinet
+
+[Everything an athlete or a squad has won](src/app/cabinet/[id].tsx) is behind the title of every shelf. Keep these:
+
+- Cups stand side by side on one [mantel](src/components/mantel.tsx), each in front of the season it was won in, the latest season first and in it the best place. Without a title there is no mantel: never an empty cup, never a promised one.
+- Under it is a wall with one place for everything that can be earned. A first proof hangs where something is missing. The next one of a row has its colors as far as I have come.
+- What is missing shows only on my own wall and on my squad's. Somebody else's has what they earned, nothing more.
+- A monthly award I don't have hangs there only while the month gives awards. A month of practice promises nothing.
+- What was earned more than once is one print, with the one before looking out from under it. Every time has its own page.
+- The [shelf](src/features/achievements/cabinet.tsx) on a profile, a squad's page and the Squad tab is the short form: what is new first, then the best kinds.
 
 ## The week's challenges
 

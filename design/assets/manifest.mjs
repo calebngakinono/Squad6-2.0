@@ -16,7 +16,7 @@ export const statuses = {
 
 const own = "Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source.";
 const drawn = {
-  dimensions: "Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points",
+  dimensions: "Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px",
   format: "Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP",
   transparency: "Yes, outside the uneven block edge",
   provenance: own,
@@ -246,7 +246,7 @@ export const groups = [
     purpose: "Struck coins in the three metals of the cups. More peaks, higher honor, so the level doesn't rest on color.",
     placement: "Challenge levels, shared challenge results",
     ...drawn,
-    dimensions: "Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and a second one for the proof",
+    dimensions: "Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and first proofs in two inks",
     transparency: "Yes, outside the coin",
     items: [
       { name: "Bronze", art: "medals:bronze", description: "One peak." },
@@ -361,6 +361,16 @@ export const groups = [
       { name: "The rock", art: "summit:stand", description: "Near-black and rough, with a flat place on the left for the cup and steps down to the right. Light only on the edges that look at the sun, in the season's own color." },
       { name: "A cup nobody has won", description: "The same four cups in night blue: no sun on them yet. Also what a title looks like before it is given." },
     ],
+  },
+  {
+    title: "The mantel",
+    purpose: "All the cups somebody has won, side by side on one stone shelf, each in front of the season it was won in. The landscapes are cut off from each other along one slanted line. A new cup stands there in the dark until it is opened.",
+    placement: "Top of a trophy cabinet with at least one title in it",
+    ...drawn,
+    dimensions: "Full width, about 402 × 268 points. More than three cups run on to the right. The stone is 400 × 74 units",
+    format: "The stone as JSON paths, with the cups and the landscapes that are there already, put together by the app (`components/mantel.tsx`)",
+    transparency: "No",
+    items: [{ name: "The stone", art: "summit:mantel", description: "Hewn blocks with cracks between them, and light only along the upper edge. It repeats every 400 units without a seam, and takes the inks of the season behind it." }],
   },
   {
     title: "The week's climb",

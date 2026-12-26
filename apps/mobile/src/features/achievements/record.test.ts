@@ -1,6 +1,6 @@
 import type { AchievementDefinition, EarnedAchievement } from "@squad-six/shared";
 import { describe as group, expect, it } from "vitest";
-import { describe, factsOf, holders, plaqueOf, soFar, tieOf, whenOf } from "./record";
+import { describe, factsOf, holders, otherTimes, plaqueOf, soFar, tieOf, whenOf } from "./record";
 
 const award = (over: Partial<EarnedAchievement> = {}): EarnedAchievement => ({
   id: "a",
@@ -27,6 +27,15 @@ group("whenOf", () => {
   });
   it("falls back to the day when the period makes no sense", () => {
     expect(whenOf(award({ period_id: "nonsense" }))).toBe("December 4, 2026");
+  });
+});
+
+group("otherTimes", () => {
+  it("are the same achievement on other days, the last one first", () => {
+    const at = (id: string, earned_at: string, definition_key = "streak_4") => award({ id, earned_at, definition_key });
+    const all = [at("a", "2026-06-01T10:00:00Z"), at("b", "2026-12-01T10:00:00Z"), at("c", "2026-09-01T10:00:00Z"), at("d", "2026-10-01T10:00:00Z", "streak_8")];
+    expect(otherTimes(all, all[1]).map(({ id }) => id)).toEqual(["c", "a"]);
+    expect(otherTimes(all, all[3])).toEqual([]);
   });
 });
 

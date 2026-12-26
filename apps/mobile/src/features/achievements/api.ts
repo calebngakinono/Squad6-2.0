@@ -99,11 +99,25 @@ export async function loadAwardsOf(workout: { ended_at: string }, userId: string
 
 const loadEarned = ({ kind, id }: CabinetOwner) => (kind === "athlete" ? loadAthleteAchievements(id) : loadSquadAchievements(id));
 
+const cabinets = new Map<string, Cabinet>();
+
+/** What another page has read of a cabinet already, so its own page starts with it. */
+export const knownCabinet = ({ kind, id }: CabinetOwner) => cabinets.get(`${kind} ${id}`) ?? null;
+
+// Whoever signs in next on this phone may not see all that I do.
+supabase.auth.onAuthStateChange((event) => {
+  if (event !== "SIGNED_OUT") return;
+  known.clear();
+  cabinets.clear();
+});
+
 /** Everything an athlete or a squad has won, with what each of them is. */
 export async function loadCabinet(owner: CabinetOwner): Promise<Cabinet> {
   const [defs, earned] = await Promise.all([loadDefinitions(), loadEarned(owner)]);
   withDefinitions(earned, defs, owner);
-  return { defs, earned };
+  const cabinet = { defs, earned };
+  cabinets.set(`${owner.kind} ${owner.id}`, cabinet);
+  return cabinet;
 }
 
 /** One award, or null when it's gone or hidden from me. */
@@ -121,10 +135,10 @@ export async function loadAward(kind: CabinetOwner["kind"], id: string): Promise
 /** What comes next in a row of milestones or weeks, with how far I am. A squad's workouts aren't counted for the app. */
 export type Next = { def: AchievementDefinition; toward: Toward | null };
 
-/** The next of this kind that its owner doesn't have yet. Null when there is none, and for what comes only once. */
-export async function loadNext({ def: { kind, subject }, owner }: Pick<Award, "def" | "owner">): Promise<Next | null> {
+/** The next of this kind that isn't in this cabinet yet. Null when there is none, and for what comes only once. */
+export async function loadNext({ kind, subject }: AchievementDefinition, cabinet: Promise<Cabinet>): Promise<Next | null> {
   if (kind !== "milestone" && kind !== "consistency") return null;
-  const [defs, earned, progress] = await Promise.all([loadDefinitions(), loadEarned(owner), subject === "athlete" ? loadAchievementProgress() : null]);
+  const [{ defs, earned }, progress] = await Promise.all([cabinet, subject === "athlete" ? loadAchievementProgress() : null]);
   const has = new Set(earned.map((e) => e.definition_key));
   const row = [...defs.values()].filter((d) => d.kind === kind && d.subject === subject);
   if (progress) return nextAchievement(row, has, progress);
