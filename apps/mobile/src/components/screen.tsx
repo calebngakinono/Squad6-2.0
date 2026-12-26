@@ -1,3 +1,4 @@
+import { useNavigation } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { createContext, useContext, useEffect, useId, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
@@ -14,7 +15,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
-import { useKeyboardHeight } from "@/lib/keyboard";
+import { useKeyboard } from "@/lib/keyboard";
 import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
@@ -37,6 +38,12 @@ type Props = {
    */
   footer?: ReactNode;
   /**
+   * Default true: it stays above the keyboard, to save or send what is being typed. False for an action about something
+   * else, like starting a workout while a weight is being changed. That one would jump to where the finger just was, so it
+   * leaves until the keyboard closes.
+   */
+  footerWhileTyping?: boolean;
+  /**
    * Set when the screen shows the native navigation header, which already covers the top inset. "picture": the header
    * floats over a picture the content starts with, right from the top edge (theme/navigation pictureHeader).
    */
@@ -53,6 +60,11 @@ type Props = {
   aboveTabBar?: boolean;
   /** For scrolling screens that react to how far down they are (Home turns the status bar dark past its header). */
   onScroll?: (event: NativeSyntheticEvent<NativeScrollEvent>) => void;
+  /**
+   * Parts can come in later, above what is being read already. From this child on, the first one in sight stays where it is
+   * then. Counts views, so the ones before it must not be layout only (`collapsable={false}`).
+   */
+  steadyFrom?: number;
   /** For a screen that shows one step after another: a new value starts at the top again. */
   page?: string;
   testID?: string;
@@ -63,10 +75,11 @@ const FADE = layout.gutter;
 
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
-export function Screen({ children, footer, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, page, testID }: Props) {
+export function Screen({ children, footer: pinned, footerWhileTyping = true, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, steadyFrom, page, testID }: Props) {
   const t = useTheme();
   const insets = useSafeAreaInsets();
-  const keyboard = useKeyboardHeight();
+  const keyboard = useKeyboard();
+  const footer = footerWhileTyping || !keyboard.open ? pinned : null;
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
   const typingIn = useRef<Part | null>(null);
   useEffect(() => {
@@ -75,7 +88,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   // On iOS the keyboard lifts the footer. UIKit can still consider
   // a field behind that footer visible. Measure the actual scroll viewport after
   // it resizes and when focus moves between fields with the keyboard already up.
-  const revealField = Platform.OS === "ios" && footer && scrollEnabled ? () => {
+  const revealField = Platform.OS === "ios" && pinned && scrollEnabled ? () => {
     requestAnimationFrame(() => {
       const view = scroller.current?.getNativeScrollRef();
       const input = TextInput.State.currentlyFocusedInput();
@@ -110,10 +123,18 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
       });
     },
   };
+  // iOS 26 blurs what passes under a header, unless it has told the list below not to. It only tells the list that is there when
+  // the setting changes, so a page that took another one's place in the same route asks again as soon as its own is up.
+  const navigation = useNavigation();
+  useEffect(() => {
+    if (header !== "picture" || Platform.OS !== "ios") return;
+    const timer = setTimeout(() => navigation.setOptions({ scrollEdgeEffects: { top: "hidden", left: "hidden" } }), 0);
+    return () => clearTimeout(timer);
+  }, [header, navigation]);
   const bottom = tabBottomInset(insets.bottom, Platform.OS, aboveTabBar);
   const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
   // The keyboard covers the home indicator, so the footer gives up the room it keeps for it.
-  const lift = Math.max(0, keyboard - (footer ? footerBottom - space.md : 0));
+  const lift = Math.max(0, keyboard.height - (footer ? footerBottom - space.md : 0));
   const content: StyleProp<ViewStyle> = [
     styles.content,
     {
@@ -147,6 +168,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
           scrollEnabled={scrollEnabled}
           onScroll={onScroll}
           scrollEventThrottle={onScroll ? 32 : undefined}
+          maintainVisibleContentPosition={steadyFrom === undefined ? undefined : { minIndexForVisible: steadyFrom }}
         >
           <InSightContext value={inSight}>{children}</InSightContext>
         </ScrollView>

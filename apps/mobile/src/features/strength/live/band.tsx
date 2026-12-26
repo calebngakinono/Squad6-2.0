@@ -1,11 +1,11 @@
 import { seasonTypeOf } from "@squad-six/shared";
 import { useEffect, useState } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
-import Animated, { Easing, FadeIn, FadeOut, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Animated, { Easing, FadeIn, FadeOut, LayoutAnimationConfig, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import { Icon } from "@/components/icon";
 import { T } from "@/components/screen-text";
 import type { LocalWorkout } from "@/features/workout/store";
-import { Sunrise } from "@/features/workout/sunrise";
+import { DAYBREAK, Sunrise } from "@/features/workout/sunrise";
 import { useNow } from "@/features/workout/use-workout";
 import { deviceToday } from "@/lib/today";
 import { Field, useTheme } from "@/theme/theme";
@@ -46,14 +46,17 @@ export function WorkoutBand(props: Props) {
   const { width, height, top, item, moment } = props;
   return (
     <Field>
-      <View style={[styles.band, { height }]}>
-        {item ? <Exercise key={item.id} item={item} frame={{ width, height, top }} hidden={moment !== null} /> : null}
-        {moment ? (
-          <Animated.View entering={FadeIn.duration(motion.duration.reveal)} exiting={FadeOut.duration(motion.duration.reveal)} style={StyleSheet.absoluteFill}>
-            <Scene {...props} moment={moment} />
-          </Animated.View>
-        ) : null}
-      </View>
+      {/* When the workout is finished, its page goes at once. A part still fading out would keep all of it in place. */}
+      <LayoutAnimationConfig skipExiting>
+        <View style={[styles.band, { height }]}>
+          {item ? <Exercise key={item.id} item={item} frame={{ width, height, top }} hidden={moment !== null} /> : null}
+          {moment ? (
+            <Animated.View entering={FadeIn.duration(motion.duration.reveal)} exiting={FadeOut.duration(motion.duration.reveal)} style={StyleSheet.absoluteFill}>
+              <Scene {...props} moment={moment} />
+            </Animated.View>
+          ) : null}
+        </View>
+      </LayoutAnimationConfig>
     </Field>
   );
 }
@@ -102,7 +105,7 @@ function Scene({ width, height, top, workout, plan, item, hold, moment, words, n
   const up = useSharedValue(start);
   useEffect(() => {
     if (!rest) {
-      up.set(withTiming(moment === "go" || moment === "done" ? 1 : 0, { duration: RISE, easing: Easing.out(Easing.cubic) }));
+      up.set(withTiming(moment === "go" ? 1 : moment === "done" ? DAYBREAK : 0, { duration: RISE, easing: Easing.out(Easing.cubic) }));
       return;
     }
     // One step a second like the figures: a picture that never moves in between costs the battery nothing.

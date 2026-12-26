@@ -15,7 +15,7 @@ import { loadAchievement, loadDefinitions, loadMyFeatured, setFeatured } from "@
 import { earnedDate } from "@/features/achievements/cabinet";
 import { loadErrorMessage } from "@/lib/errors";
 import { useSession } from "@/lib/session";
-import { artworkFor, editionOf } from "@/theme/prints";
+import { artworkFor, wordsOn } from "@/theme/prints";
 import { layout, space } from "@/theme/tokens";
 
 type Loaded = { earned: EarnedAchievement & { owner: string }; def: AchievementDefinition; featured: boolean };
@@ -95,8 +95,6 @@ export default function AchievementScreen() {
     : [];
 
   const artwork = data ? artworkFor(data.def.artwork, data.earned.period_id) : null;
-  // Only the first athletes have a number of their own.
-  const number = typeof data?.earned.stats.number === "number" ? `No. ${data.earned.stats.number.toLocaleString("en-US")}`.toUpperCase() : null;
 
   return (
     <Screen header>
@@ -106,7 +104,7 @@ export default function AchievementScreen() {
       {data ? (
         <>
           <View style={styles.head}>
-            {artwork ? <Print artwork={artwork} width={PRINT} words={editionOf(data.earned.period_id) ?? number} style={styles.print} /> : null}
+            {artwork ? <Print artwork={artwork} width={PRINT} words={wordsOn(data.earned)} style={styles.print} /> : null}
             <T variant="caption" tone="textMuted" align="center">
               {KIND_WORDS[data.def.kind]}
               {data.def.exclusive ? (data.def.kind === "monthly_award" || data.def.kind === "championship" ? " · per city or country" : " · one winner") : ""}

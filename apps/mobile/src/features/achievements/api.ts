@@ -56,6 +56,26 @@ export async function loadSquadAchievements(squadId: string): Promise<EarnedAchi
   return parseEarned(data);
 }
 
+export type NewAward = { award: EarnedAchievement; def: AchievementDefinition; of: "athlete" | "squad" };
+
+/**
+ * What one finished workout earned besides points, for me and for the squad it counted for. The server dates an award with
+ * the finish of the workout that reached it.
+ */
+export async function loadAwardsOf(workout: { ended_at: string }, userId: string, squadId: string | null): Promise<NewAward[]> {
+  const [defs, mine, ours] = await Promise.all([
+    loadDefinitions(),
+    supabase.from("athlete_achievements").select(EARNED_COLUMNS).eq("user_id", userId).eq("earned_at", workout.ended_at).is("revoked_at", null),
+    squadId ? supabase.from("squad_achievements").select(EARNED_COLUMNS).eq("squad_id", squadId).eq("earned_at", workout.ended_at) : null,
+  ]);
+  if (mine.error ?? ours?.error) throw mine.error ?? ours?.error;
+  const known = (of: NewAward["of"]) => (award: EarnedAchievement) => {
+    const def = defs.get(award.definition_key);
+    return def ? [{ award, def, of }] : [];
+  };
+  return [...parseEarned(mine.data).flatMap(known("athlete")), ...parseEarned(ours?.data ?? []).flatMap(known("squad"))].sort((a, b) => a.def.sort - b.def.sort);
+}
+
 /** One award with whose it is (the athlete or squad id), or null when it's gone or hidden from me. */
 export async function loadAchievement(kind: "athlete" | "squad", id: string): Promise<(EarnedAchievement & { owner: string }) | null> {
   const { data, error } =

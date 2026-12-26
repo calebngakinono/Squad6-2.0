@@ -1,5 +1,5 @@
-import { joinParts, seasonOf, type AttachedEvidence, type MyWorkout, type SocialWorkoutCard, type WorkoutMetric, type WorkoutScore } from "@squad-six/shared";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { seasonOf, type AttachedEvidence, type MyWorkout, type WorkoutMetric, type WorkoutScore } from "@squad-six/shared";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,26 +15,25 @@ import { SeasonScene } from "@/components/season-scene";
 import { SectionHeader } from "@/components/section-header";
 import { splitUnit } from "@/components/stat";
 import { loadMyWorkout } from "@/features/history/api";
-import { timeFact, workoutName } from "@/features/history/log";
+import { timeFact, whenLine, workoutName } from "@/features/history/log";
+import { shareCard } from "@/features/history/share-card";
 import { ShareSheet } from "@/features/history/share-sheet";
 import { WorkoutPlaceRow } from "@/features/places/workout-place";
 import { useUnitSystem } from "@/features/settings/units";
 import { previewPlan } from "@/features/strength/actions";
 import { Athlete, athleteWidth } from "@/features/strength/athlete/athlete";
 import { workedBy, workedLine } from "@/features/strength/athlete/worked";
-import { ExerciseLine } from "@/features/strength/exercise-line";
-import { repeatPlan, summarize, trainedName, type PastWorkout } from "@/features/strength/history";
+import { repeatPlan, summarize, type PastWorkout } from "@/features/strength/history";
 import { exerciseByName } from "@/features/strength/library";
-import { setsLine } from "@/features/strength/lines";
-import { RECORD_LABEL, recordsBySession } from "@/features/strength/records";
+import { recordsBySession } from "@/features/strength/records";
 import { goalOf } from "@/features/strength/setup";
 import { newId, useStrength } from "@/features/strength/store";
 import { historyKey } from "@/features/strength/templates";
+import { WhatYouDid } from "@/features/strength/what-you-did";
 import { canRecheckHeartRate } from "@/features/workout/evidence/heart-rate";
 import { recheckWorkoutHeartRate } from "@/features/workout/evidence/recheck";
 import { HeartRateAccessNotice } from "@/features/workout/heart-rate-access";
-import { Lane } from "@/features/workout/lanes";
-import { formatDuration } from "@/features/workout/machine";
+import { Measured, measuresOf } from "@/features/workout/measured";
 import { OutcomeCard } from "@/features/workout/outcome-card";
 import { formatDistance } from "@/features/workout/result-format";
 import { fetchEvidence, fetchWorkoutMetrics, fetchWorkoutScore, fetchWorkoutSets } from "@/features/workout/transport";
@@ -59,15 +58,6 @@ type Loaded = {
 };
 
 const NAV = 44;
-/** What can go out as a card: everything but a workout whose result isn't known yet. */
-const SHARED = ["counted", "unverified", "not_counted", "in_review", "not_scored"];
-
-/** "Sunday, December 13 ∙ 9:10 AM", or "Sun, Dec 13 ∙ 9:10 AM" where it has to fit beside the athlete. */
-const whenLine = (iso: string, words: "long" | "short") => {
-  const at = new Date(iso);
-  const year = at.getFullYear() === new Date().getFullYear() ? undefined : "numeric";
-  return joinParts(at.toLocaleDateString("en-US", { weekday: words, month: words, day: "numeric", year }), at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }));
-};
 
 // One finished workout, looked back on: what it was and what it came to, what was done in it, how its points add up,
 // and what was measured, each with its source. A gym workout can be done again from here.
@@ -140,30 +130,13 @@ export default function PastWorkoutScreen() {
   const imported = workout?.origin === "imported";
   const recordedBy = loaded?.source ?? "another app";
 
-  // A GPS distance of zero means GPS recorded none (no signal, location off), not that the person covered zero.
-  const metric = (which: WorkoutMetric["metric"], sources: WorkoutMetric["source"][]) => loaded?.metrics.find((m) => m.metric === which && m.value > 0 && sources.includes(m.source));
-  const gps = metric("distance_m", ["gps"]);
-  const distance = gps ?? metric("distance_m", ["healthkit", "health_connect"]);
-  const steps = metric("steps", ["pedometer"]);
-  const heartRate = metric("avg_heart_rate", ["healthkit", "health_connect"]);
-  const energy = metric("active_energy_kcal", ["healthkit", "health_connect"]);
-  const measured = loaded
-    ? [
-        { label: "Time", value: formatDuration(loaded.workout.active_seconds ?? 0), source: imported ? `Recorded by ${recordedBy}` : "Squad Six timer" },
-        ...(distance ? [{ label: "Distance", ...splitUnit(formatDistance(distance.value, miles)), source: distance === gps ? "Phone GPS" : "Synced from Apple Health" }] : []),
-        ...(steps ? [{ label: "Steps", value: steps.value.toLocaleString("en-US"), source: "Phone step counter" }] : []),
-        ...(heartRate ? [{ label: "Average heart rate", value: `${Math.round(heartRate.value)}`, unit: "bpm", source: "Synced from Apple Health" }] : []),
-        // Calories are always someone's estimate: say whose.
-        ...(energy ? [{ label: "Active energy", value: `${Math.round(energy.value)}`, unit: "kcal", source: `Estimated by ${recordedBy}, synced from Apple Health` }] : []),
-      ]
-    : [];
-
+  const { gps, distance } = measuresOf(loaded?.metrics ?? []);
   const sets = lifted?.exercises.reduce((n, e) => n + e.sets.length, 0) ?? 0;
   const count = lifted?.exercises.length ?? 0;
   const far = distance ? splitUnit(formatDistance(distance.value, miles)) : null;
   const facts: Fact[] = workout
     ? [
-        ...(outcome?.kind === "counted" ? [{ value: outcome.points.toLocaleString("en-US"), label: outcome.points === 1 ? "point" : "points", accent: true }] : []),
+        ...(outcome?.kind === "counted" ? [{ value: outcome.points.toLocaleString("en-US"), label: outcome.points === 1 ? "point" : "points", tone: "accent" as const }] : []),
         ...(far ? [{ value: far.value, label: miles ? "miles" : "kilometers" }] : []),
         timeFact(workout.active_seconds ?? 0),
         ...(lifted ? [{ value: `${count}`, label: count === 1 ? "exercise" : "exercises" }, { value: `${sets}`, label: sets === 1 ? "set" : "sets" }] : []),
@@ -172,20 +145,8 @@ export default function PastWorkoutScreen() {
   const worked = workedBy(lifted?.exercises.map((e) => exerciseByName(e.name)) ?? []);
   const records = strength.complete ? recordsBySession(strength.workouts).get(id) : undefined;
 
-  // The card a Social post shows, from what the server stored and decided. Distance only as the phone's own GPS had it.
-  const card: SocialWorkoutCard | null =
-    workout && outcome && SHARED.includes(outcome.kind)
-      ? {
-          activity: workout.activity,
-          name: workout.activity_name ?? undefined,
-          active_minutes: (workout.active_seconds ?? 0) / 60,
-          local_date: workout.local_date,
-          outcome: outcome.kind === "counted" ? "counted" : outcome.kind === "unverified" ? "unverified" : "other",
-          points: outcome.points,
-          distance_m: gps?.value,
-        }
-      : null;
-  const cardNote = outcome?.kind === "in_review" ? "In review, no points yet" : outcome?.kind === "unverified" ? undefined : "No points";
+  // Its distance only as the phone's own GPS had it.
+  const shared = workout ? shareCard(workout, outcome, gps?.value) : null;
 
   const large = fontScale > layout.largeText;
   const athlete = lifted && !large ? Math.round(Math.min(height * 0.27, 230)) : 0;
@@ -213,7 +174,7 @@ export default function PastWorkoutScreen() {
             accessibilityHint="Opens it as a plan with the same numbers, to change before starting"
             onPress={() =>
               previewPlan({
-                plan: { ...repeatPlan(lifted, { level: strength.level, unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) }), title: trainedName(lifted) ?? "Same again" },
+                plan: repeatPlan(lifted, { level: strength.level, unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) }),
                 routineId: null,
               })
             }
@@ -225,7 +186,7 @@ export default function PastWorkoutScreen() {
         options={{
           ...pictureHeader(t, past),
           title: past ? name : "",
-          headerRight: card
+          headerRight: shared
             ? () => (
                 <Field on={!past}>
                   <IconButton icon="square.and.arrow.up" label="Share this workout" onPress={() => setSharing(true)} />
@@ -253,7 +214,7 @@ export default function PastWorkoutScreen() {
                     </T>
                   ) : null}
                 </View>
-                <Facts facts={facts} stacked={!!lifted} label={[...facts.map((f) => f.spoken ?? `${f.value} ${f.label}`), workedLine(worked)].filter(Boolean).join(", ")} />
+                <Facts facts={facts} arrange={lifted ? "stacked" : "beside"} label={[...facts.map((f) => f.spoken ?? `${f.value} ${f.label}`), workedLine(worked)].filter(Boolean).join(", ")} />
               </View>
               {athlete ? (
                 <View style={{ width: athleteWidth(athlete), marginRight: -space.inset }}>
@@ -283,44 +244,13 @@ export default function PastWorkoutScreen() {
         </View>
       ) : null}
 
-      {lifted ? (
-        <View>
-          <View style={styles.heading}>
-            <SectionHeader title="What you did" subtitle="Entered by you. Weight is never used for points." />
-          </View>
-          {lifted.exercises.map((e, k) => {
-            const exercise = exerciseByName(e.name);
-            const record = records?.get(historyKey(e.name));
-            return (
-              <ExerciseLine
-                key={e.name}
-                name={exercise?.name ?? e.name}
-                exercise={exercise}
-                detail={setsLine(e.sets, unit)}
-                note={record && RECORD_LABEL[record]}
-                best
-                icon="chevron.right"
-                hint="Opens this exercise"
-                onPress={() => router.push({ pathname: "/exercise", params: exercise ? { id: exercise.id } : { name: e.name } })}
-                divider={k < count - 1}
-              />
-            );
-          })}
-        </View>
-      ) : null}
+      {lifted ? <WhatYouDid exercises={lifted.exercises.map((e) => ({ ...e, record: records?.get(historyKey(e.name)) }))} unit={unit} /> : null}
 
       {outcome?.kind === "counted" ? outcomeCard : null}
 
-      {measured.length > 0 ? (
-        <View>
-          <SectionHeader title="What was measured" />
-          {measured.map((m, k) => (
-            <Lane key={m.label} {...m} last={k === measured.length - 1} />
-          ))}
-        </View>
-      ) : null}
+      {loaded ? <Measured seconds={loaded.workout.active_seconds ?? 0} metrics={loaded.metrics} app={loaded.source} imported={imported} /> : null}
       {workout ? <WorkoutPlaceRow sessionId={workout.id} /> : null}
-      {sharing && card ? <ShareSheet card={card} note={cardNote} sessionId={id} onDismiss={() => setSharing(false)} /> : null}
+      {sharing && shared ? <ShareSheet {...shared} sessionId={id} onDismiss={() => setSharing(false)} /> : null}
     </Screen>
   );
 }
@@ -332,5 +262,4 @@ const styles = StyleSheet.create({
   words: { flex: 1, justifyContent: "space-between", gap: space.md },
   name: { gap: space.xs },
   section: { gap: space.sm },
-  heading: { paddingBottom: space.xs },
 });

@@ -281,7 +281,7 @@ export const groups = [
   {
     title: "The workout's mountains",
     purpose: "A workout draws its own picture. Every exercise is a mountain, as high as it has sets, and each logged set brings the light further down it. The sun comes up during a rest and stands in the sky when it is over.",
-    placement: "Top of a live gym workout: every rest, timed sets, a pause and the end",
+    placement: "Top of a live gym workout: every rest, timed sets, a pause and the end. Top of the page after a workout",
     ...drawn,
     dimensions: "Full width, about 393 × 286 points. A mountain is 120 × 100 units, the other parts are 400 wide",
     format: "Parts as JSON paths in tones, put together, inked by night or in the season's light, and moved by the app (`features/workout/sunrise.tsx`). It is never the same twice, so there are no ready-made pictures",
@@ -297,12 +297,16 @@ export const groups = [
   {
     title: "Workout completion",
     purpose: "Makes showing up feel like something, in the two seconds after Finish.",
-    placement: "Finished workout, imported workout",
-    dimensions: "Full width, about 393 × 300 points",
-    format: "This season's place with separate layers, moved with Reanimated",
+    placement: "The page after a workout. An imported workout comes next, and opening an achievement in its own phase",
+    dimensions: "Full width, about 402 × 422 points. Prints 152 to 180 points wide",
+    format: "No files of its own: the workout's mountains and the prints, moved by the app (`features/workout/finish/dawn.tsx`, `components/print-reveal.tsx`)",
     transparency: "No",
-    ...planned,
-    items: [{ name: "The sun comes up", description: "Dark hills, then the season's sun rises behind them and the sky warms. Belongs to the active workout phase." }],
+    provenance: own,
+    status: "use",
+    items: [
+      { name: "The sun comes up", description: "The mountains this workout lit, in the season's light. The sun waits behind the summits, rises over them, and the points count up in its sky. It stays night over a workout that was left running." },
+      { name: "The colors go on", description: "A new print stands there in one ink, as it did in the cabinet until now. Then its colors are rolled on from the ground up, once." },
+    ],
   },
   {
     title: "Progress",

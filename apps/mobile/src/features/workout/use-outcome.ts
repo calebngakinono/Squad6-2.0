@@ -7,13 +7,14 @@ type Session = { id: string; state: string; started_at: string; ended_at: string
 
 /**
  * The outcome of one workout that has reached the server, kept fresh: while it is being scored it is
- * read again every few seconds, and Try again asks the server to score it. `score` is what the caller
- * already holds (the workout screen's store), used until a fresh one is read.
+ * read again every few seconds, and Try again asks the server to score it. `known` is what the caller
+ * already holds, used until a fresh one is read: null when the server has no score, undefined when nobody
+ * has asked it yet. The outcome is null for that long.
  */
-export function useOutcome(session: Session | null, known: WorkoutScore | null = null) {
+export function useOutcome(session: Session | null, known: WorkoutScore | null | undefined) {
   // The score as last read here; until then (or if a read fails) the caller's.
-  const [fresh, setFresh] = useState<WorkoutScore | null>(null);
-  const score = fresh ?? known;
+  const [fresh, setFresh] = useState<WorkoutScore | null | undefined>(undefined);
+  const score = fresh === undefined ? known : (fresh ?? known ?? null);
   const scoringFrom = useScoringStart();
   const [now, setNow] = useState(() => new Date());
   const [retrying, setRetrying] = useState(false);
@@ -37,7 +38,9 @@ export function useOutcome(session: Session | null, known: WorkoutScore | null =
         setFresh(read);
         setNow(new Date());
       },
-      () => {},
+      () => {
+        if (live) setFresh((had) => had ?? null);
+      },
     );
     return () => {
       live = false;
@@ -45,7 +48,7 @@ export function useOutcome(session: Session | null, known: WorkoutScore | null =
   }, [id]);
 
   const outcome: Outcome | null =
-    session && scoringFrom !== undefined
+    session && scoringFrom !== undefined && score !== undefined
       ? workoutOutcome({ state: session.state, startedAt: session.started_at, endedAt: session.ended_at, score, scoringFrom, now })
       : null;
 
@@ -71,5 +74,5 @@ export function useOutcome(session: Session | null, known: WorkoutScore | null =
     }
   }, [id, refresh]);
 
-  return { outcome, score, retry, retrying, retryFailed, refresh };
+  return { outcome, score: score ?? null, retry, retrying, retryFailed, refresh };
 }

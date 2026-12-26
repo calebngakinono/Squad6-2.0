@@ -61,6 +61,13 @@ export async function loadMyCityId(userId: string): Promise<number | null> {
   return data.city_id;
 }
 
+/** What one of my workouts added to the squad's total, from my own ledger entries for it. */
+export async function loadSquadPoints(workoutId: string, squadId: string): Promise<number> {
+  const { data, error } = await supabase.from("points_ledger").select("points").eq("source_type", "workout").eq("source_id", workoutId).eq("squad_id", squadId);
+  if (error) throw error;
+  return data.reduce((sum, entry) => sum + entry.points, 0);
+}
+
 /** My squad's home city this season and any planned change (members only). */
 export async function loadHomeCity(): Promise<HomeCity> {
   const { data, error } = await supabase.rpc("my_squad_home_city");

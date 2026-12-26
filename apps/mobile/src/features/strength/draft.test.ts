@@ -15,7 +15,7 @@ describe("changes before a workout starts", () => {
   it("stay with their session while other plans are opened", () => {
     openSession(monday, plan("Full body A"));
     rename("Without squats");
-    setDraft({ plan: plan("Last workout again"), routineId: null });
+    setDraft({ plan: plan("Full body"), routineId: null });
     rename("Shorter");
     expect(useDraft()?.plan.title).toBe("Shorter");
     // Opened again to change something else: the first change is still there.
@@ -39,7 +39,7 @@ describe("changes before a workout starts", () => {
   });
 
   it("replace a one-off with the next one", () => {
-    setDraft({ plan: plan("Last workout again"), routineId: null });
+    setDraft({ plan: plan("Full body"), routineId: null });
     setDraft({ plan: plan("My workout"), routineId: null });
     expect(Object.values(useDrafts()).map((d) => d.plan.title)).toEqual(["My workout"]);
   });

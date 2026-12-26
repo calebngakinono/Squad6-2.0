@@ -113,16 +113,7 @@ export function ExerciseRow({ item, unit, open, divider, onToggle, onEditSet, on
                 ) : null}
               </View>
             ) : null}
-            <SetTable
-              item={item}
-              unit={unit}
-              mode="plan"
-              onEditSet={(setId, patch) => {
-                onEditSet(setId, patch);
-                return null;
-              }}
-              onRemoveSet={onRemoveSet}
-            />
+            <SetTable item={item} unit={unit} onEditSet={onEditSet} onRemoveSet={onRemoveSet} />
             <View style={styles.actions}>
               <Action icon="plus" label="Add set" name={`Add a set of ${item.name}`} onPress={onAddSet} />
               <Action icon="arrow.left.arrow.right" label="Swap" name={`Swap ${item.name}`} onPress={onSwap} />
