@@ -109,6 +109,7 @@ export default function NotificationSettingsScreen() {
         <Toggle label="Squad messages" detail="Grouped, at most every 10 minutes." value={prefs.squad_messages} onChange={(v) => change({ squad_messages: v })} />
         <Toggle label="Direct messages" detail="From people you follow who follow you back. Grouped, at most every 10 minutes." value={prefs.direct_messages} onChange={(v) => change({ direct_messages: v })} />
         <Toggle label="Squad activity" detail="When a teammate's workout counts." value={prefs.squad_activity} onChange={(v) => change({ squad_activity: v })} />
+        <Toggle label="Requests to join" detail="When someone asks to join your squad, and when a squad lets you in." value={prefs.join_requests} onChange={(v) => change({ join_requests: v })} />
         <Toggle label="Challenges" detail="When you reach a tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
         <Toggle label="Monthly awards" detail="When you or your squad win one, once the month is final." value={prefs.awards} onChange={(v) => change({ awards: v })} />
         <Toggle label="Weekly goal" detail="When one more workout hits your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />

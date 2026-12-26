@@ -14,6 +14,8 @@ export type NotificationPrefs = {
   goal_progress: boolean;
   squad_activity: boolean;
   squad_messages: boolean;
+  /** Somebody would like to join my squad, or I am let into one. */
+  join_requests: boolean;
   direct_messages: boolean;
   challenges: boolean;
   reminders: boolean;
@@ -32,6 +34,7 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   goal_progress: true,
   squad_activity: true,
   squad_messages: true,
+  join_requests: true,
   direct_messages: true,
   challenges: true,
   reminders: false,
