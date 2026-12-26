@@ -222,7 +222,7 @@ export function saveSetup(setup: Setup, level: Level, training: { method: Method
   });
 }
 
-/** Leaves an exercise out of the program because it hurt (it can be put back from the Workout section). */
+/** Leaves an exercise out of the program because it hurt (it can be put back from the program screen). */
 export function markPain(exerciseId: string) {
   savePrefs({ overrides: withPain(state.prefs.overrides, exerciseId, Date.now()) });
 }

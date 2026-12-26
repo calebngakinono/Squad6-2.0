@@ -8,16 +8,15 @@ import { T } from "@/components/screen-text";
 import { SheetClose } from "@/components/sheet-close";
 import { SectionHeader } from "@/components/section-header";
 import { useSession } from "@/lib/session";
-import { applyTo, openHowTo, type Target } from "@/features/strength/actions";
+import { chooseExercise, openHowTo, type Target } from "@/features/strength/actions";
 import { useDraft } from "@/features/strength/draft";
 import { ExerciseDemo } from "@/features/strength/exercise-demo";
 import { formGuide } from "@/features/strength/form";
 import { alternativesFor, exerciseById, exerciseByName, MUSCLE_LABEL } from "@/features/strength/library";
-import { addItem, replaceItem } from "@/features/strength/plan";
 import { bestsFrom, progressSeries, sessionsOf, topSet } from "@/features/strength/records";
 import { ProgressChart } from "@/features/strength/progress-chart";
 import { goalOf } from "@/features/strength/setup";
-import { alwaysSwap, newId, useStrength } from "@/features/strength/store";
+import { newId, useStrength } from "@/features/strength/store";
 import { buildItem, customItem, historyKey, roleFor } from "@/features/strength/templates";
 import { formatSeconds, formatWeight, type WeightUnit } from "@/features/strength/units";
 import { VIDEO_LICENSE, videoFor, wgerPage } from "@/features/strength/videos";
@@ -81,11 +80,9 @@ export default function ExerciseScreen() {
   function choose() {
     const ctx = { level: strength.level, unit, history: strength.history, newId, goal: goalOf(strength.prefs.setup) };
     const item = exercise ? buildItem(exercise, roleFor(exercise), ctx) : customItem(name, sessions[0]?.sets.some((s) => s.seconds != null) ? "time" : "reps", ctx);
-    applyTo(target!, (p) => (swapping ? replaceItem(p, swapping.id, item, newId) : addItem(p, item)));
-    // "Always use another exercise": kept for the program from now on.
-    if (params.always === "1" && swapping?.exerciseId && exercise) alwaysSwap(swapping.exerciseId, exercise.id);
+    chooseExercise(target!, item, swapping, params.always === "1");
     // Back past the picker too, to the plan or workout it was opened from.
-    router.dismissTo(target === "live" ? "/workout" : "/strength-plan");
+    router.dismissTo(target === "live" ? "/workout" : draft?.session ? "/strength" : "/strength-plan");
   }
 
   const footer =

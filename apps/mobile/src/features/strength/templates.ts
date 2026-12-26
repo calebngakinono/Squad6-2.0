@@ -222,7 +222,7 @@ export function buildItem(e: Exercise, role: Role, ctx: BuildContext): PlanItem 
     if (lastWeight != null) weightKg = backOff(lastWeight, ctx.unit);
     const weeks = Math.floor(daysAway / 7);
     const away = weeks >= 2 ? `${weeks} weeks` : `${daysAway} days`;
-    coach.push({ tone: "down", text: `First time in ${away}: ${lastWeight != null ? "about 10% lighter and " : ""}one set fewer, to ease back in.` });
+    coach.push({ tone: "down", short: `First time in ${away}`, ...(weightKg != null && { kg: weightKg }), text: `First time in ${away}: ${lastWeight != null ? "about 10% lighter and " : ""}one set fewer, to ease back in.` });
   } else if (last && lastWeight != null) {
     const amount = amountOf(e);
     const topSets = last.sets.filter((x) => x.weightKg === lastWeight);
@@ -237,11 +237,13 @@ export function buildItem(e: Exercise, role: Role, ctx: BuildContext): PlanItem 
       fromBottom = true;
       coach.push({
         tone: "down",
+        short: "Lighter today",
+        kg: weightKg,
         text: `Lighter today: the last two times, some sets fell short of ${lo}${unit} at ${trimW(lastWeight, ctx.unit)}. About 10% off, then build back up.`,
       });
     } else {
       weightKg = lastWeight;
-      if (short) coach.push({ tone: "info", text: `Same weight again: aim for at least ${lo}${unit} on every set.` });
+      if (short) coach.push({ tone: "info", short: "Same weight again", kg: weightKg, text: `Same weight again: aim for at least ${lo}${unit} on every set.` });
     }
   }
 
@@ -404,12 +406,12 @@ export function buildSession(
     // What the slot would have been without the pain list: say what replaced it, and why.
     const usual = ctx.pain?.size ? pickExercise(slot.patterns, kit, { ...ctx, pain: undefined }, taken, opts.usedElsewhere, slot.role) : chosen;
     if (usual && usual.id !== chosen.id && ctx.pain?.has(usual.id)) {
-      notes.push({ tone: "info", text: `Instead of ${usual.name}, which you said hurt. If the pain carries on, stop and see a physio or doctor.` });
+      notes.push({ tone: "info", short: `Instead of ${usual.name}`, text: `Instead of ${usual.name}, which you said hurt. If the pain carries on, stop and see a physio or doctor.` });
     }
     // The person's own swap wins, when they can do it here.
     const own = exerciseById(ctx.swaps?.[chosen.id]);
     const picked = own && canDo(own, kit) && !taken.has(own.id) && !leftOut(own, ctx) ? own : chosen;
-    if (picked !== chosen) notes.push({ tone: "info", text: `Your swap: ${picked.name} instead of ${chosen.name}.` });
+    if (picked !== chosen) notes.push({ tone: "info", short: `Your swap for ${chosen.name}`, text: `Your swap: ${picked.name} instead of ${chosen.name}.` });
     // A bodyweight step the person has outgrown hands over to the next one on its ladder (or back down).
     const up = climb(picked, kit, ctx, taken);
     const e = up.exercise;

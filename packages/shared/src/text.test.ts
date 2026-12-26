@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { joinParts, SEP } from "./text";
+import { andList, joinParts, SEP } from "./text";
 
 describe("SEP", () => {
   it("is the bullet operator, never the zero-width middle dot in Overpass", () => {
     expect(SEP).toBe(" ∙ ");
     expect(SEP).not.toContain("·");
+  });
+});
+
+describe("andList", () => {
+  it("reads like a sentence at any length", () => {
+    expect([[], ["Monday"], ["Monday", "Friday"], ["Monday", "Wednesday", "Friday"]].map(andList)).toEqual(["", "Monday", "Monday and Friday", "Monday, Wednesday and Friday"]);
   });
 });
 

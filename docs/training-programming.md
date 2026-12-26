@@ -1,6 +1,6 @@
 # Training programming: rules and sources
 
-How the Workout section builds a training program (`apps/mobile/src/features/strength/program.ts`,
+How the app builds a training program (`apps/mobile/src/features/strength/program.ts`,
 `templates.ts`, `schedule.ts`). It is deterministic and free: the same answers always give the same
 program, with no AI. Sample output for the test profiles is in [`program-samples.md`](program-samples.md)
 (generated). The exercise catalog and its gaps are in [`exercise-catalog.md`](exercise-catalog.md).
@@ -146,10 +146,11 @@ Sets per exercise, by level:
 - **Evidence:** progressive overload. Add load once the target reps are exceeded, about 2–10% (ACSM 2009).
   Short breaks of a few weeks lose little strength, and longer ones lose more (Mujika & Padilla 2000), so a
   lighter first session back is cautious, not required.
-- **Product rules** (`templates.ts` `buildItem`, `ladder.ts`). Each change shows its reason on the exercise
-  card. Weights only ever come from what the person lifted; nothing is invented.
+- **Product rules** (`templates.ts` `buildItem`, `ladder.ts`). Each change says why: in a word or two in the list
+  of exercises ("Up 5 lb"), in full once the exercise is open and during the workout. The reason for a weight goes
+  away when the person picks another weight. Weights only ever come from what the person lifted; nothing is invented.
 
-| Situation | What happens | What the card says |
+| Situation | What happens | What it says |
 |---|---|---|
 | Every set at the top of the range | One plate step up (2.5 kg / 5 lb), reps from the bottom (double progression) | "Up 2.5 kg: you reached the top of the range on every set last time." |
 | Inside the range | Same weight and reps as last time; the person tries for more | nothing |
@@ -157,13 +158,16 @@ Sets per exercise, by level:
 | Under the bottom of the range two sessions running, at the same weight | About 10% lighter (to the nearest plate step, at least one step), reps from the bottom | "Lighter today: the last two times, some sets fell short…" |
 | Exercise not done for 14 days or more | About 10% lighter and one set fewer, reps from the bottom, for that session | "First time in 4 weeks: about 10% lighter and one set fewer, to ease back in." |
 | Bodyweight ladder: every set under the range twice running | One step down the ladder until the easier step is mastered again, then the harder one returns | "Knee push-up today: … Build up here and Push-up comes back." |
-| Missed sessions | Nothing changes: the next session waits with the same numbers. A gap of 14 days or more counts as a break (above) | The Workout section's day line (`schedule.ts`) |
+| Missed sessions | Nothing changes: the next session waits with the same numbers. A gap of 14 days or more counts as a break (above) | The day line on the program screen (`schedule.ts`) |
 
-- **Product rule, the athlete's own changes** (saved in their preferences; undo from "Your changes" in the
-  Workout section):
+- **Changes to one session** (sets, weights, order, exercises) are for that time only. They stay with the session
+  until a workout starts or the setup changes (`draft.ts`), and never change the program.
+- **Product rule, the athlete's own changes to the program** (saved in their preferences; undone under "Your program"
+  on the program screen):
   - **"Always use another exercise":** the pick replaces that exercise wherever the program would use it,
     when their equipment allows. Swaps never chain.
-  - **"This hurts":** leaves the exercise out of the program and opens the swap for today. The replacement
+  - **"This hurts":** leaves the exercise out of the program, which makes the session again without it. In a session the
+    person changed, or during a workout, the swap for today opens instead. The replacement
     says "Instead of X, which you said hurt. If the pain carries on, stop and see a physio or doctor." It's
     never suggested again until they put it back.
   - At most 12 of each are kept (the preferences row is capped at 4 KB).
@@ -202,9 +206,9 @@ Sets per exercise, by level:
 
 ## Schedule
 
-These are the states the Workout section opens on (`schedule.ts`):
+These are the states the program opens on (`schedule.ts`):
 
-- **First session:** nothing finished since the setup.
+- **First session:** no gym workout finished yet.
 - **Today:** a chosen training day.
 - **Rest day:** names the next training day.
 - **Done for today:** a session was finished today.

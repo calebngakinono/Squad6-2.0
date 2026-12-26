@@ -1,11 +1,11 @@
 import { router } from "expo-router";
-import { Alert, Linking } from "react-native";
+import { Alert, Linking, Platform } from "react-native";
 import { chooseAction } from "@/lib/action-sheet";
 import { askForNotifications } from "@/lib/notifications";
 import { refreshRestCue, startWorkout, updatePlan } from "@/features/workout/store";
-import { setDraft, updateDraft, type Draft } from "./draft";
-import { removeItem, type Plan, type PlanItem } from "./plan";
-import { markPain, markPlanStarted, trainingMethod } from "./store";
+import { clearDrafts, followsProgram, setDraft, updateDraft, type Draft } from "./draft";
+import { addItem, asRoutine, removeItem, replaceItem, type Plan, type PlanItem } from "./plan";
+import { alwaysSwap, markPain, markPlanStarted, newId, saveRoutine, trainingMethod, type Routine } from "./store";
 
 // Where an edit goes: the plan being looked at before starting (draft), or the open workout's plan (live).
 export type Target = "draft" | "live";
@@ -13,6 +13,18 @@ export type Target = "draft" | "live";
 export function applyTo(target: Target, fn: (plan: Plan) => Plan) {
   if (target === "draft") updateDraft(fn);
   else updatePlan(fn);
+}
+
+/**
+ * Puts an exercise in the plan: in place of `swap`, or at the end. With `always` it replaces that one in the program from
+ * now on.
+ */
+export function chooseExercise(target: Target, item: PlanItem, swap?: PlanItem, always = false) {
+  const kept = always && !!swap?.exerciseId && !!item.exerciseId;
+  // The program makes the session again with it, so it isn't a change for this time only.
+  const enough = kept && target === "draft" && followsProgram();
+  if (kept) alwaysSwap(swap.exerciseId!, item.exerciseId!);
+  if (!enough) applyTo(target, (p) => (swap ? replaceItem(p, swap.id, item, newId) : addItem(p, item)));
 }
 
 /**
@@ -29,8 +41,9 @@ export function startStrength(plan: Plan | null, planDay?: number): boolean {
   if (planDay !== undefined) markPlanStarted(planDay);
   // Asked once, when a gym workout starts: lets "Rest's up" reach a locked phone.
   void askForNotifications().then((ok) => ok && refreshRestCue());
-  router.dismissAll();
+  if (router.canDismiss()) router.dismissAll();
   router.push("/workout");
+  clearDrafts();
   return true;
 }
 
@@ -38,6 +51,17 @@ export function startStrength(plan: Plan | null, planDay?: number): boolean {
 export function previewPlan(draft: Draft) {
   setDraft(draft);
   router.push("/strength-plan");
+}
+
+/** Saves a plan as a routine, to do again: asks for a name where the phone can. */
+export function saveAsRoutine(plan: Plan, saved?: (routine: Routine) => void) {
+  const store = (name: string) => {
+    const routine = saveRoutine(name, asRoutine(plan, newId));
+    saved?.(routine);
+    Alert.alert("Routine saved", `“${routine.name}” is with your training program, under “Something else today”.`);
+  };
+  if (Platform.OS === "ios") Alert.prompt("Save as routine", "To do this workout again another day.", (name) => name?.trim() && store(name), "plain-text", plan.title);
+  else store(plan.title);
 }
 
 /** An empty plan with the exercise picker open on it: the person picks every exercise. */
@@ -66,20 +90,22 @@ export function openPicker(target: Target, swapItemId?: string, always = false) 
   router.push({ pathname: "/exercise-picker", params: { target, ...(swapItemId ? { swap: swapItemId } : {}), ...(always ? { always: "1" } : {}) } });
 }
 
-/** "This hurts": confirms, leaves the exercise out of the program, and opens the swap for today. */
+/** "This hurts": confirms, leaves the exercise out of the program, and swaps it for today. */
 function reportPain(target: Target, item: PlanItem) {
   const id = item.exerciseId;
   if (!id) return;
   Alert.alert(
     `Leave ${item.name} out?`,
-    "We'll swap it for something else today and leave it out of your program. You can put it back from the Workout section. If the pain carries on, stop and see a physio or doctor.",
+    "We'll swap it for something else today and leave it out of your program. You can put it back under “Your program”. If the pain carries on, stop and see a physio or doctor.",
     [
       { text: "Cancel", style: "cancel" },
       {
         text: "Leave it out",
         onPress: () => {
+          // The program makes its own session again without it. Anywhere else, they pick what to do instead.
+          const enough = target === "draft" && followsProgram();
           markPain(id);
-          openPicker(target, item.id);
+          if (!enough) openPicker(target, item.id);
         },
       },
     ],

@@ -18,11 +18,15 @@ import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 
-type FieldView = ComponentRef<typeof View>;
-const KeepInView = createContext<(field: FieldView | null) => void>(() => {});
+type Part = ComponentRef<typeof View>;
+type InSight = { field: (field: Part | null) => void; part: (part: Part | null) => void };
+const InSightContext = createContext<InSight>({ field: () => {}, part: () => {} });
 
 /** For a field to call when it gets focus or changes height: the screen keeps its label, input and message in sight. */
-export const useKeepInView = () => useContext(KeepInView);
+export const useKeepInView = () => useContext(InSightContext).field;
+
+/** For a part to call when it opens or grows: the screen scrolls just far enough to show it, or to its top if it is taller. */
+export const useReveal = () => useContext(InSightContext).part;
 
 type Props = {
   children: ReactNode;
@@ -57,7 +61,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
   const insets = useSafeAreaInsets();
   const keyboard = useKeyboardHeight();
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const typingIn = useRef<FieldView | null>(null);
+  const typingIn = useRef<Part | null>(null);
   useEffect(() => {
     if (page !== undefined) scroller.current?.scrollTo({ y: 0, animated: false });
   }, [page]);
@@ -81,9 +85,23 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
       if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
     });
   } : undefined;
-  const keepInView = (field: FieldView | null) => {
-    typingIn.current = field;
-    revealField?.();
+  const inSight: InSight = {
+    field: (field) => {
+      typingIn.current = field;
+      revealField?.();
+    },
+    part: (part) => {
+      requestAnimationFrame(() => {
+        const view = scroller.current?.getNativeScrollRef();
+        if (!view || !part || !view.contains(part)) return;
+        const bounds = view.getBoundingClientRect();
+        const box = part.getBoundingClientRect();
+        const above = box.top - space.sm - bounds.top;
+        const below = box.bottom + space.sm - bounds.bottom;
+        const delta = above < 0 ? above : Math.max(0, Math.min(above, below));
+        if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta) });
+      });
+    },
   };
   const bottom = tabBottomInset(insets.bottom, Platform.OS, aboveTabBar);
   const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
@@ -117,7 +135,7 @@ export function Screen({ children, footer, header = false, scroll = true, scroll
           onScroll={onScroll}
           scrollEventThrottle={onScroll ? 32 : undefined}
         >
-          <KeepInView value={keepInView}>{children}</KeepInView>
+          <InSightContext value={inSight}>{children}</InSightContext>
         </ScrollView>
       ) : (
         <View style={[styles.fill, content]}>{children}</View>

@@ -2,7 +2,7 @@
 
 **Snapshot · 25 December 2026 · Mountain time**
 
-**Resume at Phase 5 · training program.** Caleb approved **Concept D · The Hybrid** as the visual direction. Phases 1 and 2 and the tab bar of Phase 3 ([#226](https://github.com/calebngakinono/Squad6-2.0/pull/226)) are in `dev`. The rest of Phase 3 (links, back, notifications, header buttons) is on `feature/v2-navigation-links`. The final tab arrangement is still Caleb's to choose and does not block Phase 4. Phase 4 is done on `feature/v2-authentication` ([review](v2-review/authentication.md)) and `feature/v2-onboarding` ([review](v2-review/onboarding.md)). Phase 5 has started: the setup is done on `feature/v2-training-setup` ([review](v2-review/training-setup.md)). The program screen, exercises and history are next. No release, tag, deployment or merge is authorized by this handoff.
+**Resume at Phase 5 · exercises.** Caleb approved **Concept D · The Hybrid** as the visual direction. Phases 1 and 2 and the tab bar of Phase 3 ([#226](https://github.com/calebngakinono/Squad6-2.0/pull/226)) are in `dev`. The rest of Phase 3 (links, back, notifications, header buttons) is on `feature/v2-navigation-links`. The final tab arrangement is still Caleb's to choose and does not block Phase 4. Phase 4 is done on `feature/v2-authentication` ([review](v2-review/authentication.md)) and `feature/v2-onboarding` ([review](v2-review/onboarding.md)). Phase 5 has started: the setup is done on `feature/v2-training-setup` ([review](v2-review/training-setup.md)) and the program on `feature/v2-training-program` ([review](v2-review/training-program.md)). Exercises (details, demos, picker, library) are next, then history. No release, tag, deployment or merge is authorized by this handoff.
 
 Read [CLAUDE.md](../CLAUDE.md), [mobile instructions](../apps/mobile/AGENTS.md), [web instructions](../apps/web/AGENTS.md), [workflow](workflow.md), [functional roadmap](v2-roadmap.md), [design ledger](v2-design-roadmap.md) and [design system](../apps/mobile/DESIGN.md). The **functional** roadmap tracks product delivery. This document tracks **presentation**. The ledger's work queue has the current status of every phase. The tables below record the state at the original transfer.
 
@@ -24,6 +24,9 @@ All PRs below target `dev`. Head and integration commits are distinct. `origin/d
 | 4 · Onboarding | `feature/v2-onboarding`, contains #228, #230 and #231 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) |
 | 9 · Sheet headers | `feature/sheet-headers` from `98a2803` | [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232) |
 | 4 · Apple Health wording | `feature/onboarding-health-copy` from `98a2803`, database only | [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234) |
+| 5 · Training setup | `feature/v2-training-setup`, contains #233 and its bases | [#235](https://github.com/calebngakinono/Squad6-2.0/pull/235) |
+| 9 · List row spacing | `feature/list-row-spacing` from `98a2803` | [#236](https://github.com/calebngakinono/Squad6-2.0/pull/236) |
+| 5 · Training program | `feature/v2-training-program`, contains #235 and #232 | [Find the PR and its live checks](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-program) |
 | Transfer notes only | `feature/v2-design-handoff` | [#227](https://github.com/calebngakinono/Squad6-2.0/pull/227) · merged `d77852f` |
 
 **No outstanding failed checks on the redesign PRs at transfer.** Five GitHub entries cover App checks, Database checks, Promotion guard and two CodeQL results. The original CI failure on #218 and #219 was App checks → Dependency audit → `pnpm audit --audit-level=high`. The unchanged dev graph also contained transitive `plist` via Expo tooling and `parse5` via jsdom. The later like-for-like audit found additional advisories, including `domutils`. [#220 has the remediation details](https://github.com/calebngakinono/Squad6-2.0/pull/220). Both feature branches incorporated it. Full, high, production and development audits reported zero on #226. Recheck fresh findings before further PRs. Preserve the lockfile, thresholds and CI.
@@ -114,7 +117,8 @@ At `e525644` there are 47 screen files, six layouts and one native intent handle
 |---|---|---|
 | 4 · authentication | `sign-in`, `reset-password`, plus the new `email-sign-in` and `change-password` | Done on `feature/v2-authentication`. Test real Apple and Google accounts and the way back from the confirmation email |
 | 4 · onboarding | `onboarding` | Done on `feature/v2-onboarding`. Test a release build, Android and assistive technology |
-| 5 · training-program | `strength`, `strength-plan`, `exercise-picker`, `exercise`, `reorder` | Method at setup only, generation, schedule, demos, substitutions, equipment, progression and records |
+| 5 · training-program | `strength`, `strength-plan` | Done on `feature/v2-training-program`. Test Android and assistive technology |
+| 5 · exercises | `exercise-picker`, `exercise`, `reorder` | Demos, substitutions, equipment, the library, records and progress |
 | 5 · active-workout | `workout`, `import-workout`, `past-workout/[id]` | Session, sets, previous performance, rest, recovery, safe finish, summary, import, verification and history |
 | 6 · squad | `(tabs)/squad/index`, `squad-page/[id]`, `create-squad`, `join`, `squad-commitments` | Six people, activity, recruitment, invitations, management, rules and goals |
 | 6 · competition | `(tabs)/standings/index`, `hall-of-fame` | Season, individual and squad rankings, filters, history, challenges, events and results |
@@ -162,6 +166,6 @@ The first iOS failures occurred during simulator migration before installation. 
 ## Next steps for the incoming agent
 
 1. Run `git worktree list`, `git status -sb`, `git fetch origin dev` and `gh pr list`. Check the state of the `feature/v2-navigation-links` PR. Resolve any new required failures before opening dependent redesign PRs. Ask Caleb which five tabs to keep if that is still open.
-2. Continue Phase 5 with the program screen on `feature/v2-training-program`. Build on `feature/v2-training-setup` if it is not in `dev` yet: it brings `Athlete`, `WeekLanes` and `comingSessions`. Keep the generator, saved preferences and `today.ts`.
+2. Continue Phase 5 with exercises on `feature/v2-exercises`. Build on `feature/v2-training-program` if it is not in `dev` yet: it brings `SessionView`, `ExerciseRow`, `SetTable` and `MusclePicture`. Keep the generator, the catalog, the video credits and `chooseExercise` in `actions.ts`.
 3. For every feature capture before, render and refine, test real interactions, record evidence and gaps in the design ledger. Run `pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm test:e2e` plus applicable audits. Keep the PR focused against `dev`. No direct protected pushes, auto-merges, schema changes or deployments. Promotions remain `dev → qa → staging → main` with explicit human approval.
 4. Before release reconcile every route and inline state, remove obsolete UI, confirm privacy and licensing, test real account → plan → workout → verified results → squad → recap and sandbox restoration, then prepare release notes. See [release gate](v2-design-roadmap.md#version-and-exit-gate).

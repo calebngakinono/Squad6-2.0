@@ -44,7 +44,7 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 | Identity | Brand (mark and name), Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, goals/WeekStrip and FinishTrail |
 | Competition | SeasonArt, RankSummary, ListRow, Trophy, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
-| Workout and activity | strength/Athlete (what a plan trains), Beside (a short list with the athlete next to it) and WeekLanes (the coming sessions on their days), history/FeedRow and ActivityCard, strength/ExerciseCard, ExerciseDemo, PastSets, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
+| Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable, history/FeedRow and ActivityCard, strength/ExerciseCard, ExerciseDemo, PastSets, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
 ## Seasonal assets

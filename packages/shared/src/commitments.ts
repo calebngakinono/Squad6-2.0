@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { andList } from "./text";
 
 // Squad commitments and custom rules (v2 workstream 6). Social only: nothing here earns or costs points,
 // money or eligibility. The captain sets them with set_squad_commitments(); anyone signed in can read them.
@@ -62,8 +63,7 @@ export const dayShort = (d: number) => SHORT[d - 1] ?? "";
 export function dayList(list: readonly number[]): string {
   const sorted = [...new Set(list)].filter((d) => d >= 1 && d <= 7).sort((a, b) => a - b);
   const names = sorted.map(sorted.length >= 3 ? dayShort : dayName);
-  if (names.length <= 1) return names[0] ?? "";
-  return `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
+  return andList(names);
 }
 
 /** Whether a squad has set anything at all. */

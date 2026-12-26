@@ -54,11 +54,14 @@ appId: com.squadsix.app.dev
 - extendedWaitUntil: { visible: "Start my program", timeout: 5000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - tapOn: "Start my program"
-- extendedWaitUntil: { visible: "Your week.*", timeout: 8000 }
+- extendedWaitUntil: { visible: "Training program", timeout: 8000 }
 - waitForAnimationToEnd: { timeout: 1500 }
-# Later: everything answered so far, one tap each. Going back from a change undoes it.
-- scrollUntilVisible: { element: "Change setup", direction: DOWN, timeout: 8000 }
-- tapOn: "Change setup"
+# Later: everything answered so far, one tap each. Going back from a change undoes it. The row is at the end of the page:
+# one more swipe takes it clear of the Start button, which covers what is behind it.
+- scrollUntilVisible: { element: "Change setup.*", direction: DOWN, timeout: 20000 }
+- swipe: { start: "50%,70%", end: "50%,20%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Change setup.*"
 - extendedWaitUntil: { visible: "Change your program", timeout: 5000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: 06-change
@@ -89,6 +92,6 @@ appId: com.squadsix.app.dev
 - tapOn: "Keep editing"
 - waitForAnimationToEnd: { timeout: 1000 }
 - tapOn: "Save my program"
-- extendedWaitUntil: { visible: "Calisthenics", timeout: 8000 }
+- extendedWaitUntil: { visible: "Training program", timeout: 8000 }
 - waitForAnimationToEnd: { timeout: 1500 }
 - takeScreenshot: 07-saved

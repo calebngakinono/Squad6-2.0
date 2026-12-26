@@ -358,7 +358,7 @@ Weekly direct sets per muscle: chest 11, back 26, shoulders 6, biceps 3, quads 1
 
 > Going easy on your shoulder: exercises that load it heavily are left out. This isn't medical advice: if something hurts, stop and see a physio or doctor.
 
-Opening the app on a Monday: "Welcome back. It's been 30 days, so ease in with Upper A"
+Opening the app on a Monday: Upper A. "Welcome back. It's been 30 days, so ease in."
 
 ## H. Imports runs only (no Gym setup)
 
@@ -368,12 +368,12 @@ before; Home shows the "Start your training program" card as an option, never a 
 
 ## A week in the schedule (profile A, Mon/Wed/Fri)
 
-- Monday, first time: "Your first session: Full body A"
-- Tuesday after Monday's session: "Rest day. Full body B is tomorrow"
-- Wednesday: "Today: Full body B"
-- Wednesday evening, trained: "Done for today. Full body C is on Friday"
-- Saturday, Friday missed: "Missed Friday: no problem. Pick up with Full body C"
-- Monday, Friday missed: "Missed Friday: no problem. Pick up with Full body C"
+- Monday, first time: Full body A. "Your first session."
+- Tuesday after Monday's session: Full body B. "Rest day. This one is tomorrow."
+- Wednesday: Full body B.
+- Wednesday evening, trained: Full body C. "Done for today. This one is on Friday."
+- Saturday, Friday missed: Full body C. "You missed Friday. No problem, this one waited for you."
+- Monday, Friday missed: Full body C. "You missed Friday. No problem, this one waited for you."
 
 ## I. Calisthenics ladders over twelve weeks (profile D, simulated athlete)
 

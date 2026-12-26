@@ -13,12 +13,12 @@ import { SectionHeader } from "@/components/section-header";
 import { TextField } from "@/components/text-field";
 import { chooseAction } from "@/lib/action-sheet";
 import { useSession } from "@/lib/session";
-import { applyTo, type Target } from "@/features/strength/actions";
+import { chooseExercise, type Target } from "@/features/strength/actions";
 import { useDraft } from "@/features/strength/draft";
 import { alternativesFor, canDo, exerciseById, EXERCISES, MUSCLE_LABEL, searchExercises, type Exercise, type Measure, type Muscle } from "@/features/strength/library";
-import { addItem, replaceItem, type PlanItem } from "@/features/strength/plan";
+import type { PlanItem } from "@/features/strength/plan";
 import { goalOf } from "@/features/strength/setup";
-import { alwaysSwap, newId, ownExercises, rememberCustom, useStrength } from "@/features/strength/store";
+import { newId, ownExercises, rememberCustom, useStrength } from "@/features/strength/store";
 import { buildItem, customItem, roleFor } from "@/features/strength/templates";
 import { currentPlan } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
@@ -68,8 +68,7 @@ export default function ExercisePickerScreen() {
   }
 
   function choose(item: PlanItem) {
-    applyTo(target, (p) => (swapping ? replaceItem(p, swapping.id, item, newId) : addItem(p, item)));
-    if (keep && item.exerciseId) alwaysSwap(swapFrom.id, item.exerciseId);
+    chooseExercise(target, item, swapping, keep);
     router.back();
   }
 
@@ -119,7 +118,7 @@ export default function ExercisePickerScreen() {
       />
       {keep && (
         <T variant="small" tone="textMuted">
-          {`Your pick replaces ${swapFrom.name} in your program from now on. You can undo it from the Workout section.`}
+          {`Your pick replaces ${swapFrom.name} in your program from now on. You can undo it there.`}
         </T>
       )}
       <TextField label="Search exercises" value={query} onChangeText={setQuery} placeholder="Squat, curl, shoulders…" autoCorrect={false} returnKeyType="search" clearButtonMode="while-editing" />

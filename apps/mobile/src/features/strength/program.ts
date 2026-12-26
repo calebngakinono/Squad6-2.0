@@ -76,6 +76,9 @@ const T: Record<SessionId, SessionTemplate> = {
 
 export const sessionTemplate = (id: SessionId) => T[id];
 
+/** A session's name where there is little room: "Full A", "Upper B". */
+export const shortLabel = (label: string) => label.replace(" body ", " ");
+
 // The splits each number of days can use, recommended first (docs/training-programming.md, "Splits").
 // Every one trains each muscle at least twice a week.
 const SPLITS: Record<number, readonly { split: Exclude<Split, "auto">; sessions: readonly SessionId[] }[]> = {

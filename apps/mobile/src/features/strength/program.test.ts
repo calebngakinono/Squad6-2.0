@@ -161,7 +161,7 @@ function sampleDoc(): string {
     for (const note of prog.notes) out.push(`> ${note}`, "");
     if (p.id === "G") {
       const day = programDay({ weekdays: p.weekdays, finishes: [MON.getTime() - 30 * DAY], setupAt: MON.getTime() - 60 * DAY, now: MON });
-      out.push(`Opening the app on a Monday: "${dayLine(day, prog.sessions[0].label, MON)}"`, "");
+      out.push(`Opening the app on a Monday: ${prog.sessions[0].label}. "${dayLine(day, MON)}"`, "");
     }
   }
   out.push(
@@ -188,7 +188,8 @@ function sampleDoc(): string {
   for (const [label, finishes, d] of cases) {
     const now = new Date(2026, 11, 14 + d, 20);
     const day = programDay({ weekdays: sched.weekdays, finishes, setupAt: at(0, 7), now });
-    out.push(`- ${label}: "${dayLine(day, schedSessions[finishes.length % schedSessions.length].label, now)}"`);
+    const line = dayLine(day, now);
+    out.push(`- ${label}: ${schedSessions[finishes.length % schedSessions.length].label}.${line ? ` "${line}"` : ""}`);
   }
   out.push("", ...ladderWeeks(), ...progressionWeeks());
   return out.join("\n");

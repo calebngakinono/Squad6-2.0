@@ -16,7 +16,9 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | 4 · authentication | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) · [Review](v2-review/authentication.md) | `feature/v2-authentication`, built on navigation-links. Sign in, email, creating an account, confirming the address, reset and Change password. Real Apple and Google accounts, Android and assistive technology still to test |
 | 4 · onboarding | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) · [Review](v2-review/onboarding.md) | `feature/v2-onboarding`, built on authentication. All 23 steps, their branches, resume, loading and failed states. Questions, order and saved answers unchanged. A release build, Android and assistive technology still to test |
 | 5 · training-setup | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-setup) · [Review](v2-review/training-setup.md) | `feature/v2-training-setup`, built on onboarding. "Start your journey", choosing the method, the questions, the finished program and changing it. Generator, answers and saved data unchanged. Android and assistive technology still to test |
-| 5 · training-program | Next | The program screen, plan editor, exercise details, demos, swaps, library and history. Existing generator and preferences, no recurring category picker |
+| 5 · training-program | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-program) · [Review](v2-review/training-program.md) | `feature/v2-training-program`, built on training-setup and sheet-headers. The session that is next, the week around it, and every exercise opened and changed in place. Generator and saved data unchanged. Android and assistive technology still to test |
+| 5 · exercises | Next | Exercise details, demos, the picker and the library, with swaps. Keep the video credits and the catalog |
+| 5 · training-history | Queued | Past gym workouts, records and progress charts |
 | 5 · active-workout | Queued | Plan, persistence, timers, interrupted sessions, import, verification |
 | 6 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
 | 6 · competition | Queued | Server periods, place, scopes, ranks and history, challenges and events |
@@ -109,8 +111,16 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - New shared pieces: `Athlete`, `Beside`, `WeekLanes`, `ChoiceGroup across`. `Stage` is now shared by both guided setups.
 - Two faults went with the old screens. Changing the goal or the minutes sent people back to session 1, and some sessions were described by exercises they did not have.
 - The branch contains [#233](https://github.com/calebngakinono/Squad6-2.0/pull/233) and what it is built on, because it uses the same frame.
-- **Found, not in that PR** · List rows sit 8 points from the edge of their card everywhere in the app. Home calls a dumbbells program "Full gym".
+- **Found, not in that PR** · List rows sat 8 points from the edge of their card everywhere in the app, fixed separately in [#236](https://github.com/calebngakinono/Squad6-2.0/pull/236). Home called a dumbbells program "Full gym", fixed with the program screen.
 - **Open: short sessions (Caleb)** · The minimum number of exercises per level makes most 30-minute sessions longer than 30 minutes. The app now says so. Whether the minutes should win is a program rule ([numbers](v2-review/training-setup.md#what-changed-for-people)).
+
+### Training program · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/training-program.md). The program opens on the session that is next, with the athlete lit for it. The other days are a tap away in the week above, and an exercise opens and changes where it is. There is no separate editor for it any more.
+- New shared pieces: `SessionView`, `ExerciseRow`, `SetTable`, `ProgramWeek`, `MusclePicture`, `useReveal`, `andList`.
+- Three faults went with the old screens. A change made before starting was lost on the way back. A weight typed just before Start or Log set was not used. A discarded first start made the app say "Your first session" to someone with a history.
+- The branch contains [#235](https://github.com/calebngakinono/Squad6-2.0/pull/235) and what it is built on, and [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232), because it opens those sheets.
+- **For the active workout** · Correcting a set that is already logged saves only when the field is left. Check Finish with the keypad open.
 
 ## Version and exit gate
 

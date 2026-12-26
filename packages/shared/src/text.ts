@@ -9,6 +9,10 @@
  */
 export const SEP = " ∙ ";
 
+/** Names in a sentence: "Monday", "Monday and Friday", "Monday, Wednesday and Friday". */
+export const andList = (names: readonly string[]): string =>
+  names.length > 1 ? `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}` : (names[0] ?? "");
+
 /** Joins the parts that exist with SEP, skipping empty ones. */
 export function joinParts(...parts: (string | null | undefined | false)[]): string {
   return parts.filter((p): p is string => typeof p === "string" && p.length > 0).join(SEP);

@@ -23,7 +23,7 @@ export function WeekLanes({ sessions, open, onOpen }: Props) {
       {sessions.map(({ index, day, session }, i) => {
         const expanded = i === open;
         const when = day ?? `Session ${index + 1}`;
-        const holds = sessionLine(session.plan);
+        const holds = sessionLine(session.plan.items);
         const lasts = `About ${estimateMinutes(session.plan)} min`;
         return (
           <Animated.View
