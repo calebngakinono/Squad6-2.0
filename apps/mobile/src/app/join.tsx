@@ -1,7 +1,7 @@
 import { JOIN_NOTE_MAX } from "@squad-six/shared";
 import { router, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { StyleSheet, View } from "react-native";
+import { Keyboard, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { CodeField, type CodeKind } from "@/components/code-field";
 import { Loading } from "@/components/loading";
@@ -60,8 +60,13 @@ function Join({ userId, invite }: { userId: string; invite: string | null }) {
     let live = true;
     loadInvitation(userId, whole).then(
       (invitation) => live && setAnswer(invitation ? { invitation } : { wrong: squadErrorMessage({ message: "invalid_invite_code" }) }),
-      // Looking again after a refusal: what is on the page stays, whether that works or not.
-      (e) => live && setAnswer((now) => (now && "invitation" in now ? now : { failed: squadErrorMessage(e as { message?: string }), offline: isOffline(e) })),
+      (e) => {
+        if (!live) return;
+        // The code is complete, and the way to try again would lie behind the keyboard.
+        Keyboard.dismiss();
+        // Looking again after a refusal: what is on the page stays, whether that works or not.
+        setAnswer((now) => (now && "invitation" in now ? now : { failed: squadErrorMessage(e as { message?: string }), offline: isOffline(e) }));
+      },
     );
     return () => {
       live = false;

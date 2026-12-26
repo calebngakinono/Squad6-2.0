@@ -55,7 +55,7 @@ export function CodeField({ ref, label, kind = EMAILED, value, onChange, onFille
                   },
                 ]}
               >
-                {value[i] ? <T variant="metric">{value[i]}</T> : next ? <View style={[styles.caret, { backgroundColor: t.color.accent }]} /> : null}
+                {value[i] ? <T variant="metric">{value[i]}</T> : next ? <View style={[styles.caret, { backgroundColor: t.color.accentText }]} /> : null}
               </View>
             );
           })}
