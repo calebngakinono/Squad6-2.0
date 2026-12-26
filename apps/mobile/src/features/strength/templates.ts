@@ -19,7 +19,7 @@ export type Role = "main" | "secondary" | "accessory";
 export type Slot = { patterns: readonly Pattern[]; role: Role };
 
 export type FocusGroup = "split" | "muscle" | "whole";
-export type Focus = { id: string; label: string; group: FocusGroup; summary: string; slots: readonly Slot[] };
+export type Focus = { id: string; label: string; group: FocusGroup; slots: readonly Slot[] };
 
 export const slot = (role: Role, ...patterns: Pattern[]): Slot => ({ role, patterns });
 const s = slot;
@@ -35,77 +35,66 @@ export const FOCUSES: readonly Focus[] = [
     id: "push",
     label: "Push day",
     group: "split",
-    summary: "Chest, shoulders, triceps",
     slots: [s("main", "horizontal_push"), s("secondary", "vertical_push"), s("secondary", "incline_push"), s("accessory", "lateral_raise", "chest_fly"), s("accessory", "triceps")],
   },
   {
     id: "pull",
     label: "Pull day",
     group: "split",
-    summary: "Back, biceps, rear shoulders",
     slots: [s("main", "vertical_pull", "horizontal_pull"), s("secondary", "horizontal_pull"), s("accessory", "rear_delt"), s("accessory", "biceps"), s("accessory", "biceps", "back_extension")],
   },
   {
     id: "legs",
     label: "Leg day",
     group: "split",
-    summary: "Quads, hamstrings, glutes, calves",
     slots: [s("main", "squat"), s("secondary", "hinge"), s("secondary", "lunge"), s("accessory", "knee_flexion", "glute_bridge"), s("accessory", "calf")],
   },
   {
     id: "upper",
     label: "Upper body",
     group: "whole",
-    summary: "Chest, back, shoulders, arms",
     slots: [s("main", "horizontal_push"), s("main", "horizontal_pull"), s("secondary", "vertical_push"), s("secondary", "vertical_pull", "horizontal_pull"), s("accessory", "biceps"), s("accessory", "triceps")],
   },
   {
     id: "lower",
     label: "Lower body",
     group: "whole",
-    summary: "Legs, glutes and core",
     slots: [s("main", "squat"), s("main", "hinge"), s("secondary", "lunge"), s("accessory", "glute_bridge", "knee_flexion"), s("accessory", "calf"), s("accessory", "core_brace")],
   },
   {
     id: "full",
     label: "Full body",
     group: "whole",
-    summary: "Every major muscle in one session",
     slots: [s("main", "squat"), s("main", "horizontal_push"), s("secondary", "horizontal_pull"), s("secondary", "hinge"), s("accessory", "vertical_push"), s("accessory", "core_brace")],
   },
   {
     id: "chest",
     label: "Chest",
     group: "muscle",
-    summary: "Presses, flyes and push-ups",
     slots: [s("main", "horizontal_push"), s("secondary", "incline_push"), s("accessory", "chest_fly", "incline_push"), s("accessory", "horizontal_push"), s("accessory", "triceps")],
   },
   {
     id: "back",
     label: "Back",
     group: "muscle",
-    summary: "Pulldowns, pull-ups and rows",
     slots: [s("main", "vertical_pull", "horizontal_pull"), s("secondary", "horizontal_pull"), s("secondary", "horizontal_pull", "vertical_pull"), s("accessory", "rear_delt"), s("accessory", "back_extension")],
   },
   {
     id: "shoulders",
     label: "Shoulders",
     group: "muscle",
-    summary: "Presses and raises",
     slots: [s("main", "vertical_push"), s("secondary", "lateral_raise", "vertical_push"), s("accessory", "rear_delt"), s("accessory", "lateral_raise", "rear_delt")],
   },
   {
     id: "arms",
     label: "Arms",
     group: "muscle",
-    summary: "Biceps and triceps",
     slots: [s("secondary", "biceps", "horizontal_pull"), s("secondary", "triceps"), s("accessory", "biceps", "vertical_pull"), s("accessory", "triceps")],
   },
   {
     id: "core",
     label: "Core & abs",
     group: "muscle",
-    summary: "Holds, crunches and twists",
     slots: [s("accessory", "core_brace"), s("accessory", "core_flexion"), s("accessory", "core_rotation"), s("accessory", "core_flexion", "core_brace"), s("accessory", "carry", "core_rotation")],
   },
 ];

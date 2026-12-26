@@ -136,7 +136,7 @@ export default function NutritionSetupScreen() {
   return (
     <Screen footer={footer}>
       <Stack.Screen options={{ headerShown: false }} />
-      <OnboardingHeader value={index + 1} total={STEPS.length} onBack={back} />
+      <OnboardingHeader progress={{ value: index + 1, total: STEPS.length }} onBack={back} />
       <Animated.View key={step} entering={entering} exiting={exiting} style={styles.body}>
         {step === "goal" ? (
           <>

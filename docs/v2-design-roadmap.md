@@ -15,7 +15,8 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | 3 · navigation-links | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation-links) · [Review](v2-review/navigation.md#links-back-and-header-buttons) | `feature/v2-navigation-links` from `98a2803`. Links, back, notifications, invites and header buttons. Android back, keyboard and assistive technology still need devices |
 | 4 · authentication | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) · [Review](v2-review/authentication.md) | `feature/v2-authentication`, built on navigation-links. Sign in, email, creating an account, confirming the address, reset and Change password. Real Apple and Google accounts, Android and assistive technology still to test |
 | 4 · onboarding | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) · [Review](v2-review/onboarding.md) | `feature/v2-onboarding`, built on authentication. All 23 steps, their branches, resume, loading and failed states. Questions, order and saved answers unchanged. A release build, Android and assistive technology still to test |
-| 5 · training-program | Queued | Reviewed Home, existing generator and preferences, no recurring category picker |
+| 5 · training-setup | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-setup) · [Review](v2-review/training-setup.md) | `feature/v2-training-setup`, built on onboarding. "Start your journey", choosing the method, the questions, the finished program and changing it. Generator, answers and saved data unchanged. Android and assistive technology still to test |
+| 5 · training-program | Next | The program screen, plan editor, exercise details, demos, swaps, library and history. Existing generator and preferences, no recurring category picker |
 | 5 · active-workout | Queued | Plan, persistence, timers, interrupted sessions, import, verification |
 | 6 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
 | 6 · competition | Queued | Server periods, place, scopes, ranks and history, challenges and events |
@@ -101,6 +102,15 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - Two silent failures went with it. Apple Health that did not open said nothing, and "Apple Health is connected" also showed after Don't Allow.
 - The branch contains [#228](https://github.com/calebngakinono/Squad6-2.0/pull/228), [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) and [#231](https://github.com/calebngakinono/Squad6-2.0/pull/231), because it changes the account step, the root layout and the strength setup they touch. All open design PRs, #229 and #232 included, were test-merged in three different orders without a conflict.
 - **Found, not in that PR** · The Apple Health step names a button that iOS 27 no longer has. Its words live in the database, so they changed separately in [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234).
+
+### Training setup · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/training-setup.md). Seven screens instead of ten for the same answers, an athlete who shows what they mean, and a finished program with real days.
+- New shared pieces: `Athlete`, `Beside`, `WeekLanes`, `ChoiceGroup across`. `Stage` is now shared by both guided setups.
+- Two faults went with the old screens. Changing the goal or the minutes sent people back to session 1, and some sessions were described by exercises they did not have.
+- The branch contains [#233](https://github.com/calebngakinono/Squad6-2.0/pull/233) and what it is built on, because it uses the same frame.
+- **Found, not in that PR** · List rows sit 8 points from the edge of their card everywhere in the app. Home calls a dumbbells program "Full gym".
+- **Open: short sessions (Caleb)** · The minimum number of exercises per level makes most 30-minute sessions longer than 30 minutes. The app now says so. Whether the minutes should win is a program rule ([numbers](v2-review/training-setup.md#what-changed-for-people)).
 
 ## Version and exit gate
 

@@ -26,15 +26,18 @@ Nothing here is medical advice, and the app says so where it matters (limitation
 
 These are asked once, in "Start your journey":
 
-- **Method:** gym or bodyweight. Gym also asks what's available; bodyweight asks which pieces of equipment.
+- **Method:** full gym, dumbbells and a bench, or bodyweight. Bodyweight also asks which pieces of equipment.
 - **Experience:** beginner, intermediate or advanced.
 - **Goal:** muscle, strength, fat loss, athletic performance or general fitness.
 - **Which weekdays:** 2–6 of them. The number of days is the count, pre-selected from the weekly commitment in
   account onboarding.
 - **Session length:** 30–90 minutes.
-- **Split:** only when there's a choice.
+- **Split:** the recommended one. Where there's another, the finished program offers it.
 - **Priorities:** up to two.
 - **Limitations:** shoulder, elbow, wrist, lower back or knee.
+
+"Change setup" opens the same answers later. The program keeps its place in the week as long as the method and
+the sessions stay the same (another goal, other minutes, other weekdays). Otherwise it starts at its first session.
 
 Older saved setups still load. "new"/"experienced" read as beginner/intermediate, "Tone and endurance" reads
 as fat loss, and setups without weekdays treat any day as a training day.
@@ -83,7 +86,9 @@ as fat loss, and setups without weekdays treat any day as a training day.
 
 - **Product rule:** the ranges come from the brief. Within a range, the session length decides: exercises are
   added in priority order until the next one would run past the minutes. Five minutes are kept for the
-  warm-up, and the level's minimum always holds.
+  warm-up, and the level's minimum always holds. When that makes a session 10 or more minutes longer than asked,
+  the program says so. It is common for short sessions: with 30 minutes picked, most intermediate and nearly
+  all advanced sessions run over. **Open, Caleb:** should the minutes win over the minimum?
 
 ## Sets, reps and rest
 

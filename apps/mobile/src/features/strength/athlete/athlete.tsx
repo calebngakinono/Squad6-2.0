@@ -1,0 +1,93 @@
+import { useEffect } from "react";
+import { Pressable, View } from "react-native";
+import Animated, { Easing, useAnimatedProps, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
+import Svg, { Circle, Path } from "react-native-svg";
+import { haptic } from "@/lib/haptics";
+import { useTheme } from "@/theme/theme";
+import { motion } from "@/theme/tokens";
+import { ATHLETE_BOX, ATHLETE_PARTS, ATHLETE_REST } from "./paths";
+import { litParts, type AthletePart, type Effort, type LitParts, type Worked } from "./worked";
+
+const AnimatedPath = Animated.createAnimatedComponent(Path);
+const PARTS = Object.entries(ATHLETE_PARTS) as [AthletePart, string][];
+const BOX = `0 0 ${ATHLETE_BOX.width} ${ATHLETE_BOX.height}`;
+const OPACITY: Record<Effort, number> = { main: 1, also: 0.42 };
+const JOINT = 24;
+
+/** How wide the figure is at a height. */
+export const athleteWidth = (height: number) => Math.round((height * ATHLETE_BOX.width) / ATHLETE_BOX.height);
+
+type Props = {
+  height: number;
+  /** The muscles to light up. A change fades from one to the other. */
+  worked?: Worked;
+  /** Joints to mark instead: a ring on each, filled in amber when picked. */
+  joints?: readonly { at: readonly (readonly [number, number])[]; picked: boolean }[];
+  /** Tapped at this share of the figure's width and height. The same choice must also be offered in words. */
+  onTap?: (at: { x: number; y: number }) => void;
+};
+
+// One athlete who shows what a session trains: front on the left, back on the right. A picture of what the words next to
+// it already say, so screen readers skip it.
+export function Athlete({ height, worked, joints, onTap }: Props) {
+  const t = useTheme();
+  const width = athleteWidth(height);
+  const lit: LitParts = worked ? litParts(worked) : {};
+  const figure = (
+    <Svg width={width} height={height} viewBox={BOX}>
+      <Path d={ATHLETE_REST} fill={restColor(t)} />
+      {PARTS.map(([part, d]) => (
+        <Path key={part} d={d} fill={t.color.track} />
+      ))}
+      {worked ? PARTS.map(([part, d], i) => <Light key={part} d={d} color={t.color.accentText} to={lit[part] ? OPACITY[lit[part]] : 0} order={i} />) : null}
+      {joints?.flatMap((joint, i) =>
+        joint.at.map(([cx, cy]) => (
+          <Circle
+            key={`${i}:${cx}`}
+            cx={cx}
+            cy={cy}
+            r={JOINT}
+            fill={joint.picked ? t.color.warning : t.color.background}
+            fillOpacity={joint.picked ? 1 : 0.55}
+            stroke={joint.picked ? t.color.warning : t.color.borderStrong}
+            strokeWidth={6}
+          />
+        )),
+      )}
+    </Svg>
+  );
+  if (!onTap) {
+    return (
+      <View accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
+        {figure}
+      </View>
+    );
+  }
+  return (
+    <Pressable
+      accessible={false}
+      accessibilityElementsHidden
+      importantForAccessibility="no-hide-descendants"
+      onPress={(e) => {
+        haptic.select();
+        onTap({ x: e.nativeEvent.locationX / width, y: e.nativeEvent.locationY / height });
+      }}
+    >
+      <View pointerEvents="none">{figure}</View>
+    </Pressable>
+  );
+}
+
+/** One part lighting up or going out. They come on from the shoulders down, a beat apart. */
+function Light({ d, color, to, order }: { d: string; color: string; to: number; order: number }) {
+  const shown = useSharedValue(0);
+  useEffect(() => {
+    shown.set(withDelay(to > 0 ? order * STEP : 0, withTiming(to, { duration: motion.duration.slow, easing: Easing.out(Easing.cubic) })));
+  }, [order, shown, to]);
+  const props = useAnimatedProps(() => ({ fillOpacity: shown.get() }));
+  return <AnimatedPath d={d} fill={color} animatedProps={props} />;
+}
+
+const STEP = 22;
+
+const restColor = (t: ReturnType<typeof useTheme>) => (t.mode === "light" ? t.color.surfaceSunken : t.color.surfaceRaised);

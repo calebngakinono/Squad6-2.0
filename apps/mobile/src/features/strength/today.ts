@@ -5,7 +5,7 @@ import { buildProgram, type Program, type ProgramSession } from "./program";
 import { dayLine, programDay, type ProgramDay } from "./schedule";
 import { DEFAULT_MINUTES, goalLabel, nextSessionIndex, type Setup } from "./setup";
 import { newId, useStrength } from "./store";
-import { focusById, suggestWorkout, type Focus } from "./templates";
+import { focusById, suggestWorkout, type BuildContext, type Focus } from "./templates";
 
 /** Today's training as Home and the Workout section show it. */
 export type GymToday = {
@@ -31,6 +31,18 @@ export type GymToday = {
   where: string;
 };
 
+/** What a program is built with besides the setup: experience, units, past lifts and the person's own changes. */
+export function useProgramContext(userId: string, now: Date = new Date()): BuildContext {
+  const { level, unit, history, prefs } = useStrength(userId);
+  const { overrides } = prefs;
+  // By the day: easing back in after a break is decided per day, and the program isn't rebuilt every render.
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+  return useMemo(
+    () => ({ level, unit, history, newId, now: today, swaps: overrides.swaps, pain: new Set(overrides.pain.map((p) => p.id)) }),
+    [level, unit, history, today, overrides],
+  );
+}
+
 /**
  * Today's training for this account: the next session of the program, or a focus picked for today only.
  * Null until the program setup has been answered.
@@ -38,15 +50,9 @@ export type GymToday = {
 export function useGymToday(userId: string, todayFocus: string | null = null, now: Date = new Date()): GymToday | null {
   const s = useStrength(userId);
   const setup = s.prefs.setup;
-  const { level, unit, history, kit } = s;
+  const { level, kit } = s;
   const method = s.prefs.method;
-  const { overrides } = s.prefs;
-  // By the day: easing back in after a break is decided per day, and the program isn't rebuilt every render.
-  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
-  const ctx = useMemo(
-    () => ({ level, unit, history, newId, now: today, swaps: overrides.swaps, pain: new Set(overrides.pain.map((p) => p.id)) }),
-    [level, unit, history, today, overrides],
-  );
+  const ctx = useProgramContext(userId, now);
   const program = useMemo(
     () =>
       setup

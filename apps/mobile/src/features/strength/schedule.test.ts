@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayLine, programDay, RETURNING_AFTER_DAYS, suggestedWeekdays } from "./schedule";
+import { comingDays, comingSessions, dayLine, dayName, programDay, RETURNING_AFTER_DAYS, suggestedWeekdays } from "./schedule";
 
 // Mon/Wed/Fri, set up on Monday 14 December 2026 at 7am (local time).
 const MWF = [1, 3, 5];
@@ -61,5 +61,50 @@ describe("suggested days", () => {
     expect(suggestedWeekdays(2)).toEqual([1, 4]);
     expect(suggestedWeekdays(3)).toEqual([1, 3, 5]);
     expect(suggestedWeekdays(9)).toHaveLength(7);
+  });
+});
+
+describe("the coming training days", () => {
+  const dates = (d: number, more: Partial<Parameters<typeof comingDays>[0]> = {}) =>
+    comingDays({ weekdays: MWF, count: 3, finishes: [], now: now(d), ...more }).map((x) => x.getDate());
+
+  it("starts today on a training day, and with the next one on a rest day", () => {
+    expect(dates(0)).toEqual([14, 16, 18]);
+    expect(dates(1)).toEqual([16, 18, 21]);
+  });
+
+  it("starts with the next training day once today is done", () => {
+    expect(dates(0, { finishes: [now(0, 7).getTime()] })).toEqual([16, 18, 21]);
+    expect(dates(0, { finishes: [now(-3, 23).getTime()] })).toEqual([14, 16, 18]); // another day's workout
+  });
+
+  it("goes round the week for more sessions than days", () => {
+    expect(dates(4, { count: 4 })).toEqual([18, 21, 23, 25]);
+  });
+
+  it("has no dates when any day will do", () => {
+    expect(dates(0, { weekdays: [] })).toEqual([]);
+    expect(dates(0, { weekdays: undefined })).toEqual([]);
+  });
+
+  it("crosses the change to and from summer time without skipping a day", () => {
+    const spring = comingDays({ weekdays: [0, 1, 2, 3, 4, 5], count: 4, finishes: [], now: new Date(2027, 2, 13, 23, 30) });
+    expect(spring.map((x) => x.getDate())).toEqual([14, 15, 16, 17]);
+  });
+
+  it("names the day the way people do", () => {
+    expect(dayName(now(0, 0), now(0))).toBe("Today");
+    expect(dayName(now(1, 0), now(0))).toBe("Tomorrow");
+    expect(dayName(now(4, 0), now(0))).toBe("Fri");
+  });
+
+  it("lists the sessions from the next one round, each on the next free day", () => {
+    const list = (next: number, d: number, more = {}) =>
+      comingSessions({ sessions: ["A", "B", "C"], next, weekdays: MWF, finishes: [], now: now(d), ...more }).map((x) => [x.session, x.day, x.index]);
+    expect(list(0, 0)).toEqual([["A", "Today", 0], ["B", "Wed", 1], ["C", "Fri", 2]]);
+    // Monday was missed: its session waits for Wednesday.
+    expect(list(0, 1)).toEqual([["A", "Tomorrow", 0], ["B", "Fri", 1], ["C", "Mon", 2]]);
+    expect(list(2, 2)).toEqual([["C", "Today", 2], ["A", "Fri", 0], ["B", "Mon", 1]]);
+    expect(list(1, 0, { weekdays: undefined })).toEqual([["B", null, 1], ["C", null, 2], ["A", null, 0]]);
   });
 });
