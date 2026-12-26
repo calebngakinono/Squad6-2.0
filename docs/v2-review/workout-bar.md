@@ -30,6 +30,7 @@ Its picture is the same as in the workout: the mountain of the exercise that is 
 | A rest ends there | A banner over the page | The bar says "Go", with the buzz and the sound. No banner over what is being read |
 | A rest ends on a page over the tabs, like Settings, or in another app | A banner | The same banner, because the bar can't be seen there |
 | A paused workout | Only Home knew | Amber, on every tab |
+| The app was closed and a notification or link opens it past Home | The workout was missing until Home was opened | It is there at once, on whichever screen opens |
 | Everything is logged | Only in the workout | "All 20 sets done. Finish when you're ready" |
 
 It has one action, to open the workout. Pause and Finish stay there, so nobody ends a workout by a tap beside a tab.
@@ -48,12 +49,14 @@ No database change. What is saved, sent and counted is as before.
 - `useAboveTabs` tells every tab how much of its bottom is covered, with or without the bar. `Screen` and the Social feed use it, so the last row and a pinned button always stand clear.
 - `momentOf` in `features/strength/live/moment.ts` says what a workout is about right now: a rest, its end, a timed set, a pause, done, or empty. The live workout, its picture and the bar all ask the same function. `barWords` turns that into the two lines.
 - `SunriseNear` draws the one mountain, from the same parts as the workout's range. The figure renders once a second, the rest of the bar only when something changes.
+- The app's outer layout restores an open workout as soon as it knows who is signed in. Until now only Home did, each time it came into view.
 - `watchWorkout` counts who shows the countdown, so the banner only stays away while one of them is really in sight.
 
 ## Checks
 
 - iPhone 17 simulator, iOS 27.2, on a local backend, with real taps · Opened from a tab and back to the same tab. Every tab at its top and at its end. The room is given back on every tab after the workout.
 - The end of a rest, once on a tab and once on Settings, watched for several seconds each.
+- Started from closed by a link into Squad and into the chat, with a workout running. A new account in onboarding, and changing accounts: each sees only its own workout.
 - In light, and at a very large text size. The bar has one height, so its text grows a little and the page's text grows fully.
 
 ![Squad and Nutrition in light, Home and Social at a very large text size](workout-bar/light-and-large.jpg)

@@ -269,9 +269,11 @@ async function loadResult() {
 }
 
 async function adoptServerWorkout() {
+  const asked = userId;
   try {
     const open = await fetchOpenWorkout();
-    if (!open || data.workout) return;
+    // Another account can have signed in while this was on its way.
+    if (!open || data.workout || userId !== asked) return;
     const { session, events, sets } = open;
     data = {
       workout: {
