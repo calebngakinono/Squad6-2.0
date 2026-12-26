@@ -56,7 +56,8 @@ export type SquadHome =
   | { kind: "in-squad"; squad: MySquad }
   | { kind: "no-squad"; pending: MyPendingRequest[] };
 
-async function people(userIds: string[]): Promise<Map<string, { name: string | null; city: string | null }>> {
+/** The names and cities of these athletes, by id. */
+export async function people(userIds: string[]): Promise<Map<string, { name: string | null; city: string | null }>> {
   if (userIds.length === 0) return new Map();
   const { data, error } = await supabase.from("profiles").select("id, display_name, city").in("id", userIds);
   if (error) throw error;

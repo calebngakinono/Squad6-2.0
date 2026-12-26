@@ -17,8 +17,10 @@ type Props = {
   season: string | null;
   /** What stands in its place until it is known. */
   waiting: ReactNode;
-  /** The cup on the rock. Before anybody has won it, it stands in the dark. */
-  cup: { name: Cup; won: boolean } | null;
+  /** The cup on the rock: gold, silver or bronze. Before anybody has won it, it has no metal and stands in the dark. */
+  cup: { name: Cup; metal: keyof typeof metals | null } | null;
+  /** Whether it stands in the light already. Otherwise the light comes over the first cup. */
+  lit?: boolean;
   /** How far down a header lies over it. */
   header: number;
   /** The words over it. */
@@ -30,17 +32,19 @@ type Props = {
 
 /** The landscape is there first, then the light reaches the cup. */
 const LIGHT = { after: 420, for: 1800 };
+/** When a cup stands in it, two thirds of the way. */
+export const LIT = LIGHT.after + LIGHT.for * 0.66;
 /** The edge of the light, upright at 0. */
 const SLANT = 32;
 
 // A champion's cup in front of the season it was won in: the approved landscape from edge to edge, and a rock in its foreground
 // (design/assets). Decorative: the words say who won what.
-export function CupStand({ season, waiting, cup, header, words, onWords, children }: Props) {
+export function CupStand({ season, waiting, cup, lit = false, header, words, onWords, children }: Props) {
   const { width } = useWindowDimensions();
-  // The light comes over the first cup. One that is picked after it stands in it already.
+  // One that is picked after the first stands in the light already.
   const [first, setFirst] = useState<Cup | null>(null);
   const [changed, setChanged] = useState(false);
-  if (cup?.won && !first) setFirst(cup.name);
+  if (cup?.metal && !first) setFirst(cup.name);
   if (cup && first && cup.name !== first && !changed) setChanged(true);
   const print = season ? seasonPrint(season) : null;
   const { k, tall, land, rock, cup: place } = standOf(width, print?.sun ?? 0.7);
@@ -70,9 +74,9 @@ export function CupStand({ season, waiting, cup, header, words, onWords, childre
               {cup ? (
                 <View key={cup.name} style={[styles.cup, place]}>
                   <Metal of={cup.name} ink={unlit} k={place.width / 120} />
-                  {cup.won ? (
-                    <Sunlit width={place.width} height={place.height} still={changed}>
-                      <Metal of={cup.name} ink={metals[1]} k={place.width / 120} />
+                  {cup.metal ? (
+                    <Sunlit width={place.width} height={place.height} still={lit || changed}>
+                      <Metal of={cup.name} ink={metals[cup.metal]} k={place.width / 120} />
                     </Sunlit>
                   ) : null}
                 </View>

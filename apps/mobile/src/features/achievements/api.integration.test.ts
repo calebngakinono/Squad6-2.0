@@ -47,4 +47,39 @@ describe.skipIf(!isLocal)("achievements against local Supabase", () => {
     expect((await settings.loadSettings(me)).hideAchievements).toBe(true);
     await settings.settingsApi.setHideAchievements(me, false);
   });
+
+  it("reads what goes with an achievement on its page", async () => {
+    const api = await import("./api");
+    const history = await import("../history/api");
+    const squads = await import("../squads/api");
+    const client = createClient<Database>(url!, key!, { auth: { persistSession: false } });
+    const { data } = await client.auth.signUp({ email: `ach-page-${Date.now()}@example.com`, password: "test-password-123" });
+    const me = data.user!.id;
+    current.client = client;
+    await client.rpc("complete_onboarding", {
+      flow_version: 2, answers: {}, display_name: "Ari", city_id: 5419384, home_timezone: "America/Denver", weekly_commitment: 3,
+    });
+    const defs = await api.loadDefinitions();
+    const mine = { kind: "athlete", id: me } as const;
+
+    expect(await api.loadAward("athlete", crypto.randomUUID())).toBeNull();
+    expect(await api.loadAward("squad", crypto.randomUUID())).toBeNull();
+    expect(await history.loadMyWorkoutOf(new Date().toISOString())).toBeNull();
+    expect(await api.loadOwnerName(mine)).toBe("Ari");
+
+    // The next one of the same kind, and how far I am.
+    const next = (key: string, owner: { kind: "athlete" | "squad"; id: string } = mine) => api.loadNext({ def: defs.get(key)!, owner });
+    expect(await next("workouts_5")).toMatchObject({ def: { key: "workouts_1" }, toward: { done: 0, total: 1, unit: "workouts" } });
+    expect(await next("streak_8")).toMatchObject({ def: { key: "streak_4" }, toward: { done: 0, total: 4, unit: "weeks" } });
+    expect(await next("founding_athlete")).toBeNull();
+
+    expect(await api.loadMyTeam()).toEqual({ squadId: null, ids: [] });
+    expect(await api.loadHolders("workouts_1", null, [])).toEqual([]);
+    const squadId = (await squads.squadApi.create(`Prints ${Date.now()}`, 5419384, ""))!;
+    expect(await api.loadMyTeam()).toEqual({ squadId, ids: [me] });
+    expect(await api.loadHolders("workouts_1", null, [me])).toEqual([]);
+    expect(await api.loadHolders("perfect_month", "2026-11", [me])).toEqual([]);
+    expect(await api.loadOwnerName({ kind: "squad", id: squadId })).toMatch(/^Prints /);
+    expect(await next("squad_workouts_100", { kind: "squad", id: squadId })).toMatchObject({ def: { key: "squad_workouts_50" }, toward: null });
+  });
 });

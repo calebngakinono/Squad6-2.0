@@ -57,55 +57,38 @@ export const achievementProgressSchema = z.object({
 });
 export type AchievementProgress = z.infer<typeof achievementProgressSchema>;
 
-export type NextAchievement = { key: string; name: string; remaining: number; unit: "workouts" | "weeks" };
+/** How far an athlete is: `done` of `total`, never more than all of it. */
+export type Toward = { done: number; total: number; unit: "workouts" | "weeks" };
 
-const num = (v: unknown) => (typeof v === "number" && Number.isFinite(v) ? v : null);
-
-/**
- * The nearest athlete milestone or consistency achievement not yet earned: the one with the fewest workouts
- * or weeks still to go (ties go to workouts). Null when none is left.
- */
-export function nextAchievement(
-  defs: readonly AchievementDefinition[],
-  earned: ReadonlySet<string>,
-  p: AchievementProgress,
-): NextAchievement | null {
-  const options: NextAchievement[] = [];
-  for (const d of defs) {
-    if (d.subject !== "athlete" || earned.has(d.key)) continue;
-    const workouts = d.kind === "milestone" ? num(d.criteria.accepted_workouts) : null;
-    const weeks = d.kind === "consistency" ? num(d.criteria.weeks_in_a_row) : null;
-    if (workouts !== null && workouts > p.accepted_workouts)
-      options.push({ key: d.key, name: d.name, remaining: workouts - p.accepted_workouts, unit: "workouts" });
-    if (weeks !== null && weeks > p.weeks_in_a_row) options.push({ key: d.key, name: d.name, remaining: weeks - p.weeks_in_a_row, unit: "weeks" });
-  }
-  return options.sort((a, b) => a.remaining - b.remaining || (a.unit === b.unit ? 0 : a.unit === "workouts" ? -1 : 1))[0] ?? null;
-}
-
-const STAT_LABELS: Record<string, (v: number) => string> = {
-  accepted_workouts: (v) => `${v.toLocaleString("en-US")} ${v === 1 ? "workout" : "workouts"} that counted`,
-  weeks_in_a_row: (v) => `${v} ${v === 1 ? "week" : "weeks"} in a row`,
-  workouts_per_week: (v) => `at least ${v} workouts each week`,
-  number: (v) => `Number ${v.toLocaleString("en-US")}`,
-  limit: (v) => `of the first ${v.toLocaleString("en-US")}`,
-  // Monthly awards
-  points: (v) => `${v.toLocaleString("en-US")} points`,
-  improvement: (v) => `${v.toLocaleString("en-US")} more points than the month before`,
-  previous_points: (v) => `${v.toLocaleString("en-US")} points the month before`,
-  active_days: (v) => `${v} ${v === 1 ? "day" : "days"} with a workout that counted`,
-  weeks: (v) => `every week of the month (${v})`,
-  workouts: (v) => `${v.toLocaleString("en-US")} ${v === 1 ? "workout" : "workouts"} that counted`,
-  members: (v) => `${v} members`,
-  competitors: (v) => `${v.toLocaleString("en-US")} ranked competitors`,
-  co_winners: (v) => `Shared by ${v} winners (an exact tie)`,
+/** A stat or a criterion, if it is a number. */
+export const statOf = (stats: Record<string, unknown>, key: string): number | null => {
+  const v = stats[key];
+  return typeof v === "number" && Number.isFinite(v) ? v : null;
 };
 
-/** The numbers behind an award as plain lines ("10 workouts that counted"), in a fixed order; unknown stats are left out. */
-export function statLines(stats: Record<string, unknown>): string[] {
-  return Object.keys(STAT_LABELS).flatMap((k) => {
-    const v = num(stats[k]);
-    return v === null ? [] : [STAT_LABELS[k](v)];
+/** How far I am toward a milestone or a run of weeks. Null for what isn't counted up to, and for a squad's: the server only counts mine. */
+export function progressToward(d: AchievementDefinition, p: AchievementProgress): Toward | null {
+  if (d.subject !== "athlete") return null;
+  const workouts = d.kind === "milestone" ? statOf(d.criteria, "accepted_workouts") : null;
+  if (workouts !== null) return { done: Math.min(p.accepted_workouts, workouts), total: workouts, unit: "workouts" };
+  const weeks = d.kind === "consistency" ? statOf(d.criteria, "weeks_in_a_row") : null;
+  return weeks === null ? null : { done: Math.min(p.weeks_in_a_row, weeks), total: weeks, unit: "weeks" };
+}
+
+export type NextAchievement = { def: AchievementDefinition; toward: Toward };
+
+const left = ({ toward: { done, total } }: NextAchievement) => total - done;
+
+/**
+ * The nearest milestone or run of weeks not yet earned: the one with the fewest workouts or weeks still to go (ties go to
+ * workouts). Null when none is left.
+ */
+export function nextAchievement(defs: readonly AchievementDefinition[], earned: ReadonlySet<string>, p: AchievementProgress): NextAchievement | null {
+  const options = defs.flatMap((def) => {
+    const toward = earned.has(def.key) ? null : progressToward(def, p);
+    return toward && toward.done < toward.total ? [{ def, toward }] : [];
   });
+  return options.sort((a, b) => left(a) - left(b) || (a.toward.unit === b.toward.unit ? 0 : a.toward.unit === "workouts" ? -1 : 1))[0] ?? null;
 }
 
 /** The month or season an award is for: "October 2026", "Fall 2026". Null for achievements without one. */
@@ -120,16 +103,6 @@ export function awardPeriod({ period_id }: Pick<EarnedAchievement, "period_id">)
 /** Where it was won, a city or a country, if it was won somewhere. */
 export const awardPlace = ({ stats }: Pick<EarnedAchievement, "stats">): string | null =>
   typeof stats.place === "string" && stats.place ? stats.place : null;
-
-/**
- * Where and when a monthly award (or later a championship) was won: "October 2026 · Denver",
- * "October 2026 · United States (national)", or just the month. Null for achievements without a period.
- */
-export function awardContext(e: Pick<EarnedAchievement, "period_id" | "scope" | "stats">): string | null {
-  const when = awardPeriod(e);
-  const place = awardPlace(e);
-  return when && place ? `${when} · ${place}${e.scope === "country" ? " (national)" : ""}` : when;
-}
 
 /** Cabinet sections, in display order. */
 export const CABINET_SECTIONS: { title: string; kinds: AchievementKind[] }[] = [

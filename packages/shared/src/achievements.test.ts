@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardContext, awardPeriod, awardPlace, nextAchievement, statLines, type AchievementDefinition } from "./achievements";
+import { awardPeriod, awardPlace, nextAchievement, progressToward, statOf, type AchievementDefinition } from "./achievements";
 
 const def = (key: string, kind: AchievementDefinition["kind"], criteria: Record<string, number>): AchievementDefinition => ({
   key, kind, subject: "athlete", exclusive: false, name: key, description: "", criteria, criteria_version: 1, artwork: "", sort: 0,
@@ -12,48 +12,50 @@ const DEFS = [
   def("founding_athlete", "special", { limit: 1000 }),
 ];
 
+const at = (accepted_workouts: number, weeks_in_a_row: number) => ({ accepted_workouts, weeks_in_a_row });
+
+describe("progressToward", () => {
+  it("counts workouts for a milestone and weeks for a run", () => {
+    expect(progressToward(DEFS[2], at(6, 3))).toEqual({ done: 6, total: 10, unit: "workouts" });
+    expect(progressToward(DEFS[3], at(6, 3))).toEqual({ done: 3, total: 4, unit: "weeks" });
+  });
+  it("never says more than all of it", () => {
+    expect(progressToward(DEFS[2], at(34, 9))).toEqual({ done: 10, total: 10, unit: "workouts" });
+  });
+  it("says nothing about what isn't counted up to, or about a squad's", () => {
+    expect(progressToward(DEFS[4], at(6, 3))).toBeNull();
+    expect(progressToward({ ...DEFS[2], subject: "squad" }, at(6, 3))).toBeNull();
+    expect(progressToward(def("odd", "milestone", {}), at(6, 3))).toBeNull();
+  });
+});
+
 describe("nextAchievement", () => {
+  const next = (earned: string[], p: ReturnType<typeof at>) => nextAchievement(DEFS, new Set(earned), p);
   it("starts with the first workout", () => {
-    expect(nextAchievement(DEFS, new Set(), { accepted_workouts: 0, weeks_in_a_row: 0 })).toEqual({ key: "workouts_1", name: "workouts_1", remaining: 1, unit: "workouts" });
+    expect(next([], at(0, 0))).toEqual({ def: DEFS[0], toward: { done: 0, total: 1, unit: "workouts" } });
   });
   it("picks whichever is closer, skipping what's earned", () => {
-    expect(nextAchievement(DEFS, new Set(["workouts_1", "workouts_5"]), { accepted_workouts: 6, weeks_in_a_row: 3 })?.key).toBe("streak_4");
-    expect(nextAchievement(DEFS, new Set(["workouts_1", "workouts_5"]), { accepted_workouts: 9, weeks_in_a_row: 3 })?.unit).toBe("workouts");
+    expect(next(["workouts_1", "workouts_5"], at(6, 3))?.def.key).toBe("streak_4");
+    expect(next(["workouts_1", "workouts_5"], at(9, 3))?.toward.unit).toBe("workouts");
   });
   it("is null when everything counted is earned", () => {
-    expect(nextAchievement(DEFS, new Set(["workouts_1", "workouts_5", "workouts_10", "streak_4"]), { accepted_workouts: 40, weeks_in_a_row: 9 })).toBeNull();
+    expect(next(["workouts_1", "workouts_5", "workouts_10", "streak_4"], at(40, 9))).toBeNull();
   });
 });
 
-describe("statLines", () => {
-  it("says the numbers in words, ignoring unknown ones", () => {
-    expect(statLines({ weeks_in_a_row: 4, workouts_per_week: 2, week_of: "2026-12-21", other: 3 })).toEqual(["4 weeks in a row", "at least 2 workouts each week"]);
-    expect(statLines({ number: 12, limit: 1000 })).toEqual(["Number 12", "of the first 1,000"]);
+describe("statOf", () => {
+  it("reads a number and nothing else", () => {
+    expect(statOf({ points: 1840 }, "points")).toBe(1840);
+    expect(statOf({ points: "1840" }, "points")).toBeNull();
+    expect(statOf({ points: NaN }, "points")).toBeNull();
+    expect(statOf({}, "points")).toBeNull();
   });
 });
 
-describe("monthly awards", () => {
-  it("says the numbers behind an award", () => {
-    expect(statLines({ place: "Denver", points: 1000, competitors: 10, co_winners: 2 })).toEqual([
-      "1,000 points",
-      "10 ranked competitors",
-      "Shared by 2 winners (an exact tie)",
-    ]);
-    expect(statLines({ weeks: 4, workouts_per_week: 3, workouts: 15 })).toEqual([
-      "at least 3 workouts each week",
-      "every week of the month (4)",
-      "15 workouts that counted",
-    ]);
-  });
-  it("says when and where it was won", () => {
-    expect(awardContext({ period_id: "2026-10", scope: "city", stats: { place: "Denver" } })).toBe("October 2026 · Denver");
-    expect(awardContext({ period_id: "2026-10", scope: "country", stats: { place: "United States" } })).toBe("October 2026 · United States (national)");
-    expect(awardContext({ period_id: "2026-10", scope: null, stats: {} })).toBe("October 2026");
-    expect(awardContext({ period_id: null, scope: null, stats: {} })).toBeNull();
-    expect(awardContext({ period_id: "nonsense", scope: null, stats: {} })).toBeNull();
-  });
+describe("where and when an award was won", () => {
   it("says the month or season and the place by themselves", () => {
     expect(awardPeriod({ period_id: "2026-fall" })).toBe("Fall 2026");
+    expect(awardPeriod({ period_id: "2026-10" })).toBe("October 2026");
     expect(awardPeriod({ period_id: null })).toBeNull();
     expect(awardPeriod({ period_id: "nonsense" })).toBeNull();
     expect(awardPlace({ stats: { place: "Denver" } })).toBe("Denver");

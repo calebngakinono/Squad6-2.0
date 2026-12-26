@@ -16,18 +16,25 @@ type Props = {
   width?: number;
   /** The edition in its corner ("DEC ’26"). Leave it out below about 100 points: the words beside the picture say it. */
   words?: string | null;
-  /** Not earned yet: the same print as a first proof, in one ink. */
-  proof?: boolean;
+  /** How much of it has its colors, from the ground up. 1 is earned. Before that the rest is a first proof, in one ink. */
+  inked?: number;
   style?: StyleProp<ViewStyle>;
 };
 
 // One of Squad Six's own prints (design/assets). Decorative: the words next to it carry the meaning, so screen readers
 // skip it. It looks the same in light and dark, as a picture on a wall does.
-export function Print({ artwork, width = 44, words, proof = false, style }: Props) {
-  const ready = proof || width > MEDIUM ? null : width > SMALL ? "medium" : "small";
+export function Print({ artwork, width = 44, words, inked = 1, style }: Props) {
+  const colors = width > MEDIUM ? <Live artwork={artwork} /> : <Picture artwork={artwork} size={width > SMALL ? "medium" : "small"} />;
   return (
     <View style={[{ width, aspectRatio: 4 / 5 }, style]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {ready ? <Picture artwork={artwork} size={ready} /> : <Live artwork={artwork} proof={proof} />}
+      {inked < 1 ? <Live artwork={artwork} proof /> : null}
+      {inked >= 1 ? (
+        colors
+      ) : inked > 0 ? (
+        <View style={[styles.inked, { height: `${inked * 100}%` }]}>
+          <View style={[styles.whole, { width }]}>{colors}</View>
+        </View>
+      ) : null}
       {words ? (
         <Text
           allowFontScaling={false}
@@ -44,7 +51,7 @@ export function Print({ artwork, width = 44, words, proof = false, style }: Prop
 const Picture = ({ artwork: { cup, ...print }, size }: { artwork: Artwork; size: "small" | "medium" }) =>
   [print, ...(cup ? [cup] : [])].map((one, i) => <Image key={i} source={one[size]()} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />);
 
-function Live({ artwork: { drawing, cup }, proof }: { artwork: Artwork; proof: boolean }) {
+function Live({ artwork: { drawing, cup }, proof = false }: { artwork: Artwork; proof?: boolean }) {
   const [dark, light] = useProofInks();
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   // design/assets/build.mjs makes the ready-made proofs the same way.
@@ -122,6 +129,8 @@ function mix(from: string, to: string, share: number) {
 
 const styles = StyleSheet.create({
   picture: { position: "absolute", width: "100%", height: "100%" },
+  inked: { position: "absolute", left: 0, right: 0, bottom: 0, overflow: "hidden" },
+  whole: { position: "absolute", bottom: 0, aspectRatio: 4 / 5 },
   // The brand's italic in the cream every print uses for its number.
   words: { position: "absolute", color: "#FFF1DF", fontFamily: fontFaces.athletic["800"], includeFontPadding: false },
 });

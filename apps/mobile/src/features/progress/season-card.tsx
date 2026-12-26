@@ -8,6 +8,7 @@ import { Print } from "@/components/print";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { WeekBars } from "@/components/week-bars";
+import { soFar } from "@/features/achievements/record";
 import { compactNumber, formatPoints } from "@/features/standings/view";
 import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
@@ -81,30 +82,18 @@ export function SeasonCard({ progress: p, season, next }: Props) {
 
 // The next achievement, from the server's own counts (workouts that counted, weeks in a row with two or more).
 function NextRow({ achievement: a, progress: p, ...group }: NonNullable<Props["next"]> & { inset?: boolean; divider?: boolean }) {
-  const weeks = (n: number) => `${n} ${n === 1 ? "week" : "weeks"}`;
   if (!a) return <ListRow {...group} title="Every achievement so far earned" subtitle={`${p.accepted_workouts} workouts that counted`} />;
+  const { def, toward } = a;
+  const artwork = artworkFor(def.artwork);
   return (
     <ListRow
       {...group}
-      title={`Next: ${a.name}`}
-      subtitle={
-        a.unit === "weeks"
-          ? `${weeks(p.weeks_in_a_row)} in a row with two or more workouts`
-          : p.accepted_workouts === 0
-            ? "Your first workout that counts earns it"
-            : `${p.accepted_workouts} workouts that counted`
-      }
-      value={`${a.remaining} to go`}
-      figure
-      leading={proofOf(a.key)}
+      title={`Next: ${def.name}`}
+      subtitle={soFar(toward)}
+      leading={artwork ? <Print artwork={artwork} inked={toward.done / toward.total} /> : undefined}
+      onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: def.key } })}
     />
   );
-}
-
-/** A badge's print as a first proof, until it's earned. */
-function proofOf(key: string) {
-  const artwork = artworkFor(`badge:${key}`);
-  return artwork ? <Print artwork={artwork} proof /> : undefined;
 }
 
 const styles = StyleSheet.create({
