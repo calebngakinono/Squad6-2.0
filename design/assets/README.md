@@ -51,13 +51,17 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **Emblems** are crests, not scenes: three to five large shapes that still read at 32 points, in the tones of a color set. People are
   round, squads are shields.
 - **Medals and places** never rest on color. Bronze has one peak, silver two, gold three.
+- **Scenes** are for a page that has nothing on it yet: five wide to three tall, one plain idea, and something in it that waits for
+  someone (one lit lantern, a slope without a track). Only one stands on a page, and only where the whole page is empty. A
+  list or a section with nothing in it keeps its line of words.
 - **Motion** follows the light: things rise, come up or clear. Nothing spins or bounces, and everything stands still when the
   phone asks for less motion.
 - **Not ours, not in.** No stock photographs, emoji, or drawings traced from other apps. Licensed material is listed in the manifest.
 
 ## Drawing a new one
 
-1. Write the scene in `prints/`, with `print(name, seed, sky, draw)`. The seed makes it come out the same every time.
+1. Write the scene in `prints/`, with `print(name, seed, sky, draw)`. The seed makes it come out the same every time. A wide
+   one gives its size last, as in `scenes.mjs`.
 2. Add it to `families` in `build.mjs` and to `manifest.mjs`.
 3. Run the three commands above and look at it in the gallery at both sizes, on dark and on light.
 
@@ -70,6 +74,7 @@ the app's own thread is busy until the picture is on the page. An empty box take
 |---|---|---|
 | One print | 17 to 19 ms at 224 points | 6 ms at 44 points |
 | Fifty emblems | 124 ms | 28 ms, the same as fifty round portraits |
+| One scene, the whole width of the page | 14 ms | not needed, there is one at a time |
 | Memory for one print | 2.2 MB at 224 points | 138 KB |
 | Size in the app, all prints | 533 KB of paths | 281 KB |
 

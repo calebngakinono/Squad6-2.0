@@ -12,9 +12,11 @@ import { icons, LINE } from "./icons.mjs";
 import { climb } from "./prints/climb.mjs";
 import { emblems, sets } from "./prints/emblems.mjs";
 import { grove } from "./prints/grove.mjs";
+import { loader } from "./prints/loader.mjs";
 import { medals } from "./prints/medals.mjs";
 import { months, special } from "./prints/moon.mjs";
 import { squads } from "./prints/range.mjs";
+import { scenes } from "./prints/scenes.mjs";
 import { cup, metals, place } from "./prints/titles.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -94,20 +96,27 @@ export const families = {
   cups: { city: cup("city", false), "city-squad": cup("city", true), national: cup("national", false), "national-squad": cup("national", true) },
   medals,
   emblems,
+  scenes,
+  loader,
 };
 /** Width of a small picture in pixels, for a phone with three pixels to the point: 56 points, or a shield 40 points tall. */
 const widthOf = (family) => (family === "emblems" ? 108 : 168);
+
+/** Families that are always drawn: a scene stands alone and large, and the loader moves. */
+const live = ["scenes", "loader"];
 
 /**
  * The small pictures of one drawing. A cup has one per metal and an emblem one per color set. A medal also has a proof:
  * only how light it is, as transparency, so the app can print it in the theme's own ink.
  */
 const pictures = (family, name) =>
-  family === "cups"
-    ? Object.entries(metals).map(([metal, colors]) => ({ file: `${name}-${metal}`, key: metal, colors }))
-    : family === "emblems"
-      ? Object.entries(sets).map(([set, colors]) => ({ file: `${name}-${set}`, key: set, colors }))
-      : [{ file: name }, ...(family === "medals" ? [{ file: `${name}-proof`, proof: true }] : [])];
+  live.includes(family)
+    ? []
+    : family === "cups"
+      ? Object.entries(metals).map(([metal, colors]) => ({ file: `${name}-${metal}`, key: metal, colors }))
+      : family === "emblems"
+        ? Object.entries(sets).map(([set, colors]) => ({ file: `${name}-${set}`, key: set, colors }))
+        : [{ file: name }, ...(family === "medals" ? [{ file: `${name}-proof`, proof: true }] : [])];
 
 /** The app's list of these files. Each is read only when it is first shown. */
 const index = "apps/mobile/src/theme/print-files.ts";
@@ -115,7 +124,7 @@ const list = () => {
   const load = (path) => `() => require("@/assets/art/${path}")`;
   const entry = (family, name) => {
     const all = pictures(family, name).map(({ file, key, proof }) => [key ?? (proof ? "proof" : "small"), load(`${family}/${file}.webp`)].join(": "));
-    const small = pictures(family, name)[0].key ? [`small: { ${all.join(", ")} }`] : all;
+    const small = pictures(family, name)[0]?.key ? [`small: { ${all.join(", ")} }`] : all;
     return `  ${/^\w+$/.test(name) ? name : `"${name}"`}: { ${[`drawing: ${load(`${family}/${name}.json`)}`, ...small].join(", ")} },`;
   };
   const tones = (table) => Object.entries(table).map(([name, all]) => `  ${name}: { ${Object.entries(all).map(([tone, color]) => `${tone}: "${color}"`).join(", ")} },`);

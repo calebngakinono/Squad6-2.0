@@ -19,7 +19,7 @@ export function unlisted() {
   const items = groups.flatMap((group) => group.items);
   const real = [
     ...Object.entries(families).flatMap(([family, all]) => Object.keys(all).map((name) => `${family}:${name}`)),
-    ...["photos", "seasons/first-light"].flatMap((folder) => list(`apps/mobile/assets/images/${folder}`)).filter((path) => /\.(webp|png|jpe?g)$/.test(path)),
+    ...list("apps/mobile/assets/images/seasons/first-light").filter((path) => /\.(webp|png|jpe?g)$/.test(path)),
     ...Object.keys(icons).map((name) => `sign:${name}`),
     ...Object.keys(prompts),
   ];

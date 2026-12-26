@@ -257,9 +257,12 @@ export const inks = {
   noon: { lit: "#FFF6E3", gold: "#FFDFA6", half: "#5EA6C8", rock: "#2A5B8C", shade: "#3A7DB3", ice: "#A9E2EA", deep: "#22527F" },
   ember: { lit: "#FFD9B0", gold: "#FFB36B", half: "#A85C6E", rock: "#4B2C57", shade: "#6B3F70", ice: "#C07F92", deep: "#3E2550" },
 };
-/** A print: ink on a block. `draw` gets a seeded random and a pen, and adds flat shapes from back to front. */
+/**
+ * A print: ink on a block, upright unless it gets another size. `draw` gets a seeded random and a pen, and adds flat
+ * shapes from back to front. The pen knows how wide and tall the block is.
+ */
 export const print =
-  (name, seed, sky, draw, tilt = 0.25) =>
+  (name, seed, sky, draw, tilt = 0.25, [w, h] = [W, H]) =>
   () => {
     const r = rng(seed),
       art = [[]],
@@ -267,6 +270,8 @@ export const print =
         const list = (Array.isArray(d) ? d : [d]).join("");
         if (list) art.at(-1).push(opacity ? [color, list, opacity] : [color, list]);
       };
+    pen.w = w;
+    pen.h = h;
     pen.within = (clip, inside) => {
       art.push([]);
       inside();
@@ -280,18 +285,18 @@ export const print =
       pen.massifOf(r, o);
     };
     // The sky stops a hair inside the block's edge. Otherwise its bright foot would shine through around dark ground.
-    const edge = (inset) => plate(rng(seed + 900), W, H, 1 + inset);
+    const edge = (inset) => plate(rng(seed + 900), w, h, 1 + inset);
     draw(r, pen);
-    return { name, w: W, h: H, edge: edge(0), sky: { tilt, stops: sky, d: edge(0.35) }, art: art[0] };
+    return { name, w, h, edge: edge(0), sky: { tilt, stops: sky, d: edge(0.35) }, art: art[0] };
   };
 // Parts that several scenes share.
 export const land = (r, pen, y1, y2, color, rough = 1.6, steps = 9) => {
-  const g = ridge(r, [-4, y1], [W + 4, y2], steps, rough);
+  const g = ridge(r, [-4, y1], [pen.w + 4, y2], steps, rough);
   pen(
     poly(
       g.concat([
-        [W + 4, H + 4],
-        [-4, H + 4],
+        [pen.w + 4, pen.h + 4],
+        [-4, pen.h + 4],
       ]),
     ),
     color,
@@ -306,7 +311,7 @@ export const heightAt = (g, x) => {
     }
   return g.at(-1)[1];
 };
-export const firs = (r, pen, g, color, { from = 0, to = W, gap = [4.5, 8.5], high = [12, 24], sink = 3 } = {}) => {
+export const firs = (r, pen, g, color, { from = 0, to = pen.w, gap = [4.5, 8.5], high = [12, 24], sink = 3 } = {}) => {
   const t = [];
   for (let x = from; x < to; x += between(r, ...gap)) t.push(pine(r, x, heightAt(g, x) + sink, between(r, ...high), between(r, -0.4, 0.4)));
   pen(t, color);
@@ -318,7 +323,7 @@ export const sky = (r, pen, list, colors, { x = [-20, 70], angle = -21, len = [4
 export const stars = (r, pen, k, y, color = "#CFE3F4") => {
   const s = [];
   for (let i = 0; i < k; i++) {
-    const x = between(r, 8, 112),
+    const x = between(r, 8, pen.w - 8),
       v = between(r, 8, y),
       q = between(r, 0.28, 0.62);
     s.push(circle(x, v, q));
@@ -327,7 +332,7 @@ export const stars = (r, pen, k, y, color = "#CFE3F4") => {
   pen(s, color);
 };
 /** Still water: level cuts, denser towards the light. */
-export const ripples = (r, pen, y1, y2, k, color, { x = [0, W], len = [8, 34], w = 0.7 } = {}) => {
+export const ripples = (r, pen, y1, y2, k, color, { x = [0, pen.w], len = [8, 34], w = 0.7 } = {}) => {
   const c = [];
   for (let i = 0; i < k; i++) {
     const t = Math.pow(i / k, 1.15),
@@ -359,7 +364,7 @@ export const billow = (r, x1, x2, y, high, heads) => {
   return { d: d + `L${x2.toFixed(1)} ${(y + 60).toFixed(1)}Z`, tops };
 };
 export const clouds = (r, pen, y, high, heads, color, shade, lit) => {
-  const b = billow(r, -10, W + 12, y, high, heads);
+  const b = billow(r, -10, pen.w + 12, y, high, heads);
   pen(b.d, color);
   const s = [],
     l = [];

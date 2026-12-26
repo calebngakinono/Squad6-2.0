@@ -75,6 +75,7 @@ export default function MessagesScreen() {
         ListEmptyComponent={
           rows ? (
             <EmptyState
+              scene="no_messages"
               title="No messages yet"
               message="You can message anyone you follow who follows you back. Open their profile and tap Message."
             />

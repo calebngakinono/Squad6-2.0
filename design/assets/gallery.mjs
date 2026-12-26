@@ -25,7 +25,7 @@ for (const [family, all] of Object.entries(families))
   for (const name of Object.keys(all))
     if (family === "emblems") for (const [set, colors] of Object.entries(sets)) add(`emblems-${name}-${set}`, picture(family, name, { colors }));
     else if (family === "cups") for (const metal of [1, 2, 3]) add(`cups-${name}-${metal}`, picture(family, name, { colors: cupInks[metal] }));
-    else add(`${family}-${name}`, picture(family, name));
+    else if (family !== "loader") add(`${family}-${name}`, picture(family, name));
 
 // The app's first proof, on dark and on light.
 const channels = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
@@ -36,10 +36,11 @@ for (const name of proofs)
   for (const [theme, low, high] of [["dark", "#192F45", "#AFC1D1"], ["light", mix("#4A443E", "#FFFFFF", 0.35), "#FFFFFF"]])
     add(`proof-${theme}-${name}`, picture("prints", name).replace(/#[0-9A-Fa-f]{6}/g, (hex) => mix(low, high, Math.min(1, Math.max(0, light(hex) - 0.1) * 1.1))));
 
-const tall = (id) => (id.startsWith("medals") ? 1200 : id.startsWith("emblems") ? 1334 : 1500);
-const use = (...ids) => `<svg viewBox="0 0 1200 ${tall(ids[0])}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
+const shapes = { medals: [1200, 1200], emblems: [1200, 1334], scenes: [2000, 1200] };
+const shape = (id) => shapes[id.split("-")[0]] ?? [1200, 1500];
+const use = (...ids) => `<svg viewBox="0 0 ${shape(ids[0]).join(" ")}" aria-hidden="true">${ids.map((id) => `<use href="#${id}"/>`).join("")}</svg>`;
 const item = (i, ids, note = "") =>
-  `<li><button type="button" data-art="${ids.join(" ")}" data-tall="${tall(ids[0])}" data-name="${text(i.name)}" data-text="${text(i.description)}" data-note="${text(note)}">${use(...ids)}</button><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`;
+  `<li><button type="button" data-art="${ids.join(" ")}" data-shape="${shape(ids[0]).join(" ")}" data-name="${text(i.name)}" data-text="${text(i.description)}" data-note="${text(note)}">${use(...ids)}</button><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`;
 const wall = (g) => `<ul class="wall">${g.items.map((i) => item(i, [i.art.replace(":", "-")], i.art.replace(":", "/"))).join("")}</ul>`;
 const section = (id, title, words, body) => `<section id="${id}"><h2>${text(title)}</h2><p class="lead">${text(words)}</p>${body}</section>`;
 const group = (title) => groups.find((g) => g.title === title);
@@ -62,6 +63,12 @@ const signs = groups
   .filter((g) => g.title.startsWith("Signs: "))
   .map((g) => `<h3 class="row">${text(g.title.slice(7).replace(/^./, (c) => c.toUpperCase()))}</h3><ul class="signs">${g.items.map((i) => `<li>${plain(i.sign)}<div><span class="dark">${plain(i.sign, tabs.includes(i.sign))}</span><span class="light">${plain(i.sign)}</span></div><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`).join("")}</ul>`)
   .join("");
+// The loader moves as in the app (components/loading.tsx): the sun is up for one half turn, and rests where it hangs
+// between the summits when less motion is wanted.
+const sunAt = (t) => `translate(${(11 + 50 * t).toFixed(2)}px,${(40 - 29 * Math.sin(Math.PI * t)).toFixed(2)}px)`;
+const loaders = Object.entries({ dark: { lit: "#AFC1D1", shade: "#2B4A68" }, light: { lit: "#D9D2C8", shade: "#6E665D" } })
+  .map(([theme, colors]) => `<div class="${theme}">${picture("loader", "ridge", { colors }).replace(/^(<svg[^>]*?)( width="[^"]*")?( height="[^"]*")?(>)/, `$1 aria-hidden="true"$4<clipPath id="shore-${theme}"><path d="M0 0H72V34H0Z"/></clipPath><g transform="scale(10)" clip-path="url(#shore-${theme})"><circle class="sun" r="7.5" fill="#FF8250"/></g>`)}<p>Loading standings</p></div>`)
+  .join("");
 const all = groups.flatMap((g) => g.items.map((i) => ({ ...i, group: g, status: i.status ?? g.status })));
 const count = (status) => all.filter((i) => i.status === status).length;
 const landscapes = group("Seasonal landscapes").items;
@@ -74,6 +81,8 @@ const sections = [
   ["months", "Monthly awards", section("months", "Monthly awards and Founding Athlete", `${group("Monthly awards").purpose} Founding Athlete is the only print in the app's own mint.`, wall({ items: [...group("Monthly awards").items, ...badges[3].items] }))],
   ["titles", "Titles", section("titles", "Championship titles", "A cup stands in the season it was won in. Four places, four cups and three metals make 48 titles.", seasons.map((s) => `<h3 class="row">${s[0].toUpperCase()}${s.slice(1)}</h3><ul class="titles">${cups.flatMap((c) => [1, 2, 3].map((m) => item(title(c, s, m), [`places-${s}`, `cups-${c}-${m}`], `cups/${c}`))).join("")}</ul>`).join(""))],
   ["emblems", "Squad emblems", section("emblems", "Squad emblems", group("Squad emblems").purpose, Object.keys(sets).map((set) => `<ul class="shields" aria-label="${set}">${group("Squad emblems").items.map((i) => item(i, [`${i.art.replace(":", "-")}-${set}`], `${i.art.replace(":", "/")}, ${set}`)).join("")}</ul>`).join(""))],
+  ["empty", "Empty pages", section("empty", "Empty pages", group("Empty states").purpose, `<ul class="wide">${group("Empty states").items.map((i) => item(i, [i.art.replace(":", "-")], i.art.replace(":", "/"))).join("")}</ul>`)],
+  ["loading", "Loading", section("loading", "Loading", `${group("Loading").purpose} It rests between the two summits when the phone asks for less motion.`, `<div class="proofs loaders">${loaders}</div>`)],
   ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
   ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
   ["sizes", "In lists", section("sizes", "At the size of a list", "The small ready-made pictures, exactly as large as in the app.", `<div class="lists">${lists}</div>`)],
@@ -114,17 +123,21 @@ li>button{display:block;width:100%;padding:0;border:0;background:none;transition
 .dark{background:#112236}.light{background:#fff;color:#28221D}.list,.proofs>div{border-radius:16px;padding:8px 16px}
 .list>div{display:flex;align-items:center;gap:16px;padding-block:10px}.stack{position:relative;width:44px;height:55px}.stack img{position:absolute;inset:0}
 .proofs>div{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding:16px}
-.wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}
+.wide{grid-template-columns:repeat(auto-fill,minmax(min(420px,100%),1fr))}.wide img{display:block;width:100%;border-radius:6px}.wide button svg{display:block;width:100%}
+.loaders>div{display:grid;grid-template-columns:none;place-items:center;gap:12px;padding:56px 16px 48px}.loaders svg{width:144px;height:88px}.loaders p{font-size:15px}.loaders .light p{color:#4A443E}
+.sun{transform:${sunAt(0.38)}}@media(prefers-reduced-motion:no-preference){.sun{animation:sun 2.6s linear infinite}}@keyframes sun{${Array.from({ length: 27 }, (_, i) => `${((i / 26) * 100).toFixed(2)}%{transform:${sunAt(i / 26)}}`).join("")}}
 .inks{grid-template-columns:repeat(auto-fill,minmax(min(200px,100%),1fr))}.inks div div{display:flex;height:72px;border-radius:6px;overflow:hidden}.inks i{flex:1}.inks h3{margin-top:8px}
 dl{grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:40px}dt{font:700 24px/1.2 "Barlow Condensed",Impact,sans-serif;padding-bottom:4px}dd{margin:0;padding-block:12px;border-bottom:1px solid #26415C}dd p{font-size:15px}
 summary{cursor:pointer;padding-block:12px;color:#42ECCB;font-weight:600}pre{white-space:pre-wrap;font:14px/1.5 ui-monospace,Menlo,monospace;color:#CAD7E3}
 .copy{min-height:44px;padding:0 16px;margin-bottom:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
-dialog{border:0;padding:0;background:none;color:inherit;margin:auto;width:min(420px,88vw)}dialog::backdrop{background:#071421F2}dialog svg{display:block;width:100%;max-height:74vh}dialog h3{font:700 28px/1.1 "Barlow Condensed",Impact,sans-serif;margin-top:16px}dialog button{min-height:44px;padding:0 20px;margin-top:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
+dialog{border:0;padding:0;background:none;color:inherit;margin:auto;width:min(92vw,74vh*var(--shape),900px)}dialog::backdrop{background:#071421F2}dialog svg{display:block;width:100%;max-height:74vh}dialog h3{font:700 28px/1.1 "Barlow Condensed",Impact,sans-serif;margin-top:16px}dialog button{min-height:44px;padding:0 20px;margin-top:12px;border:0;border-radius:22px;background:#192F45;font-weight:600}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}li>button{transition:none}li>button:hover{transform:none}}`;
 
 const script = `{
   const box = document.querySelector("dialog"), show = (b) => {
-    box.querySelector("div").innerHTML = '<svg viewBox="0 0 1200 ' + b.dataset.tall + '">' + b.dataset.art.split(" ").map((id) => '<use href="#' + id + '"/>').join("") + "</svg>";
+    const [w, h] = b.dataset.shape.split(" ");
+    box.style.setProperty("--shape", w / h);
+    box.querySelector("div").innerHTML = '<svg viewBox="0 0 ' + w + " " + h + '">' + b.dataset.art.split(" ").map((id) => '<use href="#' + id + '"/>').join("") + "</svg>";
     box.querySelector("h3").textContent = b.dataset.name;
     box.querySelector("p").textContent = b.dataset.text;
     box.querySelector("code").textContent = b.dataset.note;
@@ -144,7 +157,7 @@ const page = `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Squad Six artwork</title>
-<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
+<meta name="claude:search" content="A gallery of the original artwork made for the Squad Six fitness app: achievement badges, monthly awards, championship trophies, medals, squad emblems, scenes for empty pages, a loading animation and seasonal landscapes in a block print style, and the app's own icons, shown large and at the size of a list. Open a print to see it bigger. Also lists what is still missing, with prompts to copy. Also known as an asset library, icon set, art gallery or style sheet.">
 <style>${font('"Barlow Condensed"', 700, "BarlowCondensed_700Bold.ttf")}${font("Figtree", 400, "Figtree_400Regular.ttf")}${font("Figtree", 600, "Figtree_600SemiBold.ttf")}${css}</style>
 </head>
 <body>

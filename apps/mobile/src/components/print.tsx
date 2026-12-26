@@ -1,8 +1,8 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
 import { metals } from "@/theme/print-files";
-import type { Artwork, Layer } from "@/theme/prints";
+import type { Artwork, Drawing, Layer } from "@/theme/prints";
 import { useTheme } from "@/theme/theme";
 import { fontFaces } from "@/theme/tokens";
 
@@ -42,30 +42,37 @@ export function Print({ artwork, width = 44, words, proof = false, style }: Prop
 const Picture = ({ artwork: { small, cup } }: { artwork: Artwork }) =>
   [small, ...(cup ? [cup.small] : [])].map((source, i) => <Image key={i} source={source()} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />);
 
-function Live({ artwork, proof }: { artwork: Artwork; proof: boolean }) {
+function Live({ artwork: { drawing, cup }, proof }: { artwork: Artwork; proof: boolean }) {
   const [dark, light] = useProofInks();
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  const ground = artwork.drawing();
-  const [w, h] = ground.size;
-  const { cup } = artwork;
   // design/assets/build.mjs makes the ready-made proofs the same way.
   const ink = (hex: string) => (proof ? mix(dark, light, Math.min(1, Math.max(0, lightness(hex) - 0.1) * 1.1)) : hex);
+  return (
+    <Block drawing={drawing()} ink={ink}>
+      {cup ? <Shapes art={cup.drawing().art} ink={(tone) => ink(metals[cup.metal][tone])} id={`c${id}`} /> : null}
+    </Block>
+  );
+}
+
+/** A drawing with its sky and its uneven edge, as large as the view around it. */
+export function Block({ drawing: { size: [w, h], edge, sky, art }, ink = (hex) => hex, children }: { drawing: Drawing; ink?: (hex: string) => string; children?: ReactNode }) {
+  const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
     <Svg width="100%" height="100%" viewBox={`0 0 ${w} ${h}`}>
       <Defs>
         <ClipPath id={`edge${id}`}>
-          <Path d={ground.edge} />
+          <Path d={edge} />
         </ClipPath>
-        <LinearGradient id={`sky${id}`} x1="0" y1="0" x2={ground.sky.tilt} y2="1">
-          {ground.sky.stops.map(([at, hex]) => (
+        <LinearGradient id={`sky${id}`} x1="0" y1="0" x2={sky.tilt} y2="1">
+          {sky.stops.map(([at, hex]) => (
             <Stop key={at} offset={at} stopColor={ink(hex)} />
           ))}
         </LinearGradient>
       </Defs>
-      <Path d={ground.sky.d} fill={`url(#sky${id})`} />
+      <Path d={sky.d} fill={`url(#sky${id})`} />
       <G clipPath={`url(#edge${id})`}>
-        <Shapes art={ground.art} ink={ink} id={`g${id}`} />
-        {cup ? <Shapes art={cup.drawing().art} ink={(tone) => ink(metals[cup.metal][tone])} id={`c${id}`} /> : null}
+        <Shapes art={art} ink={ink} id={`g${id}`} />
+        {children}
       </G>
     </Svg>
   );

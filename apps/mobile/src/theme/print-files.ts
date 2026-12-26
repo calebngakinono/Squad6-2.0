@@ -61,6 +61,16 @@ export const emblems = {
   lighthouse: { drawing: () => require("@/assets/art/emblems/lighthouse.json"), small: { frost: () => require("@/assets/art/emblems/lighthouse-frost.webp"), dusk: () => require("@/assets/art/emblems/lighthouse-dusk.webp"), meadow: () => require("@/assets/art/emblems/lighthouse-meadow.webp"), ember: () => require("@/assets/art/emblems/lighthouse-ember.webp"), night: () => require("@/assets/art/emblems/lighthouse-night.webp"), mint: () => require("@/assets/art/emblems/lighthouse-mint.webp"), coast: () => require("@/assets/art/emblems/lighthouse-coast.webp"), gold: () => require("@/assets/art/emblems/lighthouse-gold.webp") } },
   fire: { drawing: () => require("@/assets/art/emblems/fire.json"), small: { frost: () => require("@/assets/art/emblems/fire-frost.webp"), dusk: () => require("@/assets/art/emblems/fire-dusk.webp"), meadow: () => require("@/assets/art/emblems/fire-meadow.webp"), ember: () => require("@/assets/art/emblems/fire-ember.webp"), night: () => require("@/assets/art/emblems/fire-night.webp"), mint: () => require("@/assets/art/emblems/fire-mint.webp"), coast: () => require("@/assets/art/emblems/fire-coast.webp"), gold: () => require("@/assets/art/emblems/fire-gold.webp") } },
 };
+export const scenes = {
+  no_squad: { drawing: () => require("@/assets/art/scenes/no_squad.json") },
+  no_posts: { drawing: () => require("@/assets/art/scenes/no_posts.json") },
+  no_workouts: { drawing: () => require("@/assets/art/scenes/no_workouts.json") },
+  no_messages: { drawing: () => require("@/assets/art/scenes/no_messages.json") },
+  no_standings: { drawing: () => require("@/assets/art/scenes/no_standings.json") },
+};
+export const loader = {
+  ridge: { drawing: () => require("@/assets/art/loader/ridge.json") },
+};
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
 export const metals: Record<1 | 2 | 3, Record<string, string>> = {
   1: { glint: "#FFF7DC", top: "#FFE08A", mid: "#F2B33C", deep: "#B8741F", line: "#7A4513" },

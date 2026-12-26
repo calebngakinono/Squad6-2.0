@@ -212,6 +212,7 @@ export default function StandingsScreen() {
 
       {empty && (
         <EmptyState
+          scene="no_standings"
           title={board === "squads" ? "No squad has points here yet" : "No one has points here yet"}
           message={
             board === "squads"
