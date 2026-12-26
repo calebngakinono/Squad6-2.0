@@ -1,6 +1,7 @@
 import { workoutOutcome, type Outcome, type WorkoutScore } from "@squad-six/shared";
 import { useCallback, useEffect, useState } from "react";
-import { fetchScoringStart, fetchWorkoutScore, rescoreWorkout } from "./transport";
+import { fetchWorkoutScore, rescoreWorkout } from "./transport";
+import { useScoringStart } from "./use-scoring-start";
 
 type Session = { id: string; state: string; started_at: string; ended_at: string | null };
 
@@ -13,14 +14,11 @@ export function useOutcome(session: Session | null, known: WorkoutScore | null =
   // The score as last read here; until then (or if a read fails) the caller's.
   const [fresh, setFresh] = useState<WorkoutScore | null>(null);
   const score = fresh ?? known;
-  const [scoringFrom, setScoringFrom] = useState<string | null | undefined>(undefined);
+  const scoringFrom = useScoringStart();
   const [now, setNow] = useState(() => new Date());
   const [retrying, setRetrying] = useState(false);
   const [retryFailed, setRetryFailed] = useState(false);
   const id = session?.id ?? null;
-  useEffect(() => {
-    fetchScoringStart().then(setScoringFrom, () => setScoringFrom(undefined));
-  }, []);
 
   const refresh = useCallback(async () => {
     if (!id) return;

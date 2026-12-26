@@ -2,6 +2,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { Avatar } from "@/components/avatar";
+import { landing } from "@/components/enter";
 import { T } from "@/components/screen-text";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { medal, motion, radius, space } from "@/theme/tokens";
@@ -37,7 +38,7 @@ export function Podium({ entries, title }: { entries: PodiumEntry[]; title?: str
         return (
           <Animated.View
             key={e.key}
-            entering={FadeInUp.springify().damping(motion.spring.settle.damping + 4).delay(e.rank === 1 ? motion.duration.slow : i * motion.stagger)}
+            entering={landing(FadeInUp).delay(e.rank === 1 ? motion.duration.slow : i * motion.stagger)}
             style={styles.place}
           >
             <Pressable

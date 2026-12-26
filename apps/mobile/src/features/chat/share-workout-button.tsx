@@ -12,9 +12,9 @@ import { chatApi, chatErrorMessage } from "./api";
 /**
  * "Share to squad chat" for one of my finished workouts. The server builds the summary from its own
  * records (activity, minutes, counted points or "unverified"), so a share can't claim more than was
- * earned. Hidden without a squad.
+ * earned. Hidden without a squad. `onLeave` closes what this is in, before the chat opens.
  */
-export function ShareWorkoutButton({ sessionId }: { sessionId: string }) {
+export function ShareWorkoutButton({ sessionId, onLeave }: { sessionId: string; onLeave?: () => void }) {
   const { session } = useSession();
   const userId = session?.user.id;
   const [squadName, setSquadName] = useState<string | null>(null);
@@ -37,7 +37,14 @@ export function ShareWorkoutButton({ sessionId }: { sessionId: string }) {
         <T variant="small" tone="textMuted" accessibilityLiveRegion="polite">
           {`Shared with ${squadName}.`}
         </T>
-        <Button label="Open squad chat" variant="ghost" onPress={() => router.push("/chat")} />
+        <Button
+          label="Open squad chat"
+          variant="ghost"
+          onPress={() => {
+            onLeave?.();
+            router.push("/chat");
+          }}
+        />
       </View>
     );
   }

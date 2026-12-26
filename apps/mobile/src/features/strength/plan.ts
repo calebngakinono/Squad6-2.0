@@ -1,3 +1,4 @@
+import { andList } from "@squad-six/shared";
 import type { Measure } from "./library";
 
 // A strength plan: the exercises and sets someone intends to do, with the numbers they expect to use.
@@ -19,8 +20,14 @@ export type LoggedSets = { at: number; sets: { reps: number | null; seconds: num
 /** What the person did for this exercise last time, and the time before (to tell a bad day from a pattern). */
 export type LastTime = LoggedSets & { before?: LoggedSets };
 
-/** Why today's numbers or exercise differ from the usual, for the card. up: moved on; down: eased off. */
-export type Coach = { text: string; tone: "up" | "down" | "info" };
+/** Why today's numbers or exercise differ from the usual: in full, and in a few words for a list. up: moved on; down: eased off. */
+export type Coach = {
+  text: string;
+  short?: string;
+  tone: "up" | "down" | "info";
+  /** The planned weight it is about, if it is about one. */
+  kg?: number;
+};
 
 export type PlanItem = {
   id: string;
@@ -129,20 +136,31 @@ export function removeSet(plan: Plan, itemId: string, setId: string): Plan {
   return mapItem(plan, itemId, (i) => ({ ...i, sets: i.sets.filter((s) => s.id !== setId || isDone(s)) }));
 }
 
-export function updateSet(plan: Plan, itemId: string, setId: string, patch: Partial<Pick<PlanSet, "reps" | "seconds" | "weightKg">>): Plan {
-  return mapItem(plan, itemId, (i) => {
-    const index = i.sets.findIndex((s) => s.id === setId);
-    if (index < 0) return i;
-    // A new weight carries forward to the sets after it that aren't done yet (people change weight once).
-    return {
-      ...i,
-      sets: i.sets.map((s, k) => {
-        if (k === index) return { ...s, ...patch };
-        if (k > index && !isDone(s) && patch.weightKg !== undefined && s.weightKg === i.sets[index].weightKg) return { ...s, weightKg: patch.weightKg };
-        return s;
-      }),
-    };
-  });
+/** New numbers for a set. */
+export type SetPatch = Partial<Pick<PlanSet, "reps" | "seconds" | "weightKg">> & {
+  /** The sets that take the new weight too (`setsFollowing`). */
+  follow?: readonly string[];
+};
+
+/**
+ * The sets after this one, not done yet, at the same weight: a new weight goes to them too, because people change weight
+ * once. Asked when someone starts typing, so a number passed on the way ("1", "10", "105") never picks up another set.
+ */
+export function setsFollowing(item: Pick<PlanItem, "sets">, setId: string): string[] {
+  const index = item.sets.findIndex((s) => s.id === setId);
+  if (index < 0) return [];
+  return item.sets.filter((s, k) => k > index && !isDone(s) && s.weightKg === item.sets[index].weightKg).map((s) => s.id);
+}
+
+export function updateSet(plan: Plan, itemId: string, setId: string, { follow = [], ...values }: SetPatch): Plan {
+  return mapItem(plan, itemId, (i) => ({
+    ...i,
+    sets: i.sets.map((s) => {
+      if (s.id === setId) return { ...s, ...values };
+      if (values.weightKg !== undefined && follow.includes(s.id) && !isDone(s)) return { ...s, weightKg: values.weightKg };
+      return s;
+    }),
+  }));
 }
 
 export function markDone(plan: Plan, itemId: string, setId: string, doneId: string | null): Plan {
@@ -177,11 +195,20 @@ export function reconcile(plan: Plan, logged: readonly LoggedSet[], describe: (s
   return { ...plan, items };
 }
 
-/** The plan as a reusable routine: same exercises, sets and numbers, nothing done. */
-export function asRoutine(plan: Plan, newId: NewId): Plan {
+/**
+ * The plan as a reusable routine: same exercises, sets and numbers, nothing done. What was said about its numbers when it
+ * was planned doesn't apply any more; `lastOf` gives each exercise the last time as it is now.
+ */
+export function asRoutine(plan: Plan, newId: NewId, lastOf: (name: string) => PlanItem["last"] = () => null): Plan {
   return {
     ...plan,
-    items: plan.items.map((i) => ({ ...i, id: newId(), sets: i.sets.map((s) => ({ ...s, id: newId(), doneId: null })) })),
+    items: plan.items.map(({ coach: _coach, ...i }) => ({
+      ...i,
+      id: newId(),
+      last: lastOf(i.name),
+      progressed: false,
+      sets: i.sets.map((s) => ({ ...s, id: newId(), doneId: null })),
+    })),
   };
 }
 
@@ -194,6 +221,15 @@ export const planSeconds = (plan: Plan): number =>
 /** Rough length in minutes (work plus rest), rounded to 5. Shown as "about". */
 export function estimateMinutes(plan: Plan): number {
   return Math.max(5, Math.round(planSeconds(plan) / 60 / 5) * 5);
+}
+
+/** Exercise names keep their capital inside a sentence only when it belongs to them (Romanian deadlift, L-sit). */
+const inSentence = (name: string) => (/^(Bulgarian|Nordic|Pallof|Romanian|Russian)\b|^.[A-Z-]/.test(name) ? name : name.charAt(0).toLowerCase() + name.slice(1));
+
+/** What a session holds, in a line: "Goblet squat, dumbbell bench press and 4 more". */
+export function sessionLine(exercises: readonly { name: string }[]): string {
+  const names = exercises.map((e, k) => (k === 0 ? e.name : inSentence(e.name)));
+  return andList(names.length > 3 ? [...names.slice(0, 2), `${names.length - 2} more`] : names);
 }
 
 export const setCount = (plan: Plan) => plan.items.reduce((n, i) => n + i.sets.length, 0);

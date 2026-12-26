@@ -1,0 +1,97 @@
+# "Start your journey": a first training program, then changing it. Needs S6 Dev, signed in as someone without a training
+# program, on Home, on a LOCAL backend (docs/mobile-setup.md). It leaves that account with a bodyweight program.
+#   maestro test apps/mobile/preview/flows/training-setup.yaml
+# Look at the captures too. An element counts as visible here even when only a sliver of it shows.
+appId: com.squadsix.app.dev
+---
+- tapOn: "Start your journey"
+- extendedWaitUntil: { visible: "What do you train with?", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+# One answer moves on by itself: there is no button until you come back to it.
+- assertNotVisible: "Continue"
+- takeScreenshot: 01-method
+- tapOn: "Full gym.*"
+- extendedWaitUntil: { visible: "How experienced are you?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Beginner.*"
+- extendedWaitUntil: { visible: "What's your main goal?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Build muscle.*"
+- extendedWaitUntil: { visible: "When can you train?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+# The days they said in onboarding are picked already; the button says what is still open.
+- assertVisible: { text: "Pick the minutes", enabled: false }
+- tapOn: "60 minutes"
+- assertVisible: "\\d days a week, 60 minutes each."
+- waitForAnimationToEnd: { timeout: 1000 }
+- takeScreenshot: 02-week
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "Anything to focus on?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- assertVisible: "No preference"
+- tapOn: "Chest"
+- tapOn: "Glutes"
+# Two at most: the others wait until one is let go.
+- assertVisible: { text: "Legs", enabled: false }
+- waitForAnimationToEnd: { timeout: 1000 }
+- takeScreenshot: 03-focus-on
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "Anything to go easy on?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Knee"
+- waitForAnimationToEnd: { timeout: 1000 }
+- takeScreenshot: 04-go-easy-on
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "Start my program", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 05-program
+# Any answer can be changed from here, and it comes straight back.
+- scrollUntilVisible: { element: "Experience.*", direction: DOWN, timeout: 8000 }
+- tapOn: "Experience.*"
+- extendedWaitUntil: { visible: "How experienced are you?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Intermediate.*"
+- extendedWaitUntil: { visible: "Start my program", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Start my program"
+- extendedWaitUntil: { visible: "Training program", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+# Later: everything answered so far, one tap each. Going back from a change undoes it. The row is at the end of the page:
+# one more swipe takes it clear of the Start button, which covers what is behind it.
+- scrollUntilVisible: { element: "Change setup.*", direction: DOWN, timeout: 20000 }
+- swipe: { start: "50%,70%", end: "50%,20%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Change setup.*"
+- extendedWaitUntil: { visible: "Change your program", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 06-change
+- tapOn: "Train with.*"
+- extendedWaitUntil: { visible: "What do you train with?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Bodyweight.*"
+# Bodyweight needs one more answer than the gym did.
+- extendedWaitUntil: { visible: "What do you have?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Back"
+- extendedWaitUntil: { visible: "Train with.*Full gym", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Train with.*"
+- extendedWaitUntil: { visible: "What do you train with?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Bodyweight.*"
+- extendedWaitUntil: { visible: "What do you have?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Pull-up bar.*"
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "Train with.*Bodyweight", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+# Leaving with something changed asks first.
+- tapOn: "Back"
+- extendedWaitUntil: { visible: "Leave without saving?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1000 }
+- tapOn: "Keep editing"
+- waitForAnimationToEnd: { timeout: 1000 }
+- tapOn: "Save my program"
+- extendedWaitUntil: { visible: "Training program", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 07-saved

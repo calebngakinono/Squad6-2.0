@@ -1,0 +1,35 @@
+# Links between screens, checked with real taps: which section or season they open, and what Back does afterwards.
+# Runs on the real app, not a preview: S6 Dev open on Home, signed in to a local account whose squad has an open
+# place. Run it after every Expo SDK upgrade, because the router's own behavior decides most of this.
+appId: com.squadsix.app.dev
+---
+# Home names the season, so Standings opens on it whatever was picked there before.
+- tapOn: { id: tab-standings }
+- tapOn: "When: .*"
+- tapOn: "Last month"
+- assertVisible: "When: Last month"
+- tapOn: { id: tab-index }
+- tapOn: ".* standings, .*"
+- assertVisible: "When: This season"
+# An open place opens Athletes every time. What is picked in Squad survives a screen over the tab.
+- tapOn: { id: tab-index }
+- tapOn: { text: "Open place. View squad", index: 0 }
+- assertVisible: { text: "Athletes", selected: true }
+- tapOn: "Activity"
+- tapOn: "Squad chat.*"
+- waitForAnimationToEnd
+- swipe: { start: "1%, 50%", end: "92%, 50%" }
+- waitForAnimationToEnd
+- assertVisible: { text: "Activity", selected: true }
+- tapOn: { id: tab-index }
+- tapOn: { text: "Open place. View squad", index: 0 }
+- assertVisible: { text: "Athletes", selected: true }
+# From a screen over the tabs, a tab link goes back to them. Nothing is left on top or underneath to swipe to.
+- tapOn: { id: tab-index }
+- tapOn: "Your profile, history and settings"
+- waitForAnimationToEnd
+- tapOn: ".* points this season, Squad Six scoring"
+- assertVisible: "When: This season"
+- swipe: { start: "1%, 50%", end: "92%, 50%" }
+- waitForAnimationToEnd
+- assertVisible: "When: This season"

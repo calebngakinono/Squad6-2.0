@@ -5,13 +5,13 @@ vendor's own pricing and licence pages. Prices can change, so check them again b
 
 ## Where we are
 
-The Gym exercise screen (`app/exercise.tsx`) plays about 60 CC BY-SA 4.0 clips from wger.de (one contributor,
+The Gym exercise screen (`app/exercise.tsx`) plays 39 CC BY-SA 4.0 clips from wger.de (one contributor,
 "Goulart"), re-encoded small and hosted in our `exercise-videos` bucket (`features/strength/videos.ts`). They work,
-but they are amateur recordings with inconsistent lighting and backgrounds, and they cover under 80% of the library.
-They also don't cover yoga, mobility or HIIT moves. Exercises without a clip get a calm fallback panel, never a
-broken player.
+but they are amateur recordings with inconsistent lighting and backgrounds, and they cover 36% of the library
+([catalog](exercise-catalog.md)). They also don't cover yoga, mobility or HIIT moves. Exercises without a clip show the
+athlete close up on the muscles they train, never a broken player.
 
-The player (`features/strength/exercise-demo.tsx`) only needs a list of URLs per exercise. Changing the provider
+The player (`features/strength/exercise-hero.tsx`) only needs a list of URLs per exercise. Changing the provider
 means changing `videos.ts` and its data, not the screens.
 
 ## Options

@@ -2,7 +2,7 @@ import * as Crypto from "expo-crypto";
 import Storage from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
-import { markDone, setProblem, updateSet, type Plan, type PlanSet } from "@/features/strength/plan";
+import { markDone, setProblem, updateSet, type Plan, type SetPatch } from "@/features/strength/plan";
 import { planOf } from "@/features/strength/session";
 import { adjustRest, restLeft, startRest, type Rest } from "@/features/strength/rest";
 import { cancelRestCue, scheduleRestCue } from "@/features/strength/rest-cue";
@@ -196,16 +196,20 @@ export async function checkHealthEvidence() {
   }
 }
 
-/** Turn the Apple Health integration on (shows Apple's permission sheet once), then look for a match. */
-export async function connectAppleHealth() {
-  if (!userId || !appleHealthAvailable()) return;
-  if (!(await requestAppleHealth())) return;
+/**
+ * Turn the Apple Health integration on (shows Apple's permission sheet once), then look for a match. False when the
+ * sheet never got an answer (it can time out). What was allowed on it, iOS does not say.
+ */
+export async function connectAppleHealth(): Promise<boolean> {
+  if (!userId || !appleHealthAvailable()) return false;
+  if (!(await requestAppleHealth())) return false;
   Storage.setItemSync(healthKey(), "on");
   // From now on, workouts recorded by other apps are offered too (no need to start one here).
   startImportDetection(userId);
   healthStatus = "idle";
   publish(false);
   await checkHealthEvidence();
+  return true;
 }
 
 let rechecking = false;
@@ -456,7 +460,7 @@ export function undoSet(itemId: string, setId: string) {
  * Changes a set's numbers. For a set already done this corrects the logged set too, keeping the time it
  * was logged (so a fix never looks like a new set). Returns why not, if the new numbers aren't valid.
  */
-export function editSet(itemId: string, setId: string, patch: Partial<Pick<PlanSet, "reps" | "seconds" | "weightKg">>): string | null {
+export function editSet(itemId: string, setId: string, patch: SetPatch): string | null {
   const w = data.workout;
   if (!isOpen(w)) return "This workout is closed.";
   const plan = updateSet(currentPlan(w), itemId, setId, patch);

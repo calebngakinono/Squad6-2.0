@@ -11,6 +11,7 @@ const ICONS = {
   stopwatch: "timer",
   "arrow.up.right": "north_east",
   magnifyingglass: "search",
+  "arrow.left.arrow.right": "swap_horiz",
   "arrow.right": "arrow_forward",
   "arrow.up": "arrow_upward",
   "barcode.viewfinder": "barcode_scanner",
@@ -28,9 +29,13 @@ const ICONS = {
   "chevron.up": "expand_less",
   ellipsis: "more_horiz",
   "ellipsis.circle": "more_horiz",
+  envelope: "mail",
+  eye: "visibility",
+  "eye.slash": "visibility_off",
   "figure.elliptical": "directions_run",
   "figure.strengthtraining.traditional": "fitness_center",
   "person.badge.plus": "person_add",
+  "person.fill": "person",
   "doc.text.viewfinder": "document_scanner",
   "fork.knife": "restaurant",
   flame: "local_fire_department",
@@ -70,16 +75,18 @@ type Props = {
   name: SFSymbol;
   size?: number;
   color: string;
+  /** One even tone, for a symbol iOS would otherwise draw partly faded (eye.slash looks switched off). */
+  flat?: boolean;
 };
 
 // Decorative: the text next to it carries the meaning, so screen readers skip it.
-export function Icon({ name, size = 18, color }: Props) {
+export function Icon({ name, size = 18, color, flat = false }: Props) {
   return (
     isSign(name) ? <OwnSign name={name} size={size} color={color} /> : <SymbolView
       name={{ ios: name, android: ICONS[name] }}
       size={size}
       tintColor={color}
-      type="hierarchical"
+      type={flat ? "monochrome" : "hierarchical"}
       fallback={null}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"

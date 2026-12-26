@@ -1,0 +1,124 @@
+# A new person's way in, from the welcome to a squad of their own, with a new account each time. Needs S6 Dev, signed
+# out and with no saved answers, on a LOCAL backend (docs/mobile-setup.md) that does not ask to confirm the address.
+#   maestro test apps/mobile/preview/flows/onboarding.yaml
+# Look at the captures too. An element counts as visible here even when only a sliver of it shows.
+appId: com.squadsix.app.dev
+---
+- evalScript: ${output.email = "walk" + Date.now() + "@example.com"}
+- extendedWaitUntil: { visible: "Get started", timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 01-welcome
+- tapOn: "Get started"
+# A question with one answer moves on by itself: there is no button until you come back to it.
+- extendedWaitUntil: { visible: "What brings you to Squad Six?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- assertNotVisible: "Continue"
+- takeScreenshot: 02-first-question
+- tapOn: "Train with my friends"
+- extendedWaitUntil: { visible: "How many days a week do you work out right now?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "2 days a week"
+- extendedWaitUntil: { visible: "How many days a week do you want to work out?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "4 days a week"
+# Two workouts a week short of the goal is 104 a year, counted from these two answers.
+- extendedWaitUntil: { visible: "104 workouts a year", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 03-gap
+# Back keeps the answer, and now there is a button.
+- tapOn: "Back"
+- extendedWaitUntil: { visible: "How many days a week do you want to work out?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- assertVisible: { text: "4 days a week", selected: true }
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "104 workouts a year", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "What usually gets in the way?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "A busy schedule"
+- tapOn: "Nobody notices when I skip"
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "What have you tried before?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "Fitness apps or trackers"
+- tapOn: "Continue"
+# The branch for people nobody notices.
+- extendedWaitUntil: { visible: "You said it yourself.*", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 04-reframe
+- tapOn: "Show me how"
+- extendedWaitUntil: { visible: "How Squad Six works", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "Climb the standings"
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 05-how-it-works
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "You choose what's shared.", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "Sounds good"
+- extendedWaitUntil: { visible: "What you're signing up for", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "I'm in"
+- extendedWaitUntil: { visible: "Who are you training with?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "I'll start a squad and invite friends"
+- extendedWaitUntil: { visible: "What should your squad call you?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- inputText: "Sam Rivera"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 06-name
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "Where do you train?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- inputText: "Salt Lake"
+- extendedWaitUntil: { visible: "Salt Lake City, Utah.*", timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 07-city
+- tapOn: "Salt Lake City, Utah.*"
+- extendedWaitUntil: { visible: "Where do you mostly train?", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "At a gym"
+- extendedWaitUntil: { visible: "Your plan is ready, Sam Rivera", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- assertVisible: "Weekly goal: 4 workouts a week"
+- assertVisible: "Competing in: Salt Lake City, Utah"
+- takeScreenshot: 08-plan
+- tapOn: "Save my plan"
+- extendedWaitUntil: { visible: "Continue with email", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 09-account
+- tapOn: "Continue with email"
+- extendedWaitUntil: { visible: { id: "auth-email" }, timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- inputText: ${output.email}
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 2500 }
+# iOS offers a strong password on the first character and drops what is typed meanwhile: close it, then go on.
+- inputText: "a"
+- waitForAnimationToEnd: { timeout: 2500 }
+- tapOn: { point: "92%, 59%" }
+- waitForAnimationToEnd: { timeout: 2000 }
+- inputText: "-long-walk-uphill"
+- pressKey: Enter
+# With the account made, it carries on after the account step.
+- extendedWaitUntil: { visible: "Do you wear a watch or fitness tracker?", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- tapOn: "Apple Watch"
+- extendedWaitUntil: { visible: "Let your watch back up your workouts", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2500 }
+- takeScreenshot: 10-apple-health
+# Apple's own sheet is checked by hand: it only comes up once per installed app.
+- tapOn: "Not now"
+- extendedWaitUntil: { visible: "Squad Six Nutrition, if you want it", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- tapOn: "Continue"
+- extendedWaitUntil: { visible: "Free to compete. Always.", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 11-free
+- tapOn: "Continue for free"
+# "I'll start a squad" opens the squad form over Home, with the city from before.
+- extendedWaitUntil: { visible: "Start a squad", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- assertVisible: "Salt Lake City, Utah.*"
+- takeScreenshot: 12-squad

@@ -28,12 +28,13 @@ import { useSession } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
 import { layout, radius, space } from "@/theme/tokens";
 import { loadErrorMessage } from "@/lib/errors";
+import { useTabChoice } from "@/lib/tab-link";
 
 type Board = "squads" | "people";
 // `key` says which selection the rows belong to, so a stale list is never shown under new filters.
 type Loaded = { key: string; rows: LeaderboardRow[]; pages: number };
 // undefined: not read yet. null: no city yet.
-type Places = { squads: StandingsPlace | null; people: StandingsPlace | null };
+type Places = { squads: StandingsPlace | null; people: StandingsPlace | null; inSquad: boolean };
 
 // Standings (four seasons, 2026-12-17): squads by their season home city, athletes by their own season city.
 // My Squad (athletes only), My City or National; this month, last month, this season, all time or a past
@@ -47,10 +48,10 @@ export default function StandingsScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
   const periods = periodOptions(localDateIn(Intl.DateTimeFormat().resolvedOptions().timeZone));
-  const [period, setPeriod] = useState("this_season");
-  const [board, setBoard] = useState<Board | null>(null);
-  const [inSquad, setInSquad] = useState(false);
-  const [scope, setScope] = useState<LeaderboardScope>("city");
+  // A link (Home's season, my city's standings) opens this season in my city, whatever was picked here last. The
+  // tab button comes back to what was picked.
+  const [asked, pick] = useTabChoice(({ period, board, scope }) => ({ period, board, scope }));
+  const period = asked.period && periods.some((p) => p.value === asked.period) ? asked.period : "this_season";
   const [places, setPlaces] = useState<Places | undefined>(undefined);
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -60,28 +61,25 @@ export default function StandingsScreen() {
   // collapses it again. null: every list collapsed.
   const [expanded, setExpanded] = useState<string | null>(null);
 
-  // Where each board is centred, and which board to open on. Nothing loads until this is known.
+  // Where each board is centred, and which one to open on: the board I'm on. Nothing loads until this is known.
   useEffect(() => {
     Promise.all([
       loadMyStandingsPlace().catch(() => null),
       loadMyAthletePlace().catch(() => null),
       loadSquadHome(userId).catch(() => null),
-    ]).then(([squads, people, home]) => {
-      const member = home?.kind === "in-squad";
-      setInSquad(member);
-      setPlaces({ squads, people });
-      setBoard(member ? "squads" : "people");
-      // Without a city, a squad member still has their squad's board.
-      if (!people && member) setScope("squad");
-    });
+    ]).then(([squads, people, home]) => setPlaces({ squads, people, inSquad: home?.kind === "in-squad" }));
   }, [userId]);
 
+  const boards: Board[] = places?.inSquad ? ["squads", "people"] : ["people", "squads"];
+  const board = places ? (boards.find((b) => b === asked.board) ?? boards[0]) : null;
   const place = places && board ? places[board] : undefined;
   const scopeOptions: { value: LeaderboardScope; label: string }[] = [
-    ...(board === "people" && inSquad ? [{ value: "squad" as const, label: "My squad" }] : []),
+    ...(board === "people" && places?.inSquad ? [{ value: "squad" as const, label: "My squad" }] : []),
     ...(place ? [{ value: "city" as const, label: place.city }, { value: "country" as const, label: place.country }] : []),
   ];
-  const shownScope: LeaderboardScope | null = scopeOptions.some((o) => o.value === scope) ? scope : (scopeOptions[0]?.value ?? null);
+  // My city unless another place was picked. Without a city, a squad member still has their squad's board.
+  const scope = asked.scope ?? "city";
+  const shownScope = (scopeOptions.find((o) => o.value === scope) ?? scopeOptions[0])?.value ?? null;
   const key = `${board}|${period}|${shownScope}`;
   const apiBoard = board === "squads" ? "squads" : "athletes";
 
@@ -183,10 +181,7 @@ export default function StandingsScreen() {
           <Segmented
             label="Rank"
             value={board}
-            onChange={(b) => {
-              setBoard(b);
-              setScope(b === "people" && !places?.people && inSquad ? "squad" : "city");
-            }}
+            onChange={(b) => pick({ ...asked, board: b, scope: undefined })}
             options={[
               { value: "squads", label: "Squads" },
               { value: "people", label: "Athletes" },
@@ -195,9 +190,9 @@ export default function StandingsScreen() {
           {/* Place and period as small filters on one line, so the board starts higher up. */}
           <View style={styles.filters}>
             {shownScope && scopeOptions.length > 1 && (
-              <FilterChip label={board === "squads" ? "Squads in" : "Athletes in"} value={shownScope} onChange={setScope} options={scopeOptions} />
+              <FilterChip label={board === "squads" ? "Squads in" : "Athletes in"} value={shownScope} onChange={(s) => pick({ ...asked, scope: s })} options={scopeOptions} />
             )}
-            <FilterChip label="When" value={period} onChange={setPeriod} options={periods} />
+            <FilterChip label="When" value={period} onChange={(p) => pick({ ...asked, period: p })} options={periods} />
           </View>
           {!shownScope && (
             <Notice

@@ -49,11 +49,12 @@ function Home({ userId }: { userId: string }) {
   const mode = trainingState(restored && snapshot.ready, snapshot.workout ? stateOf(snapshot.workout.events) : null, gym?.day.kind);
   const results = competition(data?.athletes ?? null, data?.squads ?? null, data?.progress ?? null, squad?.id, currentSeason().id);
 
-  // A saved invite takes priority over the action selected during account setup.
+  // A saved invite takes priority over the action selected during account setup. The invite's own link may have
+  // opened Join already, over this screen: navigate keeps to that one, push would add a second.
   useEffect(() => {
     const next = takeRouteAfterOnboarding();
     readPendingInvite().then((code) => {
-      if (code) router.push({ pathname: "/join", params: { code } });
+      if (code) router.navigate({ pathname: "/join", params: { code } });
       else if (next === "/join" || next === "/create-squad") router.push(next);
     });
   }, []);

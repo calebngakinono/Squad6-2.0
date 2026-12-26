@@ -112,7 +112,7 @@ export async function fetchOpenWorkout() {
 export async function fetchWorkoutSets(serverSessionId: string) {
   const { data, error } = await supabase
     .from("strength_sets")
-    .select("session_id, exercise, reps, duration_s, weight_kg, effective_at")
+    .select("id, session_id, exercise, reps, duration_s, weight_kg, effective_at")
     .eq("session_id", serverSessionId)
     .is("deleted_at", null)
     .order("effective_at");

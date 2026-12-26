@@ -1,49 +1,31 @@
 import { router, Stack } from "expo-router";
-import { StyleSheet, View } from "react-native";
-import { Button } from "@/components/button";
-import { Screen } from "@/components/screen";
-import { T } from "@/components/screen-text";
-import { AuthForm } from "@/features/auth/auth-form";
-import { Field } from "@/theme/theme";
-import { palette, space } from "@/theme/tokens";
+import { ArtScreen } from "@/components/art-screen";
+import { TextLink } from "@/components/text-link";
+import { AccountChoices } from "@/features/auth/account-choices";
+import { useResumeOnboarding } from "@/features/auth/resume-onboarding";
+import { artHeader } from "@/theme/navigation";
 
 // For members coming back. New people start with onboarding, which creates the account near its end.
-// It is the door into the app, so it is on the floodlit field like onboarding is; the native header is painted
-// to match.
 export default function SignInScreen() {
+  useResumeOnboarding();
   return (
-    <Field>
-      <Screen
-        header
+    <>
+      <Stack.Screen options={artHeader} />
+      <ArtScreen
+        title="Welcome back"
+        body="Sign in to see your squad."
         footer={
-          <Button
-            variant="ghost"
-            label="New to Squad Six? Get started"
-            onPress={() => (router.canGoBack() ? router.back() : router.replace("/onboarding"))}
-          />
+          <>
+            <AccountChoices mode="sign-in" />
+            <TextLink
+              align="center"
+              lead="New to Squad Six?"
+              label="Get started"
+              onPress={() => (router.canGoBack() ? router.back() : router.replace("/onboarding"))}
+            />
+          </>
         }
-      >
-        <Stack.Screen
-          options={{
-            headerShown: true,
-            title: "",
-            headerStyle: { backgroundColor: palette.field.background },
-            headerTintColor: palette.field.text,
-            contentStyle: { backgroundColor: palette.field.background },
-          }}
-        />
-        <View style={styles.header}>
-          <T variant="sign" accessibilityRole="header">
-            Welcome back
-          </T>
-          <T tone="textMuted">Sign in to see your squad.</T>
-        </View>
-        <AuthForm initialMode="sign-in" />
-      </Screen>
-    </Field>
+      />
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { gap: space.sm },
-});
