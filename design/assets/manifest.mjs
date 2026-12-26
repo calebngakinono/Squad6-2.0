@@ -35,7 +35,7 @@ export const groups = [
   {
     title: "Seasonal landscapes",
     purpose: "The face of a season. The first collection, First Light, is approved and is the reference for everything below.",
-    placement: "Home, onboarding, the training program, training history, workouts in Social posts, season headers and archives",
+    placement: "Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, season headers and archives",
     dimensions: "1,320 × 660 px in the app. Originals 1,774 × 887 px",
     format: "WebP. Near-lossless originals in `design/assets/originals/first-light`",
     transparency: "No",
@@ -297,7 +297,7 @@ export const groups = [
   {
     title: "Workout completion",
     purpose: "Makes showing up feel like something, in the two seconds after Finish.",
-    placement: "The page after a workout. An imported workout comes next, and opening an achievement in its own phase",
+    placement: "The page after every workout. Opening an achievement follows in its own phase",
     dimensions: "Full width, about 402 × 422 points. Prints 152 to 180 points wide",
     format: "No files of its own: the workout's mountains and the prints, moved by the app (`features/workout/finish/dawn.tsx`, `components/print-reveal.tsx`)",
     transparency: "No",
