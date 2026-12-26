@@ -26,6 +26,8 @@ export function squadBadge(count: number) {
 
 // On iOS a floating bar may report only the home indicator on first layout.
 // Keep the larger inset once measured. Android lays content above its own bar.
-export function tabBottomInset(bottom: number, platform: string, aboveTabBar: boolean) {
-  return aboveTabBar && platform === "ios" ? Math.max(bottom, layout.tabClearance) : bottom;
+// `extra`: what stands above the tab bar at the moment, besides the screen (components/above-tabs).
+export function tabBottomInset(bottom: number, platform: string, aboveTabBar: boolean, extra = 0) {
+  if (!aboveTabBar) return bottom;
+  return platform === "ios" ? Math.max(bottom, layout.tabClearance + extra) : bottom + extra;
 }

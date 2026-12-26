@@ -16,9 +16,9 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { useKeyboard } from "@/lib/keyboard";
-import { tabBottomInset } from "@/theme/tabs";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
+import { useAboveTabs } from "./above-tabs";
 
 type Part = ComponentRef<typeof View>;
 type InSight = { field: (field: Part | null) => void; part: (part: Part | null) => void };
@@ -131,7 +131,7 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
     const timer = setTimeout(() => navigation.setOptions({ scrollEdgeEffects: { top: "hidden", left: "hidden" } }), 0);
     return () => clearTimeout(timer);
   }, [header, navigation]);
-  const bottom = tabBottomInset(insets.bottom, Platform.OS, aboveTabBar);
+  const { bottom, bar } = useAboveTabs(aboveTabBar);
   const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
   // The keyboard covers the home indicator, so the footer gives up the room it keeps for it.
   const lift = Math.max(0, keyboard.height - (footer ? footerBottom - space.md : 0));
@@ -194,6 +194,7 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
           {footer}
         </View>
       ) : null}
+      {bar}
     </View>
   );
 }

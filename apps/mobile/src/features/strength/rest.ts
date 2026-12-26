@@ -48,10 +48,13 @@ export function formatRest(seconds: number): string {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
 }
 
-/** The same as a voice says it: "Rest, 1 minute 30 seconds left". */
-export function spokenRest(seconds: number): string {
+/** The same as a voice says it: "1 minute 30 seconds left". */
+export function spokenLeft(seconds: number): string {
   const minutes = Math.floor(seconds / 60);
   const rest = seconds % 60;
   const parts = [minutes > 0 ? `${minutes} ${minutes === 1 ? "minute" : "minutes"}` : "", rest > 0 || minutes === 0 ? `${rest} ${rest === 1 ? "second" : "seconds"}` : ""];
-  return `Rest, ${parts.filter(Boolean).join(" ")} left`;
+  return `${parts.filter(Boolean).join(" ")} left`;
 }
+
+/** For a countdown that stands alone: "Rest, 1 minute 30 seconds left". */
+export const spokenRest = (seconds: number) => `Rest, ${spokenLeft(seconds)}`;

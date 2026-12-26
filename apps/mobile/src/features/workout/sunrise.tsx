@@ -83,6 +83,34 @@ export function Sunrise({ width, height, top, figure, climbs, fresh, glow, doing
   );
 }
 
+/** In a window of a few points: the sun as shares of its width, larger than in the wide picture, and the ground as one of its height. */
+const NEAR = { radius: 0.13, east: 0.75, ground: 0.9 };
+
+type NearProps = Pick<Props, "width" | "height" | "season" | "up"> & { climb: Climb };
+
+// The same from close by, for a list or a bar: the mountain of one exercise, with the sun coming up beside it. Stars, clouds,
+// firs and the hills behind would only be dust at this size.
+export function SunriseNear({ width, height, climb, season, up }: NearProps) {
+  const day = daylight[season];
+  const floor = height * NEAR.ground;
+  const radius = width * NEAR.radius;
+  const sun = useAnimatedStyle(() => ({ transform: [{ translateY: floor + (space.xs - floor) * up.get() ** 0.8 }] }));
+  const morning = useAnimatedStyle(() => ({ opacity: Math.min(1, up.get() * 3) }));
+  return (
+    <View style={{ width, height, overflow: "hidden" }} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Sky width={width} height={height} stops={daylight.night.sky} />
+      <Animated.View style={[StyleSheet.absoluteFill, morning]}>
+        <Sky width={width} height={height} stops={day.sky} />
+      </Animated.View>
+      <Animated.View style={[styles.sun, { left: width * NEAR.east - radius, width: 2 * radius, height: 2 * radius, borderRadius: radius, backgroundColor: day.sun }, sun]} />
+      <Svg width={width} height={height} style={StyleSheet.absoluteFill}>
+        <Range width={width} floor={floor} tall={floor - height * 0.16} climbs={[climb]} ink={day.ink} />
+        <Rect y={floor - 0.5} width={width} height={height - floor + 0.5} fill={daylight.night.ink.ground} />
+      </Svg>
+    </View>
+  );
+}
+
 /** Its night sky, for a picture of another place. */
 export const Stars = ({ width, height }: { width: number; height: number }) => (
   <Svg width={width} height={height}>
@@ -101,7 +129,7 @@ function Wide({ part, ink, width, y }: { part: Part; ink: Ink; width: number; y:
   );
 }
 
-type SkyProps = { width: number; height: number; stops: readonly (readonly [at: number, color: string])[]; children: ReactNode };
+type SkyProps = { width: number; height: number; stops: readonly (readonly [at: number, color: string])[]; children?: ReactNode };
 
 // Its size is in numbers: react-native-svg keeps the first size of a rectangle in percent, so the sky would stop short of the
 // edge when the picture gets wider while it is there (split screen, a phone that unfolds).

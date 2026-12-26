@@ -3,6 +3,7 @@ import Storage from "expo-sqlite/kv-store";
 import { AppState } from "react-native";
 import type { AttachedEvidence, WorkoutMetric, WorkoutScore } from "@squad-six/shared";
 import { markDone, nextSet, setProblem, updateSet, type Plan, type SetPatch } from "@/features/strength/plan";
+import { nextLine } from "@/features/strength/lines";
 import { planOf } from "@/features/strength/session";
 import { adjustRest, restLeft, startRest, type Rest } from "@/features/strength/rest";
 import { cancelCue, scheduleCue } from "@/features/strength/cue";
@@ -268,9 +269,11 @@ async function loadResult() {
 }
 
 async function adoptServerWorkout() {
+  const asked = userId;
   try {
     const open = await fetchOpenWorkout();
-    if (!open || data.workout) return;
+    // Another account can have signed in while this was on its way.
+    if (!open || data.workout || userId !== asked) return;
     const { session, events, sets } = open;
     data = {
       workout: {
@@ -352,7 +355,7 @@ export function refreshRestCue() {
   }
   const left = restLeft(rest, Date.now());
   const next = nextSet(currentPlan(w), w.current);
-  const body = next ? `Next: ${next.item.name}, set ${next.index + 1} of ${next.item.sets.length}` : "Every planned set is done.";
+  const body = next ? nextLine(next) : "Every planned set is done.";
   void scheduleCue(left, "Rest's up", body);
 }
 
@@ -388,7 +391,8 @@ export function endRestIfOver(startedAt: number) {
 // the time of that tap (the live-set-log evidence, docs/scoring-proposal.md §1.2.1). Planned numbers
 // never count on their own.
 
-const isOpen = (w: LocalWorkout | null): w is LocalWorkout => w !== null && ["active", "paused"].includes(stateOf(w.events));
+/** Going on, or paused. */
+export const isOpen = (w: LocalWorkout | null): w is LocalWorkout => w !== null && ["active", "paused"].includes(stateOf(w.events));
 
 /** The open workout's plan, with any sets logged outside it (recovered from the server) added in. */
 export const currentPlan = (w: LocalWorkout) => planOf(w.plan, w.sets.map((s) => ({ ...s, durationS: s.durationS ?? null })));

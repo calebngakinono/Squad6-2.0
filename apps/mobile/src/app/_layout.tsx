@@ -18,6 +18,7 @@ import { NotificationToasts } from "@/features/notifications/toast";
 import { registerPush } from "@/lib/push";
 import { refreshUnitCountry } from "@/features/settings/units";
 import { startImportDetection, stopImportDetection } from "@/features/workout/import/store";
+import { hydrateWorkout } from "@/features/workout/store";
 
 SplashScreen.preventAutoHideAsync();
 
@@ -41,6 +42,8 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
       stopImportDetection();
       return;
     }
+    // A workout that is still running comes back wherever the app opens: a notification can skip Home.
+    void hydrateWorkout(userId);
     void loadPrefs(userId).catch(() => {});
     // Units follow the profile city (US city: lb, ft, mi; elsewhere metric).
     void refreshUnitCountry(userId).catch(() => {});

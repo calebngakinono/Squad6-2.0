@@ -23,17 +23,18 @@ import { itemMenu, openPicker, openReorder, showHowTo } from "../actions";
 import { ExerciseLine } from "../exercise-line";
 import { secondsHeld, startHold, type Hold } from "../hold";
 import { exerciseById } from "../library";
-import { aimLine, finishLine, holdLine, lastTimeLine, notesOf, progressLine, setsLine, targetLine, weightLine } from "../lines";
+import { aimLine, finishLine, holdLine, lastTimeLine, nextLine, notesOf, progressLine, setsLine, targetLine, weightLine } from "../lines";
 import { addSet, doneCount, isDone, isFinished, nextSet, setsFollowing, type PlanItem, type PlanSet } from "../plan";
 import { bestsFrom, RECORD_LABEL, sessionRecords } from "../records";
 import { newId, useStrength } from "../store";
 import { historyKey } from "../templates";
 import { fromKg, toKg, weightStep } from "../units";
-import { WorkoutBand, type Moment } from "./band";
+import { WorkoutBand } from "./band";
 import { WorkoutClock } from "./clock";
 import { Dial } from "./dial";
 import { WorkoutDock } from "./dock";
 import { useHold, useInFront, useRestPhase } from "./hooks";
+import { momentOf } from "./moment";
 import { SetChips } from "./set-chips";
 
 const NAV = 44;
@@ -88,8 +89,8 @@ export function LiveWorkout({ workout, onLeave }: { workout: LocalWorkout; /** L
   const best = justDone && justSet ? recordsOf(justDone).get(justSet.id) : undefined;
 
   useInFront(workout, running);
-  const phase = useRestPhase(running ? (workout.rest ?? null) : null, next ? `Next: ${next.item.name}, set ${next.index + 1} of ${next.item.sets.length}.` : "");
-  const moment: Moment | null = !running ? "paused" : plan.items.length === 0 ? "empty" : !item ? "done" : hold ? "hold" : phase === "running" ? "rest" : phase === "over" ? "go" : null;
+  const phase = useRestPhase(running ? (workout.rest ?? null) : null, next ? `${nextLine(next)}.` : "");
+  const moment = momentOf({ running, plan, next: item ? { item, index: number - 1 } : null, rest: phase, holding: !!hold });
   const news = (moment === "rest" || moment === "go") && !!best;
   const words = plan.items.length === 0 ? "" : held ? holdLine(held, hold!.aim) : news && justSet && best ? `${RECORD_LABEL[best]}: ${setsLine([justSet], unit)}` : progressLine(plan);
 
