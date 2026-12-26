@@ -176,8 +176,8 @@ Each line is one feature branch → one PR into `dev`.
   equipment variants, "moved up"/"why it stops here" lines on the card, 12-week simulation in
   docs/program-samples.md
 - [x] `feature/adaptive-progression`: same weight after one short session, ~10% off after two, ease back in
-  after 14 days (lighter, one set fewer), ladder step-down, missed sessions change nothing; "Always use another
-  exercise" and "This hurts" overrides with undo; a reason on the card for every change; simulation in
+  after 14 days (lighter, one set fewer), ladder step-down, missed sessions change nothing; swapping "From now on"
+  and "This hurts" with undo; a reason on the card for every change; simulation in
   docs/program-samples.md; privacy policy covers program settings (2026-12-19)
 
 ### 12. Imported workout names — `feature/import-names`

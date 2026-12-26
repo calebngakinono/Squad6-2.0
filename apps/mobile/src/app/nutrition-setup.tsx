@@ -1,13 +1,14 @@
 import { ACTIVITY_LEVELS, NUTRITION_GOALS, type ActivityLevel, type NutritionGoal } from "@squad-six/shared";
 import { useUnitSystem } from "@/features/settings/units";
 import { router, Stack } from "expo-router";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeInDown, FadeInLeft, FadeInRight, FadeOutLeft, FadeOutRight } from "react-native-reanimated";
 import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Choice } from "@/components/choice";
+import { Choice, ChoiceGroup } from "@/components/choice";
 import { useCountUp } from "@/components/count-up";
+import { landing } from "@/components/enter";
 import { Ring } from "@/components/ring";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
@@ -118,11 +119,7 @@ export default function NutritionSetupScreen() {
     }
   }
 
-  const entering = (direction === "back" ? FadeInLeft : FadeInRight)
-    .delay(motion.duration.instant)
-    .springify()
-    .damping(motion.spring.settle.damping + 8)
-    .stiffness(motion.spring.settle.stiffness + 40);
+  const entering = landing(direction === "back" ? FadeInLeft : FadeInRight).delay(motion.duration.instant);
   const exiting = (direction === "back" ? FadeOutRight : FadeOutLeft).duration(motion.duration.fast).easing(Easing.out(Easing.quad));
 
   const targets = goal && body ? suggestTargets(goal, body) : null;
@@ -139,24 +136,24 @@ export default function NutritionSetupScreen() {
   return (
     <Screen footer={footer}>
       <Stack.Screen options={{ headerShown: false }} />
-      <OnboardingHeader value={index + 1} total={STEPS.length} onBack={back} />
+      <OnboardingHeader progress={{ value: index + 1, total: STEPS.length }} onBack={back} />
       <Animated.View key={step} entering={entering} exiting={exiting} style={styles.body}>
         {step === "goal" ? (
           <>
             <StepHeading title="What do you want from your food?" />
-            <Options>
+            <ChoiceGroup>
               {NUTRITION_GOALS.map((v) => (
                 <Choice key={v} radio label={GOAL_LABEL[v].label} detail={GOAL_LABEL[v].detail} selected={goal === v} onPress={() => (setGoal(v), picked())} />
               ))}
-            </Options>
+            </ChoiceGroup>
           </>
         ) : step === "sex" ? (
           <>
             <StepHeading title="Which formula fits you?" body="The standard calorie formula has a female and a male version. Pick the one closest to your body." />
-            <Options>
+            <ChoiceGroup>
               <Choice radio label="Female" selected={sex === "female"} onPress={() => (setSex("female"), picked())} />
               <Choice radio label="Male" selected={sex === "male"} onPress={() => (setSex("male"), picked())} />
-            </Options>
+            </ChoiceGroup>
           </>
         ) : step === "age" ? (
           <>
@@ -189,25 +186,17 @@ export default function NutritionSetupScreen() {
               title="How active are you?"
               body={fromOnboarding ? `We started from the ${fromOnboarding} workouts a week you chose when you joined. Change it if your days are busier.` : undefined}
             />
-            <Options>
+            <ChoiceGroup>
               {ACTIVITY_LEVELS.map((a) => (
                 <Choice key={a} radio label={ACTIVITY[a].label} detail={ACTIVITY[a].detail} selected={activity === a} onPress={() => (setActivity(a), picked())} />
               ))}
-            </Options>
+            </ChoiceGroup>
           </>
         ) : goal && body && targets ? (
           <Result goal={goal} body={body} targets={targets} error={error} />
         ) : null}
       </Animated.View>
     </Screen>
-  );
-}
-
-function Options({ children }: { children: ReactNode }) {
-  return (
-    <View style={styles.options} accessibilityRole="radiogroup">
-      {children}
-    </View>
   );
 }
 
@@ -265,7 +254,7 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
   ];
   return (
     <View style={styles.result}>
-      <Animated.View entering={FadeInDown.springify().damping(motion.spring.settle.damping + 4)} style={styles.board}>
+      <Animated.View entering={landing(FadeInDown)} style={styles.board}>
         <T variant="heading" tone="textMuted">
           Your daily target · {GOAL_LABEL[goal].label.toLowerCase()}
         </T>
@@ -276,7 +265,7 @@ function Result({ goal, body, targets, error }: { goal: NutritionGoal; body: Bod
       </Animated.View>
       <View style={styles.rings}>
         {macros.map((m, i) => (
-          <Animated.View key={m.label} entering={FadeInDown.delay(120 + i * motion.stagger * 2).springify().damping(motion.spring.settle.damping + 4)} style={styles.ringCell}>
+          <Animated.View key={m.label} entering={landing(FadeInDown).delay(120 + i * motion.stagger * 2)} style={styles.ringCell}>
             <Ring size={88} stroke={8} progress={m.kcal / targets.calories} delay={240 + i * 140} color={t.color.accentText} track={t.color.track}>
               <T variant="label" numeric>
                 {`${m.grams}g`}
@@ -318,7 +307,6 @@ function Calories({ value }: { value: number }) {
 
 const styles = StyleSheet.create({
   body: { gap: space.xl },
-  options: { gap: space.sm },
   units: { flexDirection: "row", gap: space.sm, alignSelf: "center" },
   building: { alignItems: "center", gap: space.lg, paddingTop: space.xl },
   lines: { gap: space.sm },

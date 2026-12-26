@@ -9,6 +9,17 @@ export const primaryTabs = [
   { name: "social", label: "Social", sf: { default: "bubble.left.and.bubble.right", selected: "bubble.left.and.bubble.right.fill" }, md: "forum" },
 ] as const;
 
+/** Whether an address ("/squad?view=members", "squadsix://squad") is one of the tabs, not a screen over them. */
+export function isTabAddress(address: string) {
+  const path = address.replace(/^[a-z][\w+.-]*:\/*/i, "/").split(/[?#]/, 1)[0];
+  return primaryTabs.some(({ name }) => path === (name === "index" ? "/" : `/${name}`));
+}
+
+/** A link into a tab, marked with the time it was followed (see lib/tab-link). Other addresses stay as they are. */
+export function tabLink(address: string, now = Date.now()) {
+  return isTabAddress(address) ? `${address}${address.includes("?") ? "&" : "?"}at=${now}` : address;
+}
+
 export function squadBadge(count: number) {
   return count > 0 ? (count > 99 ? "99+" : String(count)) : undefined;
 }

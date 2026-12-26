@@ -26,20 +26,20 @@ describe.skipIf(!isLocal)("history and squad activity against local Supabase", (
       flow_version: 2, answers: {}, display_name: "Hana", city_id: 5419384, home_timezone: "America/Denver", weekly_commitment: 3,
     });
     expect(await api.loadSquadActivity()).toEqual([]);
-    await client.rpc("create_squad", { squad_name: "History Squad", squad_city_id: 5419384, squad_description: "" });
+    await client.rpc("create_squad", { squad_name: `History ${Date.now() % 100000}`, squad_city_id: 5419384, squad_description: "" });
 
+    // Started now, so after joining: a workout belongs to the squad you were in when it started.
     const cid = crypto.randomUUID();
-    const now = Date.now();
     await drain(
       [
-        { type: "start", id: cid, clientSessionId: cid, activity: "walk", at: now - 30 * 60_000 },
-        { type: "transition", id: crypto.randomUUID(), clientSessionId: cid, kind: "finish", at: now },
+        { type: "start", id: cid, clientSessionId: cid, activity: "walk", at: Date.now() },
+        { type: "transition", id: crypto.randomUUID(), clientSessionId: cid, kind: "finish", at: Date.now() },
       ],
       { sessions: {}, sets: {} },
       createTransport("test-device"),
     );
 
-    const mine = await api.loadMyWorkouts();
+    const mine = await api.loadMyWorkouts(10);
     expect(mine).toHaveLength(1);
     expect(mine[0]).toMatchObject({ activity: "walk", state: "submitted", workout_scores: null });
     expect(await api.loadMyWorkout(mine[0].id)).toMatchObject({ id: mine[0].id });

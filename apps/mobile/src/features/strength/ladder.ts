@@ -10,6 +10,7 @@ import { historyKey, leftOut, levelRank, prescribe, type BuildContext } from "./
 
 type Ctx = Pick<BuildContext, "history" | "level" | "goal" | "limitations" | "pain">;
 
+const TOP = "Top of the range";
 /** Fewest sets that count as a real test of a step. */
 const MIN_SETS = 2;
 
@@ -81,7 +82,7 @@ function stepBelow(e: Exercise, kit: Kit, ctx: Ctx, taken: ReadonlySet<string>):
 /** "a pull-up bar", "dip bars": how the equipment reads inside a sentence. */
 const SINGULAR: ReadonlySet<Equipment> = new Set(["pullup_bar", "vest", "bench", "barbell", "kettlebell", "machine", "cable", "dumbbell"]);
 const equipmentLabel = (q: Equipment) => {
-  const label = ((EQUIPMENT_LABEL as Partial<Record<Equipment, string>>)[q] ?? q).toLowerCase();
+  const label = EQUIPMENT_LABEL[q].toLowerCase();
   return SINGULAR.has(q) ? `a ${label}` : label;
 };
 
@@ -102,7 +103,7 @@ export function climb(e: Exercise, kit: Kit, ctx: Ctx, taken: ReadonlySet<string
   }
   // Said once: the first time the new step comes up.
   if (from && !ctx.history.has(historyKey(cur.name))) {
-    return { exercise: cur, from, coach: { tone: "up", text: `Moved up from ${from.name}: you reached the top of the range on every set. The reps start low again.` } };
+    return { exercise: cur, from, coach: { tone: "up", short: `Moved up from ${from.name}`, text: `Moved up from ${from.name}: you reached the top of the range on every set. The reps start low again.` } };
   }
   if (struggled(cur, ctx)) {
     const below = stepBelow(cur, kit, ctx, taken);
@@ -116,7 +117,7 @@ export function climb(e: Exercise, kit: Kit, ctx: Ctx, taken: ReadonlySet<string
       return {
         exercise: below,
         from: null,
-        coach: { tone: "down", text: `${below.name} today: the last two times, every set of ${cur.name} was under ${lo}${unit}. Build up here and ${cur.name} comes back.` },
+        coach: { tone: "down", short: `A step down from ${cur.name}`, text: `${below.name} today: the last two times, every set of ${cur.name} was under ${lo}${unit}. Build up here and ${cur.name} comes back.` },
       };
     }
   }
@@ -125,21 +126,21 @@ export function climb(e: Exercise, kit: Kit, ctx: Ctx, taken: ReadonlySet<string
     cur.measure === "time"
       ? "hold it a little past the range, or make the position harder, to keep it challenging"
       : "lower slowly (3 seconds) or pause at the hardest point to keep it challenging";
-  if (!cur.progression) return { exercise: cur, from, coach: { tone: "info", text: `You're at the top of the range: ${keepHard}.` } };
+  if (!cur.progression) return { exercise: cur, from, coach: { tone: "info", short: TOP, text: `You're at the top of the range: ${keepHard}.` } };
   const doable = above(cur).filter((x) => !leftOut(x, ctx));
   // Held back only because it's already in today's session: nothing to explain.
   if (doable.some((x) => canDo(x, kit) && inReach(x, ctx))) return { exercise: cur, from, coach: null };
   const needs = (x: Exercise) => x.equipment.filter((q) => !kit.includes(q)).map(equipmentLabel).join(" and ");
   const blocked = doable.find((x) => !canDo(x, kit) && inReach(x, ctx));
-  if (blocked) return { exercise: cur, from, coach: { tone: "info", text: `Next step is ${blocked.name}, which needs ${needs(blocked)}. Until then, ${keepHard}.` } };
+  if (blocked) return { exercise: cur, from, coach: { tone: "info", short: TOP, text: `Next step is ${blocked.name}, which needs ${needs(blocked)}. Until then, ${keepHard}.` } };
   const beyond = doable[0];
   if (beyond) {
     const kitToo = canDo(beyond, kit) ? "" : ` and needs ${needs(beyond)}`;
     return {
       exercise: cur,
       from,
-      coach: { tone: "info", text: `Next step is ${beyond.name}, an ${beyond.level} move${kitToo}. When you're ready for it, change your experience in Change setup. Until then, ${keepHard}.` },
+      coach: { tone: "info", short: TOP, text: `Next step is ${beyond.name}, an ${beyond.level} move${kitToo}. When you're ready for it, change your experience in Change setup. Until then, ${keepHard}.` },
     };
   }
-  return { exercise: cur, from, coach: { tone: "info", text: `You're at the top of this ladder for now: ${keepHard}.` } };
+  return { exercise: cur, from, coach: { tone: "info", short: TOP, text: `You're at the top of this ladder for now: ${keepHard}.` } };
 }

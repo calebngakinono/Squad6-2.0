@@ -6,8 +6,12 @@ import { parseNumber, trim } from "./units";
 
 type Props = {
   value: number | null;
+  /** Editing starts. */
+  onStart?: () => void;
   /** Saves the typed number (null when cleared). Return false to put the old value back (invalid). */
   onCommit: (value: number | null) => boolean;
+  /** Saves while typing, so a button tapped with the keypad still open uses the number on screen. */
+  instant?: boolean;
   accessibilityLabel: string;
   placeholder?: string;
   decimal?: boolean;
@@ -15,28 +19,37 @@ type Props = {
 };
 
 // A compact number for a set's weight, reps or seconds, set as a figure on a ruled line (no box): big
-// enough to hit mid-workout, saved when you leave it (the return key, tapping elsewhere). The line
-// shows where to type and turns to the focus colour while editing; a read-only figure has no line.
-// Shows the saved value whenever it isn't being edited.
-export function NumberField({ value, onCommit, accessibilityLabel, placeholder, decimal = false, editable = true }: Props) {
+// enough to hit mid-workout, saved when you leave it (the return key, tapping elsewhere) or while you
+// type (`instant`). The line shows where to type and turns to the focus colour while editing; a
+// read-only figure has no line. Shows the saved value whenever it isn't being edited.
+export function NumberField({ value, onStart, onCommit, instant = false, accessibilityLabel, placeholder, decimal = false, editable = true }: Props) {
   const t = useTheme();
   const [text, setText] = useState<string | null>(null); // null: not editing
   const shown = text ?? (value == null ? "" : trim(value));
-  const commit = () => {
-    if (text === null) return;
-    const n = parseNumber(text);
-    setText(null);
+  const save = (typed: string) => {
+    const n = parseNumber(typed);
     if (Number.isNaN(n) || (n !== null && !decimal && !Number.isInteger(n))) return;
     if (n === value) return;
     onCommit(n);
   };
+  const leave = () => {
+    if (text === null) return;
+    setText(null);
+    save(text);
+  };
   return (
     <TextInput
       value={shown}
-      onFocus={() => setText(value == null ? "" : trim(value))}
-      onChangeText={setText}
-      onEndEditing={commit}
-      onBlur={commit}
+      onFocus={() => {
+        onStart?.();
+        setText(value == null ? "" : trim(value));
+      }}
+      onChangeText={(typed) => {
+        setText(typed);
+        if (instant) save(typed);
+      }}
+      onEndEditing={leave}
+      onBlur={leave}
       editable={editable}
       keyboardType={decimal ? "decimal-pad" : "number-pad"}
       returnKeyType="done"

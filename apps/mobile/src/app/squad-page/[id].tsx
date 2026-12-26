@@ -9,6 +9,7 @@ import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { loadErrorMessage } from "@/lib/errors";
+import { openTab } from "@/lib/tab-link";
 import { compactNumber, formatPoints } from "@/features/standings/view";
 import { loadSquadPage } from "@/features/social/api";
 import { FeedList } from "@/features/social/feed-list";
@@ -75,7 +76,7 @@ export default function SquadPageScreen() {
         ]}
       />
       {squad.is_mine ? (
-        <Button label="Open your squad" variant="secondary" onPress={() => router.navigate("/squad")} />
+        <Button label="Open your squad" variant="secondary" onPress={() => openTab("/squad")} />
       ) : (
         <FollowButton
           kind="squad"

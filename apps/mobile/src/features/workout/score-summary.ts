@@ -1,4 +1,4 @@
-import type { WorkoutScore } from "@squad-six/shared";
+import { andList, type WorkoutScore } from "@squad-six/shared";
 
 // Turns the server's scoring outcome into the lines the summary shows. Display only: every number
 // comes from the server. Pure, so it is unit-tested.
@@ -19,11 +19,6 @@ export type ScoreSummary = {
   notes: string[];
 };
 
-function list(items: string[]): string {
-  if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-}
-
 export function summarizeScore(score: WorkoutScore): ScoreSummary {
   const notes = [...(score.detail.notes ?? [])];
   const reason = score.detail.reason;
@@ -43,7 +38,7 @@ export function summarizeScore(score: WorkoutScore): ScoreSummary {
   const evidence = score.categories.map((c) => CATEGORY_LABELS[c] ?? c);
   const lines = [
     { label: "Showing up", value: `${score.base}` },
-    { label: `Verified by ${list(evidence)}`, value: `+${score.verification}` },
+    { label: `Verified by ${andList(evidence)}`, value: `+${score.verification}` },
     { label: "Performance", value: `+${score.performance}` },
   ];
   if (score.factor < 1) {

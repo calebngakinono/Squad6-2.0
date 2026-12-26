@@ -75,7 +75,10 @@ export function catalogReport(): string {
     "two are bodyweight exercises (pull-ups and dips, both already used), and there are no further exact",
     "matches for the gym exercises without a video. Closing the gap needs another licensed source:",
     "YMove was chosen on 2026-12-07 (`docs/exercise-media.md`) and is deferred until Caleb approves the",
-    "subscription. Until then the app shows the written steps and mistakes for those exercises.",
+    "subscription. Until then the app shows the muscles it works, the steps and the mistakes for those.",
+    "",
+    "On 2026-12-25 frames of every clip were compared with the exercise it plays for. One was wrong: the",
+    "Romanian deadlift clip shows dumbbells, so it now belongs to the dumbbell version.",
     "",
     "## Bodyweight ladders",
     "",
@@ -86,7 +89,7 @@ export function catalogReport(): string {
   for (const f of FAMILIES) {
     out.push(`### ${FAMILY_LABEL[f]}`, "", "| Step | Exercise | Needs | Level | Video |", "|---|---|---|---|---|");
     for (const e of familySteps(f)) {
-      const needs = e.equipment.length ? e.equipment.map((q) => EQUIPMENT_LABEL[q as keyof typeof EQUIPMENT_LABEL] ?? q).join(" + ") : "Nothing";
+      const needs = e.equipment.length ? e.equipment.map((q) => EQUIPMENT_LABEL[q]).join(" + ") : "Nothing";
       out.push(`| ${e.progression!.step} | ${e.name} | ${needs} | ${e.level} | ${yes(!!videoFor(e.id))} |`);
     }
     out.push("");

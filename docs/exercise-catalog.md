@@ -23,7 +23,10 @@ author match). wger.de's whole library was checked the same day: 178 clips, all 
 two are bodyweight exercises (pull-ups and dips, both already used), and there are no further exact
 matches for the gym exercises without a video. Closing the gap needs another licensed source:
 YMove was chosen on 2026-12-07 (`docs/exercise-media.md`) and is deferred until Caleb approves the
-subscription. Until then the app shows the written steps and mistakes for those exercises.
+subscription. Until then the app shows the muscles it works, the steps and the mistakes for those.
+
+On 2026-12-25 frames of every clip were compared with the exercise it plays for. One was wrong: the
+Romanian deadlift clip shows dumbbells, so it now belongs to the dumbbell version.
 
 ## Bodyweight ladders
 
@@ -135,8 +138,8 @@ bar or rings is the single most useful thing to add.
 | Front squat | squat | compound | advanced | barbell | ✓ | – | – |
 | Hack squat | squat | compound | beginner | machine | ✓ | – | – |
 | Bodyweight squat | squat | compound | beginner | nothing | – | – | – |
-| Romanian deadlift | hinge | compound | intermediate | barbell | ✓ | – | – |
-| Dumbbell Romanian deadlift | hinge | compound | beginner | dumbbell | – | – | – |
+| Romanian deadlift | hinge | compound | intermediate | barbell | – | – | – |
+| Dumbbell Romanian deadlift | hinge | compound | beginner | dumbbell | ✓ | – | – |
 | Deadlift | hinge | compound | advanced | barbell | ✓ | ✓ | – |
 | Kettlebell swing | hinge | compound | intermediate | kettlebell | – | ✓ | – |
 | Single-leg Romanian deadlift | hinge | compound, one side | beginner | nothing | – | – | – |

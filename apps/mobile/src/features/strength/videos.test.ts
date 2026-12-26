@@ -27,8 +27,14 @@ describe("exercise videos", () => {
     expect(hostedPath("bench_press")).toMatch(/^bench_press\.v\d+\.mp4$/);
   });
 
-  it("has none for exercises without a good match (they fall back to a search)", () => {
+  it("has none for exercises without a good match (they show the muscles instead)", () => {
     expect(videoFor("plank")).toBeUndefined();
     expect(videoFor(null)).toBeUndefined();
+  });
+
+  // wger.de calls it just "Romanian Deadlift", but the person in it is lifting dumbbells.
+  it("shows the Romanian deadlift with dumbbells on the dumbbell version, not on the barbell one", () => {
+    expect(videoFor("db_romanian_deadlift")?.wgerExercise).toBe(507);
+    expect(videoFor("romanian_deadlift")).toBeUndefined();
   });
 });
