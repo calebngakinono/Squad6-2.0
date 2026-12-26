@@ -32,7 +32,9 @@ export function SquadTop({ title, squad, lamps, dawn, line, place, typing = fals
   return (
     <View style={styles.wide}>
       <LanternLake season={seasonTypeOf(today)} lamps={lamps} dawn={dawn} header={header} onWords={onWords}>
-        <View style={styles.words}>
+        {/* Another squad gets words of its own. While the keyboard closes, the old ones would slide into place, and a long
+            name would lie under the shield until it wraps. */}
+        <View key={squad?.id} style={styles.words}>
           <View style={styles.text}>
             {title ? (
               <T
