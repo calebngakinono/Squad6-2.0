@@ -13,7 +13,7 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | 2 · home | Merged `31c52d1` · [Checks](https://github.com/calebngakinono/Squad6-2.0/pull/219/checks) · [Visual review](v2-review/README.md) · [#219](https://github.com/calebngakinono/Squad6-2.0/pull/219) | Includes #218. Native hardware, Android and authorized account checks remain open |
 | 3 · navigation | Merged `98a2803` · [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226) · [Review](v2-review/navigation.md) | Tab bar, icons, badge and clearance. Current destinations kept. **Open: which five tabs (Caleb)** |
 | 3 · navigation-links | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation-links) · [Review](v2-review/navigation.md#links-back-and-header-buttons) | `feature/v2-navigation-links` from `98a2803`. Links, back, notifications, invites and header buttons. Android back, keyboard and assistive technology still need devices |
-| 4 · authentication | Queued | Reviewed shell, preserve authentication, recovery and verification |
+| 4 · authentication | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) · [Review](v2-review/authentication.md) | `feature/v2-authentication`, built on navigation-links. Sign in, email, creating an account, confirming the address, reset and Change password. Real Apple and Google accounts, Android and assistive technology still to test |
 | 4 · onboarding | Queued | Auth, server flow and saved progress, all optional paths |
 | 5 · training-program | Queued | Reviewed Home, existing generator and preferences, no recurring category picker |
 | 5 · active-workout | Queued | Plan, persistence, timers, interrupted sessions, import, verification |
@@ -83,8 +83,16 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - [Problems, before and after, how it works](v2-review/navigation.md#links-back-and-header-buttons). Found by using the signed-in app on a simulator with local test accounts: Home links that opened the wrong period or section, tabs stacked on tabs, an award notification and old links that ended on Expo's own error page, notifications and invites that left no way back when the app was closed, a second invite that would have sent the first squad's code, and header buttons too faint to read.
 - Code opens a tab with `openTab` in `src/lib/tab-link.ts`. Notifications go through `openAddress` and outside links through `+native-intent`. When a screen moves, add its old address to `packages/shared/src/app-address.ts`.
 - No change to scoring, data, authentication or the database.
-- **Found, not in that PR** · The award notification is sent by the database with the old `/challenges` address. The app now understands it, but installed older builds do not, so the function needs its own migration. Entrance springs in several places (the notification card, `components/enter.tsx`, the podium, setup flows) overshoot and shake because their mass is left at Reanimated 4's default. Both are separate PRs.
+- **Found, not in that PR** · The award notification is sent by the database with the old `/challenges` address. The app now understands it, but installed older builds do not, so the function needs its own migration. Entrance springs in several places (the notification card, `components/enter.tsx`, the podium, setup flows) overshoot and shake because their mass is left at Reanimated 4's default. Both are separate PRs: [#229](https://github.com/calebngakinono/Squad6-2.0/pull/229) and [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230).
 - Lint, types, 763 unit tests (27 skipped), web build and 22 browser tests passed locally. `apps/mobile/preview/flows/links.yaml` repeats the link checks on a simulator. No physical device and no Android run.
+
+### Authentication · 25 December 2026
+
+- [Before and after, how it works, checks](v2-review/authentication.md). Sign in is a season print with three equal choices, email has a screen of its own, and every message sits on the field it is about.
+- Two faults went with the old screens. A reset whose last step failed lost its message and opened the app as if the new password had been saved. A new person who chose to create an account was greeted with "Welcome back".
+- New shared pieces: `ArtScreen`, `TextLink`, `PasswordField`, `CodeField`. `Screen` now lifts its pinned button above the keyboard itself, on every screen that has one.
+- The branch contains [#228](https://github.com/calebngakinono/Squad6-2.0/pull/228), because both change the root layout and the same two screens. They can be merged in either order.
+- **Found, not in that PR** · Sheets opened over the tabs (log food, quick add, new post, describe meal and others) show no title and no Cancel, on `dev` as well.
 
 ## Version and exit gate
 

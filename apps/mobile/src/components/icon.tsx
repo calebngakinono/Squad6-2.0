@@ -30,6 +30,9 @@ const ICONS = {
   "chevron.up": "expand_less",
   ellipsis: "more_horiz",
   "ellipsis.circle": "more_horiz",
+  envelope: "mail",
+  eye: "visibility",
+  "eye.slash": "visibility_off",
   "figure.elliptical": "directions_run",
   "figure.highintensity.intervaltraining": "sprint",
   "figure.hiking": "hiking",
@@ -80,16 +83,18 @@ type Props = {
   name: SFSymbol;
   size?: number;
   color: string;
+  /** One even tone, for a symbol iOS would otherwise draw partly faded (eye.slash looks switched off). */
+  flat?: boolean;
 };
 
 // Decorative: the text next to it carries the meaning, so screen readers skip it.
-export function Icon({ name, size = 18, color }: Props) {
+export function Icon({ name, size = 18, color, flat = false }: Props) {
   return (
     <SymbolView
       name={{ ios: name, android: ICONS[name] }}
       size={size}
       tintColor={color}
-      type="hierarchical"
+      type={flat ? "monochrome" : "hierarchical"}
       fallback={null}
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"

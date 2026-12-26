@@ -38,8 +38,8 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 
 | Need | Implementation |
 |---|---|
-| Structure | Screen, SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow |
-| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextField (including `inputMode="search"`), CityPicker, Choice, FilterChip, Pill, Segmented, native Switch, strength/NumberField |
+| Structure | Screen, ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow |
+| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`), PasswordField, CodeField, CityPicker, Choice, FilterChip, Pill, Segmented, native Switch, strength/NumberField |
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, route modals for forms, Sheet for short local actions, native Alert for explicit confirmation and destructive prompts |
 | Identity | Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, goals/WeekStrip and FinishTrail |
@@ -83,12 +83,10 @@ The isolated preview must set its own route context. Copying the monorepo's prod
 
 An iPhone 17 simulator running iOS 27.2 loaded S6 Dev with the proposed security lockfile and the source of #218 plus this entry fix. Maestro switched between all four landscapes, opened and dismissed the sheet, then scrolled to the awards and timer. These are scaled iOS screenshots with isolated records. The gallery is independent of the authenticated app. Physical devices and native Android are still outstanding.
 
-### Verify the pinned footer on iOS · 23 December 2026
+## Fields, the keyboard and the pinned button
 
-On the regular app entry, choose **I already have an account** with the software keyboard enabled. Tap Email, let the keyboard settle, then press Next without entering credentials. Check that both focused fields, the insertion point and the bottom border clear the pinned account link. A visibility assertion alone can pass when only a sliver of the field shows. Inspect the settled frames.
+`Screen` keeps the focused field in view together with its label and message, and lifts a pinned button to 16 pt above the keyboard. Put the one action of a form in `footer` and leave links in the body. Don't wrap a screen in `KeyboardAvoidingView`. Android is unchanged and still untested.
 
-| Email before | Email after | Next to Password |
-|---|---|---|
-| ![Only the top edge of Email was visible above the footer](../../docs/v2-review/ios/keyboard-before.png) | ![The email field clears the footer](../../docs/v2-review/ios/keyboard-after.png) | ![The password field stays in view when focus moves](../../docs/v2-review/ios/keyboard-next.png) |
+Check every form with the software keyboard open. Focus each field, send something wrong, and look at the settled frame on the smallest phone and with larger text. Maestro calls a field visible when only a sliver of it shows, so look at the captures. `preview/flows/sign-in.yaml` walks through the sign-in forms. [Results and sizes](../../docs/v2-review/authentication.md#checks).
 
-The iPhone 17 simulator reproduced this with the Home source and the candidate security lockfile. After the fix Maestro reached both fields and the captures show each full outline. On iOS, `Screen` now scrolls a focused input just inside its actual viewport after layout or a focus change when a pinned footer is present. The fix leaves Android keyboard handling and authentication behavior unchanged. Recheck with a small device, larger text and VoiceOver before release.
+This replaces the fix from #218 ([before](../../docs/v2-review/ios/keyboard-before.png), [after](../../docs/v2-review/ios/keyboard-after.png), [Next](../../docs/v2-review/ios/keyboard-next.png)), which brought the field into view but not its message, and could leave the button touching the keyboard when a screen opened with a field already active.

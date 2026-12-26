@@ -17,7 +17,8 @@ import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
-import { AuthForm } from "@/features/auth/auth-form";
+import { TextLink } from "@/components/text-link";
+import { AccountChoices } from "@/features/auth/account-choices";
 import { completeOnboarding, loadFlow, loadServerProgress, onboardingErrorMessage, saveServerProgress } from "@/features/onboarding/api";
 import {
   GapLayout,
@@ -255,12 +256,7 @@ function StepBody({ step, answers, value, onChange, onSubmit }: BodyProps) {
           return <StepHeading title={step.title} body={step.body} large />;
       }
     case "signup":
-      return (
-        <>
-          <StepHeading title={step.title} body={step.body} />
-          <AuthForm initialMode="sign-up" />
-        </>
-      );
+      return <StepHeading title={step.title} body={step.body} />;
     case "paywall":
       return (
         <>
@@ -281,8 +277,14 @@ function StepBody({ step, answers, value, onChange, onSubmit }: BodyProps) {
 type FooterProps = { step: OnboardingStep; answered: boolean; busy: boolean; signedIn: boolean; onNext: () => void };
 
 function Footer({ step, answered, busy, signedIn, onNext }: FooterProps) {
-  // The account step's own buttons (Apple, Google, email) are its actions.
-  if (step.type === "signup") return null;
+  if (step.type === "signup") {
+    return (
+      <>
+        <AccountChoices mode="sign-up" />
+        <TextLink align="center" lead="Already have an account?" label="Sign in" onPress={() => router.push("/sign-in")} />
+      </>
+    );
+  }
   const isWelcome = step.type === "info" && step.layout === "welcome";
   return (
     <>

@@ -15,7 +15,6 @@ import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { TextField } from "@/components/text-field";
 import { deviceTimeZone } from "@/features/onboarding/api";
-import { ChangePassword } from "@/features/auth/change-password";
 import { loadSettings, settingsApi, settingsErrorMessage, type AccountSettings } from "@/features/settings/api";
 import { loadAppearance, setAppearance } from "@/features/settings/appearance";
 import { refreshUnitCountry, setUnitChoice, UNIT_LABEL, useUnitChoice, useUnitSystem, type UnitChoice } from "@/features/settings/units";
@@ -309,9 +308,11 @@ export default function SettingsScreen() {
         <SectionHeader title="Account" />
         <ListGroup card>
           <ListRow title="Email" subtitle={session?.user.email ?? settings?.email ?? "–"} />
+          {/* Only accounts that sign in with email have a password to change. */}
+          {session?.user.identities?.some((i) => i.provider === "email") ? (
+            <ListRow title="Change password" chevron onPress={() => router.push("/change-password")} />
+          ) : null}
         </ListGroup>
-        {/* Only accounts that sign in with email have a password to change. */}
-        {session?.user.identities?.some((i) => i.provider === "email") && <ChangePassword />}
         <Button
           label="Sign out"
           variant="secondary"

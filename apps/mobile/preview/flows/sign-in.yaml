@@ -1,0 +1,42 @@
+# The signed-out screens, as someone who forgot their password meets them. Needs S6 Dev, signed out, on a LOCAL
+# backend (docs/mobile-setup.md), and no account: the password is wrong on purpose and no code is typed in.
+#   maestro test apps/mobile/preview/flows/sign-in.yaml
+# Look at the captures too. An element counts as visible here even when only a sliver of it shows.
+appId: com.squadsix.app.dev
+---
+- tapOn: "I already have an account"
+- extendedWaitUntil: { visible: "Welcome back", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 1-sign-in
+- tapOn: "Sign in with email"
+- extendedWaitUntil: { visible: { id: "auth-email" }, timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+# A mistyped address is caught before the server is asked, on the field itself.
+- inputText: "maya"
+- pressKey: Enter
+- waitForAnimationToEnd: { timeout: 1000 }
+- inputText: "not-the-password"
+- tapOn: { id: "auth-submit" }
+- assertVisible: "That email address doesn't look right.*"
+- tapOn: { id: "auth-email" }
+- inputText: "@example.com"
+- tapOn: { id: "auth-submit" }
+- extendedWaitUntil: { visible: "That email and password don't match.*", timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1000 }
+- takeScreenshot: 2-wrong-password
+# The reset starts with the address already filled in.
+- tapOn: "Forgot password?"
+- extendedWaitUntil: { visible: "Reset your password", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1000 }
+- tapOn: "Send code"
+- extendedWaitUntil: { visible: { id: "reset-code" }, timeout: 10000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- inputText: "12"
+- waitForAnimationToEnd: { timeout: 1000 }
+- takeScreenshot: 3-code
+# Below the keyboard: a small scroll away, and the way back to a mistyped address.
+- swipe: { start: "50%, 45%", end: "50%, 25%" }
+- waitForAnimationToEnd: { timeout: 1000 }
+- takeScreenshot: 4-code-scrolled
+- tapOn: "Wrong address?.*"
+- extendedWaitUntil: { visible: "Reset your password", timeout: 5000 }

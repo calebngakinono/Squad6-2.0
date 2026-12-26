@@ -1,11 +1,13 @@
 import { useBrandFonts } from "@/theme/fonts";
-import { Stack } from "expo-router";
+import { Stack, ThemeProvider as NavigationThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useState } from "react";
 import { ThemeProvider, useTheme } from "@/theme/theme";
-import { useStackOptions } from "@/theme/navigation";
+import { useNavigationTheme, useStackOptions } from "@/theme/navigation";
+import { palette } from "@/theme/tokens";
+import { placeFor, type Place } from "@/features/auth/place";
 import { OnboardingStatusProvider, useOnboardingStatus } from "@/features/onboarding/status";
 import { restoreAppearance } from "@/features/settings/appearance";
 import { SessionProvider, useSession } from "@/lib/session";
@@ -26,8 +28,10 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
   const { status } = useOnboardingStatus();
   const t = useTheme();
   const stackOptions = useStackOptions();
-  const signedIn = !!session;
   const userId = session?.user.id ?? null;
+  const [last, setLast] = useState<Place | null>(null);
+  const place = placeFor(last, { loading, signedIn: !!session, status });
+  if (place && place !== last) setLast(place);
 
   // Workouts from other apps in Apple Health: watched from launch (also when iOS wakes the app in the
   // background for a new one), so they can be offered without opening a workout first.
@@ -43,21 +47,22 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
     // Pushes from the server reach this phone (only if notifications are already allowed).
     void registerPush(userId);
   }, [userId]);
-  // While signed in, wait for the onboarding check so the wrong screen never flashes.
+  // Wait until it is known which screens to show, so the wrong one never flashes.
   // Also wait for the font (loaded or failed) so text never re-flows after the splash hides.
   // And for the saved Appearance setting, so the wrong light/dark look never flashes.
-  const ready = fontsSettled && appearanceSettled && !loading && (!signedIn || status !== "loading");
-  // If the onboarding check failed (e.g. offline), fall back to the app rather than blocking it.
-  const needsOnboarding = signedIn && status === "needed";
-  const inApp = ready && signedIn && !needsOnboarding;
+  const ready = fontsSettled && appearanceSettled && place !== null;
+  const inApp = ready && place === "app";
   // A tapped notification opens what it's about, once the app's screens are there to open it over. Any earlier
   // (the tap that launched the app) and the router stacks a second app on the first, with no way back.
   useNotificationRouting(inApp);
 
-  // The window behind every screen follows the theme, so transitions never flash white in dark mode.
+  // What shows behind the screens, at their corners as they move: the theme's ground, or the navy field that every
+  // screen before the app sits on.
+  const ground = inApp ? t.color.background : palette.field.background;
+  const navigationTheme = useNavigationTheme(ground);
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(t.color.background).catch(() => {});
-  }, [t.color.background]);
+    SystemUI.setBackgroundColorAsync(ground).catch(() => {});
+  }, [ground]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -66,15 +71,16 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
   if (!ready) return null;
 
   return (
-    <>
+    <NavigationThemeProvider value={navigationTheme}>
       <Stack screenOptions={stackOptions}>
         {/* Signed out (or not set up yet), the app opens on onboarding's welcome screen, which has
             "I already have an account". Without redirectTo the router picked Sign in, so brand-new
             people were greeted with "Welcome back". */}
-        <Stack.Protected guard={signedIn && !needsOnboarding} redirectTo="/onboarding">
+        <Stack.Protected guard={inApp} redirectTo="/onboarding">
           {/* The five tabs. Everything below opens over them, without the tab bar: a live workout
               needs the whole screen, and the others are short tasks with their own way back. */}
-          <Stack.Screen name="(tabs)" />
+          {/* Signing in and out fades: a slide would read as going back a step. */}
+          <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
           <Stack.Screen name="create-squad" />
           <Stack.Screen name="squad-commitments" />
           <Stack.Screen name="hall-of-fame" />
@@ -89,6 +95,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="reorder" options={{ presentation: "modal" }} />
           <Stack.Screen name="workout" />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="change-password" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="social-post/[id]" />
           <Stack.Screen name="social-new" options={{ presentation: "modal" }} />
@@ -118,18 +125,17 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="weight" />
         </Stack.Protected>
         {/* Onboarding comes first for new people and creates the account near its end. */}
-        <Stack.Protected guard={!signedIn || needsOnboarding}>
-          <Stack.Screen name="onboarding" />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!inApp}>
+          <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
           <Stack.Screen name="sign-in" />
+          <Stack.Screen name="email-sign-in" />
         </Stack.Protected>
         {/* Outside both groups: the recovery code signs the person in partway through, and the screen
             still has to save their new password after that. */}
         <Stack.Screen name="reset-password" />
       </Stack>
       {inApp ? <NotificationToasts /> : null}
-    </>
+    </NavigationThemeProvider>
   );
 }
 
