@@ -1,0 +1,44 @@
+# Training history: every workout by month and season, the best of every exercise, one past workout, sharing it and
+# doing it again.
+# Needs S6 Dev on Home, signed in as someone with finished gym workouts and no workout open, on a LOCAL backend
+# (docs/mobile-setup.md). It only reads.
+#   maestro test apps/mobile/preview/flows/training-history.yaml
+appId: com.squadsix.app.dev
+---
+- scrollUntilVisible: { element: "Season workouts.*", direction: DOWN, timeout: 30000, speed: 70, centerElement: true }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 01-from-home
+- tapOn: "Season workouts.*"
+- extendedWaitUntil: { visible: "Training history", timeout: 8000 }
+- extendedWaitUntil: { visible: ".*[.] Gym, .*", timeout: 8000 }
+- takeScreenshot: 02-history
+- tapOn: "Records"
+- extendedWaitUntil: { visible: "New this season|Your bests", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 03-records
+- tapOn: "Workouts"
+- waitForAnimationToEnd: { timeout: 1500 }
+# A gym workout is called by what was trained in it.
+- tapOn: { text: ".*[.] Gym, .*", index: 0 }
+- extendedWaitUntil: { visible: "What you did", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 04-past-workout
+- tapOn: "Share this workout"
+- extendedWaitUntil: { visible: "Share as image", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 05-share
+- tapOn: "Close"
+- waitForAnimationToEnd: { timeout: 1500 }
+# Again: a plan with the same numbers, to change before starting.
+- tapOn: "Do this workout again"
+- extendedWaitUntil: { visible: "Start workout.*", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 06-again
+- tapOn: "Back"
+- extendedWaitUntil: { visible: "What you did", timeout: 8000 }
+# All the way down to the first workout. A season at a time is read on the way.
+- tapOn: "Back"
+- extendedWaitUntil: { visible: "Training history", timeout: 8000 }
+- scrollUntilVisible: { element: "Your first workout was on .*|No workouts yet", direction: DOWN, timeout: 90000, speed: 95 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 07-the-first-one

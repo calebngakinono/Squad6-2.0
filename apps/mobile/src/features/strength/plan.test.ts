@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { addSet, asRoutine, estimateMinutes, markDone, moveItem, moveTo, reconcile, removeItem, removeSet, reorderItems, replaceItem, setProblem, updateSet, type Plan, type PlanItem } from "./plan";
+import { EXERCISES } from "./library";
+import { addSet, asRoutine, estimateMinutes, markDone, moveItem, moveTo, reconcile, removeItem, removeSet, reorderItems, replaceItem, sessionLine, setProblem, setsFollowing, updateSet, type Plan, type PlanItem } from "./plan";
 import { formatSeconds, formatWeight, fromKg, parseNumber, toKg } from "./units";
 
 let n = 0;
@@ -60,8 +61,17 @@ describe("editing a plan", () => {
 
   it("carries a new weight forward to the sets not done yet", () => {
     const p = markDone(plan(item("a", "A", 3)), "a", "as0", "logged1");
-    const after = updateSet(p, "a", "as1", { weightKg: 65 });
+    const after = updateSet(p, "a", "as1", { weightKg: 65, follow: setsFollowing(p.items[0], "as1") });
     expect(after.items[0].sets.map((s) => s.weightKg)).toEqual([60, 65, 65]);
+    // Only a weight: the reps of the other sets stay their own.
+    expect(updateSet(p, "a", "as1", { reps: 5, follow: ["as2"] }).items[0].sets.map((s) => s.reps)).toEqual([10, 5, 10]);
+  });
+
+  it("leaves a lighter last set alone, also when typing passes its weight", () => {
+    const start = updateSet(plan(item("a", "A", 3)), "a", "as2", { weightKg: 10 }); // 60, 60, 10
+    const follow = setsFollowing(start.items[0], "as0");
+    const typed = [1, 10, 1, 12].reduce((p, weightKg) => updateSet(p, "a", "as0", { weightKg, follow }), start);
+    expect(typed.items[0].sets.map((s) => s.weightKg)).toEqual([12, 12, 10]);
   });
 
   it("checks set values before logging", () => {
@@ -74,6 +84,15 @@ describe("editing a plan", () => {
     const r = asRoutine(markDone(plan(item("a", "A")), "a", "as0", "logged1"), newId);
     expect(r.items[0].sets.every((s) => s.doneId === null)).toBe(true);
     expect(r.items[0].sets[0].weightKg).toBe(60);
+  });
+
+  it("saves a routine without that day's reasons, and opens it with the last time as it is now", () => {
+    const told: PlanItem = { ...item("a", "A"), progressed: true, coach: [{ tone: "info", text: "Same weight again" }], last: { at: 1, sets: [] } };
+    const saved = asRoutine(plan(told), newId).items[0];
+    expect(saved).toMatchObject({ progressed: false, last: null });
+    expect(saved.coach).toBeUndefined();
+    const now = { at: 9, sets: [{ reps: 8, seconds: null, weightKg: 65 }] };
+    expect(asRoutine(plan(told), newId, (name) => (name === "A" ? now : null)).items[0].last).toEqual(now);
   });
 
   it("estimates the length from sets and rest", () => {
@@ -118,6 +137,22 @@ describe("units", () => {
     expect(formatSeconds(45)).toBe("45s");
     expect(formatSeconds(90)).toBe("1:30");
     expect(formatSeconds(120)).toBe("2 min");
+  });
+});
+
+describe("a session in a line", () => {
+  const line = (...names: string[]) => sessionLine(names.map((name) => ({ name })));
+
+  it("names what comes first and counts the rest", () => {
+    expect(line("Goblet squat", "Dumbbell bench press", "Seated cable row", "Cable fly", "Lateral raise", "Plank")).toBe("Goblet squat, dumbbell bench press and 4 more");
+    expect(line("Goblet squat", "Romanian deadlift", "L-sit")).toBe("Goblet squat, Romanian deadlift and L-sit");
+    expect(line("Push-up", "V-up")).toBe("Push-up and V-up");
+    expect(line("Push-up")).toBe("Push-up");
+    expect(line()).toBe("");
+  });
+
+  it("keeps every library name readable after a comma", () => {
+    for (const e of EXERCISES) expect(line("Plank", e.name)).toMatch(/^Plank and ([a-z]|[A-Z][A-Z-]|Bulgarian|Nordic|Pallof|Romanian|Russian)/);
   });
 });
 

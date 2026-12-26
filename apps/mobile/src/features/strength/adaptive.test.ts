@@ -30,7 +30,7 @@ describe("loaded lifts", () => {
   it("keeps the weight after one session that fell short, and says the target", () => {
     const i = buildItem(bench, "main", ctx(hist("Bench press", { at: NOW - 3 * DAY, sets: [...sets(2, 8, 80), ...sets(2, LO - 2, 80)] })));
     expect(i.sets.every((s) => s.weightKg === 80)).toBe(true);
-    expect(i.coach).toEqual([{ tone: "info", text: `Same weight again: aim for at least ${LO} reps on every set.` }]);
+    expect(i.coach).toEqual([{ tone: "info", short: "Same weight again", kg: i.sets[0].weightKg, text: `Same weight again: aim for at least ${LO} reps on every set.` }]);
   });
 
   it("takes about 10% off after falling short twice in a row at the same weight", () => {
@@ -58,7 +58,7 @@ describe("loaded lifts", () => {
     const i = buildItem(bench, "main", ctx(hist("Bench press", { at: NOW - 30 * DAY, sets: sets(4, HI, 80) })));
     expect(i.sets.map((s) => [s.reps, s.weightKg])).toEqual(Array(3).fill([LO, 72.5]));
     expect(i.progressed).toBe(false);
-    expect(i.coach?.[0]).toEqual({ tone: "down", text: "First time in 4 weeks: about 10% lighter and one set fewer, to ease back in." });
+    expect(i.coach?.[0]).toEqual({ tone: "down", short: "First time in 4 weeks", kg: i.sets[0].weightKg, text: "First time in 4 weeks: about 10% lighter and one set fewer, to ease back in." });
     // 13 days isn't a break; and without a date nothing is.
     expect(buildItem(bench, "main", ctx(hist("Bench press", { at: NOW - 13 * DAY, sets: sets(4, 8, 80) }))).coach).toBeUndefined();
     expect(buildItem(bench, "main", ctx(hist("Bench press", { at: NOW - 30 * DAY, sets: sets(4, 8, 80) }), { now: undefined })).sets).toHaveLength(4);
@@ -80,7 +80,7 @@ describe("bodyweight ladders going down", () => {
   it("steps down after every set fell under the range twice running, and says why", () => {
     const up = climb(ex("push_up"), bw, c(hist("Push-up", failed(NOW - DAY), failed(NOW - 4 * DAY))));
     expect(up.exercise.id).toBe("knee_push_up");
-    expect(up.coach).toEqual({ tone: "down", text: "Knee push-up today: the last two times, every set of Push-up was under 6. Build up here and Push-up comes back." });
+    expect(up.coach).toEqual({ tone: "down", short: "A step down from Push-up", text: "Knee push-up today: the last two times, every set of Push-up was under 6. Build up here and Push-up comes back." });
   });
 
   it("one bad day doesn't step down", () => {

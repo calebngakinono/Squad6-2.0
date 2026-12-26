@@ -18,10 +18,15 @@ import { space } from "@/theme/tokens";
 
 type Preview = { squad_id: string; name: string; city: string; member_count: number; is_full: boolean };
 
-// Opened from the home screen or an invite link (squadsix://join?code=XXXXXXXX).
+// Opened from the home screen or an invite link (squadsix://join?code=XXXXXXXX). A second invite tapped while this
+// is open starts over with its own code: the request must go to the squad on screen.
 export default function JoinScreen() {
-  const params = useLocalSearchParams<{ code?: string }>();
-  const [input, setInput] = useState(params.code ?? "");
+  const { code } = useLocalSearchParams<{ code?: string }>();
+  return <Join key={code} invite={code} />;
+}
+
+function Join({ invite }: { invite?: string }) {
+  const [input, setInput] = useState(invite ?? "");
   const [preview, setPreview] = useState<Preview | null>(null);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
@@ -45,7 +50,7 @@ export default function JoinScreen() {
   }
 
   // An invite link fills in the code; look it up straight away. The saved copy has done its job.
-  const linkCode = params.code ? normalizeInviteCode(params.code) : null;
+  const linkCode = invite ? normalizeInviteCode(invite) : null;
   useEffect(() => {
     if (!linkCode) return;
     void clearPendingInvite();

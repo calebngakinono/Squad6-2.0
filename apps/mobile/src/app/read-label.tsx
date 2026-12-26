@@ -10,7 +10,6 @@ import { T } from "@/components/screen-text";
 import { bytesToBase64 } from "@/lib/jpeg";
 import { preparePhoto } from "@/features/photos/api";
 import { requestLabel, SCAN_ERROR_TEXT } from "@/features/nutrition/api";
-import { SheetCancel } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
 import { space } from "@/theme/tokens";
 
@@ -77,7 +76,7 @@ export default function ReadLabelScreen() {
         </>
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: "Read a label", headerLeft: () => <SheetCancel /> }} />
+      <Stack.Screen options={{ title: "Read a label" }} />
       <View style={[styles.art, { borderTopColor: t.color.borderStrong }]}>
         <Icon name="doc.text.viewfinder" size={44} color={t.color.text} />
         <T variant="display" accessibilityRole="header" maxFontSizeMultiplier={1.2} style={styles.headline}>

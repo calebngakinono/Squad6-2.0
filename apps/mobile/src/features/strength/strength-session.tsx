@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Alert, Platform, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { ButtonRow } from "@/components/button-row";
 import { Icon } from "@/components/icon";
@@ -9,11 +9,11 @@ import { completeSet, currentPlan, editSet, undoSet, updatePlan, type LocalWorko
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
 import { minTouch, radius, space } from "@/theme/tokens";
-import { itemMenu, openPicker, openReorder } from "./actions";
+import { itemMenu, openPicker, openReorder, saveAsRoutine } from "./actions";
 import { ExerciseCard } from "./exercise-card";
-import { addSet, asRoutine, isDone, removeSet, type Plan, type PlanItem } from "./plan";
+import { addSet, isDone, removeSet, type Plan, type PlanItem } from "./plan";
 import { bestsFrom, RECORD_LABEL, sessionRecords, type RecordKind } from "./records";
-import { newId, saveRoutine, useStrength } from "./store";
+import { newId, useStrength } from "./store";
 import { historyKey } from "./templates";
 import { formatSeconds, formatWeight, type WeightUnit } from "./units";
 
@@ -49,16 +49,6 @@ export function StrengthSession({ workout, open }: { workout: LocalWorkout; open
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set());
   // Compared with workouts before this one (this one may already be in the history read from the server).
   const bests = useMemo(() => bestsFrom(strength.workouts, server?.id ?? null), [strength.workouts, server?.id]);
-
-  function saveAsRoutine() {
-    const done = donePart(plan);
-    const store = (name: string) => {
-      saveRoutine(name, asRoutine(done, newId));
-      Alert.alert("Routine saved", "Find it next time under Gym.");
-    };
-    if (Platform.OS === "ios") Alert.prompt("Save as routine", undefined, (name) => name?.trim() && store(name), "plain-text", done.title);
-    else store(done.title);
-  }
 
   return (
     <View style={styles.wrap}>
@@ -106,7 +96,7 @@ export function StrengthSession({ workout, open }: { workout: LocalWorkout; open
         </T>
       )}
 
-      {!open && shown.items.length > 0 && <Button label="Save as routine" variant="ghost" onPress={saveAsRoutine} />}
+      {!open && shown.items.length > 0 && <Button label="Save as routine" variant="ghost" onPress={() => saveAsRoutine(donePart(plan))} />}
     </View>
   );
 }

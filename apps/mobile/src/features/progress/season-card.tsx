@@ -9,6 +9,7 @@ import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { WeekBars } from "@/components/week-bars";
 import { compactNumber, formatPoints } from "@/features/standings/view";
+import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
 import { artworkFor } from "@/theme/prints";
 import { layout, space } from "@/theme/tokens";
@@ -37,7 +38,7 @@ export function SeasonCard({ progress: p, season, next }: Props) {
         accessibilityRole="button"
         accessibilityLabel={`${formatPoints(p.season_points)} points this season, Squad Six scoring`}
         accessibilityHint="Opens the standings"
-        onPress={() => router.navigate("/standings")}
+        onPress={() => openTab("/standings")}
         style={({ pressed }) => [styles.points, { borderTopColor: t.color.borderStrong }, pressed && { backgroundColor: t.color.surfacePressed }]}
       >
         <T variant="timer" tone="accent" numeric numberOfLines={1} adjustsFontSizeToFit>
@@ -51,7 +52,7 @@ export function SeasonCard({ progress: p, season, next }: Props) {
         </T>
       </Pressable>
       <ListGroup>
-        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure />
+        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure onPress={() => router.push("/history")} accessibilityHint="Opens your training history" />
         <ListRow title="Lifetime points" subtitle="Every season so far. Never resets" value={formatPoints(p.lifetime_points)} figure />
         {p.weekly_goal !== null ? (
           <ListRow
