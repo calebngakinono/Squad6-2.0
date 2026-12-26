@@ -29,7 +29,7 @@ A person opens Home to find today's session, check in with up to five teammates 
 - `Barlow Condensed ExtraBold Italic` sets the brand (24/30), daily title (46/52 or compact 36/42) and place (36/42). Upright Barlow covers timers (80/84), figures and screen titles. `Figtree` covers section headings (20/26), instructions (18/26), button actions (18/24), body (17/24), supporting text (15/21) and captions (13/18). Figures use tabular digits. Register individual files in [fonts](src/theme/fonts.ts). Preserve the system fallback.
 - Use native text scaling. Prefer wrapping and stacking over squeezing. Above 1.25× the roster becomes two rows, rankings stack and the calendar uses short days. Don't cap paragraphs. Keep full accessible names when visual labels truncate. Test at 1.5× and the largest supported device setting.
 - 4 pt rhythm with 2 pt adjustments, 20 pt sides, 24 pt section breaks, 12–16 pt inner gaps, 56 pt controls and 48 pt touch targets. Bar corners 14 pt, fields 12 pt. Use the 640 pt reading measure and 480 pt sheet width. Respect side insets and the measured safe area inside native tabs. Never position a workout control over scrollable results.
-- `PressScale` uses a 0.975 spring and optional native haptics. Press feedback stays visible with reduced motion. Use 150 ms for local feedback, 210 ms for transitions, 300 ms for larger moves, 420 ms for recognition, the shared ease-out curve or the spring presets. Skip counting and transitions under Reduce Motion. Skeletons and seasonal prints stay still. No looping weather.
+- `PressScale` uses a 0.975 spring and optional native haptics. Press feedback stays visible with reduced motion. Use 150 ms for local feedback, 210 ms for transitions, 300 ms for larger moves, 420 ms for recognition, the shared ease-out curve or the spring presets. Blocks that come in use `landing()` from `components/enter`, never `.springify()` on its own: Reanimated's defaults make it shake. Skip counting and transitions under Reduce Motion. Skeletons and seasonal prints stay still. No looping weather.
 - Give each screen its own task. Keep timers and set entry clear at arm's length. In Squad, give faces room. In Standings, group place, scope, period and score. Keep privacy and deletion actions easy to find in Settings.
 
 ## Original artwork
@@ -42,13 +42,13 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 
 | Need | Implementation |
 |---|---|
-| Structure | Screen, SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow |
-| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextField (including `inputMode="search"`), CityPicker, Choice, FilterChip, Pill, Segmented, native Switch, strength/NumberField |
+| Structure | Screen (`header="picture"` lets the native header lie over a picture at the top), SeasonScene (a season's print from edge to edge with words at its foot), Facts (a few numbers and what each counts), ArtScreen (this season's print, a few words and the actions, for a screen with one thing to say), SectionHeader, T, Card, Tile, Grid, ListGroup, ListRow, ShowMoreRow, Stat, MetricTile, ButtonRow. For guided setups (onboarding, training) Stage, Landscape, Statement, StepHeading, Points and OneAtATime |
+| Actions and input | Button with icon, estimate, busy and destructive variants, IconButton, PressScale, TextLink, TextField (including `inputMode="search"`, with a `leading` icon and a hidden label), PasswordField, CodeField, CityPicker, ChoiceGroup with Choice (the written-out answers to one question, as one list, or `across` the screen for a week or a scale), FilterChip, Pill, Segmented, native Switch, strength/NumberField |
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, route modals for forms, Sheet for short local actions, native Alert for explicit confirmation and destructive prompts |
-| Identity | Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
+| Identity | Brand (mark and name), Icon (SF and Android pairs), Photo, Avatar, SquadEmblem, SquadRoster, Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, CelebrationRing, Enter, goals/WeekStrip and FinishTrail |
 | Competition | SeasonArt, RankSummary, ListRow, Trophy, standings/Podium, achievements/Cabinet, challenges/MedalLadder, progress/SeasonCard |
-| Workout and activity | history/FeedRow and ActivityCard, strength/ExerciseCard, ExerciseDemo, PastSets, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
+| Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable, history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, strength/ExerciseCard, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart and GymDock, workout/MinuteLine, timer type, score, outcome and result cards |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
 ## Seasonal assets
@@ -57,7 +57,11 @@ The four [First Light prints](assets/images/seasons/first-light) are original Op
 
 [seasonPrint](src/theme/seasons.ts) takes a competition period ID. Use the server's period when known and the app's shared `currentSeason()` for a label while waiting. Never derive deadlines or scoring eligibility here. Winter uses ice blue, spring chartreuse, summer peach and fall amber. The same print and tint can be used by headers, banners, trophies, recaps, awards, announcements and shared images. Static Metro requires keep assets local, only resolving the displayed image. The export can contain all four files. There is no startup fetch for a collection.
 
-Keep the initial collection immutable. Register a new edition by its first authoritative period and keep the old period-to-art mapping. Check archive rendering before any edition change. Test the selected image at the widest and narrowest crops. The left scrim protects text and the lower fade must end in the same navy as its parent.
+Keep the initial collection immutable. Register a new edition by its first authoritative period and keep the old period-to-art mapping. Check archive rendering before any edition change. Test the selected image at the widest and narrowest crops. Compose a new print like the four: dark ground at the left edge, the sun seven tenths across. Guided setups walk from one to the other, and that walk is the only time a print moves. The left scrim protects text and the lower fade must end in the same navy as its parent.
+
+## The athlete
+
+[Athlete](src/features/strength/athlete/athlete.tsx) shows which muscles something trains. Half is a woman from the front and half a man from the back, without a face. Keep it that way: it stands for anyone, and one figure shows both sides. Full mint is what an exercise is for, dimmer mint what helps. Amber marks a joint to go easy on. Light only what the exercise library or the person's own answer says, and always put the words next to it. It is also what stands in for a clip that is missing, loading or broken, so the top of an exercise is never empty. The outlines are adapted from react-native-body-highlighter under MIT, with the notice in [paths.ts](src/features/strength/athlete/paths.ts).
 
 ## Preview
 
@@ -73,6 +77,7 @@ Open the development client on the simulator. Use the season tabs, portrait acti
 
 ## Existing feature behavior to preserve
 
+- A sheet over the tabs takes the `sheet` options (`components/sheet-close`) in the root layout. They give it a header and a way out from the start. A screen that turns its own header on later gets neither: iOS rebuilds it and leaves them out. Set only the title in the screen, and `SheetClose` with "Close" or "Done" when there is nothing to cancel.
 - Nutrition keeps the selected day, logged-day marks, remaining or over target, meal slot, time and estimates. Unit overrides apply across gym, body weight and distances. Preserve swipe, tap and typed ruler entry.
 - Social keeps media failure fallbacks, readable counts, caption expansion and owner-only export. Respect the server's messaging permission. Keep mutual-follow checks, unread badges, conversation history after permission loss, long-press delete or report, deleted placeholders and the conditional composer.
 - Core training and competition stay free. Do not surface health evidence, routes or precise locations in squad or shared content.
@@ -87,12 +92,10 @@ The isolated preview must set its own route context. Copying the monorepo's prod
 
 An iPhone 17 simulator running iOS 27.2 loaded S6 Dev with the proposed security lockfile and the source of #218 plus this entry fix. Maestro switched between all four landscapes, opened and dismissed the sheet, then scrolled to the awards and timer. These are scaled iOS screenshots with isolated records. The gallery is independent of the authenticated app. Physical devices and native Android are still outstanding.
 
-### Verify the pinned footer on iOS · 23 December 2026
+## Fields, the keyboard and the pinned button
 
-On the regular app entry, choose **I already have an account** with the software keyboard enabled. Tap Email, let the keyboard settle, then press Next without entering credentials. Check that both focused fields, the insertion point and the bottom border clear the pinned account link. A visibility assertion alone can pass when only a sliver of the field shows. Inspect the settled frames.
+`Screen` keeps the focused field in view together with its label and message, and lifts a pinned button to 16 pt above the keyboard. Put the one action of a form in `footer` and leave links in the body. Don't wrap a screen in `KeyboardAvoidingView`. Android is unchanged and still untested.
 
-| Email before | Email after | Next to Password |
-|---|---|---|
-| ![Only the top edge of Email was visible above the footer](../../docs/v2-review/ios/keyboard-before.png) | ![The email field clears the footer](../../docs/v2-review/ios/keyboard-after.png) | ![The password field stays in view when focus moves](../../docs/v2-review/ios/keyboard-next.png) |
+Check every form with the software keyboard open. Focus each field, send something wrong, and look at the settled frame on the smallest phone and with larger text. Maestro calls a field visible when only a sliver of it shows, so look at the captures. `preview/flows/sign-in.yaml` walks through the sign-in forms. [Results and sizes](../../docs/v2-review/authentication.md#checks).
 
-The iPhone 17 simulator reproduced this with the Home source and the candidate security lockfile. After the fix Maestro reached both fields and the captures show each full outline. On iOS, `Screen` now scrolls a focused input just inside its actual viewport after layout or a focus change when a pinned footer is present. The fix leaves Android keyboard handling and authentication behavior unchanged. Recheck with a small device, larger text and VoiceOver before release.
+This replaces the fix from #218 ([before](../../docs/v2-review/ios/keyboard-before.png), [after](../../docs/v2-review/ios/keyboard-after.png), [Next](../../docs/v2-review/ios/keyboard-next.png)), which brought the field into view but not its message, and could leave the button touching the keyboard when a screen opened with a field already active.

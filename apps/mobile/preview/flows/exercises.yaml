@@ -1,0 +1,63 @@
+# Exercises: how to do one, swapping in something similar, and finding one in the library.
+# Needs S6 Dev on Home, signed in as someone with a full gym program, an unchanged next session and no workout open, on a
+# LOCAL backend (docs/mobile-setup.md). It changes the next session and undoes that.
+#   maestro test apps/mobile/preview/flows/exercises.yaml
+# Look at the captures too: a clip needs the network, and without it the muscles stay in its place.
+appId: com.squadsix.app.dev
+---
+- tapOn: "View and change.*"
+- extendedWaitUntil: { visible: "Training program", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+# The picture in front of an exercise opens how to do it.
+- copyTextFrom: { text: "How to do .*", index: 0 }
+- evalScript: ${output.old = maestro.copiedText.replace("How to do ", "").replace(", with a video", "")}
+- tapOn: { text: "How to do .*", index: 0 }
+- extendedWaitUntil: { visible: "Watch out for", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: 01-how-to
+- scrollUntilVisible: { element: "Similar exercises", direction: DOWN, timeout: 30000, speed: 50 }
+- swipe: { start: "50%,75%", end: "50%,40%", duration: 500 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 02-numbers-and-similar
+# From the program, what is similar can be swapped in for it, for this time only.
+- copyTextFrom: { text: ".+[.] .+[.] .+", below: "Similar exercises", index: 0 }
+- evalScript: ${output.new = maestro.copiedText.split(". ")[0]}
+- tapOn: { text: ".+[.] .+[.] .+", below: "Similar exercises", index: 0 }
+- extendedWaitUntil: { visible: "Swap in for ${output.old}", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 4000 }
+- takeScreenshot: 03-swap-in
+- tapOn: "Swap in for ${output.old}"
+- extendedWaitUntil: { visible: "Changed by you, for this time only.", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- assertVisible: "${output.new}, .*"
+- assertNotVisible: "${output.old}, .*"
+- takeScreenshot: 04-swapped
+# The library finds an exercise however it is typed, and shows where it sits on its ladder.
+- scrollUntilVisible: { element: "Exercise library.*", direction: DOWN, timeout: 30000, speed: 80, centerElement: true }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Exercise library.*"
+- extendedWaitUntil: { visible: "Search exercises", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 05-library
+- tapOn: "Search exercises"
+- inputText: "pushups"
+- extendedWaitUntil: { visible: "Push-up[.] .*", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 06-found
+- tapOn: "Push-up[.] .*"
+- extendedWaitUntil: { visible: "How to do it", timeout: 8000 }
+- scrollUntilVisible: { element: "Push-up ladder", direction: DOWN, timeout: 30000, speed: 50 }
+- swipe: { start: "50%,70%", end: "50%,35%", duration: 500 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 07-ladder
+- tapOn: "Close"
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Close"
+- waitForAnimationToEnd: { timeout: 1500 }
+# Undone, the session is the program's again.
+- scrollUntilVisible: { element: "Undo changes", direction: DOWN, timeout: 30000, centerElement: true }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Undo changes"
+- waitForAnimationToEnd: { timeout: 1500 }
+- assertNotVisible: "Changed by you, for this time only."
+- takeScreenshot: 08-undone

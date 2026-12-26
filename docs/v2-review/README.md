@@ -44,7 +44,7 @@ Try to find the next workout, change today's plan, see who has shown up, and che
 
 S6 Dev on an iPhone 17 simulator running iOS 27.2 rendered these screens with the lockfile subsequently merged in [#220](https://github.com/calebngakinono/Squad6-2.0/pull/220). The samples load the real Home presentation and native tabs, with controlled responses and outbound actions. Maestro opened the [sample plan alert](ios/home-plan.png), verified a listed exercise, started the sample, verified Resume, scrolled through standings and returned from the Squad sample with scroll and workout state preserved. A first run matched the text of the squad ranking instead of its tab. A separate test targeted the visible native tab and verified both destinations. The seasonal artwork, condensed title, Figtree text, avatar photos, status marks and SVG crest rendered. The tab bar overlays content during scroll as expected on this OS. The last row and values are reachable above it.
 
-[Welcome](ios/app-welcome.png) and [sign in](ios/app-signin.png) use the actual mobile entry, local development configuration and the regular onboarding and authentication routes. No credentials were submitted. A separate 23 December test on the real sign-in route found the keyboard pushed the account link over the focused input. The #218 correction passed native Email and Next to Password checks. See [the before and after frames](../../apps/mobile/DESIGN.md#verify-the-pinned-footer-on-ios--23-december-2026). These same-client captures do not establish signed-in data access or end-to-end workout persistence. There was no clean native recompilation. Browser images elsewhere on this page remain separate.
+The signed-out screens were redesigned after this review: [signing in, creating an account and passwords](authentication.md). [Welcome](ios/app-welcome.png) and [the earlier sign in](ios/app-signin.png) use the actual mobile entry, local development configuration and the regular onboarding and authentication routes. No credentials were submitted. A separate 23 December test on the real sign-in route found the keyboard pushed the account link over the focused input. The #218 correction passed native Email and Next to Password checks. See [the before and after frames](../../apps/mobile/DESIGN.md#fields-the-keyboard-and-the-pinned-button). These same-client captures do not establish signed-in data access or end-to-end workout persistence. There was no clean native recompilation. Browser images elsewhere on this page remain separate.
 
 ## How to inspect
 
@@ -60,11 +60,11 @@ Use the installed S6 Dev client on a simulator. Home is the real screen. The iso
 
 To change the sample, stop Metro and regenerate from the root with `train` replaced by `active`, `paused`, `done`, `pending`, `rest`, `missed`, `returning`, `first`, `new`, `solo`, `partial`, `disconnected`, `names`, `loading`, `offline`, `error`, `opening`, `closing`, `spring`, `summer` or `fall`. With no argument the script builds the separate component showcase under `build/design`. Both projects stay outside the production routing tree.
 
-## Navigation under review
+## Navigation
 
 ![Original Concept D navigation alternatives](navigation-study.png)
 
-Keep the native five-tab structure for this PR. The current arrangement gives Nutrition a direct destination. The proposed Workout tab would shorten access to plans from elsewhere in the app and move the optional Nutrition entry into Home and profile. Returning to a season from Home currently opens the existing Standings tab, which can retain its selected filters. A deep link that resets them needs an explicit navigation decision.
+The app keeps its five tabs until Caleb chooses. [Both arrangements, how the paths compare and the recommendation](navigation.md). The current one gives Nutrition a direct destination. A Workout tab would shorten access to plans from elsewhere in the app and move Nutrition into Home and profile. Home's season link now always opens the current season, whatever was picked in Standings before.
 
 ## Verification and limits
 

@@ -12,11 +12,15 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 | Artwork · asset-system | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-asset-system) · [Review](v2-review/artwork.md) · [Signs and medals](v2-review/signs.md) · [Manifest](asset-manifest.md) | `feature/v2-asset-system` from `98a2803`. Style, sources, prints for all achievements and titles, gallery. `feature/v2-icons` adds the signs and medals. Squad emblems, empty states and the loader follow as their own PR. Every later phase draws what it needs and adds it to the manifest |
 | 1 · design-system | Merged `bf33132` · [CI passed](https://github.com/calebngakinono/Squad6-2.0/actions/runs/51385801685) · [#218](https://github.com/calebngakinono/Squad6-2.0/pull/218) | D approval. Tokens, prints, controls, preview, inventory and version prep |
 | 2 · home | Merged `31c52d1` · [Checks](https://github.com/calebngakinono/Squad6-2.0/pull/219/checks) · [Visual review](v2-review/README.md) · [#219](https://github.com/calebngakinono/Squad6-2.0/pull/219) | Includes #218. Native hardware, Android and authorized account checks remain open |
-| 3 · navigation | [Comparison](v2-review/navigation.md) · [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation) | `feature/v2-navigation` from `e525644`. Retain current destinations pending decision. Test Android back, keyboard, native deep links and assistive technology on devices |
-| 4 · authentication | Queued | Reviewed shell, preserve authentication, recovery and verification |
-| 4 · onboarding | Queued | Auth, server flow and saved progress, all optional paths |
-| 5 · training-program | Queued | Reviewed Home, existing generator and preferences, no recurring category picker |
-| 5 · active-workout | Queued | Plan, persistence, timers, interrupted sessions, import, verification |
+| 3 · navigation | Merged `98a2803` · [#226](https://github.com/calebngakinono/Squad6-2.0/pull/226) · [Review](v2-review/navigation.md) | Tab bar, icons, badge and clearance. Current destinations kept. **Open: which five tabs (Caleb)** |
+| 3 · navigation-links | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-navigation-links) · [Review](v2-review/navigation.md#links-back-and-header-buttons) | `feature/v2-navigation-links` from `98a2803`. Links, back, notifications, invites and header buttons. Android back, keyboard and assistive technology still need devices |
+| 4 · authentication | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-authentication) · [Review](v2-review/authentication.md) | `feature/v2-authentication`, built on navigation-links. Sign in, email, creating an account, confirming the address, reset and Change password. Real Apple and Google accounts, Android and assistive technology still to test |
+| 4 · onboarding | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-onboarding) · [Review](v2-review/onboarding.md) | `feature/v2-onboarding`, built on authentication. All 23 steps, their branches, resume, loading and failed states. Questions, order and saved answers unchanged. A release build, Android and assistive technology still to test |
+| 5 · training-setup | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-setup) · [Review](v2-review/training-setup.md) | `feature/v2-training-setup`, built on onboarding. "Start your journey", choosing the method, the questions, the finished program and changing it. Generator, answers and saved data unchanged. Android and assistive technology still to test |
+| 5 · training-program | [PR](https://github.com/calebngakinono/Squad6-2.0/pulls?q=head%3Afeature%2Fv2-training-program) · [Review](v2-review/training-program.md) | `feature/v2-training-program`, built on training-setup and sheet-headers. The session that is next, the week around it, and every exercise opened and changed in place. Generator and saved data unchanged. Android and assistive technology still to test |
+| 5 · exercises | [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) · [Review](v2-review/exercises.md) | `feature/v2-exercises`, built on training-program. How to do an exercise, its numbers, the ladder, the picker, the library and reordering. Catalog, credits and saved data unchanged; one clip moved to the exercise it shows. Android and assistive technology still to test |
+| 5 · training-history | [#239](https://github.com/calebngakinono/Squad6-2.0/pull/239) · [Review](v2-review/training-history.md) | `feature/v2-training-history`, built on exercises. Every workout by month and season, records, and one past workout. Points stay the server's, no database change. Android and assistive technology remain untested |
+| 5 · active-workout | Next | Plan, persistence, timers, interrupted sessions, import, verification |
 | 6 · squad | Queued | Reviewed navigation and member visibility, recruitment, commitments and invitations |
 | 6 · competition | Queued | Server periods, place, scopes, ranks and history, challenges and events |
 | 6 · achievements | Queued | Real award IDs, featured badge, trophies, reveals, recap and export |
@@ -52,7 +56,7 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 
 ## Navigation decision
 
-[Phase 3 native comparison and verification](v2-review/navigation.md). Keep Home / Squad / Standings / Nutrition / Social in production. It preserves one-tap Nutrition and familiar links. The plan is reached through Home. Home / Squad / Workout / Compete / Social would put training one tap away everywhere, with competition under Compete. A clearly labeled Nutrition shortcut in the Home masthead and a profile entry would cost another tap from other tabs and need discoverability testing. Both allow avatar → profile → settings. The second layout is unapproved. [Rendered D comparison](v2-review/navigation-study.png) is a design study. Do not rename routes for a label change.
+**Open, Caleb to decide.** [Phase 3 native comparison, recommendation and verification](v2-review/navigation.md). Until then production keeps Home / Squad / Standings / Nutrition / Social. It preserves one-tap Nutrition and familiar links. The plan is reached through Home. Home / Squad / Workout / Compete / Social would put training one tap away everywhere, with competition under Compete. A clearly labeled Nutrition shortcut in the Home masthead and a profile entry would cost another tap from other tabs and need discoverability testing. Both allow avatar → profile → settings. The second layout is unapproved. [Rendered D comparison](v2-review/navigation-study.png) is a design study. Do not rename routes for a label change.
 
 ## Evidence and handoff
 
@@ -77,6 +81,63 @@ Original baseline `origin/dev@0ee3d45`. Both redesign branches include the secur
 - **Existing warnings** · Expo Doctor passed 19/20. The online SDK check recommends the same 16 upgrades before and after the security fix. Expo Router warns about `plan-workout`, `plan-preview` and `guide-moves`. The strength modules `templates.ts` and `ladder.ts` import one another. These originate on dev. Coordinate with the implementation owner before changing routes, training code or the SDK.
 - **Integration update** · #220 merged into dev. #218 incorporated that change at `6111939`. Its new GitHub run passed App checks, Database checks, CodeQL and Promotion guard. #219 inherited that exact parent at `5c6e4df`. The Home and design-system source trees and lockfiles match their respective iOS verification copies. Both frozen installs and high, full, production and development audits passed with zero findings. Both local reruns passed lint, typecheck, build and all 22 browser tests. The system ran 697 passing unit tests and Home ran 715, each with 27 skipped. See [current Home checks](https://github.com/calebngakinono/Squad6-2.0/pull/219/checks).
 - **Outcome** · #218 and #219 merged into dev on 23 December. The [Home review](v2-review/README.md) remains the visual reference. The open navigation choice concerns tab placement. Moving a destination requires a decision and separate route verification.
+
+### Navigation follow-up · 24 December 2026
+
+- [Problems, before and after, how it works](v2-review/navigation.md#links-back-and-header-buttons). Found by using the signed-in app on a simulator with local test accounts: Home links that opened the wrong period or section, tabs stacked on tabs, an award notification and old links that ended on Expo's own error page, notifications and invites that left no way back when the app was closed, a second invite that would have sent the first squad's code, and header buttons too faint to read.
+- Code opens a tab with `openTab` in `src/lib/tab-link.ts`. Notifications go through `openAddress` and outside links through `+native-intent`. When a screen moves, add its old address to `packages/shared/src/app-address.ts`.
+- No change to scoring, data, authentication or the database.
+- **Found, not in that PR** · The award notification is sent by the database with the old `/challenges` address. The app now understands it, but installed older builds do not, so the function needs its own migration. Entrance springs in several places (the notification card, `components/enter.tsx`, the podium, setup flows) overshoot and shake because their mass is left at Reanimated 4's default. Both are separate PRs: [#229](https://github.com/calebngakinono/Squad6-2.0/pull/229) and [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230).
+- Lint, types, 763 unit tests (27 skipped), web build and 22 browser tests passed locally. `apps/mobile/preview/flows/links.yaml` repeats the link checks on a simulator. No physical device and no Android run.
+
+### Authentication · 25 December 2026
+
+- [Before and after, how it works, checks](v2-review/authentication.md). Sign in is a season print with three equal choices, email has a screen of its own, and every message sits on the field it is about.
+- Two faults went with the old screens. A reset whose last step failed lost its message and opened the app as if the new password had been saved. A new person who chose to create an account was greeted with "Welcome back".
+- New shared pieces: `ArtScreen`, `TextLink`, `PasswordField`, `CodeField`. `Screen` now lifts its pinned button above the keyboard itself, on every screen that has one.
+- The branch contains [#228](https://github.com/calebngakinono/Squad6-2.0/pull/228), because both change the root layout and the same two screens. They can be merged in either order.
+- **Found, not in that PR** · Sheets opened over the tabs (log food, quick add, new post, describe meal and others) showed no title and no Cancel, on `dev` as well. Fixed separately in [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232).
+
+### Onboarding · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/onboarding.md). One walk through the season's landscape, from the dark foothills to the sun, which is up when the plan is ready.
+- New shared pieces: `ChoiceGroup`, `Brand`, and `page` on `Screen`. The answer list also changed in nutrition setup, strength setup, quick add and quiet hours.
+- Two silent failures went with it. Apple Health that did not open said nothing, and "Apple Health is connected" also showed after Don't Allow.
+- The branch contains [#228](https://github.com/calebngakinono/Squad6-2.0/pull/228), [#230](https://github.com/calebngakinono/Squad6-2.0/pull/230) and [#231](https://github.com/calebngakinono/Squad6-2.0/pull/231), because it changes the account step, the root layout and the strength setup they touch. All open design PRs, #229 and #232 included, were test-merged in three different orders without a conflict.
+- **Found, not in that PR** · The Apple Health step names a button that iOS 27 no longer has. Its words live in the database, so they changed separately in [#234](https://github.com/calebngakinono/Squad6-2.0/pull/234).
+
+### Training setup · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/training-setup.md). Seven screens instead of ten for the same answers, an athlete who shows what they mean, and a finished program with real days.
+- New shared pieces: `Athlete`, `Beside`, `WeekLanes`, `ChoiceGroup across`. `Stage` is now shared by both guided setups.
+- Two faults went with the old screens. Changing the goal or the minutes sent people back to session 1, and some sessions were described by exercises they did not have.
+- The branch contains [#233](https://github.com/calebngakinono/Squad6-2.0/pull/233) and what it is built on, because it uses the same frame.
+- **Found, not in that PR** · List rows sat 8 points from the edge of their card everywhere in the app, fixed separately in [#236](https://github.com/calebngakinono/Squad6-2.0/pull/236). Home called a dumbbells program "Full gym", fixed with the program screen.
+- **Open: short sessions (Caleb)** · The minimum number of exercises per level makes most 30-minute sessions longer than 30 minutes. The app now says so. Whether the minutes should win is a program rule ([numbers](v2-review/training-setup.md#what-changed-for-people)).
+
+### Training program · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/training-program.md). The program opens on the session that is next, with the athlete lit for it. The other days are a tap away in the week above, and an exercise opens and changes where it is. There is no separate editor for it any more.
+- New shared pieces: `SessionView`, `ExerciseRow`, `SetTable`, `ProgramWeek`, `MusclePicture`, `useReveal`, `andList`.
+- Three faults went with the old screens. A change made before starting was lost on the way back. A weight typed just before Start or Log set was not used. A discarded first start made the app say "Your first session" to someone with a history.
+- The branch contains [#235](https://github.com/calebngakinono/Squad6-2.0/pull/235) and what it is built on, and [#232](https://github.com/calebngakinono/Squad6-2.0/pull/232), because it opens those sheets.
+- **For the active workout** · Correcting a set that is already logged saves only when the field is left. Check Finish with the keypad open.
+
+### Exercises · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/exercises.md). An exercise opens on the muscles it trains, with the clip over them when there is one. What is similar can be swapped in from there. One picker adds, swaps, picks several and is the library.
+- New shared pieces: `ExerciseHero`, `ExerciseLine`, `LadderView`, `MuscleCloseUp`, `setsLine`, `searchExercises` and `librarySections`. `TextField` takes a `leading` icon. `SheetClose` can lie over a picture.
+- Faults that went with the old screens: a clip that showed other equipment, a search that missed "push up" and "rdl", an own exercise that looked saved for the program but wasn't, and two weights written as one.
+- The branch contains [#237](https://github.com/calebngakinono/Squad6-2.0/pull/237) and what it is built on.
+- **Once merged** · Upload the clips again, because one has a new name ([steps](deployment.md#exercise-videos)). Until then the app plays that one from wger.de.
+
+### Training history · 25 December 2026
+
+- [Before and after, the idea, how it works, checks](v2-review/training-history.md). Everything a person has done, by month and season, each season under its own print. The best set of every exercise. A past workout shows what was trained and done before it explains the points.
+- New shared pieces: `SeasonScene`, `Facts`, `PictureStatusBar`, `pictureHeader`, `Screen header="picture"`, `WorkoutRow`, `useTrainingLog` and `spoken`. `ExerciseLine` can carry a number and good news.
+- A fault that went with the old reading: "heaviest" only knew about the last 45 gym workouts.
+- The branch contains [#238](https://github.com/calebngakinono/Squad6-2.0/pull/238) and what it is built on.
+- **Later** · The picture people share (`ResultCard`) keeps the earlier look until the workout summary and Social are redone. The finish screen already shows the new outcome and points sections.
 
 ## Version and exit gate
 

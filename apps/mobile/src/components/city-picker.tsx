@@ -1,9 +1,12 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
+import { ListGroup } from "@/components/list-group";
+import { ListRow } from "@/components/list-row";
 import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
 import { loadCity, searchCities } from "@/features/cities/api";
 import { cityDetail, cityLabel, type City } from "@squad-six/shared";
 import { useEffect, useRef, useState } from "react";
+import { haptic } from "@/lib/haptics";
 import { borderWidth, minTouch, radius, size, space } from "@/theme/tokens";
 import { useTheme } from "@/theme/theme";
 
@@ -123,24 +126,24 @@ export function CityPicker({ label, value, onChange, autoFocus = false }: Props)
           No city found. The list has cities with more than 15,000 people, so try the nearest larger one.
         </T>
       )}
-      {results?.map((city) => (
-        <Pressable
-          key={city.id}
-          accessibilityRole="button"
-          accessibilityLabel={`${city.name}, ${cityDetail(city)}`}
-          onPress={() => {
-            setChosen(city);
-            setResults(null);
-            onChange(city.id);
-          }}
-          style={({ pressed }) => [styles.result, { borderColor: c.border, backgroundColor: pressed ? c.surfacePressed : c.surface }]}
-        >
-          <T>{city.name}</T>
-          <T variant="small" tone="textMuted">
-            {cityDetail(city)}
-          </T>
-        </Pressable>
-      ))}
+      {results?.length ? (
+        <ListGroup>
+          {results.map((city) => (
+            <ListRow
+              key={city.id}
+              title={city.name}
+              subtitle={cityDetail(city)}
+              chevron={false}
+              onPress={() => {
+                haptic.select();
+                setChosen(city);
+                setResults(null);
+                onChange(city.id);
+              }}
+            />
+          ))}
+        </ListGroup>
+      ) : null}
     </View>
   );
 }
@@ -160,5 +163,4 @@ const styles = StyleSheet.create({
   },
   rowText: { flex: 1, gap: space.xxs },
   change: { minHeight: minTouch, minWidth: minTouch, justifyContent: "center", paddingHorizontal: space.md },
-  result: { minHeight: size.control, borderWidth: borderWidth.thin, borderRadius: radius.field, borderCurve: "continuous", paddingHorizontal: space.md, paddingVertical: space.sm, justifyContent: "center" },
 });

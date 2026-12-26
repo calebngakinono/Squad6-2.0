@@ -70,20 +70,7 @@ export default function NewPostScreen() {
 
   return (
     <Screen header footer={<Button label={busy ?? "Post"} busy={!!busy} disabled={!canPost} onPress={() => void post()} />}>
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: sharing === "workout" ? "Share your workout" : sharing === "award" ? "Share your achievement" : "New post",
-          presentation: "modal",
-          headerLeft: () => (
-            <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={styles.headerButton}>
-              <T variant="label" tone="text">
-                Cancel
-              </T>
-            </Pressable>
-          ),
-        }}
-      />
+      <Stack.Screen options={{ title: sharing === "workout" ? "Share your workout" : sharing === "award" ? "Share your achievement" : "New post" }} />
 
       {sharing === "workout" && (
         <View style={[styles.share, { backgroundColor: t.color.board }]}>
@@ -201,7 +188,6 @@ function LocalVideo({ uri }: { uri: string }) {
 }
 
 const styles = StyleSheet.create({
-  headerButton: { minHeight: minTouch, justifyContent: "center" },
   share: { padding: space.md, gap: space.xxs, borderRadius: radius.tile, borderCurve: "continuous" },
   input: { minHeight: 120, textAlignVertical: "top", paddingVertical: space.sm },
   attachRow: { flexDirection: "row", gap: space.sm },

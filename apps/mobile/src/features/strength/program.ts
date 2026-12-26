@@ -1,7 +1,7 @@
 import type { StrengthPrefsPayload } from "@squad-six/shared";
 import { EXERCISES, canDo, exerciseById, type Exercise, type Kit, type Method, type Muscle, type Pattern } from "./library";
-import type { Plan } from "./plan";
-import { avoidedBy, buildSession, slot as s, type BuildContext, type Goal, type Level, type Limitation, type Slot } from "./templates";
+import { estimateMinutes, type Plan } from "./plan";
+import { avoidedBy, buildSession, EXERCISE_RANGE, slot as s, type BuildContext, type Goal, type Level, type Limitation, type Slot } from "./templates";
 
 // The training program: which sessions make up the week and what each one holds. Deterministic and free
 // (no AI): the same answers always give the same program. The reasoning, and which parts rest on research
@@ -14,67 +14,70 @@ export type SessionId =
   | "upper_a" | "upper_b" | "lower_a" | "lower_b"
   | "push_a" | "push_b" | "pull_a" | "pull_b" | "legs_a" | "legs_b";
 
-export type SessionTemplate = { id: SessionId; label: string; summary: string; slots: readonly Slot[] };
+export type SessionTemplate = { id: SessionId; label: string; slots: readonly Slot[] };
 
 // Each session lists more slots than any session needs, most important first: the main lifts, then the
 // secondary compound work, then isolation and core. The level and the session's minutes decide how far
 // down the list a session goes. A and B days train the same muscles with different lead lifts.
 const T: Record<SessionId, SessionTemplate> = {
   full_a: {
-    id: "full_a", label: "Full body A", summary: "Squat, press, row",
+    id: "full_a", label: "Full body A",
     slots: [s("main", "squat"), s("main", "horizontal_push"), s("secondary", "horizontal_pull"), s("secondary", "hinge"), s("accessory", "lateral_raise", "vertical_push"), s("accessory", "core_brace"), s("accessory", "biceps"), s("accessory", "calf"), s("accessory", "triceps"), s("accessory", "core_flexion")],
   },
   full_b: {
-    id: "full_b", label: "Full body B", summary: "Hinge, overhead press, pull-down",
+    id: "full_b", label: "Full body B",
     slots: [s("main", "hinge"), s("main", "vertical_push"), s("secondary", "vertical_pull", "horizontal_pull"), s("secondary", "lunge"), s("accessory", "incline_push", "chest_fly"), s("accessory", "knee_flexion", "glute_bridge"), s("accessory", "core_rotation"), s("accessory", "rear_delt"), s("accessory", "triceps"), s("accessory", "calf")],
   },
   full_c: {
-    id: "full_c", label: "Full body C", summary: "Single-leg work, incline press, row",
+    id: "full_c", label: "Full body C",
     slots: [s("main", "lunge", "squat"), s("main", "incline_push", "horizontal_push"), s("secondary", "horizontal_pull"), s("secondary", "glute_bridge", "hinge"), s("accessory", "lateral_raise"), s("accessory", "core_flexion"), s("accessory", "biceps"), s("accessory", "rear_delt"), s("accessory", "knee_extension"), s("accessory", "carry", "core_brace")],
   },
   upper_a: {
-    id: "upper_a", label: "Upper A", summary: "Bench, row, overhead press",
+    id: "upper_a", label: "Upper A",
     slots: [s("main", "horizontal_push"), s("main", "horizontal_pull"), s("secondary", "vertical_push"), s("secondary", "vertical_pull"), s("accessory", "lateral_raise"), s("accessory", "biceps"), s("accessory", "triceps"), s("accessory", "rear_delt"), s("accessory", "chest_fly"), s("accessory", "core_brace")],
   },
   upper_b: {
-    id: "upper_b", label: "Upper B", summary: "Pull-down, incline press, row",
+    id: "upper_b", label: "Upper B",
     slots: [s("main", "vertical_pull", "horizontal_pull"), s("main", "incline_push", "horizontal_push"), s("secondary", "horizontal_pull"), s("secondary", "vertical_push", "lateral_raise"), s("accessory", "chest_fly"), s("accessory", "rear_delt"), s("accessory", "biceps"), s("accessory", "triceps"), s("accessory", "lateral_raise"), s("accessory", "core_rotation")],
   },
   lower_a: {
-    id: "lower_a", label: "Lower A", summary: "Squat-led legs",
+    id: "lower_a", label: "Lower A",
     slots: [s("main", "squat"), s("secondary", "hinge"), s("secondary", "lunge"), s("accessory", "knee_flexion"), s("accessory", "calf"), s("accessory", "core_brace"), s("accessory", "knee_extension"), s("accessory", "glute_bridge"), s("accessory", "core_flexion"), s("accessory", "carry")],
   },
   lower_b: {
-    id: "lower_b", label: "Lower B", summary: "Hinge-led legs",
+    id: "lower_b", label: "Lower B",
     slots: [s("main", "hinge"), s("secondary", "squat"), s("secondary", "glute_bridge"), s("accessory", "lunge"), s("accessory", "knee_extension"), s("accessory", "calf"), s("accessory", "core_flexion"), s("accessory", "knee_flexion"), s("accessory", "core_rotation"), s("accessory", "carry")],
   },
   push_a: {
-    id: "push_a", label: "Push A", summary: "Chest-led: bench, overhead press, triceps",
+    id: "push_a", label: "Push A",
     slots: [s("main", "horizontal_push"), s("secondary", "vertical_push"), s("secondary", "incline_push"), s("accessory", "lateral_raise"), s("accessory", "triceps"), s("accessory", "chest_fly"), s("accessory", "triceps"), s("accessory", "lateral_raise"), s("accessory", "core_brace")],
   },
   push_b: {
-    id: "push_b", label: "Push B", summary: "Shoulder-led: overhead press, incline, triceps",
+    id: "push_b", label: "Push B",
     slots: [s("main", "vertical_push"), s("secondary", "incline_push"), s("secondary", "horizontal_push"), s("accessory", "chest_fly"), s("accessory", "lateral_raise"), s("accessory", "triceps"), s("accessory", "rear_delt"), s("accessory", "triceps"), s("accessory", "core_flexion")],
   },
   pull_a: {
-    id: "pull_a", label: "Pull A", summary: "Vertical pull, rows, biceps",
+    id: "pull_a", label: "Pull A",
     slots: [s("main", "vertical_pull", "horizontal_pull"), s("secondary", "horizontal_pull"), s("secondary", "horizontal_pull", "vertical_pull"), s("accessory", "rear_delt"), s("accessory", "biceps"), s("accessory", "biceps"), s("accessory", "back_extension"), s("accessory", "core_flexion")],
   },
   pull_b: {
-    id: "pull_b", label: "Pull B", summary: "Rows first, pull-down, biceps",
+    id: "pull_b", label: "Pull B",
     slots: [s("main", "horizontal_pull"), s("secondary", "vertical_pull", "horizontal_pull"), s("secondary", "horizontal_pull"), s("accessory", "rear_delt"), s("accessory", "biceps"), s("accessory", "back_extension"), s("accessory", "biceps"), s("accessory", "carry", "core_rotation")],
   },
   legs_a: {
-    id: "legs_a", label: "Legs A", summary: "Squat, hinge, single leg",
+    id: "legs_a", label: "Legs A",
     slots: [s("main", "squat"), s("secondary", "hinge"), s("secondary", "lunge"), s("accessory", "knee_flexion"), s("accessory", "calf"), s("accessory", "knee_extension"), s("accessory", "glute_bridge"), s("accessory", "core_brace")],
   },
   legs_b: {
-    id: "legs_b", label: "Legs B", summary: "Hinge, squat, glutes",
+    id: "legs_b", label: "Legs B",
     slots: [s("main", "hinge"), s("secondary", "squat"), s("secondary", "glute_bridge"), s("accessory", "knee_extension"), s("accessory", "knee_flexion"), s("accessory", "lunge"), s("accessory", "calf"), s("accessory", "core_flexion"), s("accessory", "carry")],
   },
 };
 
 export const sessionTemplate = (id: SessionId) => T[id];
+
+/** A session's name where there is little room: "Full A", "Upper B". */
+export const shortLabel = (label: string) => label.replace(" body ", " ");
 
 // The splits each number of days can use, recommended first (docs/training-programming.md, "Splits").
 // Every one trains each muscle at least twice a week.
@@ -130,8 +133,8 @@ const PRIORITY: Record<Priority, { patterns: readonly Pattern[]; extra: readonly
   core: { patterns: ["core_brace", "core_flexion", "core_rotation"], extra: [s("accessory", "core_flexion", "core_brace")] },
 };
 
-/** The muscles each priority covers, for the weekly cap. */
-const PRIORITY_MUSCLES: Record<Priority, readonly Muscle[]> = {
+/** The muscles each priority covers, for the weekly cap and for showing it. */
+export const PRIORITY_MUSCLES: Record<Priority, readonly Muscle[]> = {
   chest: ["chest"],
   back: ["back"],
   shoulders: ["shoulders"],
@@ -223,6 +226,13 @@ const MISSING: Partial<Record<Pattern, string>> = {
 
 function programNotes(input: ProgramInput, sessions: readonly ProgramSession[]): string[] {
   const notes: string[] = [];
+  // The level's minimum number of exercises holds even when the minutes asked for are too few for it.
+  const longest = Math.max(...sessions.map((x) => estimateMinutes(x.plan)));
+  if (input.minutes && longest >= input.minutes + 10) {
+    notes.push(
+      `Sessions can take about ${longest} minutes, longer than the ${input.minutes} you picked: ${input.level} sessions have at least ${EXERCISE_RANGE[input.level][0]} exercises. Short on time? Leave out the last ones.`,
+    );
+  }
   const kitPatterns = new Set(EXERCISES.filter((e) => canDo(e, input.kit) && !avoidedBy(e, input.limitations)).map((e) => e.pattern));
   const wanted = new Set(sessions.flatMap((x) => x.slots.filter((sl) => sl.role !== "accessory").flatMap((sl) => sl.patterns)));
   for (const [pattern, text] of Object.entries(MISSING) as [Pattern, string][]) {

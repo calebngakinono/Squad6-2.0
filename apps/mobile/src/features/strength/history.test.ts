@@ -1,7 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { repeatPlan, summarize, type LoggedRow } from "./history";
+import { readAllRows, repeatPlan, summarize, trainedName, type LoggedRow } from "./history";
 
 const row = (session: string, exercise: string, at: string, reps: number | null, weight: number | null, duration: number | null = null): LoggedRow => ({
+  id: `${session}/${exercise}/${at}`,
   session_id: session,
   exercise,
   reps,
@@ -36,6 +37,75 @@ describe("summarize", () => {
     const { workouts } = summarize(rows);
     expect(workouts.map((w) => w.sessionId)).toEqual(["new", "old"]);
     expect(workouts[0].exercises.map((e) => e.name)).toEqual(["Bench press", "Plank"]);
+  });
+});
+
+describe("readAllRows", () => {
+  // Nine sets, newest first. The middle three were sent in together and share a time.
+  const lifts = [9, 8, 7, 5, 5, 5, 3, 2, 1].map((d, i) => ({ ...row(`s${d}`, "Squat", `0${d}T10:00:00`, 5, 100), id: `${9 - i}` }));
+  /** A server that holds these sets and hands out so many at once. */
+  const server = (all: LoggedRow[], page: number) => {
+    let reads = 0;
+    const read = async (from?: string) => {
+      reads++;
+      return all.filter((r) => from === undefined || r.effective_at <= from).slice(0, page);
+    };
+    return { read, count: () => reads };
+  };
+
+  it("asks once when that is all there is, and drops what the server no longer has", async () => {
+    const { read, count } = server(lifts.slice(0, 3), 4);
+    expect(await readAllRows(read, 4, lifts)).toEqual(lifts.slice(0, 3));
+    expect(count()).toBe(1);
+  });
+
+  it("reads on to the very first set, once each", async () => {
+    const { read } = server(lifts, 4);
+    const partly: number[] = [];
+    expect(await readAllRows(read, 4, null, (rows) => partly.push(rows.length))).toEqual(lifts);
+    // The latest are there right away.
+    expect(partly).toEqual([4]);
+  });
+
+  it("puts what the phone already has behind the latest", async () => {
+    const { read, count } = server(lifts, 4);
+    expect(await readAllRows(read, 4, lifts.slice(2))).toEqual(lifts);
+    expect(count()).toBe(1);
+  });
+
+  it("does not bridge a gap: with too much new it reads everything again", async () => {
+    const { read, count } = server(lifts, 4);
+    expect(await readAllRows(read, 4, lifts.slice(6))).toEqual(lifts);
+    expect(count()).toBeGreaterThan(1);
+  });
+
+  it("stops when a page brings nothing new", async () => {
+    const same = Array.from({ length: 6 }, (_, i) => ({ ...lifts[0], id: `${i}` }));
+    const { read, count } = server(same, 4);
+    expect(await readAllRows(read, 4, null)).toHaveLength(4);
+    expect(count()).toBe(2);
+  });
+});
+
+describe("trainedName", () => {
+  const did = (...names: string[]) => ({ exercises: names.map((name) => ({ name, sets: [8, 8, 8].map((reps) => ({ reps, seconds: null, weightKg: 40 })) })) });
+
+  it("says what a day trained, in the program's own words", () => {
+    expect(trainedName(did("Back squat", "Bench press", "Barbell row", "Plank"))).toBe("Full body");
+    expect(trainedName(did("Bench press", "Overhead press", "Barbell row"))).toBe("Upper body");
+    expect(trainedName(did("Back squat", "Romanian deadlift", "Leg curl", "Plank"))).toBe("Legs");
+    expect(trainedName(did("Bench press", "Overhead press", "Lateral raise"))).toBe("Push");
+    expect(trainedName(did("Lat pulldown", "Barbell row", "Dumbbell curl"))).toBe("Pull");
+    expect(trainedName(did("Plank", "Cable crunch"))).toBe("Core");
+  });
+
+  it("names a workout of one exercise after it", () => {
+    expect(trainedName(did("Sled push"))).toBe("Sled push");
+  });
+
+  it("says nothing about exercises it doesn't know", () => {
+    expect(trainedName(did("Sled push", "Tyre flip", "Dumbbell curl"))).toBeNull();
+    expect(trainedName(did())).toBeNull();
   });
 });
 

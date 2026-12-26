@@ -12,7 +12,6 @@ import { T } from "@/components/screen-text";
 import { lookupBarcode } from "@/features/nutrition/api";
 import { itemFromProduct } from "@/features/nutrition/model";
 import { addToPlate, newKey, replaceItem, startPlate } from "@/features/nutrition/plate";
-import { SheetCancel } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
 import { radius, space, track } from "@/theme/tokens";
 
@@ -25,7 +24,7 @@ type Found = { code: string; product: NonNullable<OffProduct["product"]> };
 // Defined once, outside the component. Options rebuilt on every render made the navigator render this
 // screen again, endlessly; each pass handed the camera new settings, and on an iPhone the camera sessions
 // piled up until iOS killed the frozen app (crash reports of 2026-12-11: 512 capture threads).
-const SCREEN_OPTIONS = { headerShown: true, title: "Scan a barcode", headerLeft: () => <SheetCancel /> };
+const SCREEN_OPTIONS = { title: "Scan a barcode" };
 const SCANNER_SETTINGS = { barcodeTypes: ["ean13", "ean8", "upc_a", "upc_e"] } satisfies BarcodeSettings;
 
 export default function BarcodeScreen() {

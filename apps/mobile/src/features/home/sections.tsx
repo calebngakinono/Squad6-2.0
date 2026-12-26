@@ -12,17 +12,20 @@ import { SquadEmblem, SquadRoster, type Portrait } from "@/components/squad-rost
 import { WeekCalendar } from "@/components/week-calendar";
 import { goalLabel } from "@/features/goals/view";
 import { FeedRow } from "@/features/history/feed-row";
+import { LatestWorkouts } from "@/features/history/latest-workouts";
 import { activityLabel, dayLabel } from "@/features/history/view";
 import type { MySquad, MyPendingRequest } from "@/features/squads/api";
+import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
 import { minTouch, size, space, state } from "@/theme/tokens";
 import { completedDates, memberStatus, resultLabel, squadToday, type competition, type TrainingState } from "./presentation";
 import type { HomeData } from "./use-home";
 
 const profile = () => router.push("/profile");
-const openSquad = () => router.navigate("/squad");
-const members = () => router.navigate("/squad?view=members");
-const standings = () => router.navigate("/standings");
+const trainingHistory = () => router.push("/history");
+const openSquad = () => openTab("/squad");
+const members = () => openTab("/squad?view=members");
+const standings = () => openTab("/standings");
 
 type LinkProps = { title: string; value?: string; leading?: ReactNode; emphasis?: boolean; onPress: () => void; hint?: string };
 
@@ -127,7 +130,7 @@ export function Standings({ results, squad, today, progress }: {
       {squad && squad.members.length < MIN_RANKED_SQUAD_MEMBERS && !results.squad?.rank ? (
         <T variant="small" tone="textMuted">Squads enter the rankings with {MIN_RANKED_SQUAD_MEMBERS} members.</T>
       ) : null}
-      {workouts != null ? <ListRow title="Season workouts" value={workouts.toLocaleString()} divider={false} onPress={profile} /> : null}
+      {workouts != null ? <ListRow title="Season workouts" value={workouts.toLocaleString()} divider={false} onPress={trainingHistory} /> : null}
     </View>
   );
 }
@@ -135,13 +138,8 @@ export function Standings({ results, squad, today, progress }: {
 export function Recent({ history }: { history: NonNullable<HomeData["history"]> }) {
   return (
     <View>
-      <SectionLink title="Your recent workouts" value="See all" onPress={profile} />
-      {history.slice(0, 3).map((item) => (
-        <ListRow key={item.id} title={activityLabel(item.activity, item.activity_name)}
-          subtitle={[dayLabel(item.local_date, new Date()), item.active_seconds == null ? null : `${Math.round(item.active_seconds / 60)} min`].filter(Boolean).join(SEP)}
-          value={resultLabel(item.workout_scores)} figure={item.workout_scores?.status === "accepted"}
-          onPress={() => router.push({ pathname: "/past-workout/[id]", params: { id: item.id } })} />
-      ))}
+      <SectionLink title="Your latest workouts" value="See all" onPress={trainingHistory} />
+      <LatestWorkouts workouts={history} />
     </View>
   );
 }

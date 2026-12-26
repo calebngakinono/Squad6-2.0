@@ -19,7 +19,7 @@ export type Role = "main" | "secondary" | "accessory";
 export type Slot = { patterns: readonly Pattern[]; role: Role };
 
 export type FocusGroup = "split" | "muscle" | "whole";
-export type Focus = { id: string; label: string; group: FocusGroup; summary: string; slots: readonly Slot[] };
+export type Focus = { id: string; label: string; group: FocusGroup; slots: readonly Slot[] };
 
 export const slot = (role: Role, ...patterns: Pattern[]): Slot => ({ role, patterns });
 const s = slot;
@@ -35,77 +35,66 @@ export const FOCUSES: readonly Focus[] = [
     id: "push",
     label: "Push day",
     group: "split",
-    summary: "Chest, shoulders, triceps",
     slots: [s("main", "horizontal_push"), s("secondary", "vertical_push"), s("secondary", "incline_push"), s("accessory", "lateral_raise", "chest_fly"), s("accessory", "triceps")],
   },
   {
     id: "pull",
     label: "Pull day",
     group: "split",
-    summary: "Back, biceps, rear shoulders",
     slots: [s("main", "vertical_pull", "horizontal_pull"), s("secondary", "horizontal_pull"), s("accessory", "rear_delt"), s("accessory", "biceps"), s("accessory", "biceps", "back_extension")],
   },
   {
     id: "legs",
     label: "Leg day",
     group: "split",
-    summary: "Quads, hamstrings, glutes, calves",
     slots: [s("main", "squat"), s("secondary", "hinge"), s("secondary", "lunge"), s("accessory", "knee_flexion", "glute_bridge"), s("accessory", "calf")],
   },
   {
     id: "upper",
     label: "Upper body",
     group: "whole",
-    summary: "Chest, back, shoulders, arms",
     slots: [s("main", "horizontal_push"), s("main", "horizontal_pull"), s("secondary", "vertical_push"), s("secondary", "vertical_pull", "horizontal_pull"), s("accessory", "biceps"), s("accessory", "triceps")],
   },
   {
     id: "lower",
     label: "Lower body",
     group: "whole",
-    summary: "Legs, glutes and core",
     slots: [s("main", "squat"), s("main", "hinge"), s("secondary", "lunge"), s("accessory", "glute_bridge", "knee_flexion"), s("accessory", "calf"), s("accessory", "core_brace")],
   },
   {
     id: "full",
     label: "Full body",
     group: "whole",
-    summary: "Every major muscle in one session",
     slots: [s("main", "squat"), s("main", "horizontal_push"), s("secondary", "horizontal_pull"), s("secondary", "hinge"), s("accessory", "vertical_push"), s("accessory", "core_brace")],
   },
   {
     id: "chest",
     label: "Chest",
     group: "muscle",
-    summary: "Presses, flyes and push-ups",
     slots: [s("main", "horizontal_push"), s("secondary", "incline_push"), s("accessory", "chest_fly", "incline_push"), s("accessory", "horizontal_push"), s("accessory", "triceps")],
   },
   {
     id: "back",
     label: "Back",
     group: "muscle",
-    summary: "Pulldowns, pull-ups and rows",
     slots: [s("main", "vertical_pull", "horizontal_pull"), s("secondary", "horizontal_pull"), s("secondary", "horizontal_pull", "vertical_pull"), s("accessory", "rear_delt"), s("accessory", "back_extension")],
   },
   {
     id: "shoulders",
     label: "Shoulders",
     group: "muscle",
-    summary: "Presses and raises",
     slots: [s("main", "vertical_push"), s("secondary", "lateral_raise", "vertical_push"), s("accessory", "rear_delt"), s("accessory", "lateral_raise", "rear_delt")],
   },
   {
     id: "arms",
     label: "Arms",
     group: "muscle",
-    summary: "Biceps and triceps",
     slots: [s("secondary", "biceps", "horizontal_pull"), s("secondary", "triceps"), s("accessory", "biceps", "vertical_pull"), s("accessory", "triceps")],
   },
   {
     id: "core",
     label: "Core & abs",
     group: "muscle",
-    summary: "Holds, crunches and twists",
     slots: [s("accessory", "core_brace"), s("accessory", "core_flexion"), s("accessory", "core_rotation"), s("accessory", "core_flexion", "core_brace"), s("accessory", "carry", "core_rotation")],
   },
 ];
@@ -233,7 +222,7 @@ export function buildItem(e: Exercise, role: Role, ctx: BuildContext): PlanItem 
     if (lastWeight != null) weightKg = backOff(lastWeight, ctx.unit);
     const weeks = Math.floor(daysAway / 7);
     const away = weeks >= 2 ? `${weeks} weeks` : `${daysAway} days`;
-    coach.push({ tone: "down", text: `First time in ${away}: ${lastWeight != null ? "about 10% lighter and " : ""}one set fewer, to ease back in.` });
+    coach.push({ tone: "down", short: `First time in ${away}`, ...(weightKg != null && { kg: weightKg }), text: `First time in ${away}: ${lastWeight != null ? "about 10% lighter and " : ""}one set fewer, to ease back in.` });
   } else if (last && lastWeight != null) {
     const amount = amountOf(e);
     const topSets = last.sets.filter((x) => x.weightKg === lastWeight);
@@ -248,11 +237,13 @@ export function buildItem(e: Exercise, role: Role, ctx: BuildContext): PlanItem 
       fromBottom = true;
       coach.push({
         tone: "down",
+        short: "Lighter today",
+        kg: weightKg,
         text: `Lighter today: the last two times, some sets fell short of ${lo}${unit} at ${trimW(lastWeight, ctx.unit)}. About 10% off, then build back up.`,
       });
     } else {
       weightKg = lastWeight;
-      if (short) coach.push({ tone: "info", text: `Same weight again: aim for at least ${lo}${unit} on every set.` });
+      if (short) coach.push({ tone: "info", short: "Same weight again", kg: weightKg, text: `Same weight again: aim for at least ${lo}${unit} on every set.` });
     }
   }
 
@@ -415,12 +406,12 @@ export function buildSession(
     // What the slot would have been without the pain list: say what replaced it, and why.
     const usual = ctx.pain?.size ? pickExercise(slot.patterns, kit, { ...ctx, pain: undefined }, taken, opts.usedElsewhere, slot.role) : chosen;
     if (usual && usual.id !== chosen.id && ctx.pain?.has(usual.id)) {
-      notes.push({ tone: "info", text: `Instead of ${usual.name}, which you said hurt. If the pain carries on, stop and see a physio or doctor.` });
+      notes.push({ tone: "info", short: `Instead of ${usual.name}`, text: `Instead of ${usual.name}, which you said hurt. If the pain carries on, stop and see a physio or doctor.` });
     }
     // The person's own swap wins, when they can do it here.
     const own = exerciseById(ctx.swaps?.[chosen.id]);
     const picked = own && canDo(own, kit) && !taken.has(own.id) && !leftOut(own, ctx) ? own : chosen;
-    if (picked !== chosen) notes.push({ tone: "info", text: `Your swap: ${picked.name} instead of ${chosen.name}.` });
+    if (picked !== chosen) notes.push({ tone: "info", short: `Your swap for ${chosen.name}`, text: `Your swap: ${picked.name} instead of ${chosen.name}.` });
     // A bodyweight step the person has outgrown hands over to the next one on its ladder (or back down).
     const up = climb(picked, kit, ctx, taken);
     const e = up.exercise;
