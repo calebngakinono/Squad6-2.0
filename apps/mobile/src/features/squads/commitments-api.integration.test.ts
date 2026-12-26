@@ -37,7 +37,10 @@ describe.skipIf(!isLocal)("squad commitments against local Supabase", () => {
       consequence: "Whoever misses organizes our next group activity.",
     });
     expect(version).toBe(1);
-    expect(await api.loadMyAgreedVersion(captain.id)).toBe(1);
+    // The captain has agreed to what they wrote, and the squad can see that.
+    const { loadSquadHome } = await import("./api");
+    expect(await loadSquadHome(captain.id)).toMatchObject({ kind: "in-squad", squad: { members: [{ userId: captain.id, agreed: 1 }] } });
+    expect((await api.loadMySquadsCommitments(captain.id)).commitments).toMatchObject({ weekly_workouts: 4, version: 1 });
     await expect(
       api.saveCommitments({ weekly_workouts: 4, preferred_days: [], group_days: [6], rest_days: [6], schedule: "", reminders: false, rules: [], consequence: "" }),
     ).rejects.toBeTruthy();
@@ -53,6 +56,7 @@ describe.skipIf(!isLocal)("squad commitments against local Supabase", () => {
     ]);
     await api.reportRule(seen.rules[0].id, "Too much pressure");
     await expect(api.agreeToCommitments(1)).rejects.toMatchObject({ message: "not_in_squad" });
+    await expect(api.loadMySquadsCommitments(outsider.id)).rejects.toMatchObject({ message: "not_captain" });
     await expect(
       api.saveCommitments({ weekly_workouts: 1, preferred_days: [], group_days: [], rest_days: [], schedule: "", reminders: false, rules: [], consequence: "" }),
     ).rejects.toMatchObject({ message: "not_captain" });

@@ -5,7 +5,15 @@ import { supabase } from "@/lib/supabase";
 // Reads use RLS-filtered tables; every change goes through a database function (the server enforces rules).
 
 /** A teammate: name and city only (never a precise location). */
-export type Member = { userId: string; name: string | null; city: string | null; role: "captain" | "member"; joinedAt: string };
+export type Member = {
+  userId: string;
+  name: string | null;
+  city: string | null;
+  role: "captain" | "member";
+  joinedAt: string;
+  /** The version of the squad's commitments they agreed to last (0: none yet). */
+  agreed: number;
+};
 /** Where the squad competes this season, and a planned change from a later season. */
 export type HomeCity = {
   city: string | null;
@@ -117,7 +125,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
     supabase.from("squads").select("id, name, city, description").eq("id", squadId).single(),
     supabase
       .from("squad_members")
-      .select("user_id, role, joined_at")
+      .select("user_id, role, joined_at, commitments_version")
       .eq("squad_id", squadId)
       .is("left_at", null)
       .order("joined_at"),
@@ -149,6 +157,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
         city: peopleMap.get(m.user_id)?.city ?? null,
         role: m.role === "captain" ? "captain" : "member",
         joinedAt: m.joined_at,
+        agreed: m.commitments_version,
       })),
       requests: requestRows.map((r) => ({
         id: r.request_id,

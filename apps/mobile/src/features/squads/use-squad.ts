@@ -1,23 +1,52 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Alert } from "react-native";
 import { loadWeekGoals } from "@/features/goals/api";
 import { loadSquadActivity } from "@/features/history/api";
 import { loadLeaderboard } from "@/features/standings/api";
 import { part } from "@/lib/page-parts";
+import { openTab } from "@/lib/tab-link";
 import { usePage } from "@/lib/use-page";
 import { loadSquadHome } from "./api";
+import { loadCommitments } from "./commitments-api";
 import { squadErrorMessage } from "./errors";
 
-const parts = (userId: string) => ({
-  home: part("your squad", loadSquadHome(userId)),
+/** My squad with its people, and what they agreed on. */
+function squadParts(userId: string) {
+  const home = loadSquadHome(userId);
+  return {
+    home: part("your squad", home),
+    // Without the squad itself there is nothing to say about its commitments: that failure is reported already.
+    commitments: part(
+      "your squad's commitments",
+      home.then(
+        (h) => (h.kind === "in-squad" ? loadCommitments(h.squad.id) : null),
+        () => null,
+      ),
+    ),
+  };
+}
+
+const tabParts = (userId: string) => ({
+  ...squadParts(userId),
   activity: part("your squad's workouts", loadSquadActivity(14)),
   goals: part("your squad's week", loadWeekGoals()),
   board: part("your squad's place", loadLeaderboard("squads", "city", "this_season", 0, 3)),
 });
 
 /** Everything the Squad tab shows about my squad, or what I have asked for without one. */
-export const useSquad = (userId: string) => usePage(userId, parts);
+export const useSquad = (userId: string) => usePage(userId, tabParts);
 export type SquadData = NonNullable<ReturnType<typeof useSquad>["data"]>;
+
+/** The same squad for the pages over the tab. Somebody without one has nothing to do there and goes back to it. */
+export function useMySquad(userId: string) {
+  const page = usePage(userId, squadParts);
+  const home = page.data?.home;
+  const gone = home?.kind === "no-squad";
+  useEffect(() => {
+    if (gone) openTab("/squad");
+  }, [gone]);
+  return { ...page, squad: home?.kind === "in-squad" ? home.squad : null };
+}
 
 export type Act = (change: () => Promise<unknown>) => Promise<void>;
 

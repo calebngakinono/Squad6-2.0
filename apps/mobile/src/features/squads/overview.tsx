@@ -1,10 +1,12 @@
-import type { LeaderboardRow, SquadActivityRow } from "@squad-six/shared";
+import { hasCommitments, weekPlan, type LeaderboardRow, type SquadActivityRow } from "@squad-six/shared";
 import { router } from "expo-router";
 import { useState } from "react";
 import { Share, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListRow } from "@/components/list-row";
+import { Notice } from "@/components/notice";
+import { Ruled } from "@/components/ruled";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { SectionLink } from "@/components/section-link";
@@ -20,12 +22,13 @@ import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
 import { size, space } from "@/theme/tokens";
 import type { MySquad } from "./api";
-import { CommitmentsSection } from "./commitments-card";
+import type { Commitments } from "./commitments-api";
 import { inviteMessage, inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
 import { JoinRequests } from "./join-requests";
 import { SquadWeek } from "./squad-week";
 import { dayOfWeek, squadWeek } from "./today";
 import type { Act, SquadData } from "./use-squad";
+import { mustRead } from "./view";
 
 /** How many of the squad's workouts show before "Show all". */
 const PREVIEW = 4;
@@ -44,14 +47,14 @@ type Props = {
 // The squad as its members see each other: who wants to join, who has trained today, what was said last, everybody's week, what
 // they agreed on and where they stand. Summaries only: no routes, distances or health data are ever shown to teammates.
 export function SquadOverview({ squad, data, roster, avatars, userId, today, busy, act }: Props) {
-  const { color } = useTheme();
-  const { activity, goals, board } = data;
-  const ruled = [styles.ruled, { borderTopColor: color.border }];
+  const { activity, goals, board, commitments } = data;
   const small = squad.members.length < RANKED_AT;
   // Someone who asked before the last place was taken: there is nothing to approve, so the squad itself comes first.
   const full = squad.members.length >= SQUAD_MAX;
   const requests = <JoinRequests squad={squad} full={full} busy={busy} act={act} />;
   const mine = board?.find((r) => r.is_me && r.subject_id === squad.id);
+  const captain = squad.myRole === "captain";
+  const agreed = commitments?.commitments;
   const invite = () => {
     if (squad.inviteCode) void Share.share({ message: inviteMessage(squad.name, squad.inviteCode) });
     else router.push("/squad-settings");
@@ -60,6 +63,9 @@ export function SquadOverview({ squad, data, roster, avatars, userId, today, bus
   return (
     <View style={styles.page}>
       {full ? null : requests}
+      {mustRead(squad, agreed, userId) ? (
+        <Notice tone="accent" message="Your squad has changed what it agrees on." action={{ label: "Read and agree", onPress: () => router.push("/squad-commitments") }} />
+      ) : null}
       <View style={styles.people}>
         <SquadPortraits members={roster} onMember={open} onOpenSeat={invite} />
         {small ? (
@@ -70,26 +76,48 @@ export function SquadOverview({ squad, data, roster, avatars, userId, today, bus
           </View>
         ) : null}
       </View>
-      {full && squad.requests.length > 0 ? <View style={ruled}>{requests}</View> : null}
-      <View style={ruled}>
+      {full && squad.requests.length > 0 ? <Ruled>{requests}</Ruled> : null}
+      <Ruled>
         <LatestMessage squad={squad} userId={userId} avatars={avatars} />
-      </View>
+      </Ruled>
       {goals && activity ? (
-        <View style={ruled}>
-          <SquadWeek week={squadWeek(goals, activity, today)} today={dayOfWeek(today)} />
-        </View>
+        <Ruled>
+          <SquadWeek week={squadWeek(goals, activity, today)} today={dayOfWeek(today)} plan={agreed ? weekPlan(agreed) : null} />
+        </Ruled>
       ) : null}
-      <CommitmentsSection squadId={squad.id} as={squad.myRole === "captain" ? "captain" : "member"} userId={userId} style={ruled} />
+      {commitments && hasCommitments(commitments.commitments, commitments.rules) ? (
+        <Ruled>
+          <Agreement {...commitments} />
+        </Ruled>
+      ) : commitments && captain ? (
+        <Ruled gap={space.inset}>
+          <SectionHeader title="Squad commitments" />
+          <T tone="textSecondary">Agree on a week: how often each of you trains, which days you meet, and a few rules of your own.</T>
+          <Button label="Set up commitments" variant="secondary" onPress={() => router.push("/edit-commitments")} />
+        </Ruled>
+      ) : null}
       {activity ? (
-        <View style={ruled}>
+        <Ruled>
           <Workouts rows={activity} avatars={avatars} today={today} />
-        </View>
+        </Ruled>
       ) : null}
-      <View style={ruled}>
+      <Ruled>
         {mine ? <Place row={mine} /> : null}
         <ListRow title="Season recap" subtitle="Your squad’s season in numbers, to share" divider={false} onPress={() => router.push({ pathname: "/recap", params: { kind: "squad" } })} />
-      </View>
+      </Ruled>
     </View>
+  );
+}
+
+/** What the squad agreed on: how often, when and where. Its days stand in the week above, the rest on the page behind it. */
+function Agreement({ commitments: c, rules }: Commitments) {
+  const own = rules.filter((r) => r.kind === "rule").length;
+  const value = c?.weekly_workouts ? `${c.weekly_workouts} a week each` : own > 0 ? `${own} ${own === 1 ? "rule" : "rules"}` : undefined;
+  return (
+    <>
+      <SectionLink title="Squad commitments" value={value} onPress={() => router.push("/squad-commitments")} />
+      {c?.schedule ? <T tone="textSecondary">{c.schedule}</T> : null}
+    </>
   );
 }
 
@@ -140,6 +168,5 @@ const styles = StyleSheet.create({
   page: { gap: space.lg },
   people: { gap: space.lg },
   invite: { gap: space.inset },
-  ruled: { borderTopWidth: 1, paddingTop: space.sm },
   place: { gap: space.xxs },
 });

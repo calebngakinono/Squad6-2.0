@@ -1,30 +1,66 @@
-import { Stack } from "expo-router";
-import { useEffect } from "react";
+import { router, Stack } from "expo-router";
+import { Alert, RefreshControl } from "react-native";
+import { Button } from "@/components/button";
+import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { Ruled } from "@/components/ruled";
 import { Screen } from "@/components/screen";
 import { squadApi } from "@/features/squads/api";
-import { SquadPanel } from "@/features/squads/squad-panel";
-import { useSquad, useSquadAction } from "@/features/squads/use-squad";
+import { HomeCity } from "@/features/squads/home-city";
+import { InviteCode } from "@/features/squads/invite-code";
+import { SquadPeople } from "@/features/squads/people";
+import { SquadIdentity } from "@/features/squads/squad-photo";
+import { useMySquad, useSquadAction } from "@/features/squads/use-squad";
+import { leavingWords } from "@/features/squads/view";
 import { useSession } from "@/lib/session";
-import { openTab } from "@/lib/tab-link";
+import { useTheme } from "@/theme/theme";
+import { space } from "@/theme/tokens";
 
-// The squad's own settings, over the tabs: its picture, members and their roles, home city, invite code, and leaving.
+// Everything about my squad that isn't about training: who it is, its people, the way in, where it competes, and the way out.
 export default function SquadSettingsScreen() {
+  const { color } = useTheme();
   const { session } = useSession();
   const userId = session!.user.id;
-  const { data, refresh } = useSquad(userId);
+  const { data, squad, today, refresh, refreshing } = useMySquad(userId);
   const { busy, act } = useSquadAction(() => refresh(false));
-  const squad = data?.home?.kind === "in-squad" ? data.home.squad : null;
-  // I have left, or the captain removed me: there is nothing to set here any more.
-  const gone = data?.home?.kind === "no-squad";
-  useEffect(() => {
-    if (gone) openTab("/squad");
-  }, [gone]);
   return (
-    <Screen header>
+    <Screen header refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void refresh()} tintColor={color.accentText} />}>
       <Stack.Screen options={{ headerShown: true, title: "Squad settings" }} />
-      {squad ? <SquadPanel squad={squad} myUserId={userId} busy={busy} act={(fn) => void act(fn)} actions={squadApi} /> : data?.error ? <Notice message={data.error} action={{ label: "Try again", onPress: () => void refresh() }} /> : <Loading label="Loading your squad" fill />}
+      {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: () => void refresh() }} /> : null}
+      {data ? null : <Loading label="Loading your squad" fill />}
+      {squad ? (
+        <>
+          <SquadIdentity squad={squad} captain={squad.myRole === "captain"} />
+          <Ruled>
+            <SquadPeople squad={squad} userId={userId} today={today} busy={busy} act={act} />
+          </Ruled>
+          <Ruled gap={space.inset}>
+            <InviteCode squad={squad} busy={busy} act={act} />
+          </Ruled>
+          <Ruled gap={space.md}>
+            <HomeCity squad={squad} busy={busy} act={act} />
+          </Ruled>
+          <Ruled>
+            <ListRow title="Squad commitments" subtitle="What you have agreed on" onPress={() => router.push("/squad-commitments")} />
+            <ListRow title="Notifications" subtitle="Messages, workouts and reminders" onPress={() => router.push("/notification-settings")} />
+            <ListRow title="Public page" subtitle="Followers, trophies and posts" divider={false} onPress={() => router.push({ pathname: "/squad-page/[id]", params: { id: squad.id } })} />
+          </Ruled>
+          <Ruled>
+            <Button
+              label="Leave squad"
+              variant="destructiveGhost"
+              disabled={busy}
+              onPress={() =>
+                Alert.alert(`Leave ${squad.name}?`, leavingWords(squad, userId), [
+                  { text: "Stay", style: "cancel" },
+                  { text: "Leave", style: "destructive", onPress: () => void act(squadApi.leave) },
+                ])
+              }
+            />
+          </Ruled>
+        </>
+      ) : null}
     </Screen>
   );
 }

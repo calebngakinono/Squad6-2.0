@@ -32,11 +32,12 @@ export async function loadCommitments(squadId: string): Promise<Commitments> {
   return { commitments: parsed?.success ? parsed.data : null, rules };
 }
 
-/** The version of my squad's commitments I last agreed to (0: none yet). */
-export async function loadMyAgreedVersion(userId: string): Promise<number> {
-  const { data, error } = await supabase.from("squad_members").select("commitments_version").eq("user_id", userId).is("left_at", null).maybeSingle();
+/** What my squad agreed on, for its captain to change. */
+export async function loadMySquadsCommitments(userId: string): Promise<Commitments> {
+  const { data, error } = await supabase.from("squad_members").select("squad_id, role").eq("user_id", userId).is("left_at", null).maybeSingle();
   if (error) throw error;
-  return data?.commitments_version ?? 0;
+  if (data?.role !== "captain") throw new Error("not_captain");
+  return loadCommitments(data.squad_id);
 }
 
 /** Captain only. Returns the version now in force. */
@@ -64,16 +65,4 @@ export async function agreeToCommitments(version: number): Promise<void> {
 export async function reportRule(ruleId: string, reason?: string): Promise<void> {
   const { error } = await supabase.rpc("report_squad_rule", { rule: ruleId, reason: reason ?? (null as unknown as string) });
   if (error) throw error;
-}
-
-/** Plain words for the errors the server can give. */
-export function commitmentsErrorMessage(e: unknown): string {
-  const m = (e as { message?: string } | null)?.message ?? "";
-  if (m.includes("not_captain")) return "Only the captain can change the squad's commitments.";
-  if (m.includes("too_many_rules")) return "A squad can have up to five rules.";
-  if (m.includes("content_not_allowed")) return "One of the rules uses a word that isn't allowed on Squad Six.";
-  if (m.includes("commitments_changed")) return "The captain changed the commitments again. Read the new version first.";
-  if (m.includes("rest_and_group_day")) return "A day can't be both a group workout day and a rest day.";
-  if (m.includes("rule_too_short")) return "Each rule needs at least three characters.";
-  return "Check your connection and try again.";
 }

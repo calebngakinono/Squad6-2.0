@@ -19,6 +19,8 @@ const MESSAGES: Record<string, string> = {
   not_signed_in: "Please sign in again.",
   city_required: "Choose the squad's city from the list.",
   squad_name_taken: "Another squad already has that name. Try a different one.",
+  commitments_changed: "Your captain has just changed the commitments again. Read the new ones first.",
+  too_many_rules: "A squad can have up to five rules.",
 };
 
 export function squadErrorMessage(error: { message?: string } | null | undefined): string {

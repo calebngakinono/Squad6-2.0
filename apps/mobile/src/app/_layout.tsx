@@ -87,6 +87,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
           <Stack.Screen name="create-squad" />
           <Stack.Screen name="squad-commitments" />
+          <Stack.Screen name="edit-commitments" />
           <Stack.Screen name="squad-settings" />
           <Stack.Screen name="hall-of-fame" />
           <Stack.Screen name="recap" />

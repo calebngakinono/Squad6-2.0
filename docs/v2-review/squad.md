@@ -1,6 +1,6 @@
 # Phase 7 · The squad's page
 
-The Squad tab is now about six people. It opens with the squad's own picture, then shows each teammate and how today went for them. Managing the squad has a page of its own. Invitations, joining, recruitment and the commitments follow in their own pull requests.
+The Squad tab is now about six people. It opens with the squad's own picture, then shows each teammate and how today went for them. Managing the squad has a page of its own. [Squad settings and the commitments](squad-settings.md), then invitations, joining and recruitment follow in their own pull requests.
 
 ## Before and after
 
@@ -88,6 +88,5 @@ Related: after a workout the points counted up again each time someone scrolled 
 
 ## Known
 
-- **Commitments** still have their old cards, and a long line in them runs to the card's edge. They follow in a pull request of their own.
-- **Squad settings** still has its old look.
+- **Squad settings and the commitments** have a [review of their own](squad-settings.md).
 - **Finding a squad without knowing anyone** isn't possible yet. Matching doesn't exist on the server and needs a product decision first.
