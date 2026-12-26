@@ -9,7 +9,7 @@ import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
-import { CommitmentsSection } from "@/features/squads/commitments-card";
+import { SquadAgreesOn } from "@/features/squads/commitments";
 import { JOIN_NOTE_MAX, SEP } from "@squad-six/shared";
 import { squadApi } from "@/features/squads/api";
 import { normalizeInviteCode, squadErrorMessage } from "@/features/squads/errors";
@@ -131,7 +131,7 @@ function Join({ invite }: { invite?: string }) {
           )}
 
           {/* Commitments come before asking to join, so nobody joins without seeing them. */}
-          {preview && !preview.is_full && <CommitmentsSection squadId={preview.squad_id} as="preview" />}
+          {preview && !preview.is_full && <SquadAgreesOn joining squadId={preview.squad_id} />}
 
           {preview && !preview.is_full && (
             <TextField

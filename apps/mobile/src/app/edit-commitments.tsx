@@ -1,210 +1,274 @@
-import { dayShort, dayName, SQUAD_MAX_RULES, SQUAD_RULE_MAX, SQUAD_SCHEDULE_MAX, type CommitmentsInput } from "@squad-six/shared";
-import { router, Stack } from "expo-router";
-import { useEffect, useState } from "react";
+import { dayName, hasCommitments, SQUAD_MAX_RULES, SQUAD_RULE_MAX, SQUAD_SCHEDULE_MAX, type PlannedDay } from "@squad-six/shared";
+import { router, Stack, usePreventRemove } from "expo-router";
+import { useEffect, useRef, useState } from "react";
 import { Alert, StyleSheet, Switch, View } from "react-native";
 import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
+import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/icon-button";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { Ruled } from "@/components/ruled";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
-import { TextField } from "@/components/text-field";
-import { loadSquadHome } from "@/features/squads/api";
-import { commitmentsErrorMessage, loadCommitments, saveCommitments } from "@/features/squads/commitments-api";
+import { TextField, type TextFieldHandle } from "@/components/text-field";
+import { loadMySquadsCommitments, saveCommitments, type Commitments } from "@/features/squads/commitments-api";
+import { asksAgain, formOf, inputOf, sameCommitments, tooShort, withDay, type CommitmentsForm } from "@/features/squads/commitments-form";
+import { squadErrorMessage } from "@/features/squads/errors";
+import { isOffline, loadErrorMessage } from "@/lib/errors";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
-import { layout, radius, space } from "@/theme/tokens";
+import { layout, size, space } from "@/theme/tokens";
 
-const DAYS = [1, 2, 3, 4, 5, 6, 7];
-const EMPTY: CommitmentsInput = {
-  weekly_workouts: null, preferred_days: [], group_days: [], rest_days: [], schedule: "", reminders: false, rules: [""], consequence: "",
-};
+const SEVEN = [0, 1, 2, 3, 4, 5, 6];
+const KINDS: { kind: PlannedDay; title: string }[] = [
+  { kind: "together", title: "Together" },
+  { kind: "training", title: "Training" },
+  { kind: "rest", title: "Rest" },
+];
 
-// The captain's editor for the squad's commitments. Everything is optional. Members are told about every
-// change; a change to the weekly expectation, a rule or the consequence asks them to read and agree again.
-export default function SquadCommitmentsScreen() {
-  const t = useTheme();
+// The captain changes what the squad has agreed on. Everything is optional. Everybody hears about a change; another weekly number,
+// rule or consequence also asks them to read it and agree again.
+export default function EditCommitmentsScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
-  const [form, setForm] = useState<CommitmentsInput | null>(null);
-  const [original, setOriginal] = useState<string>("");
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
+  const [saved, setSaved] = useState<Commitments | null>(null);
+  const [failure, setFailure] = useState<Error | null>(null);
+  const [tries, setTries] = useState(0);
   useEffect(() => {
     let live = true;
-    (async () => {
-      const home = await loadSquadHome(userId);
-      if (home.kind !== "in-squad" || home.squad.myRole !== "captain") throw new Error("not_captain");
-      const { commitments: c, rules } = await loadCommitments(home.squad.id);
-      const plain = rules.filter((r) => r.kind === "rule").map((r) => r.body);
-      const loaded: CommitmentsInput = c
-        ? {
-            weekly_workouts: c.weekly_workouts,
-            preferred_days: c.preferred_days,
-            group_days: c.group_days,
-            rest_days: c.rest_days,
-            schedule: c.schedule ?? "",
-            reminders: c.reminders,
-            rules: plain.length ? plain : [""],
-            consequence: rules.find((r) => r.kind === "consequence")?.body ?? "",
-          }
-        : EMPTY;
-      if (!live) return;
-      setForm(loaded);
-      setOriginal(materialKey(loaded));
-    })().catch((e) => live && setError(commitmentsErrorMessage(e)));
+    loadMySquadsCommitments(userId).then(
+      (found) => live && setSaved(found),
+      (e: Error) => live && setFailure(e),
+    );
     return () => {
       live = false;
     };
-  }, [userId]);
-
-  if (!form) {
-    return (
-      <Screen header>
-        <Stack.Screen options={{ headerShown: true, title: "Squad commitments" }} />
-        {error ? <Notice message={error} /> : <Loading label="Loading commitments" />}
-      </Screen>
-    );
-  }
-
-  const set = (patch: Partial<CommitmentsInput>) => setForm({ ...form, ...patch });
-  const toggleDay = (field: "preferred_days" | "group_days" | "rest_days", d: number) => {
-    const list = form[field].includes(d) ? form[field].filter((x) => x !== d) : [...form[field], d].sort();
-    // A rest day can't also be a group day: picking one takes it out of the other.
-    if (field === "rest_days") set({ rest_days: list, group_days: form.group_days.filter((x) => !list.includes(x)) });
-    else if (field === "group_days") set({ group_days: list, rest_days: form.rest_days.filter((x) => !list.includes(x)) });
-    else set({ [field]: list });
-  };
-
-  async function save() {
-    const material = materialKey(form!) !== original;
-    const go = async () => {
-      setSaving(true);
-      try {
-        await saveCommitments({ ...form!, rules: form!.rules.map((r) => r.trim()).filter(Boolean) });
-        router.back();
-      } catch (e) {
-        Alert.alert("Couldn't save", commitmentsErrorMessage(e));
-      } finally {
-        setSaving(false);
-      }
-    };
-    if (!material) return void go();
-    Alert.alert(
-      "Members will be asked to agree",
-      "You changed the weekly expectation, a rule or the consequence. Everyone in the squad is told and asked to read and agree.",
-      [{ text: "Cancel", style: "cancel" }, { text: "Save", onPress: () => void go() }],
-    );
-  }
-
-  const dayRow = (field: "preferred_days" | "group_days" | "rest_days", label: string) => (
-    <View style={styles.block}>
-      <T variant="label">{label}</T>
-      <View style={styles.pills} accessibilityLabel={label}>
-        {DAYS.map((d) => (
-          <Pill key={d} label={dayShort(d)} accessibilityLabel={dayName(d)} selected={form[field].includes(d)} onPress={() => toggleDay(field, d)} />
-        ))}
-      </View>
-    </View>
-  );
-
+  }, [userId, tries]);
+  if (saved) return <Editor saved={saved} />;
   return (
-    <Screen header footer={<Button label="Save" onPress={() => void save()} busy={saving} />}>
+    <Screen header>
       <Stack.Screen options={{ headerShown: true, title: "Squad commitments" }} />
-      <T tone="textMuted">
-        What your squad agrees to, in your own words. Everything is optional. It&apos;s separate from Squad Six scoring: it
-        never changes anyone&apos;s points, and there are no payments or penalties.
-      </T>
-
-      <View style={styles.section}>
-        <SectionHeader title="Each week" />
-        <View style={styles.pills}>
-          <Pill label="None" selected={form.weekly_workouts === null} onPress={() => set({ weekly_workouts: null })} />
-          {DAYS.map((n) => (
-            <Pill key={n} label={String(n)} accessibilityLabel={`${n} workouts a week`} selected={form.weekly_workouts === n} onPress={() => set({ weekly_workouts: n })} />
-          ))}
-        </View>
-        <T variant="small" tone="textMuted">
-          Workouts each athlete aims for. Rest matters too: most people do well with 2 to 5.
-        </T>
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="Days" />
-        {dayRow("group_days", "Group workout")}
-        {dayRow("preferred_days", "Preferred training days")}
-        {dayRow("rest_days", "Rest days")}
-        <TextField
-          label="When you train"
-          helper="Optional, e.g. “Mornings before work”."
-          value={form.schedule}
-          maxLength={SQUAD_SCHEDULE_MAX}
-          onChangeText={(schedule) => set({ schedule })}
+      {failure ? (
+        <Notice
+          message={failure.message === "not_captain" ? squadErrorMessage(failure) : loadErrorMessage("your squad’s commitments", failure)}
+          tone={isOffline(failure) ? "info" : "danger"}
+          action={{
+            label: "Try again",
+            onPress: () => {
+              setFailure(null);
+              setTries((n) => n + 1);
+            },
+          }}
         />
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="Rules" subtitle={`Up to ${SQUAD_MAX_RULES}. Anyone can report a rule.`} />
-        {form.rules.map((r, i) => (
-          <TextField
-            key={i}
-            label={`Rule ${i + 1}`}
-            helper={i === 0 ? "e.g. “Let the squad know when you are unavailable.”" : undefined}
-            value={r}
-            maxLength={SQUAD_RULE_MAX}
-            onChangeText={(text) => set({ rules: form.rules.map((x, k) => (k === i ? text : x)) })}
-          />
-        ))}
-        {form.rules.length < SQUAD_MAX_RULES ? (
-          <Button label="Add a rule" variant="ghost" onPress={() => set({ rules: [...form.rules, ""] })} />
-        ) : null}
-      </View>
-
-      <View style={styles.section}>
-        <SectionHeader title="If someone misses" />
-        <TextField
-          label="Voluntary consequence"
-          helper="Optional and friendly, e.g. “Organizes our next group activity.” Never money, never points."
-          value={form.consequence}
-          maxLength={SQUAD_RULE_MAX}
-          onChangeText={(consequence) => set({ consequence })}
-        />
-      </View>
-
-      <View style={[styles.switchRow, { backgroundColor: t.color.surface }]}>
-        <View style={styles.switchText}>
-          <T variant="label" nativeID="commit-reminders">
-            Reminders
-          </T>
-          <T variant="small" tone="textMuted">
-            On group days, and on Thursdays for anyone below the weekly expectation. Each athlete can turn them off.
-          </T>
-        </View>
-        <Switch
-          accessibilityLabelledBy="commit-reminders"
-          accessibilityLabel="Reminders"
-          value={form.reminders}
-          onValueChange={(reminders) => set({ reminders })}
-          trackColor={{ true: t.color.accent, false: t.color.track }}
-        />
-      </View>
+      ) : (
+        <Loading label="Loading your squad’s commitments" fill />
+      )}
     </Screen>
   );
 }
 
-/** The parts of the commitments members are asked to agree to again when they change (as the server decides). */
-function materialKey(f: CommitmentsInput): string {
-  const rules = f.rules.map((r) => r.trim()).filter(Boolean);
-  const unique = [...new Map(rules.map((r) => [r.toLowerCase(), r])).values()].sort();
-  return JSON.stringify([f.weekly_workouts, unique, f.consequence.trim()]);
+function Editor({ saved }: { saved: Commitments }) {
+  const { color } = useTheme();
+  const [before, setBefore] = useState(() => formOf(saved));
+  const [form, setForm] = useState(before);
+  const [saving, setSaving] = useState(false);
+  /** Set once someone has tried to save: only then does a rule of two letters say what is wrong with it. */
+  const [checked, setChecked] = useState(false);
+  /** The line someone has just asked for: it is there to be written in. */
+  const [added, setAdded] = useState<number | null>(null);
+  /** The rules in their order, then what happens when someone misses. */
+  const fields = useRef<(TextFieldHandle | null)[]>([]);
+  const set = (patch: Partial<CommitmentsForm>) => setForm((f) => ({ ...f, ...patch }));
+  const setRule = (at: number, text: string) => set({ rules: form.rules.map((r, i) => (i === at ? text : r)) });
+  const changed = !sameCommitments(before, form);
+  const first = !hasCommitments(saved.commitments, saved.rules);
+
+  const letGo = usePreventRemove(changed, ({ repeat }) => {
+    Alert.alert("Discard your changes?", "What your squad agreed on stays as it was.", [
+      { text: "Keep editing", style: "cancel" },
+      {
+        text: "Discard",
+        style: "destructive",
+        onPress: () => {
+          setForm(before);
+          repeat();
+        },
+      },
+    ]);
+  });
+
+  async function send() {
+    setSaving(true);
+    try {
+      await saveCommitments(inputOf(form));
+      setBefore(form);
+      letGo();
+      router.back();
+    } catch (e) {
+      Alert.alert("Couldn’t save that", squadErrorMessage(e as { message?: string } | null));
+      setSaving(false);
+    }
+  }
+
+  function save() {
+    setChecked(true);
+    const wrong = [...form.rules, form.consequence].findIndex(tooShort);
+    if (wrong >= 0) return fields.current[wrong]?.focus();
+    if (first || !asksAgain(before, form)) return void send();
+    Alert.alert("Everybody is asked to agree again", "The weekly number, a rule or what happens when someone misses has changed. Your squad is told, and can read it and agree.", [
+      { text: "Keep editing", style: "cancel" },
+      { text: "Save", onPress: () => void send() },
+    ]);
+  }
+  const problem = (text: string) => (checked && tooShort(text) ? "Write at least three letters, or leave it empty." : null);
+
+  return (
+    <Screen header footer={<Button label="Save" onPress={save} busy={saving} disabled={!changed} />}>
+      <Stack.Screen options={{ headerShown: true, title: first ? "Set up commitments" : "Change commitments" }} />
+      <T tone="textSecondary">It’s your squad’s own agreement, and all of it is optional. It never changes anyone’s points.</T>
+
+      <Ruled gap={layout.headingGap}>
+        <SectionHeader
+          title="Workouts a week"
+          subtitle="For each of you. Most people do well with 2 to 5."
+          action={form.weekly === null ? undefined : { label: "Clear", accessibilityLabel: "Clear the number of workouts", onPress: () => set({ weekly: null }) }}
+        />
+        <Seven
+          item={(i) => ({ label: `${i + 1}`, spoken: `${i + 1} ${i === 0 ? "workout" : "workouts"} a week`, on: form.weekly === i + 1, pick: () => set({ weekly: form.weekly === i + 1 ? null : i + 1 }) })}
+        />
+      </Ruled>
+
+      <Ruled gap={space.md}>
+        <SectionHeader title="Your week" subtitle="Each day is one of these, or left open." />
+        {KINDS.map(({ kind, title }) => (
+          <View key={kind} style={styles.kind}>
+            <View style={styles.title}>
+              <Icon name={kind} size={size.icon.action} color={kind === "rest" ? color.info : color.accentText} />
+              <T variant="label">{title}</T>
+            </View>
+            <Seven
+              item={(i) => ({ label: dayName(i + 1)[0], spoken: `${title}, ${dayName(i + 1)}`, on: form.plan[i] === kind, pick: () => set({ plan: withDay(form.plan, i, kind) }) })}
+            />
+          </View>
+        ))}
+        <TextField
+          label="When and where"
+          placeholder="Mornings before work, at the track"
+          value={form.schedule}
+          maxLength={SQUAD_SCHEDULE_MAX}
+          multiline
+          submitBehavior="blurAndSubmit"
+          returnKeyType="done"
+          onChangeText={(schedule) => set({ schedule })}
+        />
+      </Ruled>
+
+      <Ruled gap={space.md}>
+        <SectionHeader title="Rules" subtitle={`Up to ${SQUAD_MAX_RULES}, in your own words.`} />
+        {form.rules.map((rule, i) => (
+          <TextField
+            key={i}
+            label={`Rule ${i + 1}`}
+            placeholder={i === 0 ? "Say so in the chat when you can’t train" : undefined}
+            value={rule}
+            maxLength={SQUAD_RULE_MAX}
+            multiline
+            submitBehavior="blurAndSubmit"
+            returnKeyType="done"
+            ref={(field) => {
+              fields.current[i] = field;
+            }}
+            autoFocus={i === added}
+            error={problem(rule)}
+            onChangeText={(text) => setRule(i, text)}
+            trailing={
+              form.rules.length > 1 || rule ? (
+                <IconButton label={`Remove rule ${i + 1}`} onPress={() => set({ rules: form.rules.length > 1 ? form.rules.filter((_, k) => k !== i) : [""] })}>
+                  <Icon name="xmark" size={size.icon.detail} color={color.textMuted} />
+                </IconButton>
+              ) : undefined
+            }
+          />
+        ))}
+        {form.rules.length < SQUAD_MAX_RULES ? (
+          <Button
+            icon="plus"
+            label="Add a rule"
+            variant="ghost"
+            onPress={() => {
+              setAdded(form.rules.length);
+              set({ rules: [...form.rules, ""] });
+            }}
+          />
+        ) : null}
+      </Ruled>
+
+      <Ruled gap={space.md}>
+        <SectionHeader title="If someone misses" subtitle="Voluntary and friendly. Never money, never points." />
+        <TextField
+          ref={(field) => {
+            fields.current[form.rules.length] = field;
+          }}
+          label="What they do"
+          placeholder="Plan our next workout together"
+          value={form.consequence}
+          maxLength={SQUAD_RULE_MAX}
+          multiline
+          submitBehavior="blurAndSubmit"
+          returnKeyType="done"
+          error={problem(form.consequence)}
+          onChangeText={(consequence) => set({ consequence })}
+        />
+      </Ruled>
+
+      <Ruled>
+        <View style={styles.reminders}>
+          <View style={styles.words}>
+            <T variant="label" nativeID="commitment-reminders">
+              Reminders
+            </T>
+            <T variant="small" tone="textMuted">
+              On days you train together, and on Thursdays for whoever is short of the weekly number. Each of you can turn them off.
+            </T>
+          </View>
+          <Switch
+            accessibilityLabelledBy="commitment-reminders"
+            accessibilityLabel="Reminders"
+            value={form.reminders}
+            onValueChange={(reminders) => set({ reminders })}
+            trackColor={{ true: color.accent, false: color.track }}
+          />
+        </View>
+      </Ruled>
+    </Screen>
+  );
+}
+
+type Item = { label: string; spoken: string; on: boolean; pick: () => void };
+
+/** Seven choices in the columns of a week: its days, or how many of them. */
+function Seven({ item }: { item: (i: number) => Item }) {
+  return (
+    <View style={styles.seven}>
+      {SEVEN.map((i) => {
+        const { label: letter, spoken, on, pick } = item(i);
+        return (
+          <View key={i} style={styles.cell}>
+            <Pill round label={letter} accessibilityLabel={spoken} selected={on} onPress={pick} />
+          </View>
+        );
+      })}
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: layout.headingGap },
-  block: { gap: space.sm },
-  pills: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  switchRow: { flexDirection: "row", alignItems: "center", gap: space.md, padding: space.md, borderRadius: radius.card, borderCurve: "continuous" },
-  switchText: { flex: 1, gap: 2 },
+  seven: { flexDirection: "row" },
+  cell: { flex: 1, alignItems: "center" },
+  kind: { gap: space.sm },
+  title: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  reminders: { flexDirection: "row", alignItems: "center", gap: space.md, paddingTop: space.sm },
+  words: { flex: 1, gap: space.xxs },
 });

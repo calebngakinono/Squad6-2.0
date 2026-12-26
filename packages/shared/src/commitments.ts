@@ -74,13 +74,27 @@ export function hasCommitments(c: SquadCommitments | null, rules: readonly Squad
   );
 }
 
-/** The plain-language lines a squad's commitments read as (rules and the consequence are shown separately). */
-export function commitmentLines(c: SquadCommitments): { title: string; value: string }[] {
+/** What a squad has agreed on for a day. */
+export type PlannedDay = "together" | "training" | "rest";
+/** Monday to Sunday, null for a day nothing was said about. */
+export type WeekPlan = (PlannedDay | null)[];
+
+/** The squad's week. One thing for each day: a day they train together is a training day already. */
+export const weekPlan = (c: Pick<SquadCommitments, "group_days" | "preferred_days" | "rest_days">): WeekPlan =>
+  NAMES.map((_, i) => (c.group_days.includes(i + 1) ? "together" : c.rest_days.includes(i + 1) ? "rest" : c.preferred_days.includes(i + 1) ? "training" : null));
+
+/** The same week the way it is saved. */
+export function planDays(plan: WeekPlan): Pick<SquadCommitments, "group_days" | "preferred_days" | "rest_days"> {
+  const of = (kind: PlannedDay) => plan.flatMap((day, i) => (day === kind ? [i + 1] : []));
+  return { group_days: of("together"), preferred_days: of("training"), rest_days: of("rest") };
+}
+
+/** The week in words, one line for each thing it has: "Together on Saturday". */
+export function planLines(plan: WeekPlan): { kind: PlannedDay; text: string }[] {
+  const { group_days, preferred_days, rest_days } = planDays(plan);
   return [
-    c.weekly_workouts !== null ? { title: "Each week", value: `${c.weekly_workouts} ${c.weekly_workouts === 1 ? "workout" : "workouts"}` } : null,
-    c.group_days.length ? { title: "Group workout", value: dayList(c.group_days) } : null,
-    c.preferred_days.length ? { title: "Training days", value: dayList(c.preferred_days) } : null,
-    c.rest_days.length ? { title: "Rest", value: dayList(c.rest_days) } : null,
-    c.schedule ? { title: "When", value: c.schedule } : null,
-  ].filter((x): x is { title: string; value: string } => x !== null);
+    { kind: "together" as const, text: `Together on ${dayList(group_days)}`, days: group_days },
+    { kind: "training" as const, text: `Training on ${dayList(preferred_days)}`, days: preferred_days },
+    { kind: "rest" as const, text: `Rest on ${dayList(rest_days)}`, days: rest_days },
+  ].flatMap(({ days, ...line }) => (days.length ? [line] : []));
 }
