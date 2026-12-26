@@ -9,16 +9,16 @@ export const part = <T>(what: string, request: Promise<T>): Part<T> => ({ what, 
 
 /**
  * Reads the parts of a page at once. One that fails leaves only itself out: null, never a zero, a guess or somebody else's
- * results. The message says what is missing, once for the whole page.
+ * results. `missing` has its name, because null can also be the answer. The message says what is missing, once for the whole page.
  */
-export async function readParts<P extends Parts>(parts: P): Promise<{ parts: Read<P>; error: string | null; offline: boolean }> {
-  const failures: { what: string; error: unknown }[] = [];
+export async function readParts<P extends Parts>(parts: P): Promise<{ parts: Read<P>; missing: string[]; error: string | null; offline: boolean }> {
+  const failures: { key: string; what: string; error: unknown }[] = [];
   const read = await Promise.all(
     Object.entries(parts).map(async ([key, { what, request }]) => {
       try {
         return [key, await request];
       } catch (error) {
-        failures.push({ what, error });
+        failures.push({ key, what, error });
         return [key, null];
       }
     }),
@@ -29,9 +29,9 @@ export async function readParts<P extends Parts>(parts: P): Promise<{ parts: Rea
     : failures.length > 0
       ? loadErrorMessage(failures.length > 1 ? "all updates" : failures[0].what, failures[0].error)
       : null;
-  return { parts: Object.fromEntries(read), error, offline };
+  return { parts: Object.fromEntries(read), missing: failures.map((failure) => failure.key), error, offline };
 }
 
 /** What couldn't be read this time stays as it was before, under the message that says so. */
-export const keepParts = <T extends object>(before: T, next: T): T =>
-  Object.fromEntries(Object.entries(next).map(([key, value]) => [key, value ?? before[key as keyof T]])) as T;
+export const keepParts = <T extends object>(before: T, { parts, missing }: { parts: T; missing: string[] }): T =>
+  Object.fromEntries(Object.entries(parts).map(([key, value]) => [key, missing.includes(key) ? before[key as keyof T] : value])) as T;

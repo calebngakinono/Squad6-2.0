@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { ListRow } from "@/components/list-row";
 import { Skeleton } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { AbovePicture } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
 import { competition, trainingState } from "@/features/home/presentation";
 import { NoSquad, Recent, SquadSection, Standings, WeeklyGoal } from "@/features/home/sections";
@@ -93,6 +94,7 @@ function Home({ userId }: { userId: string }) {
             photo={avatars[userId]} inset={insets.top} today={today} />
         </View>
       </Field>
+      <AbovePicture top={insets.top} refreshing={refreshing} />
       <FoundWorkouts list={found} />
       {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: retry }} /> : null}
       {!data ? <Skeleton label="Loading goals, squad and standings" /> : null}

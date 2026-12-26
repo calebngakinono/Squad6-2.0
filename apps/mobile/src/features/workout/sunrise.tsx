@@ -178,7 +178,7 @@ function Range({ width, floor, tall, climbs, fresh, glow, doing, ink }: RangePro
 }
 
 /** The part of a mountain the light has reached. */
-function Lit({ art: drawing, ink, to, id }: { art: Layer[]; ink: Ink; to: number; id: string }) {
+export function Lit({ art: drawing, ink, to, id }: { art: Layer[]; ink: Ink; to: number; id: string }) {
   return (
     <G>
       <Defs>

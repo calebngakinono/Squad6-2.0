@@ -6,7 +6,7 @@ import { borderWidth, elevation, palette, resolveTextStyle, type, type Elevation
 const FieldContext = createContext(false);
 
 /**
- * The floodlit field, for identity moments (onboarding, Home, a finished workout, the podium). Every themed
+ * The floodlit field, for identity moments (onboarding, Home, a finished workout, the standings). Every themed
  * component inside reads the field palette, so screens opt in by wrapping, not by restyling.
  */
 export function Field({ children, on = true }: { children: ReactNode; on?: boolean }) {

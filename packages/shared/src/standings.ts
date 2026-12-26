@@ -1,40 +1,7 @@
 import { z } from "zod";
 
-// Season standings as returned by squad_standings() and athlete_standings() (supabase/migrations).
-// Squads rank by their home city; athletes by their own city (Caleb, 2026-11-22). City, country or world.
-// Totals are derived from the points ledger on the server.
-
-export const STANDINGS_SCOPES = ["city", "country", "world"] as const;
-export type StandingsScope = (typeof STANDINGS_SCOPES)[number];
-
-export const squadStandingSchema = z.object({
-  /** Null until the squad has enough members to be ranked. */
-  rank: z.number().int().nullable(),
-  squad_id: z.string(),
-  name: z.string(),
-  city: z.string(),
-  country: z.string().nullable(),
-  /** Everything the squad's members earned while in it this season. */
-  points: z.number().int(),
-  members: z.number().int(),
-  is_ranked: z.boolean(),
-  is_mine: z.boolean(),
-});
-export type SquadStanding = z.infer<typeof squadStandingSchema>;
-
-/** One athlete on the individual board: a name, a city, points, a profile picture and their id (opens their Social profile). */
-export const athleteStandingSchema = z.object({
-  /** Null for the caller's own row while they have no points yet. */
-  rank: z.number().int().nullable(),
-  display_name: z.string().nullable(),
-  city: z.string().nullable(),
-  points: z.number().int(),
-  is_me: z.boolean(),
-  /** Their current profile picture (avatars bucket), if any. */
-  avatar_path: z.string().nullable().catch(null),
-  user_id: z.string().nullable().catch(null),
-});
-export type AthleteStanding = z.infer<typeof athleteStandingSchema>;
+// The standings as the server returns them. Squads rank by their home city, athletes by their own (Caleb, 2026-11-22). Totals come
+// from the points ledger on the server.
 
 /** The city and country the caller's standings are centred on. */
 export const standingsPlaceSchema = z.object({
@@ -48,8 +15,6 @@ export type StandingsPlace = z.infer<typeof standingsPlaceSchema>;
 /** A squad is ranked once it has this many current members. It earns points normally before that. */
 export const MIN_RANKED_SQUAD_MEMBERS = 4;
 
-/** The first year Squad Six has standings for (legacy, year-based boards in installed builds). */
-export const FIRST_SEASON = 2026;
 /** The first competition season with points (four seasons a year since 2026-12-17). */
 export const FIRST_SEASON_ID = "2026-winter";
 
@@ -117,12 +82,23 @@ export function groupHallOfFame(rows: readonly HallOfFameRow[]): HallOfFameSeaso
 export const PLACE_WORDS = { 1: "Champion", 2: "Runner-up", 3: "Third" } as const;
 
 /**
- * Whether a finished month's or season's results are final yet, in words: "Final results" once closed,
- * otherwise "Provisional until Dec 15" (late imports and reviews can still change them). Null while the
- * period is still running.
+ * competition_now(on_date): the season and the month a day belongs to, and what they count for. A server that doesn't send
+ * `ranked` or `titles` yet says nothing about them: show no label and promise no title (docs/scoring-v2/frontend-integration.md).
  */
-export function resultsStatus(period: { kind: "month" | "season"; endsOn: string }, finalAt: Date, finalized: boolean, today: string): string | null {
-  if (today <= period.endsOn) return null;
-  if (finalized) return "Final results";
-  return `Provisional until ${finalAt.toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" })}`;
-}
+export const competitionPeriodSchema = z.object({
+  id: z.string(),
+  kind: z.enum(["month", "season"]),
+  starts_on: z.string(),
+  ends_on: z.string(),
+  /** The athlete's own calendar day, in their home time zone. */
+  today: z.string(),
+  days_left: z.number().int(),
+  /** closing: over, while late workouts and reviews are settled. */
+  status: z.enum(["upcoming", "active", "closing", "final"]),
+  final_at: z.string(),
+  /** Off: practice. It never becomes official later. */
+  ranked: z.boolean().optional(),
+  titles: z.boolean().optional(),
+  points_paused: z.boolean().optional(),
+});
+export type CompetitionPeriod = z.infer<typeof competitionPeriodSchema>;

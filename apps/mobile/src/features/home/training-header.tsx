@@ -1,4 +1,4 @@
-import { SEP } from "@squad-six/shared";
+import { periodTitle, SEP } from "@squad-six/shared";
 import type { ReactNode } from "react";
 import { router } from "expo-router";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
@@ -89,7 +89,7 @@ export function TrainingHeader(props: Props) {
   const item = session(props);
   const date = new Date(today + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
   const period = print.period;
-  const short = `${print.season} ’${String(period.year).slice(-2)}`;
+  const short = periodTitle(period);
   const profile = () => router.push("/profile");
   return (
     <View style={{ paddingTop: inset + layout.safeGap }}>
