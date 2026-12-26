@@ -25,7 +25,7 @@ const RISE = 1700;
 const COMES = FadeIn.delay(motion.duration.fast).duration(motion.duration.fast).reduceMotion(ReduceMotion.Never);
 const GOES = FadeOut.duration(motion.duration.fast).reduceMotion(ReduceMotion.Never);
 /** How long "Done" stands at least before the points take its place. */
-const SAID = 800;
+export const SAID = 800;
 
 /** Calls back once what was rendered is on screen. The first frame of a new page is a long one, and what is timed from before it jumps ahead. */
 function whenDrawn(then: () => void) {

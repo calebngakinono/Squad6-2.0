@@ -25,7 +25,7 @@ describe("whatCounts", () => {
   });
 
   it("leaves the reason to the notice when a watch's heart rate can't be read", () => {
-    expect(whatCounts({ ...run, heart: null, hidden: true })).toBe("It counts for your week.");
+    expect(whatCounts({ ...run, heart: null, hidden: true })).toBe("It counts for your week, but can't earn points yet.");
   });
 
   it("names last week for a workout from before Monday", () => {

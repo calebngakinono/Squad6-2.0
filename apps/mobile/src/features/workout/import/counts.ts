@@ -25,7 +25,7 @@ export function whatCounts({ heart, hidden, rules, activity, seconds, lastWeek }
   if (!rules) return `${week}.`;
   const minutes = rules.min_active_min[activity] ?? rules.min_active_min.default;
   if (seconds < minutes * 60) return `${week}. Workouts earn points from ${minutes} minutes.`;
-  if (hidden) return `${week}.`;
+  if (hidden) return `${week}, but can't earn points yet.`;
   if (!heart) return `${week}, but can't earn points: no heart rate came with it.`;
   if (heart.coverage < rules.categories.heart_rate.min_coverage) return `${week}, but can't earn points: your heart rate was recorded for only part of it.`;
   return `${week} and can earn points. Your heart rate averaged ${Math.round(heart.avg)} bpm.`;

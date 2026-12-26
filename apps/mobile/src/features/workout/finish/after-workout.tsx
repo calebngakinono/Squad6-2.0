@@ -35,7 +35,7 @@ import { layout, motion, size, space } from "@/theme/tokens";
 import type { Climb } from "../mountains";
 import { OutcomeCard } from "../outcome-card";
 import { useOutcome } from "../use-outcome";
-import { Dawn, DAWN, useOpening } from "./dawn";
+import { Dawn, DAWN, SAID, useOpening } from "./dawn";
 import { dayAdded, squadTodayLine, weekOf } from "./lines";
 import { useAfter } from "./use-after";
 
@@ -101,13 +101,20 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
   const [away, setAway] = useState(false);
   const [past, setPast] = useState(false);
   const [today] = useState(() => deviceToday());
-  // The answer to a question was where the way out is now. It comes when the finger has left.
-  const [asked] = useState(!!question);
   const kept = !question;
   const opening = useOpening(fresh, kept);
   const { step } = opening;
   // "Done" stood in the sky long enough to be read.
   const said = step === "points" || step === "page";
+
+  // The answer to a question was where the way out is going to be: it waits until a second tap can't land on it.
+  const [asked] = useState(!kept);
+  const [left, setLeft] = useState(false);
+  useEffect(() => {
+    if (!asked || !kept) return;
+    const timer = setTimeout(() => setLeft(true), SAID);
+    return () => clearTimeout(timer);
+  }, [asked, kept]);
 
   const saved = !!server;
   const result = useOutcome(server, score ?? undefined);
@@ -257,7 +264,7 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
         setPast(contentOffset.y > tall - top);
         if (!seen) setScrolled(contentOffset.y);
       }}
-      footer={question ? question.answers : !asked ? actions : said ? <Animated.View entering={FadeIn.duration(motion.duration.slow)}>{actions}</Animated.View> : null}
+      footer={question ? question.answers : !asked ? actions : left ? <Animated.View entering={FadeIn.duration(motion.duration.slow)}>{actions}</Animated.View> : null}
     >
       <Stack.Screen options={{ ...pictureHeader(t, past), title: past ? name : "", headerTitle: undefined, headerRight: undefined }} />
       <PictureStatusBar past={past} />

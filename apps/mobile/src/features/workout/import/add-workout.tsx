@@ -52,7 +52,7 @@ export function AddWorkout({ userId, found }: { userId: string; found: Candidate
   const facts: Fact[] = [
     timeFact(seconds),
     ...(far ? [{ value: far.value, label: miles ? "miles" : "kilometers" }] : []),
-    ...(found.energyKcal ? [{ value: `${Math.round(found.energyKcal)}`, label: "kcal, estimated" }] : []),
+    ...(found.energyKcal ? [{ value: Math.round(found.energyKcal).toLocaleString("en-US"), label: "kcal, estimated" }] : []),
   ];
 
   async function add() {

@@ -238,7 +238,9 @@ export default function PastWorkoutScreen() {
       {recheckable ? (
         <View style={styles.section}>
           <SectionHeader title="No heart rate came with it" />
-          <T tone="textSecondary">Your watch measured it, but Squad Six couldn&apos;t read it. Once heart rate is on in Apple Health, check again and this workout is scored with it.</T>
+          <T tone="textSecondary">
+            {`Your watch measured it, but Squad Six couldn't read it. Turn on heart rate in Apple Health, then check again${outcome?.kind === "not_scored" ? "." : " and this workout is scored with it."}`}
+          </T>
           <Button
             label="Check heart rate again"
             variant="secondary"

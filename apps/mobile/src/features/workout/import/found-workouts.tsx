@@ -29,7 +29,7 @@ export function FoundWorkouts({ list }: { list: readonly Candidate[] }) {
       <SectionHeader
         title={list.length === 1 ? "A workout to add" : `${list.length} workouts to add`}
         subtitle="Found in Apple Health"
-        action={shown.length < list.length ? { label: "Show all", onPress: () => setAll(true) } : undefined}
+        action={list.length > SHOWN ? { label: all ? "Show fewer" : "Show all", onPress: () => setAll(!all) } : undefined}
       />
       {shown.map((c, i) => {
         const detail = joinParts(when(new Date(c.start)), minutesText(Math.round((c.end - c.start) / 60_000)));

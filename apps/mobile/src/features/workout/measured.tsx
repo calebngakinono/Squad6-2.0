@@ -42,7 +42,7 @@ export function Measured({ seconds, metrics, app, imported = false }: Props) {
     ...(steps ? [{ label: "Steps", value: steps.value.toLocaleString("en-US"), source: "Phone step counter" }] : []),
     ...(heartRate ? [{ label: "Average heart rate", value: `${Math.round(heartRate.value)}`, unit: "bpm", source: "Synced from Apple Health" }] : []),
     // Calories are always someone's estimate: say whose.
-    ...(energy ? [{ label: "Active energy", value: `${Math.round(energy.value)}`, unit: "kcal", source: `Estimated by ${other}, synced from Apple Health` }] : []),
+    ...(energy ? [{ label: "Active energy", value: Math.round(energy.value).toLocaleString("en-US"), unit: "kcal", source: `Estimated by ${other}, synced from Apple Health` }] : []),
   ];
   return (
     <View>
