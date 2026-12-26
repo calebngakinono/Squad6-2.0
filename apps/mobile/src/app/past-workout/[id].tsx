@@ -1,14 +1,13 @@
 import { seasonOf, type AttachedEvidence, type MyWorkout, type WorkoutMetric, type WorkoutScore } from "@squad-six/shared";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Button } from "@/components/button";
 import { Facts, type Fact } from "@/components/facts";
 import { IconButton } from "@/components/icon-button";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { PictureStatusBar } from "@/components/picture-status-bar";
+import { PictureHeader, usePictureHeader } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SeasonScene } from "@/components/season-scene";
@@ -41,8 +40,7 @@ import { useOutcome } from "@/features/workout/use-outcome";
 import { useWorkout } from "@/features/workout/use-workout";
 import { loadErrorMessage } from "@/lib/errors";
 import { useSession } from "@/lib/session";
-import { pictureHeader } from "@/theme/navigation";
-import { Field, useTheme } from "@/theme/theme";
+import { Field } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 
 type Loaded = {
@@ -57,13 +55,10 @@ type Loaded = {
   record: AttachedEvidence | null;
 };
 
-const NAV = 44;
 
 // One finished workout, looked back on: what it was and what it came to, what was done in it, how its points add up,
 // and what was measured, each with its source. A gym workout can be done again from here.
 export default function PastWorkoutScreen() {
-  const t = useTheme();
-  const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
   const { id } = useLocalSearchParams<{ id: string }>();
   const { session } = useSession();
@@ -76,7 +71,7 @@ export default function PastWorkoutScreen() {
   const [reload, setReload] = useState(0);
   const [recheck, setRecheck] = useState<"idle" | "busy" | "none" | "failed">("idle");
   // Past the picture, the header stops being see-through and says which workout this is.
-  const [past, setPast] = useState(false);
+  const { top, closed, named, onWords, onScroll } = usePictureHeader();
 
   useEffect(() => {
     let cancelled = false;
@@ -149,7 +144,7 @@ export default function PastWorkoutScreen() {
 
   const large = fontScale > layout.largeText;
   const athlete = lifted && !large ? Math.round(Math.min(height * 0.27, 230)) : 0;
-  const tall = insets.top + NAV + (athlete ? athlete + 2 * space.md : Math.round(Math.min(height * 0.2, 170)));
+  const tall = top + (athlete ? athlete + 2 * space.md : Math.round(Math.min(height * 0.2, 170)));
   // A watch always measures heart rate: a record of one without any means that Squad Six isn't allowed to read it.
   const hidden = !!loaded?.record && fromWatch(loaded.record) && loaded.record.hr_samples === null;
   const outcomeCard = workout && outcome && (
@@ -169,7 +164,7 @@ export default function PastWorkoutScreen() {
   return (
     <Screen
       header="picture"
-      onScroll={(e) => setPast(e.nativeEvent.contentOffset.y > tall - insets.top - NAV)}
+      onScroll={onScroll}
       footer={
         lifted ? (
           <Button
@@ -185,13 +180,13 @@ export default function PastWorkoutScreen() {
         ) : undefined
       }
     >
-      <Stack.Screen
-        options={{
-          ...pictureHeader(t, past),
-          title: past ? name : "",
-          headerRight: shared
+      <PictureHeader
+        closed={closed}
+        title={named ? name : ""}
+        headerRight={
+          shared
             ? () => (
-                <Field on={!past}>
+                <Field on={!closed}>
                   <IconButton
                     icon="square.and.arrow.up"
                     label="Share this workout"
@@ -199,12 +194,11 @@ export default function PastWorkoutScreen() {
                   />
                 </Field>
               )
-            : undefined,
-        }}
+            : undefined
+        }
       />
-      <PictureStatusBar past={past} />
       <View style={styles.top}>
-        <SeasonScene season={workout ? seasonOf(workout.local_date).id : null} tall={tall} header={insets.top + NAV}>
+        <SeasonScene season={workout ? seasonOf(workout.local_date).id : null} tall={tall} header={top} onWords={onWords}>
           {workout ? (
             <View style={styles.head}>
               <View style={styles.words}>

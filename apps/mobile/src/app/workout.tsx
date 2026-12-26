@@ -1,13 +1,13 @@
 import { router, Stack } from "expo-router";
 import { useEffect, useState } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { plainHeader } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
 import { LiveWorkout } from "@/features/strength/live/live-workout";
 import { FinishedWorkout } from "@/features/workout/finish/finished-workout";
 import { activityInfo, stateOf } from "@/features/workout/machine";
 import { TimerWorkout } from "@/features/workout/timer-workout";
 import { useWorkout } from "@/features/workout/use-workout";
-import { plainHeader } from "@/theme/navigation";
 import { useTheme } from "@/theme/theme";
 
 // The workout on this phone: while it is being done, and once it is finished until Done.

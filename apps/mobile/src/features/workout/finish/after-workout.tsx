@@ -1,5 +1,5 @@
 import type { MyWorkout, WorkoutScore } from "@squad-six/shared";
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { AccessibilityInfo, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn, FadeOut } from "react-native-reanimated";
@@ -10,7 +10,7 @@ import { Enter } from "@/components/enter";
 import { Facts, type Fact } from "@/components/facts";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { PictureStatusBar } from "@/components/picture-status-bar";
+import { PictureHeader, usePictureHeader } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SquadRoster } from "@/components/squad-roster";
@@ -29,8 +29,6 @@ import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
 import { deviceToday } from "@/lib/today";
-import { pictureHeader } from "@/theme/navigation";
-import { useTheme } from "@/theme/theme";
 import { layout, motion, size, space } from "@/theme/tokens";
 import type { Climb } from "../mountains";
 import { OutcomeCard } from "../outcome-card";
@@ -39,7 +37,6 @@ import { Dawn, DAWN, SAID, useOpening } from "./dawn";
 import { dayAdded, squadTodayLine, weekOf } from "./lines";
 import { useAfter } from "./use-after";
 
-const NAV = 44;
 /** The picture and what the workout was: the views before the first section. */
 const HEAD = 2;
 /** Longer than this nobody waits for the rest of the page: what this phone knows shows without it. */
@@ -92,14 +89,13 @@ type Props = {
 // The end of a workout: what it was, what it earned, and what it did for the week and the squad. Then how its points add up,
 // what was done in it and what was measured. Everything about points comes from the server.
 export function AfterWorkout({ workout, server, score, fresh, offline = false, question = null, notice, unsaved, did, measured, help, done = {}, healthConnected, matched = false, leave }: Props) {
-  const t = useTheme();
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
   const { session } = useSession();
   const userId = session!.user.id;
   const gym = useGymToday(userId);
   const [away, setAway] = useState(false);
-  const [past, setPast] = useState(false);
+  const { top, closed, named, onWords, onScroll } = usePictureHeader();
   const [today] = useState(() => deviceToday());
   const kept = !question;
   const opening = useOpening(fresh, kept);
@@ -163,7 +159,6 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
   const older = !!from && day !== today;
   const next = !older && gym?.day.kind === "done" && gym.plan && gym.day.nextWeekday !== null ? `Next on ${WEEKDAY_LABEL[gym.day.nextWeekday]}: ${gym.plan.title}` : null;
 
-  const top = insets.top + NAV;
   const tall = top + Math.round(Math.min(DAWN, height * 0.362));
   // New prints wait for someone to see them before their colors come.
   const [printsAt, setPrintsAt] = useState<number | null>(null);
@@ -258,20 +253,20 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
     <Screen
       header="picture"
       // With a slow connection the sections arrive one after another. Once the picture has gone by, that doesn't move the page.
-      steadyFrom={past ? HEAD : undefined}
-      onScroll={({ nativeEvent: { contentOffset } }) => {
-        setAway(contentOffset.y > AWAY);
-        setPast(contentOffset.y > tall - top);
-        if (!seen) setScrolled(contentOffset.y);
+      steadyFrom={closed ? HEAD : undefined}
+      onScroll={(e) => {
+        const { y } = e.nativeEvent.contentOffset;
+        setAway(y > AWAY);
+        if (!seen) setScrolled(y);
+        onScroll(e);
       }}
       footer={question ? question.answers : !asked ? actions : left ? <Animated.View entering={FadeIn.duration(motion.duration.slow)}>{actions}</Animated.View> : null}
     >
-      <Stack.Screen options={{ ...pictureHeader(t, past), title: past ? name : "", headerTitle: undefined, headerRight: undefined }} />
-      <PictureStatusBar past={past} />
+      <PictureHeader closed={closed} title={named ? name : ""} />
       <View style={styles.picture} collapsable={false}>
         <Dawn {...{ width, height: tall, top, climbs, day, points, opening, dark, away }} />
       </View>
-      <View style={styles.head} collapsable={false}>
+      <View style={styles.head} collapsable={false} onLayout={onWords}>
         <View>
           <T variant={name.length > 17 || width < layout.compactWidth || fontScale > layout.largeText ? "workoutCompact" : "workoutTitle"} accessibilityRole="header">
             {name}

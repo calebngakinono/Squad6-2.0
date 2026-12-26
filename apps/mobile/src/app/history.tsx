@@ -1,12 +1,12 @@
 import { joinParts, monthOf, seasonOf } from "@squad-six/shared";
-import { router, Stack } from "expo-router";
+import { router } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, RefreshControl, StyleSheet, useWindowDimensions, View, type ListViewToken } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { EmptyState } from "@/components/empty-state";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
-import { PictureStatusBar } from "@/components/picture-status-bar";
+import { PictureHeader, usePictureHeader } from "@/components/picture-header";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { Segmented } from "@/components/segmented";
@@ -24,13 +24,11 @@ import { formatSeconds, fromKg, trim } from "@/features/strength/units";
 import { useScoringStart } from "@/features/workout/use-scoring-start";
 import { useSession } from "@/lib/session";
 import { deviceToday } from "@/lib/today";
-import { pictureHeader } from "@/theme/navigation";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, palette, size, space } from "@/theme/tokens";
 
 type Row = LogItem | { kind: "heading"; key: string; title: string; subtitle?: string } | { kind: "best"; key: string; best: PersonalBest; last: boolean };
 
-const NAV = 44;
 /** The band an older season opens with. */
 const BAND = 176;
 
@@ -53,8 +51,8 @@ export default function HistoryScreen() {
   const log = useTrainingLog();
   const [view, setView] = useState<"workouts" | "records">("workouts");
   const scoringFrom = useScoringStart();
-  // Past the picture, the header stops being see-through and says how far back this is.
-  const [past, setPast] = useState(false);
+  // Past the season's name, the header says how far back this is.
+  const { top, closed, named, onWords, onScroll } = usePictureHeader();
   const [when, setWhen] = useState<string | null>(null);
   const onViewable = useCallback(({ viewableItems }: { viewableItems: ListViewToken[] }) => {
     // The first one in sight is already behind the header.
@@ -137,24 +135,23 @@ export default function HistoryScreen() {
 
   return (
     <>
-      <Stack.Screen options={{ ...pictureHeader(t, past), title: past ? (view === "records" ? "Records" : (when ?? "Training history")) : "Training history" }} />
-      <PictureStatusBar past={past} />
+      <PictureHeader closed={closed} title={!named ? "Training history" : view === "records" ? "Records" : (when ?? "Training history")} />
       <FlatList
         data={rows}
         keyExtractor={(row) => row.key}
         renderItem={renderItem}
         style={{ backgroundColor: t.color.background }}
         contentContainerStyle={{ paddingBottom: insets.bottom + layout.gutter }}
-        onScroll={(e) => setPast(e.nativeEvent.contentOffset.y > tall - insets.top - NAV)}
+        onScroll={onScroll}
         scrollEventThrottle={32}
         onViewableItemsChanged={onViewable}
         viewabilityConfig={viewability}
         onEndReached={view === "workouts" ? log.more : undefined}
         onEndReachedThreshold={1}
-        refreshControl={<RefreshControl refreshing={log.refreshing} onRefresh={() => void Promise.all([log.refresh(), refreshLifts()])} tintColor={palette.field.accent} progressViewOffset={insets.top + NAV} />}
+        refreshControl={<RefreshControl refreshing={log.refreshing} onRefresh={() => void Promise.all([log.refresh(), refreshLifts()])} tintColor={palette.field.accent} progressViewOffset={top} />}
         ListHeaderComponent={
           <>
-            <SeasonOpening season={season} tall={tall} header={insets.top + NAV} workouts={opened && countIn(opened)} points={opened && scoringFrom !== undefined ? earnedIn(opened, scoringFrom) : null} />
+            <SeasonOpening season={season} tall={tall} header={top} onWords={onWords} workouts={opened && countIn(opened)} points={opened && scoringFrom !== undefined ? earnedIn(opened, scoringFrom) : null} />
             <View style={[gutter, styles.top]}>
               {lifted.length > 0 ? (
                 <Segmented

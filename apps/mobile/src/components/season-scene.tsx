@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from "react";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
 import { SeasonArt } from "@/components/season-art";
 import { seasonPrint } from "@/theme/seasons";
@@ -15,11 +15,13 @@ type Props = {
   header?: number;
   /** The words at its foot. */
   children: ReactNode;
+  /** Where they are, for the header over it (components/picture-header). */
+  onWords?: (event: LayoutChangeEvent) => void;
 };
 
 // A season's print from edge to edge with a few words standing in its foreground: the top of a screen, or the place in
 // a long list where a season begins. On the navy field in light appearance too.
-export function SeasonScene({ season, tall, header = 0, children }: Props) {
+export function SeasonScene({ season, tall, header = 0, children, onWords }: Props) {
   const sky = `sky${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   return (
     <Field>
@@ -41,7 +43,7 @@ export function SeasonScene({ season, tall, header = 0, children }: Props) {
             ) : null}
           </View>
         ) : null}
-        {children}
+        <View onLayout={onWords}>{children}</View>
       </View>
     </Field>
   );

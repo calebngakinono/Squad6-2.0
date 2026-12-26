@@ -83,6 +83,9 @@ export function Dawn({ width, height, top, climbs, day, points, opening: { moves
   useEffect(() => {
     if (begins) up.set(withTiming(dark ? 0 : 1, { duration: RISE, easing: Easing.out(Easing.cubic) }));
   }, [begins, dark, up]);
+  // The points count up once, not each time someone scrolls back to them.
+  const [counted, setCounted] = useState(false);
+  if (away && points !== null && !counted) setCounted(true);
   const scale = Math.min(1, (height - top) / DAWN);
   const size = (range ? FIGURE : BESIDE_SUN) * scale;
   const large = { fontSize: size, lineHeight: size };
@@ -100,7 +103,7 @@ export function Dawn({ width, height, top, climbs, day, points, opening: { moves
                 </T>
               ) : (
                 <View style={range ? styles.beside : styles.under} accessible accessibilityLabel={`${points.toLocaleString("en-US")} ${points === 1 ? "point" : "points"}`}>
-                  {moves ? <Counted points={points} style={large} /> : <Figure style={large}>{points.toLocaleString("en-US")}</Figure>}
+                  {moves && !counted ? <Counted points={points} style={large} /> : <Figure style={large}>{points.toLocaleString("en-US")}</Figure>}
                   <T variant="sign" maxFontSizeMultiplier={1}>
                     {points === 1 ? "point" : "points"}
                   </T>

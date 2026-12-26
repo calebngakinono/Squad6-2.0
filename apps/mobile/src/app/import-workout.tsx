@@ -1,11 +1,11 @@
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useState } from "react";
 import { EmptyState } from "@/components/empty-state";
+import { plainHeader } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
 import { AddWorkout } from "@/features/workout/import/add-workout";
 import { findPending } from "@/features/workout/import/store";
 import { useSession } from "@/lib/session";
-import { plainHeader } from "@/theme/navigation";
 import { useTheme } from "@/theme/theme";
 
 // A workout from Apple Health that waits to be added.
