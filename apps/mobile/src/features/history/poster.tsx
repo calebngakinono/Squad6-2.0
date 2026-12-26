@@ -73,7 +73,7 @@ export function WorkoutPoster({ card, done, name, squad, width, picture }: Props
       <PosterFoot>
         {squad ? (
           <View style={styles.squad}>
-            <SquadAvatar squadId={squad.id} name={squad.name} size={px(24)} />
+            <SquadAvatar squadId={squad.id} size={px(24)} />
             <T variant="caption" tone="textSecondary" maxFontSizeMultiplier={1} numberOfLines={1} style={[posterText.small, styles.squadName]}>
               {squad.name}
             </T>

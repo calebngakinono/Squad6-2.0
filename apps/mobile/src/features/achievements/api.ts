@@ -8,6 +8,7 @@ import {
 } from "@squad-six/shared";
 import { createIdLookup } from "@/features/photos/lookup";
 import { supabase } from "@/lib/supabase";
+import type { Cabinet } from "./shelf";
 
 // Achievements are awarded by the server; the app reads them and chooses which one to show next to my name.
 
@@ -74,6 +75,14 @@ export async function loadAwardsOf(workout: { ended_at: string }, userId: string
     return def ? [{ award, def, of }] : [];
   };
   return [...parseEarned(mine.data).flatMap(known("athlete")), ...parseEarned(ours?.data ?? []).flatMap(known("squad"))].sort((a, b) => a.def.sort - b.def.sort);
+}
+
+export type CabinetOwner = { kind: "athlete" | "squad"; id: string };
+
+/** Everything an athlete or a squad has won, with what each of them is. */
+export async function loadCabinet({ kind, id }: CabinetOwner): Promise<Cabinet> {
+  const [defs, earned] = await Promise.all([loadDefinitions(), kind === "athlete" ? loadAthleteAchievements(id) : loadSquadAchievements(id)]);
+  return { defs, earned };
 }
 
 /** One award with whose it is (the athlete or squad id), or null when it's gone or hidden from me. */

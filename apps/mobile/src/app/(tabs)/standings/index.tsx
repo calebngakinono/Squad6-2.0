@@ -377,7 +377,7 @@ function StandingRow({ squad, showCity, ...group }: { squad: LeaderboardRow; sho
               {squad.rank}
             </T>
           )}
-          <SquadAvatar squadId={squad.subject_id} name={title} size={32} />
+          <SquadAvatar squadId={squad.subject_id} size={32} />
         </View>
       }
     />

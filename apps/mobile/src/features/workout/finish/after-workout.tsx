@@ -219,7 +219,7 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
           <View style={styles.words}>
             <SectionLink
               title={squad.name}
-              leading={<SquadAvatar squadId={squad.id} name={squad.name} size={40} />}
+              leading={<SquadAvatar squadId={squad.id} size={40} />}
               value={after!.squadPoints > 0 ? `+${after!.squadPoints.toLocaleString("en-US")} points` : undefined}
               emphasis
               onPress={() => openTab("/squad")}

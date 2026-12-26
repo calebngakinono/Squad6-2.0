@@ -65,7 +65,7 @@ export function SquadSection({ squad, avatars, userId, today, activity, mode }: 
   const requests = squad.requests.length;
   return (
     <View style={styles.block}>
-      <SectionLink title={squad.name} leading={<SquadAvatar squadId={squad.id} name={squad.name} size={40} />} onPress={openSquad}
+      <SectionLink title={squad.name} leading={<SquadAvatar squadId={squad.id} size={40} />} onPress={openSquad}
         value={activity ? `${trained} of ${roster.length} trained today` : "View squad"} />
       <SquadRoster members={roster} onOpenSeat={members}
         onMember={(person) => person.mine ? profile() : router.push({ pathname: "/athlete/[id]", params: { id: person.id } })} />

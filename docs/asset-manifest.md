@@ -55,8 +55,8 @@ One mountain, seen from further up at every milestone. The number is part of the
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen, next achievement in the profile |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -79,8 +79,8 @@ One fir for every week. Thirteen weeks fill a season's ridge, and four ridges ma
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen, next achievement in the profile |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -100,8 +100,8 @@ Six summits for six people. The same range every time, with daylight coming furt
 |  |  |
 | --- | --- |
 | **Placement** | The squad's trophy cabinet, achievement screen |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -120,8 +120,8 @@ Marks something that can't be earned again. The only print in the app's own mint
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen (with the athlete's number) |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -136,8 +136,8 @@ A month is a moon. The month and year are set into the print on the achievement 
 |  |  |
 | --- | --- |
 | **Placement** | Trophy cabinet, achievement screen |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -159,8 +159,8 @@ Where a season's cup stands. A title won in fall always stands in fall.
 |  |  |
 | --- | --- |
 | **Placement** | Behind every cup: trophy cabinet, achievement screen |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -178,8 +178,8 @@ Tells the title at a glance: open or with a summit lid, plain or fluted, in gold
 |  |  |
 | --- | --- |
 | **Placement** | In front of the season's place: trophy cabinet, achievement screen. Alone: a season's announcement |
-| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf, 124 × 155 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, everything but the cup |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -323,7 +323,7 @@ Struck coins in the three metals of the cups. More peaks, higher honor, so the l
 | --- | --- |
 | **Placement** | Challenge levels, shared challenge results |
 | **Dimensions** | Drawing at any size, 1:1. Small picture 168 × 168 px, for up to 56 points, and a second one for the proof |
-| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the coin |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 

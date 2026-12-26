@@ -49,7 +49,7 @@ export function Podium({ entries, title }: { entries: PodiumEntry[]; title?: str
               onPress={e.onPress}
               style={styles.placeInner}
             >
-            {e.squad ? <SquadAvatar squadId={e.key} name={e.name} size={e.rank === 1 ? 72 : 58} /> : <Avatar
+            {e.squad ? <SquadAvatar squadId={e.key} size={e.rank === 1 ? 72 : 58} /> : <Avatar
               name={e.name}
               path={e.avatarPath}
               size={e.rank === 1 ? 64 : 52}

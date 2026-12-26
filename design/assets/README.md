@@ -80,13 +80,14 @@ the app's own thread is busy until the picture is on the page. An empty box take
 |---|---|---|
 | One print | 17 to 19 ms at 224 points | 6 ms at 44 points |
 | Fifty emblems | 124 ms | 28 ms, the same as fifty round portraits |
+| A shelf of five prints, 124 points wide | 400 views, one for every shape | 6 views |
 | One scene, the whole width of the page | 14 ms | not needed, there is one at a time |
 | A workout's range with six exercises | 36 ms, once per rest. After that it only moves | not possible, it is never the same twice |
 | A squad's lake with its lanterns | 29 ms with four lit, 36 ms in the morning, once. After that it only fades | not possible, it follows the day |
-| Memory for one print | 2.2 MB at 224 points | 138 KB |
-| Size in the app, all prints | 533 KB of paths | 281 KB |
+| Memory for one print | 2.2 MB at 224 points | 138 KB in a list, 680 KB on a shelf |
+| Size in the app, all prints | 520 KB of paths | 274 KB small, 657 KB medium |
 
-So what is small or stands in a list is a ready-made picture: prints up to 56 points wide, emblems up to 40 points tall, and
-medals always. Everything larger is drawn. A drawing stays sharp at any size, can be recolored for a proof, exported at 1,080
+So what is small, or stands in a list or on a shelf, is a ready-made picture: prints up to 168 points wide, emblems up to 40
+points tall, and medals always. Everything larger is drawn. A drawing stays sharp at any size, can be recolored for a proof, exported at 1,080
 pixels for sharing, and moved. Each file is read only when it is first shown. Twelve cup pictures and four places make all 48
 titles. A medal's proof is one extra picture that holds only how light the coin is, and the app prints it in the theme's own ink.

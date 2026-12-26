@@ -36,7 +36,21 @@ export function usePictureHeader(clear?: number) {
   };
 }
 
-/** That header, and the clock and battery over it. `Screen` has to know as well (`header="picture"`). */
+/**
+ * For the page under it. iOS 26 blurs what passes under a header, unless it has told the list below not to. It only tells the
+ * list that is there when the setting changes, so a page that took another one's place in the same route asks again as soon as
+ * its own is up.
+ */
+export function useClearTop(picture: boolean) {
+  const navigation = useNavigation();
+  useEffect(() => {
+    if (!picture || Platform.OS !== "ios") return;
+    const timer = setTimeout(() => navigation.setOptions({ scrollEdgeEffects: { top: "hidden", left: "hidden" } }), 0);
+    return () => clearTimeout(timer);
+  }, [picture, navigation]);
+}
+
+/** That header, and the clock and battery over it. `Screen` has to know as well (`header="picture"`), and `FeedList` (`picture`). */
 export function PictureHeader({ closed, ...options }: { closed: boolean } & Pick<NativeStackNavigationOptions, "title" | "headerTitle" | "headerTitleAlign" | "headerRight">) {
   const t = useTheme();
   const inSight = useInSight();

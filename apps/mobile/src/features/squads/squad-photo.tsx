@@ -1,33 +1,19 @@
 import { useState } from "react";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { SquadShield } from "@/components/squad-shield";
 import { TextLink } from "@/components/text-link";
 import { causeMessage } from "@/lib/errors";
-import { choosePhoto, photoErrorMessage, removeSquadPhoto, reportSquadPhoto, setSquadPhoto } from "@/features/photos/api";
+import { choosePhoto, photoErrorMessage, removeSquadPhoto, setSquadPhoto } from "@/features/photos/api";
 import { rememberSquadPhoto, usePhotoUrl, useSquadPhotoPaths } from "@/features/photos/avatars";
-import { offerPhotoReport } from "@/features/photos/report";
 import { size, space } from "@/theme/tokens";
 import type { MySquad } from "./api";
 
-/** A squad's shield with its photo, or with its emblem until it has one. Someone else's photo can be reported. */
-export function SquadAvatar({ squadId, name, size, reportable = false }: { squadId: string; name: string | null; size: number; reportable?: boolean }) {
+/** A squad's shield with its photo, or with its emblem until it has one. */
+export function SquadAvatar({ squadId, size }: { squadId: string; size: number }) {
   const path = useSquadPhotoPaths([squadId])[squadId] ?? null;
-  const url = usePhotoUrl("squad-avatars", path);
-  const shield = <SquadShield squadId={squadId} photo={url} size={size} />;
-  if (!reportable || !path || !url) return shield;
-  const what = `${name ?? "Their"} squad photo`;
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={what}
-      accessibilityHint="Options for this photo, including report"
-      onPress={() => offerPhotoReport(what, () => reportSquadPhoto(path))}
-    >
-      {shield}
-    </Pressable>
-  );
+  return <SquadShield squadId={squadId} photo={usePhotoUrl("squad-avatars", path)} size={size} />;
 }
 
 /**
@@ -57,7 +43,7 @@ export function SquadIdentity({ squad: { id, name, city, description }, captain 
     }
   }
 
-  const shield = <SquadAvatar squadId={id} name={name} size={size.avatar.portrait} />;
+  const shield = <SquadAvatar squadId={id} size={size.avatar.portrait} />;
   return (
     <View style={styles.identity}>
       <View style={styles.top}>

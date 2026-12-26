@@ -119,13 +119,18 @@ const title = (cup, season, metal) => ({
   name: `${cup.startsWith("city") ? "City" : "National"} ${["champion", "second place", "third place"][metal - 1]}${cup.endsWith("squad") ? ", squad" : ""}`,
   description: `${metals[metal - 1]}, won in ${season}.`,
 });
-const small = (family, name) => `<img src="${data(`apps/mobile/assets/art/${family}/${name}.webp`, "image/webp")}" alt="" width="44" height="55">`;
+const ready = (family, name, [w, h] = [44, 55]) => `<img src="${data(`apps/mobile/assets/art/${family}/${name}.webp`, "image/webp")}" alt="" width="${w}" height="${h}">`;
 const lists = ["dark", "light"]
   .map((theme) => `<div class="list ${theme}">${["workouts_1", "workouts_25", "workouts_100", "workouts_1000", "streak_4", "streak_52", "squad_workouts_100", "athlete_of_the_month", "unbroken_squad", "founding_athlete"].map((n) => {
     const i = groups.flatMap((g) => g.items).find((x) => x.art === `prints:${n}`);
-    return `<div>${small("prints", n)}<span>${text(i.name)}</span></div>`;
-  }).join("")}${seasons.map((s, i) => `<div><span class="stack">${small("places", s)}${small("cups", `${cups[i]}-${(i % 3) + 1}`)}</span><span>${title(cups[i], s, (i % 3) + 1).name}</span></div>`).join("")}</div>`)
+    return `<div>${ready("prints", n)}<span>${text(i.name)}</span></div>`;
+  }).join("")}${seasons.map((s, i) => `<div><span class="stack">${ready("places", s)}${ready("cups", `${cups[i]}-${(i % 3) + 1}`)}</span><span>${title(cups[i], s, (i % 3) + 1).name}</span></div>`).join("")}</div>`)
   .join("");
+const SHELF = [124, 155];
+const shelf = `<div class="shelf dark" tabindex="0" role="region" aria-label="A shelf of prints">${seasons
+  .slice(2)
+  .map((s, i) => `<span class="stack">${ready("places", `${s}-medium`, SHELF)}${ready("cups", `${cups[i]}-${i + 1}-medium`, SHELF)}</span>`)
+  .join("")}${["squad_of_the_month", "unbroken_squad", "streak_26", "squad_workouts_100", "workouts_250", "founding_athlete"].map((n) => ready("prints", `${n}-medium`, SHELF)).join("")}</div>`;
 // The signs: large, and as they look in the app, on dark and on light.
 const plain = (name, on) => sign(name, { on, color: "currentColor" }).replace("<svg ", '<svg aria-hidden="true" ');
 const signs = groups
@@ -168,7 +173,7 @@ const sections = [
   ["loading", "Loading", section("loading", "Loading", `${group("Loading").purpose} It rests between the two summits when the phone asks for less motion.`, `<div class="proofs loaders">${loaders}</div>`)],
   ["medals", "Medals", section("medals", "Medals", group("Rank insignias: medals").purpose, wall(group("Rank insignias: medals")))],
   ["signs", "Signs", section("signs", "Signs", "What is ours has its own sign: one line weight, and solid discs only for a head or the sun. What every phone has, like close or share, keeps the phone's own symbol.", signs)],
-  ["sizes", "In lists", section("sizes", "At the size of a list", "The small ready-made pictures, exactly as large as in the app.", `<div class="lists">${lists}</div>`)],
+  ["sizes", "Shelf and lists", section("sizes", "On a shelf and in a list", "The ready-made pictures, exactly as large as in the app: on the shelf of a trophy cabinet, and in a list.", `${shelf}<div class="lists">${lists}</div>`)],
   ["proofs", "Not earned yet", section("proofs", "Not earned yet", "A first proof: the same print in one ink. After the workout that earns it, its colors are rolled on from the ground up.", `<p class="earn"><button type="button" data-earn aria-pressed="false">Earn them</button></p><div class="proofs">${["dark", "light"].map((t) => `<div class="${t}">${proofs.map((n) => `<span>${use(`proof-${t}-${n}`)}${use(`prints-${n}`)}</span>`).join("")}</div>`).join("")}</div>`)],
   ["seasons", "Seasons", section("seasons", "Seasonal landscapes", group("Seasonal landscapes").purpose, `<ul class="wide">${landscapes.map((i) => `<li><img src="${data(i.file, "image/webp")}" alt="${text(i.description)}"><h3>${text(i.name)}</h3><p>${text(i.description)}</p></li>`).join("")}</ul>`)],
   ["inks", "Inks", section("inks", "Inks", "Mountains come in five sets of ink, from first light to the last. Faces toward the sun take the warm end.", `<div class="inks">${Object.entries(inks).map(([name, set]) => `<div><div>${[...new Set(Object.values(set))].map((c) => `<i style="background:${c}"></i>`).join("")}</div><h3>${name[0].toUpperCase()}${name.slice(1)}</h3></div>`).join("")}</div>`)],
@@ -202,6 +207,7 @@ li>button{display:block;width:100%;padding:0;border:0;background:none;transition
 @media(max-width:700px){.shields{grid-template-columns:repeat(6,1fr)}}
 .signs{display:grid;gap:28px 20px;margin-top:16px;grid-template-columns:repeat(auto-fill,minmax(min(168px,44%),1fr))}.signs li>svg{display:block;width:88px;height:88px}.signs p{font-size:14px;margin-top:2px}
 .signs div{display:flex;gap:8px;margin-top:12px}.signs span{display:grid;place-items:center;width:44px;height:44px;border-radius:12px}.signs span svg{width:28px;height:28px}.signs .dark{color:#42ECCB}
+.shelf{display:flex;gap:12px;margin-top:28px;padding:20px;overflow-x:auto;border-radius:16px}.shelf img{display:block;flex:none}.shelf .stack{flex:none;width:124px;height:155px}
 .lists,.proofs{display:grid;gap:20px;margin-top:28px;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr))}
 .dark{background:#112236}.light{background:#fff;color:#28221D}.list,.proofs>div{border-radius:16px;padding:8px 16px}
 .list>div{display:flex;align-items:center;gap:16px;padding-block:10px}.stack{position:relative;width:44px;height:55px}.stack img{position:absolute;inset:0}

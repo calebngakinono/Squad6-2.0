@@ -6,8 +6,9 @@ import type { Artwork, Drawing, Layer } from "@/theme/prints";
 import { useTheme } from "@/theme/theme";
 import { fontFaces } from "@/theme/tokens";
 
-/** Up to this width a print is its ready-made picture: drawing one live takes the phone about 6 ms, which adds up in a list. */
+/** Up to these widths a print is a ready-made picture. Drawn live, every shape in it is a view of its own, a hundred in some of them. */
 const SMALL = 56;
+const MEDIUM = 168;
 
 type Props = {
   artwork: Artwork;
@@ -23,9 +24,10 @@ type Props = {
 // One of Squad Six's own prints (design/assets). Decorative: the words next to it carry the meaning, so screen readers
 // skip it. It looks the same in light and dark, as a picture on a wall does.
 export function Print({ artwork, width = 44, words, proof = false, style }: Props) {
+  const ready = proof || width > MEDIUM ? null : width > SMALL ? "medium" : "small";
   return (
     <View style={[{ width, aspectRatio: 4 / 5 }, style]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {width <= SMALL && !proof ? <Picture artwork={artwork} /> : <Live artwork={artwork} proof={proof} />}
+      {ready ? <Picture artwork={artwork} size={ready} /> : <Live artwork={artwork} proof={proof} />}
       {words ? (
         <Text
           allowFontScaling={false}
@@ -39,8 +41,8 @@ export function Print({ artwork, width = 44, words, proof = false, style }: Prop
   );
 }
 
-const Picture = ({ artwork: { small, cup } }: { artwork: Artwork }) =>
-  [small, ...(cup ? [cup.small] : [])].map((source, i) => <Image key={i} source={source()} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />);
+const Picture = ({ artwork: { cup, ...print }, size }: { artwork: Artwork; size: "small" | "medium" }) =>
+  [print, ...(cup ? [cup] : [])].map((one, i) => <Image key={i} source={one[size]()} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />);
 
 function Live({ artwork: { drawing, cup }, proof }: { artwork: Artwork; proof: boolean }) {
   const [dark, light] = useProofInks();

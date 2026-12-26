@@ -41,7 +41,7 @@ export function LatestMessage({ squad, userId, avatars }: Props) {
         message ? (
           <Avatar name={sender ?? null} path={avatars[message.user_id]} size={size.avatar.member} tone={mine ? "accent" : "raised"} />
         ) : (
-          <SquadAvatar squadId={id} name={squad.name} size={size.avatar.member} />
+          <SquadAvatar squadId={id} size={size.avatar.member} />
         )
       }
       title="Squad chat"

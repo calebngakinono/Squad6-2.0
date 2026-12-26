@@ -5,6 +5,7 @@ import { Icon } from "@/components/icon";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
+import { SectionHeader } from "@/components/section-header";
 import { TextLink } from "@/components/text-link";
 import { chooseAction } from "@/lib/action-sheet";
 import { loadErrorMessage } from "@/lib/errors";
@@ -57,13 +58,21 @@ export function PlanKey({ plan }: { plan: WeekPlan }) {
   );
 }
 
-/** All of it. `each` says who the number is for: "of us" to its members, "athlete" to everybody else. */
-export function CommitmentsText({ commitments: c, rules, each, reportable }: Commitments & { each: "of us" | "athlete"; reportable: boolean }) {
+type TextProps = Commitments & {
+  /** Who the number is for: "of us" to its members, "athlete" to everybody else. */
+  each: "of us" | "athlete";
+  reportable: boolean;
+  /** Only the week: no rules, and one line for what its signs stand for. */
+  brief?: boolean;
+};
+
+/** All of it. */
+export function CommitmentsText({ commitments: c, rules, each, reportable, brief = false }: TextProps) {
   if (!c) return null;
   const plan = weekPlan(c);
   const lines = planLines(plan);
-  const own = rules.filter((r) => r.kind === "rule");
-  const consequence = rules.find((r) => r.kind === "consequence");
+  const own = brief ? [] : rules.filter((r) => r.kind === "rule");
+  const consequence = brief ? undefined : rules.find((r) => r.kind === "consequence");
   return (
     <View style={styles.text}>
       {c.weekly_workouts !== null ? (
@@ -74,13 +83,21 @@ export function CommitmentsText({ commitments: c, rules, each, reportable }: Com
       ) : null}
       {lines.length || c.schedule ? (
         <View style={styles.week}>
-          {lines.length ? <PlanStrip plan={plan} /> : null}
-          {lines.map(({ kind, text }) => (
-            <View key={kind} style={styles.line}>
-              <DaySign kind={kind} size={size.icon.action} />
-              <T style={styles.words}>{text}</T>
+          {brief && lines.length ? (
+            <View style={styles.week} accessible accessibilityLabel={lines.map((line) => line.text).join(". ")}>
+              <PlanStrip plan={plan} />
+              <PlanKey plan={plan} />
             </View>
-          ))}
+          ) : null}
+          {!brief && lines.length ? <PlanStrip plan={plan} /> : null}
+          {brief
+            ? null
+            : lines.map(({ kind, text }) => (
+                <View key={kind} style={styles.line}>
+                  <DaySign kind={kind} size={size.icon.action} />
+                  <T style={styles.words}>{text}</T>
+                </View>
+              ))}
           {c.schedule ? <T tone="textSecondary">{c.schedule}</T> : null}
         </View>
       ) : null}
@@ -110,7 +127,11 @@ export function CommitmentsText({ commitments: c, rules, each, reportable }: Com
           </T>
         </View>
       ) : null}
-      {reportable && rules.length ? <TextLink label="Report a rule" onPress={() => void report(consequence ? [...own, consequence] : own)} /> : null}
+      {reportable && !brief && rules.length ? (
+        <View style={styles.report}>
+          <TextLink label="Report a rule" onPress={() => void report(consequence ? [...own, consequence] : own)} />
+        </View>
+      ) : null}
     </View>
   );
 }
@@ -134,10 +155,27 @@ async function report(rules: readonly SquadRule[]) {
 }
 
 /**
- * What a squad agrees on, for somebody looking at it from outside. Whoever joins has read it, so there a failed load is said and
- * can be tried again; elsewhere it stays out of the way.
+ * What a squad agrees on, for somebody looking at it from outside. Whoever is about to join sees all of it. On the squad's page
+ * its rules wait behind a tap.
  */
-export function SquadAgreesOn({ squadId, joining = false }: { squadId: string; joining?: boolean }) {
+export function SquadAgreesOn({ agreed, joining = false }: { agreed: Commitments; joining?: boolean }) {
+  const [all, setAll] = useState(joining);
+  return (
+    <View style={styles.outside}>
+      <SectionHeader title="What this squad agrees on" subtitle={joining ? undefined : "The squad’s own. It never changes anyone’s points."} />
+      <CommitmentsText {...agreed} each="athlete" reportable brief={!all} />
+      {!all && agreed.rules.length ? <TextLink label="Read their rules" onPress={() => setAll(true)} /> : null}
+      {joining ? (
+        <T variant="small" tone="textMuted">
+          Joining means you’ve read this. It’s the squad’s own, and never changes anyone’s points.
+        </T>
+      ) : null}
+    </View>
+  );
+}
+
+/** The same before asking to join. Whoever joins has read it, so a failed load is said and can be tried again. */
+export function ReadBeforeJoining({ squadId }: { squadId: string }) {
   const [read, setRead] = useState<Commitments | { error: string } | null>(null);
   const [tries, setTries] = useState(0);
   useEffect(() => {
@@ -150,20 +188,9 @@ export function SquadAgreesOn({ squadId, joining = false }: { squadId: string; j
       live = false;
     };
   }, [squadId, tries]);
-  if (!read) return joining ? <Loading label="Loading what this squad agrees on" /> : null;
-  if ("error" in read) return joining ? <Notice message={read.error} action={{ label: "Try again", onPress: () => setTries((n) => n + 1) }} /> : null;
-  if (!hasCommitments(read.commitments, read.rules)) return null;
-  return (
-    <View style={styles.outside}>
-      <T variant="heading" accessibilityRole="header">
-        What this squad agrees on
-      </T>
-      <CommitmentsText {...read} each="athlete" reportable />
-      <T variant="small" tone="textMuted">
-        {joining ? "Joining means you’ve read this. It’s the squad’s own, and never changes anyone’s points." : "The squad’s own. It never changes anyone’s points."}
-      </T>
-    </View>
-  );
+  if (!read) return <Loading label="Loading what this squad agrees on" />;
+  if ("error" in read) return <Notice message={read.error} action={{ label: "Try again", onPress: () => setTries((n) => n + 1) }} />;
+  return hasCommitments(read.commitments, read.rules) ? <SquadAgreesOn joining agreed={read} /> : null;
 }
 
 const styles = StyleSheet.create({
@@ -181,5 +208,7 @@ const styles = StyleSheet.create({
   rule: { flexDirection: "row", alignItems: "baseline", gap: space.inset },
   number: { minWidth: size.icon.action },
   missed: { gap: space.xs },
+  // A quiet link needs less room around it than a section.
+  report: { marginVertical: -space.inset },
   outside: { gap: space.md },
 });

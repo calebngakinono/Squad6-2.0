@@ -10,7 +10,7 @@ describe("the prints", () => {
   test("are what their drawings make (if not, run design/assets/build.mjs and docs.mjs)", () => expect(check.stale()).toEqual([]));
   test("are all in the manifest", () => expect(check.unlisted()).toEqual([]));
 
-  test("have small pictures with three pixels to the point: 56 points wide, a squad's shield 40 points tall", () => {
+  test("have ready-made pictures with three pixels to the point: 56 and 124 points wide, a squad's shield 40 points tall", () => {
     const { prints, places, cups, medals, emblems, emblemSets } = files;
     const count = (all: object) => Object.keys(all).length;
     const found = new Map<string, number>();
@@ -20,8 +20,11 @@ describe("the prints", () => {
     }
     expect(Object.fromEntries(found)).toEqual({
       "prints 168 × 210": count(prints),
+      "prints 372 × 465": count(prints),
       "places 168 × 210": count(places),
+      "places 372 × 465": count(places),
       "cups 168 × 210": count(cups) * 3,
+      "cups 372 × 465": count(cups) * 3,
       "medals 168 × 168": count(medals) * 2, // and each one's proof
       "emblems 108 × 120": count(emblems) * count(emblemSets),
     });

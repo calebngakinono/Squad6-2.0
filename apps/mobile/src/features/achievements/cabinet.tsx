@@ -1,31 +1,28 @@
-import { awardContext, CABINET_SECTIONS, type AchievementDefinition, type EarnedAchievement } from "@squad-six/shared";
+import { awardPeriod, awardPlace } from "@squad-six/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { View } from "react-native";
-import { ListGroup } from "@/components/list-group";
-import { ListRow } from "@/components/list-row";
+import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
+import { PressScale } from "@/components/press-scale";
 import { Print } from "@/components/print";
-import { ShowMoreRow } from "@/components/show-more-row";
 import { SectionHeader } from "@/components/section-header";
 import { T } from "@/components/screen-text";
-import { artworkFor } from "@/theme/prints";
-import { layout } from "@/theme/tokens";
-import { loadAthleteAchievements, loadDefinitions, loadSquadAchievements } from "./api";
-
-export type CabinetOwner = { kind: "athlete" | "squad"; id: string };
-export type Cabinet = { earned: EarnedAchievement[]; defs: Map<string, AchievementDefinition> };
+import { artworkFor, wordsOn } from "@/theme/prints";
+import { useTheme } from "@/theme/theme";
+import { layout, radius, space } from "@/theme/tokens";
+import { loadCabinet, type CabinetOwner } from "./api";
+import { earnedDate, shelfOf, underPrint, type Cabinet } from "./shelf";
 
 /** An athlete's or squad's achievements with their definitions, reloaded whenever the screen comes back. */
-export function useCabinet(owner: CabinetOwner): { cabinet: Cabinet | null; failed: boolean } {
+export function useCabinet({ kind, id }: CabinetOwner): { cabinet: Cabinet | null; failed: boolean } {
   const [cabinet, setCabinet] = useState<Cabinet | null>(null);
   const [failed, setFailed] = useState(false);
   useFocusEffect(
     useCallback(() => {
       let live = true;
-      Promise.all([loadDefinitions(), owner.kind === "athlete" ? loadAthleteAchievements(owner.id) : loadSquadAchievements(owner.id)]).then(
-        ([defs, earned]) => {
+      loadCabinet({ kind, id }).then(
+        (found) => {
           if (!live) return;
-          setCabinet({ defs, earned: earned.filter((e) => defs.has(e.definition_key)) });
+          setCabinet(found);
           setFailed(false);
         },
         () => live && setFailed(true),
@@ -33,65 +30,86 @@ export function useCabinet(owner: CabinetOwner): { cabinet: Cabinet | null; fail
       return () => {
         live = false;
       };
-    }, [owner.kind, owner.id]),
+    }, [kind, id]),
   );
   return { cabinet, failed };
 }
 
-export const earnedDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
-
-const PREVIEW = 4;
-
 type Props = {
-  owner: CabinetOwner;
+  of: CabinetOwner["kind"];
   cabinet: Cabinet | null;
-  failed: boolean;
+  failed?: boolean;
   /** "Your trophy cabinet", "Trophy cabinet". */
   title?: string;
   /** What to say when there's nothing (others who hide theirs also show nothing). */
-  emptyText: string;
-  /** The achievement shown next to my name, marked in the list (my own cabinet only). */
+  emptyText?: string;
+  /** The achievement shown next to my name, marked on the shelf (my own cabinet only). */
   featuredId?: string | null;
 };
 
-// The trophy cabinet: everything earned, best kinds first (championships, monthly awards, special,
-// consistency, milestones), newest first within a kind. Tap one to see how and when it was earned.
-export function TrophyCabinet({ owner, cabinet, failed, title = "Trophy cabinet", emptyText, featuredId }: Props) {
-  const [all, setAll] = useState(false);
+/** Width of a print. On every phone the last one in sight is cut off at the edge, so it shows that there are more. */
+const PRINT = 124;
+/** With large text the words under it need more room. */
+const WIDE = 168;
+
+// The trophy cabinet: everything earned as the prints they are, on a shelf that runs past the edge of the page. Best kinds
+// first (championships, monthly awards, special, consistency, milestones). Tap one to see how and when it was earned.
+export function TrophyCabinet({ of, cabinet, failed = false, title = "Trophy cabinet", emptyText, featuredId }: Props) {
+  const { color } = useTheme();
+  const width = useWindowDimensions().fontScale > layout.largeText ? WIDE : PRINT;
   if (failed && !cabinet) return null;
-  const order = (e: EarnedAchievement) => {
-    const kind = cabinet!.defs.get(e.definition_key)!.kind;
-    return CABINET_SECTIONS.findIndex((s) => s.kinds.includes(kind));
-  };
-  const rows = cabinet ? [...cabinet.earned].sort((a, b) => order(a) - order(b) || b.earned_at.localeCompare(a.earned_at)) : [];
-  const shown = all ? rows : rows.slice(0, PREVIEW);
+  const shelf = cabinet ? shelfOf(cabinet) : [];
   return (
-    <View style={{ gap: layout.headingGap }}>
-      <SectionHeader title={title} subtitle={cabinet && rows.length > 0 ? `${rows.length} earned` : undefined} />
-      {cabinet === null ? null : rows.length === 0 ? (
+    <View style={styles.cabinet}>
+      <SectionHeader title={title} subtitle={shelf.length > 0 ? `${shelf.length} earned` : undefined} />
+      {cabinet && shelf.length === 0 ? (
         <T variant="small" tone="textMuted">
           {emptyText}
         </T>
-      ) : (
-        <ListGroup>
-          {shown.map((e) => {
-            const d = cabinet.defs.get(e.definition_key)!;
-            const featured = e.id === featuredId;
-            const artwork = artworkFor(d.artwork, e.period_id);
+      ) : null}
+      {shelf.length > 0 ? (
+        <FlatList
+          horizontal
+          data={shelf}
+          keyExtractor={({ award }) => award.id}
+          showsHorizontalScrollIndicator={false}
+          initialNumToRender={4}
+          style={styles.shelf}
+          contentContainerStyle={styles.prints}
+          renderItem={({ item: { award, def } }) => {
+            const artwork = artworkFor(def.artwork, award.period_id);
+            const mine = award.id === featuredId;
+            const when = awardPeriod(award) ?? earnedDate(award.earned_at);
+            const place = awardPlace(award);
             return (
-              <ListRow
-                key={e.id}
-                leading={artwork ? <Print artwork={artwork} /> : undefined}
-                title={d.name}
-                subtitle={`${featured ? "Shown next to your name · " : ""}${awardContext(e) ?? `Earned ${earnedDate(e.earned_at)}`}`}
-                onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: e.id, kind: owner.kind } })}
-              />
+              <PressScale
+                accessibilityRole="button"
+                accessibilityLabel={`${def.name}. ${place ? `${when}, ${place}` : when}${mine ? ". Shown next to your name" : ""}`}
+                onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: award.id, kind: of } })}
+                style={{ width }}
+              >
+                {artwork ? <Print artwork={artwork} width={width} words={wordsOn(award)} /> : <View style={[styles.blank, { backgroundColor: color.surface }]} />}
+                <View style={styles.words}>
+                  <T variant="label">{def.name}</T>
+                  <T variant="caption" tone={mine ? "accent" : "textMuted"}>
+                    {mine ? "Next to your name" : underPrint(award)}
+                  </T>
+                </View>
+              </PressScale>
             );
-          })}
-          {rows.length > PREVIEW ? <ShowMoreRow expanded={all} total={rows.length} noun="achievements" onToggle={() => setAll((v) => !v)} /> : null}
-        </ListGroup>
-      )}
+          }}
+        />
+      ) : null}
     </View>
   );
 }
 
+const styles = StyleSheet.create({
+  cabinet: { gap: layout.headingGap },
+  // From edge to edge of the page, starting in line with the words above.
+  shelf: { marginHorizontal: -layout.gutter },
+  prints: { gap: space.inset, paddingHorizontal: layout.gutter },
+  words: { gap: space.xxs, paddingTop: space.sm },
+  // For an award this version of the app has no print of yet.
+  blank: { aspectRatio: 4 / 5, borderRadius: radius.tile, borderCurve: "continuous" },
+});

@@ -47,7 +47,7 @@ export default function FollowListScreen() {
           {rows.map((r, i) => (
             <ListRow
               key={`${r.kind}:${r.id}`}
-              leading={r.kind === "squad" ? <SquadAvatar squadId={r.id} name={r.name} size={36} /> : <Avatar name={r.name} path={r.avatar_path} size={36} />}
+              leading={r.kind === "squad" ? <SquadAvatar squadId={r.id} size={36} /> : <Avatar name={r.name} path={r.avatar_path} size={36} />}
               title={r.name || (r.kind === "squad" ? "Squad" : "Squad Six athlete")}
               titleAccessory={r.kind === "person" && marks[r.id] ? <NameMarks userId={r.id} /> : undefined}
               titleAccessoryLabel={marks[r.id] || undefined}
