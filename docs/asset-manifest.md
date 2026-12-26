@@ -1,0 +1,499 @@
+# Asset manifest
+
+Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `node design/assets/docs.mjs`. Change it there. Style rules, how to draw and performance: [`design/assets/README.md`](../design/assets/README.md).
+
+| Status | Assets |
+| --- | ---: |
+| In the app | 48 |
+| Drawn, not shown yet | 3 |
+| In the app, to be replaced | 2 |
+| To be drawn in code | 20 |
+| Needs an image generator or illustrator | 6 |
+
+## Seasonal landscapes
+
+The face of a season. The first collection, First Light, is approved and is the reference for everything below.
+
+|  |  |
+| --- | --- |
+| **Placement** | Home, onboarding, the training program, training history, season headers and archives |
+| **Dimensions** | 1,320 × 660 px in the app. Originals 1,774 × 887 px |
+| **Format** | WebP. Near-lossless originals in `design/assets/originals/first-light` |
+| **Transparency** | No |
+| **Provenance** | Original. Made with OpenAI's image generator for the Concept D study in December 2026, from our own prompts, and approved by Caleb. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Winter | A glaciated summit with snow blowing off the top, a vermilion sun behind it, small firs in the dark foreground. | In the app | [alpine.webp](../apps/mobile/assets/images/seasons/first-light/alpine.webp) |
+| Spring | Fresh green hills around a turquoise stream, an apricot sun over the ridge, blossom at the right edge. | In the app | [spring.webp](../apps/mobile/assets/images/seasons/first-light/spring.webp) |
+| Summer | A sandstone headland over a deep blue ocean, coral sun, breakers and a windswept tree. | In the app | [summer.webp](../apps/mobile/assets/images/seasons/first-light/summer.webp) |
+| Fall | A trail through red maples and orange aspens, violet peaks under a honey-gold sun. | In the app | [fall.webp](../apps/mobile/assets/images/seasons/first-light/fall.webp) |
+
+## Seasonal landscapes, upright
+
+The same four places composed for a phone held upright. The wide originals lose their subject when cropped that narrow.
+
+|  |  |
+| --- | --- |
+| **Placement** | Season opening and recap (competition phase), 9:16 share pictures (social phase), store pictures (website phase) |
+| **Dimensions** | Master 2,160 × 3,840 px, 9:16. Subject inside the middle 4:5, lower third quiet for words |
+| **Format** | PNG master, WebP in the app at 1,290 px wide |
+| **Transparency** | No |
+| **Provenance** | None yet. Use the prompts below with the approved prints as the style reference. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Winter, upright | Winter's place seen from lower down, with the sun in the upper half. | Needs an image generator or illustrator | [Prompt](#upright-winter) |
+| Spring, upright | Spring's place seen from lower down, with the sun in the upper half. | Needs an image generator or illustrator | [Prompt](#upright-spring) |
+| Summer, upright | Summer's place seen from lower down, with the sun in the upper half. | Needs an image generator or illustrator | [Prompt](#upright-summer) |
+| Fall, upright | Fall's place seen from lower down, with the sun in the upper half. | Needs an image generator or illustrator | [Prompt](#upright-fall) |
+
+## Achievement badges: workouts
+
+One mountain, seen from further up at every milestone. The number is part of the print.
+
+|  |  |
+| --- | --- |
+| **Placement** | Trophy cabinet, achievement screen, next achievement in the profile |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, outside the uneven block edge |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| 1 workout | The valley before sunrise. The sun's edge shows behind the hills and stars are still out. | In the app | `assets/art/prints/workouts_1` |
+| 5 workouts | A trail leads toward the mountain in the first warm light. | In the app | `assets/art/prints/workouts_5` |
+| 10 workouts | A river winds through the firs below the snow. | In the app | `assets/art/prints/workouts_10` |
+| 25 workouts | The tree line. Two tall firs frame the summit. | In the app | `assets/art/prints/workouts_25` |
+| 50 workouts | A still lake that mirrors the summit and the sun. | In the app | `assets/art/prints/workouts_50` |
+| 100 workouts | The foot of the face. The summit fills the sky. | In the app | `assets/art/prints/workouts_100` |
+| 250 workouts | On the ridge, in rose and plum evening light. | In the app | `assets/art/prints/workouts_250` |
+| 500 workouts | Above the clouds. Only summits show. | In the app | `assets/art/prints/workouts_500` |
+| 1,000 workouts | The top: six stacked stones in front of the whole sun. | In the app | `assets/art/prints/workouts_1000` |
+
+## Achievement badges: weeks in a row
+
+One fir for every week. Thirteen weeks fill a season's ridge, and four ridges make a year.
+
+|  |  |
+| --- | --- |
+| **Placement** | Trophy cabinet, achievement screen, next achievement in the profile |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, outside the uneven block edge |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| 4 weeks strong | Four firs in the snow at dusk. | In the app | `assets/art/prints/streak_4` |
+| 8 weeks strong | Eight firs on a spring meadow. | In the app | `assets/art/prints/streak_8` |
+| 12 weeks strong | Twelve firs above a summer sea. | In the app | `assets/art/prints/streak_12` |
+| 26 weeks strong | Half a year: 26 firs on a winter and a spring ridge. | In the app | `assets/art/prints/streak_26` |
+| 52 weeks strong | A year: 52 firs on four ridges, one in each season's color. | In the app | `assets/art/prints/streak_52` |
+| 104 weeks strong | Two years: 104 firs on eight ridges. | In the app | `assets/art/prints/streak_104` |
+
+## Achievement badges: the squad
+
+Six summits for six people. The same range every time, with daylight coming further down.
+
+|  |  |
+| --- | --- |
+| **Placement** | The squad's trophy cabinet, achievement screen |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, outside the uneven block edge |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| 50 squad workouts | First light on the two highest summits. | In the app | `assets/art/prints/squad_workouts_50` |
+| 100 squad workouts | Light reaches all the high summits, under a violet sky. | In the app | `assets/art/prints/squad_workouts_100` |
+| 250 squad workouts | Daylight is halfway down the range. | In the app | `assets/art/prints/squad_workouts_250` |
+| 500 squad workouts | The whole range in the light, the sun between the summits. | In the app | `assets/art/prints/squad_workouts_500` |
+| 1,000 squad workouts | Six golden summits under a full sun. | In the app | `assets/art/prints/squad_workouts_1000` |
+
+## Achievement badges: special
+
+Marks something that can't be earned again. The only print in the app's own mint.
+
+|  |  |
+| --- | --- |
+| **Placement** | Trophy cabinet, achievement screen (with the athlete's number) |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, outside the uneven block edge |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Founding athlete | One line of footprints across untouched snow, in mint. | In the app | `assets/art/prints/founding_athlete` |
+
+## Monthly awards
+
+A month is a moon. The month and year are set into the print on the achievement screen.
+
+|  |  |
+| --- | --- |
+| **Placement** | Trophy cabinet, achievement screen |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, outside the uneven block edge |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Athlete of the month | One lamp near the summit, in front of the full moon. | In the app | `assets/art/prints/athlete_of_the_month` |
+| Squad of the month | Six lamps in a line up the ridge. | In the app | `assets/art/prints/squad_of_the_month` |
+| Most consistent | Every phase of the moon in an arc over the mountain. | In the app | `assets/art/prints/most_consistent` |
+| Most improved | The moon grows as the ridge climbs. | In the app | `assets/art/prints/most_improved` |
+| Most improved squad | Six geese rise across the moon. | In the app | `assets/art/prints/most_improved_squad` |
+| Unbroken squad | Six lanterns on one line, all lit. | In the app | `assets/art/prints/unbroken_squad` |
+| Rookie of the month | A young fir under the first crescent. | In the app | `assets/art/prints/rookie_of_the_month` |
+| Perfect month | The full moon and its reflection, both whole. | In the app | `assets/art/prints/perfect_month` |
+
+## Championship trophies: the place
+
+Where a season's cup stands. A title won in fall always stands in fall.
+
+|  |  |
+| --- | --- |
+| **Placement** | Behind every cup: trophy cabinet, achievement screen |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, outside the uneven block edge |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Winter | Between two snow peaks, in front of the vermilion sun. | In the app | `assets/art/places/winter` |
+| Spring | On a green hill under blossom, with an apricot sun. | In the app | `assets/art/places/spring` |
+| Summer | On a headland over the sea, with a coral sun. | In the app | `assets/art/places/summer` |
+| Fall | Above red and orange trees, with maple leaves in the wind and a gold sun. | In the app | `assets/art/places/fall` |
+
+## Championship trophies: the cup
+
+Tells the title at a glance: open or with a summit lid, plain or fluted, in gold, silver or bronze.
+
+|  |  |
+| --- | --- |
+| **Placement** | In front of the season's place: trophy cabinet, achievement screen. Alone: a season's announcement |
+| **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points |
+| **Format** | Drawing as JSON paths for `react-native-svg`, small picture as WebP |
+| **Transparency** | Yes, everything but the cup |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| City | An open cup. First, second and third place in gold, silver and bronze. | In the app | `assets/art/cups/city` |
+| City, squad | An open cup with fluted sides. | In the app | `assets/art/cups/city-squad` |
+| National | A taller cup whose lid ends in a summit. | In the app | `assets/art/cups/national` |
+| National, squad | The tall cup with fluted sides. | In the app | `assets/art/cups/national-squad` |
+
+## Icons
+
+Our own signs for what is ours: training, the squad, competition and the seasons. The phone's own symbols stay for what every app has (close, share, search, camera).
+
+|  |  |
+| --- | --- |
+| **Placement** | Tab bar, activities, rows, tiles |
+| **Dimensions** | 24 × 24 grid, shown at 16 to 28 points |
+| **Format** | JSON paths for `react-native-svg`. PNG templates at 1×, 2× and 3× where the tab bar needs pictures |
+| **Transparency** | Yes |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Tabs | Home, squad, standings, nutrition, social. One line weight, and the sun as the one solid shape. | To be drawn in code |  |
+| Activities | Gym, run, walk, ride, swim, hike, yoga, intervals, functional training, other cardio. | To be drawn in code |  |
+| Seasons | Winter, spring, summer, fall: the four places reduced to a sign. | To be drawn in code |  |
+| Competition | Cup, medal, streak, points, challenge, city, country. | To be drawn in code |  |
+
+## Squad emblems
+
+Gives every squad a face from its first day, before anyone uploads a picture.
+
+|  |  |
+| --- | --- |
+| **Placement** | Squad, standings, invitations, squad pages, share pictures |
+| **Dimensions** | 36 × 40 to 120 × 133 points |
+| **Format** | JSON paths for `react-native-svg`, WebP for lists |
+| **Transparency** | Yes, outside the shield |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Twelve emblems in eight color sets | The approved shield with a simple scene: summit, river, fir, lantern, goose, wave, moon, sun, cairn, trail, leaf, star. The squad's name decides which one it gets. | To be drawn in code |  |
+
+## Rank insignias
+
+First, second and third in the same three metals as the cups.
+
+|  |  |
+| --- | --- |
+| **Placement** | Podium, standings, challenge medals, shared posts |
+| **Dimensions** | 20 to 72 points |
+| **Format** | JSON paths for `react-native-svg` |
+| **Transparency** | Yes |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Gold, silver and bronze medals | A struck disc with one, two or three carved peaks, so place reads without color. | To be drawn in code |  |
+
+## Onboarding illustrations
+
+Show what Squad Six is before it asks for anything.
+
+|  |  |
+| --- | --- |
+| **Placement** | Welcome and onboarding |
+| **Dimensions** | Master 2,160 × 3,840 px, 9:16. Lower half quiet for words and buttons |
+| **Format** | PNG master, WebP in the app at 1,290 px wide |
+| **Transparency** | No |
+| **Provenance** | None yet. Onboarding uses the season's landscape today, which moves with every answer and works well. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Six on the ridge | Six people walk a snow ridge in a line at sunrise, small against the sun. Also for the recruitment poster and the website. | Needs an image generator or illustrator | [Prompt](#six-on-the-ridge) |
+
+## Empty states
+
+Give a first day its own quiet picture instead of a blank list or a stock photograph.
+
+|  |  |
+| --- | --- |
+| **Placement** | Lists with nothing in them yet |
+| **Dimensions** | 3:2, up to 353 × 235 points |
+| **Format** | JSON paths for `react-native-svg` |
+| **Transparency** | Yes, outside the uneven block edge |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| No squad yet | Six lanterns on a line. One is lit. | To be drawn in code |  |
+| No posts yet | A dark valley with one lit window. | To be drawn in code |  |
+| No workouts yet | A snow slope without a track. | To be drawn in code |  |
+| No messages yet | Two summits and one goose on its way between them. | To be drawn in code |  |
+| No standings yet | Three flat stones before sunrise. | To be drawn in code |  |
+| Offline | Clouds in front of the sun. | To be drawn in code |  |
+
+## Loading
+
+Say that something is on its way without a generic spinner.
+
+|  |  |
+| --- | --- |
+| **Placement** | Wherever a screen or block waits |
+| **Dimensions** | 64 × 40 points |
+| **Format** | Paths moved with Reanimated. Stands still when the phone asks for less motion |
+| **Transparency** | Yes |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Sun behind the ridge | The disc passes behind a ridge line and comes up again. | To be drawn in code |  |
+
+## Workout completion
+
+Makes showing up feel like something, in the two seconds after Finish.
+
+|  |  |
+| --- | --- |
+| **Placement** | Finished workout, imported workout |
+| **Dimensions** | Full width, about 393 × 300 points |
+| **Format** | This season's place with separate layers, moved with Reanimated |
+| **Transparency** | No |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| The sun comes up | Dark hills, then the season's sun rises behind them and the sky warms. Belongs to the active workout phase. | To be drawn in code |  |
+
+## Progress
+
+Show real numbers in the product's own shapes. Every value comes from the server or the person's own log.
+
+|  |  |
+| --- | --- |
+| **Placement** | Profile, training history, exercise screens, goals |
+| **Dimensions** | Drawn to the space they get |
+| **Format** | Drawn live from the person's data |
+| **Transparency** | Yes |
+| **Provenance** | Original, except the muscle outlines: react-native-body-highlighter 3.2.0, MIT License, © 2022 ELABBASSI Hicham. The license stands in the file. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Last twelve weeks | One bar per week, as tall as the days trained (`components/week-bars.tsx`). | In the app |  |
+| Exercise progress | One exercise by date, with its best and latest numbers (`features/strength/progress-chart.tsx`). | In the app |  |
+| Worked muscles | One athlete, front and back, with today's muscles lit (`features/strength/athlete`). | In the app |  |
+| The climb | The way to the next badge as a line up its mountain. | To be drawn in code |  |
+
+## Share pictures
+
+Let a workout, a badge or a season leave the app looking like Squad Six.
+
+|  |  |
+| --- | --- |
+| **Placement** | Share sheets, invitations, Social |
+| **Dimensions** | 1,080 × 1,350 and 1,080 × 1,920 px |
+| **Format** | Composed in the app from prints and type, exported as PNG |
+| **Transparency** | No |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Workout | The season's print, the workout and its real numbers. | To be drawn in code |  |
+| Achievement | The print at full size with name and date. | To be drawn in code |  |
+| Squad season | Six names, the squad's place and the season's print. | To be drawn in code |  |
+| Open place | A recruitment poster: the squad, its city and the free places. | To be drawn in code |  |
+
+## Season recap
+
+Closes a season like the last page of a book.
+
+|  |  |
+| --- | --- |
+| **Placement** | Recap, previous seasons |
+| **Dimensions** | 9:16, the phone's full screen |
+| **Format** | Upright landscapes, prints and type, composed in the app |
+| **Transparency** | No |
+| **Provenance** | Will be original, drawn in code in `design/assets`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Recap pages | The season's upright landscape, the person's numbers and the prints earned. Needs the upright landscapes above. | To be drawn in code |  |
+
+## Scenes for competition history
+
+Gives past seasons and champions a place of their own.
+
+|  |  |
+| --- | --- |
+| **Placement** | Hall of Fame, previous seasons |
+| **Dimensions** | Master 2,640 × 1,320 px, 2:1. Left 43% quiet for words |
+| **Format** | PNG master, WebP in the app at 1,320 px wide |
+| **Transparency** | No |
+| **Provenance** | None yet. Use the prompt below with the approved prints as the style reference. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| The summit hut | A mountain hut at dusk, one window lit, cups on the sill. | Needs an image generator or illustrator | [Prompt](#summit-hut) |
+
+## Brand elements
+
+Small parts of the prints that hold the rest of the app together.
+
+|  |  |
+| --- | --- |
+| **Placement** | Dividers, headers, share pictures, website |
+| **Dimensions** | Drawn to the space they get |
+| **Format** | JSON paths for `react-native-svg`, SVG on the web |
+| **Transparency** | Yes |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Block edge | The uneven, rounded edge every print is cut with (`plate` in `kit/ink.mjs`). | Drawn, not shown yet |  |
+| Swept cuts | Thin strokes that rise to the right at about 21 degrees (`sweep` in `kit/ink.mjs`). | Drawn, not shown yet |  |
+| Ridge line | A cut skyline for dividers and the foot of a header (`ridge` in `kit/ink.mjs`). | Drawn, not shown yet |  |
+| S6 mark | S6 inside an open mint ring. App icon, splash screen and Android layers. Dimensions: 1,024 × 1,024 px, Android layers 512 and 432 px. Format: PNG. Transparency: Icon no, splash and Android foreground yes. Provenance: Original, made for this project in November 2026. | In the app | [icon.png](../apps/mobile/assets/images/icon.png) |
+
+## Photographs
+
+Stand above two empty states today.
+
+|  |  |
+| --- | --- |
+| **Placement** | Squad without a squad, Social without posts |
+| **Dimensions** | 1,080 × 720 px |
+| **Format** | JPEG |
+| **Transparency** | No |
+| **Provenance** | StockSnap via Openverse, CC0. Sources in `apps/mobile/assets/images/photos/PHOTO_CREDITS.md`. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Runners on a park road | Stock photograph. The empty state “No squad yet” takes its place. | In the app, to be replaced | [hero-squad.jpg](../apps/mobile/assets/images/photos/hero-squad.jpg) |
+| Runners on a bridge | Stock photograph. The empty state “No posts yet” takes its place. | In the app, to be replaced | [hero-social.jpg](../apps/mobile/assets/images/photos/hero-social.jpg) |
+
+## Licensed material
+
+Things we use with permission rather than draw.
+
+|  |  |
+| --- | --- |
+| **Placement** | Exercise screens, type everywhere, store badges on the website |
+| **Dimensions** | See the linked documents |
+| **Format** | MP4, TTF, SVG |
+| **Transparency** | Does not apply |
+| **Provenance** | As stated for each. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Exercise clips | Demonstrations from wger.de, re-encoded for phones and credited in the app. Provenance: wger.de, CC BY-SA 4.0. See `docs/exercise-catalog.md`. A move to YMove was chosen on December 7 and postponed. | In the app |  |
+| Barlow Condensed and Figtree | Display and text type. The numbers on the prints are outlines of Barlow Condensed ExtraBold Italic. Provenance: SIL Open Font License 1.1. Licenses in `apps/mobile/assets/licenses`. | In the app |  |
+| Apple and Google Play marks | On the website's store links only. Provenance: Trademarks of Apple and Google. Files listed in `apps/web/public/assets/icons/icons-credits.json`. | In the app |  |
+
+## Prompts
+
+For the artwork that code can't draw well enough. Attach the four originals in `design/assets/originals/first-light` as the style reference, make several, and check every candidate against the style rules before it goes in.
+
+### upright-winter
+
+```text
+Original illustration for a collectible series in a premium athletic mobile app. Image only: no people unless named below, no text, no lettering, no numbers, no frame, no border, no logos, no interface, no mockup.
+Art direction: an expertly screen-printed alpine travel poster with incisive, angular carved marks and calm atmospheric layers. Rich flat spot colors with directional hatching and very fine ink grain. One prominent, perfectly round, unoutlined sun disc, always a plain disc without rays. Mountains are faceted: warm cream light on the side that faces the sun, ultramarine and icy turquoise on the other. Thin streaks of cloud rise to the right at about twenty degrees. Foregrounds are near-black navy silhouettes. Crisp and dynamic. Not a cartoon, not low-poly, not 3D, no gradient mesh, no lens flare, no glow.
+Composition: one full-bleed vertical picture, aspect ratio 9:16. The sun sits in the upper half, slightly right of center, partly hidden by the subject. The main subject stays inside the middle 60% of the height, so a 4:5 crop also works. The lowest third falls away into quiet, almost solid deep navy (about #091522), because white text will be set there. The top 12% stays calm for a phone's status bar.
+Reference: match palette, light, line and texture of the attached approved landscape of the same season exactly. It must look like the same place, seen from lower down.
+WINTER. A jagged, glaciated summit rises to the right of center and tears streamers of white spindrift off its top. A big vermilion-orange early sun stands behind its left shoulder. Carved ultramarine and turquoise shadows on luminous snow, peach-gold light on the sunny faces. A frozen lake lies below, then a dark forest of small, sharp firs. A few stars remain in the ink-navy and teal sky.
+```
+
+### upright-spring
+
+```text
+Original illustration for a collectible series in a premium athletic mobile app. Image only: no people unless named below, no text, no lettering, no numbers, no frame, no border, no logos, no interface, no mockup.
+Art direction: an expertly screen-printed alpine travel poster with incisive, angular carved marks and calm atmospheric layers. Rich flat spot colors with directional hatching and very fine ink grain. One prominent, perfectly round, unoutlined sun disc, always a plain disc without rays. Mountains are faceted: warm cream light on the side that faces the sun, ultramarine and icy turquoise on the other. Thin streaks of cloud rise to the right at about twenty degrees. Foregrounds are near-black navy silhouettes. Crisp and dynamic. Not a cartoon, not low-poly, not 3D, no gradient mesh, no lens flare, no glow.
+Composition: one full-bleed vertical picture, aspect ratio 9:16. The sun sits in the upper half, slightly right of center, partly hidden by the subject. The main subject stays inside the middle 60% of the height, so a 4:5 crop also works. The lowest third falls away into quiet, almost solid deep navy (about #091522), because white text will be set there. The top 12% stays calm for a phone's status bar.
+Reference: match palette, light, line and texture of the attached approved landscape of the same season exactly. It must look like the same place, seen from lower down.
+SPRING. Sunlit, undulating green hills open like an amphitheater and a glinting turquoise stream winds down through them toward the viewer. A big golden-apricot sun breaks over the ridge. Chartreuse, fresh grass green and jade against deep teal shadow. One pale snow peak far away. A branch of peach blossom reaches in from the upper right. Three small birds, far off.
+```
+
+### upright-summer
+
+```text
+Original illustration for a collectible series in a premium athletic mobile app. Image only: no people unless named below, no text, no lettering, no numbers, no frame, no border, no logos, no interface, no mockup.
+Art direction: an expertly screen-printed alpine travel poster with incisive, angular carved marks and calm atmospheric layers. Rich flat spot colors with directional hatching and very fine ink grain. One prominent, perfectly round, unoutlined sun disc, always a plain disc without rays. Mountains are faceted: warm cream light on the side that faces the sun, ultramarine and icy turquoise on the other. Thin streaks of cloud rise to the right at about twenty degrees. Foregrounds are near-black navy silhouettes. Crisp and dynamic. Not a cartoon, not low-poly, not 3D, no gradient mesh, no lens flare, no glow.
+Composition: one full-bleed vertical picture, aspect ratio 9:16. The sun sits in the upper half, slightly right of center, partly hidden by the subject. The main subject stays inside the middle 60% of the height, so a 4:5 crop also works. The lowest third falls away into quiet, almost solid deep navy (about #091522), because white text will be set there. The top 12% stays calm for a phone's status bar.
+Reference: match palette, light, line and texture of the attached approved landscape of the same season exactly. It must look like the same place, seen from lower down.
+SUMMER. A rugged sandstone headland stands over a deep marine and turquoise ocean. A big coral-red sun sinks behind it and lays a broken path of gold across the water. One windswept tree on top as a dark silhouette. Carved white breakers curl along the shore below. The foreground is a dark, inky cliff edge.
+```
+
+### upright-fall
+
+```text
+Original illustration for a collectible series in a premium athletic mobile app. Image only: no people unless named below, no text, no lettering, no numbers, no frame, no border, no logos, no interface, no mockup.
+Art direction: an expertly screen-printed alpine travel poster with incisive, angular carved marks and calm atmospheric layers. Rich flat spot colors with directional hatching and very fine ink grain. One prominent, perfectly round, unoutlined sun disc, always a plain disc without rays. Mountains are faceted: warm cream light on the side that faces the sun, ultramarine and icy turquoise on the other. Thin streaks of cloud rise to the right at about twenty degrees. Foregrounds are near-black navy silhouettes. Crisp and dynamic. Not a cartoon, not low-poly, not 3D, no gradient mesh, no lens flare, no glow.
+Composition: one full-bleed vertical picture, aspect ratio 9:16. The sun sits in the upper half, slightly right of center, partly hidden by the subject. The main subject stays inside the middle 60% of the height, so a 4:5 crop also works. The lowest third falls away into quiet, almost solid deep navy (about #091522), because white text will be set there. The top 12% stays calm for a phone's status bar.
+Reference: match palette, light, line and texture of the attached approved landscape of the same season exactly. It must look like the same place, seen from lower down.
+FALL. Mid-October in the high country. A narrow trail climbs through dense red maples and orange aspens with pale trunks, toward a line of jagged violet peaks under a honey-gold sun. Scarlet, amber, persimmon and plum against midnight-blue shadow. Two or three loose maple leaves in the wind, upper right.
+```
+
+### six-on-the-ridge
+
+```text
+Original illustration for a collectible series in a premium athletic mobile app. Image only: no people unless named below, no text, no lettering, no numbers, no frame, no border, no logos, no interface, no mockup.
+Art direction: an expertly screen-printed alpine travel poster with incisive, angular carved marks and calm atmospheric layers. Rich flat spot colors with directional hatching and very fine ink grain. One prominent, perfectly round, unoutlined sun disc, always a plain disc without rays. Mountains are faceted: warm cream light on the side that faces the sun, ultramarine and icy turquoise on the other. Thin streaks of cloud rise to the right at about twenty degrees. Foregrounds are near-black navy silhouettes. Crisp and dynamic. Not a cartoon, not low-poly, not 3D, no gradient mesh, no lens flare, no glow.
+Composition: one full-bleed vertical picture, aspect ratio 9:16. A sharp snow ridge climbs from the lower left to the upper right at about twenty-five degrees across the middle of the picture. A very large vermilion-orange sun stands behind it, a little right of center.
+Subject: exactly SIX adults walk up the ridge in one line, evenly spaced, small (each about 5% of the picture's height), as dark navy silhouettes against the sun and sky. Seen from the side and slightly behind, no faces. Their builds and heights clearly differ. Ordinary winter running and hiking clothes, one small backpack, no ropes, no weapons, no uniforms, no flags, no poles held up. The last person has almost caught up. Their footprints lead back down the ridge.
+Mood: early, cold, quiet and glad to be out together. Not heroic, not military. The lower half falls away into quiet, almost solid deep navy (about #091522), because white text will be set there.
+Count the people before you finish. There must be six.
+```
+
+### summit-hut
+
+```text
+Original illustration for a collectible series in a premium athletic mobile app. Image only: no people unless named below, no text, no lettering, no numbers, no frame, no border, no logos, no interface, no mockup.
+Art direction: an expertly screen-printed alpine travel poster with incisive, angular carved marks and calm atmospheric layers. Rich flat spot colors with directional hatching and very fine ink grain. One prominent, perfectly round, unoutlined sun disc, always a plain disc without rays. Mountains are faceted: warm cream light on the side that faces the sun, ultramarine and icy turquoise on the other. Thin streaks of cloud rise to the right at about twenty degrees. Foregrounds are near-black navy silhouettes. Crisp and dynamic. Not a cartoon, not low-poly, not 3D, no gradient mesh, no lens flare, no glow.
+Composition: one full-bleed wide picture, aspect ratio 2:1. The left 43% is very dark, near-solid ink navy sky and shadowed slope for white text. All light and detail sits on the right.
+Subject: a small wooden mountain hut on a shoulder of rock at the last light of dusk, right of center. One window glows warm amber. On its sill stand three simple cups in gold, silver and bronze, small but clear. Behind the hut a row of violet peaks, and above them a large, pale, full moon as a plain disc. Snow on the roof, a line of footprints to the door. No people.
+```

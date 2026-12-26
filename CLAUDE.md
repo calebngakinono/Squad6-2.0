@@ -24,6 +24,7 @@ before renaming anything outside the repo.
 - `docs/scoring-v2/` — scoring v2 (approved for implementation 2026-12-23, **not active**): rules, PR checklist, production checks, app contract
 - `docs/health-integrations.md` — HealthKit, Health Connect, evidence providers, future watch app
 - `docs/testing-strategy.md` — what to test where
+- `design/assets/README.md` — original artwork: style rules, sources, manifest (`docs/asset-manifest.md`) and gallery
 - `docs/workflow.md` — branches, PRs, releases, migrations in deploys
 - `docs/deployment.md` — deploy pipeline, approving production, rollback
 

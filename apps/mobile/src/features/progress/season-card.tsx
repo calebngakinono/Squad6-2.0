@@ -4,12 +4,14 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { useCountUp } from "@/components/count-up";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { Print } from "@/components/print";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { WeekBars } from "@/components/week-bars";
 import { compactNumber, formatPoints } from "@/features/standings/view";
 import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
+import { artworkFor } from "@/theme/prints";
 import { layout, space } from "@/theme/tokens";
 
 type Props = {
@@ -92,10 +94,17 @@ function NextRow({ achievement: a, progress: p, ...group }: NonNullable<Props["n
             ? "Your first workout that counts earns it"
             : `${p.accepted_workouts} workouts that counted`
       }
-      value={a.unit === "weeks" ? `${weeks(a.remaining)} to go` : `${a.remaining} to go`}
+      value={`${a.remaining} to go`}
       figure
+      leading={proofOf(a.key)}
     />
   );
+}
+
+/** A badge's print as a first proof, until it's earned. */
+function proofOf(key: string) {
+  const artwork = artworkFor(`badge:${key}`);
+  return artwork ? <Print artwork={artwork} proof /> : undefined;
 }
 
 const styles = StyleSheet.create({
