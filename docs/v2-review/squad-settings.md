@@ -78,6 +78,6 @@ No database change.
 ## Known
 
 - **The squad's name and what it says about itself** can't be changed after it was started. The server has no way to do that yet.
-- **Nobody gets a notification about a request to join**, neither the captain when somebody asks nor that person when the captain has decided. The server doesn't send one yet. That gets a pull request of its own, because it changes the database.
+- **Notifications about requests to join** change the database, so they have a pull request of their own, [#252](https://github.com/calebngakinono/Squad6-2.0/pull/252).
 - **The squad's public page and the page to join** show the commitments in their new form, but still have their old look otherwise. They come next.
 - **Notification settings** still have their old look. They belong to Phase 12.

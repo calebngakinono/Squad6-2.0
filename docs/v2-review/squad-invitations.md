@@ -1,6 +1,6 @@
 # Phase 7 · Inviting, joining and starting a squad
 
-How six people find each other. An invitation is now a picture of the squad with a free place in it. The right code lights that squad's lanterns. A new squad gets its name on the shore while it is being typed. The squad's public page follows in its own pull request.
+How six people find each other. An invitation is now a picture of the squad with a free place in it. The right code lights that squad's lanterns. A new squad gets its name on the shore while it is being typed. The squad's [public page](squad-page.md) is a pull request of its own.
 
 ## Before and after
 
@@ -102,7 +102,7 @@ No database change.
 
 ## Known
 
-- **Nobody gets a notification about a request**, neither the captain when somebody asks nor that person when the captain has decided. It changes the database, so it gets a pull request of its own, next.
+- **Notifications about a request** change the database, so they have a pull request of their own, [#252](https://github.com/calebngakinono/Squad6-2.0/pull/252). Until it is merged nobody is told, neither the captain nor whoever asked.
 - **A link only works on a phone that has the app.** Without it the code still does. A link that leads to the store needs a web address, the website and a new native build (Phase 15).
 - **On Android "Send invitation" sends the text without the picture**, because the system can't take both from here. "Only the picture" sends that.
 - **A squad's name and what it says about itself** can't be changed later. The server has no way to do that yet.
