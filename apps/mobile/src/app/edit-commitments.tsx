@@ -132,7 +132,7 @@ function Editor({ saved }: { saved: Commitments }) {
       <Ruled gap={layout.headingGap}>
         <SectionHeader
           title="Workouts a week"
-          subtitle="For each of you. Most people do well with 2 to 5."
+          subtitle="For each of you. 2 to 5 suits most."
           action={form.weekly === null ? undefined : { label: "Clear", accessibilityLabel: "Clear the number of workouts", onPress: () => set({ weekly: null }) }}
         />
         <Seven

@@ -8,11 +8,14 @@ export const nameOf = (member: Pick<Member, "name">) => member.name?.trim() || "
 
 const day = (iso: string, timeZone?: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone });
 
+/** Doesn't break: a date belongs on one line. */
+const NBSP = "\u00A0";
+
 /** Where someone lives and since when they are here ("Denver, Colorado", "since Dec 8"), with the year once it isn't this one. */
 export function memberFacts({ city, joinedAt }: Pick<Member, "city" | "joinedAt">, now: Date, timeZone?: string): string[] {
   const year = (at: Date) => at.toLocaleDateString("en-US", { year: "numeric", timeZone });
   const joined = new Date(joinedAt);
-  const since = `since ${day(joinedAt, timeZone)}${year(joined) === year(now) ? "" : `, ${year(joined)}`}`;
+  const since = `since ${day(joinedAt, timeZone)}${year(joined) === year(now) ? "" : `, ${year(joined)}`}`.replaceAll(" ", NBSP);
   return city ? [city, since] : [`In the squad ${since}`];
 }
 

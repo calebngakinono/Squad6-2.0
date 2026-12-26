@@ -9,10 +9,11 @@ const eli = member("Eli", { agreed: 1 });
 
 describe("people in Squad settings", () => {
   const now = new Date("2026-12-25T18:00:00Z");
+  const whole = (words: string) => words.replaceAll(" ", "\u00A0");
   it("says where someone lives and since when they are here", () => {
-    expect(memberFacts(noor, now, "UTC")).toEqual(["Denver, Colorado", "since Dec 8"]);
-    expect(memberFacts({ ...noor, city: null }, now, "UTC")).toEqual(["In the squad since Dec 8"]);
-    expect(memberFacts({ ...noor, joinedAt: "2025-11-02T09:00:00Z" }, now, "UTC")).toEqual(["Denver, Colorado", "since Nov 2, 2025"]);
+    expect(memberFacts(noor, now, "UTC")).toEqual(["Denver, Colorado", whole("since Dec 8")]);
+    expect(memberFacts({ ...noor, city: null }, now, "UTC")).toEqual([`In the squad ${whole("since Dec 8")}`]);
+    expect(memberFacts({ ...noor, joinedAt: "2025-11-02T09:00:00Z" }, now, "UTC")).toEqual(["Denver, Colorado", whole("since Nov 2, 2025")]);
   });
 
   it("puts the captain first and keeps the order they came in", () => {

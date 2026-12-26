@@ -55,18 +55,22 @@ export function SquadPeople({ squad, userId, today, busy, act }: Props) {
                     {nameOf(m)}
                   </T>
                   <NameMarks userId={m.userId} />
+                  {captain && !large ? (
+                    <T variant="label" tone="textMuted" align="right" style={styles.role}>
+                      Captain
+                    </T>
+                  ) : null}
                 </View>
                 <T variant="small" tone="textMuted">
                   {large ? [captain && "Captain", ...facts].filter(Boolean).join("\n") : joinParts(...facts)}
                 </T>
               </View>
-              {captain && !large ? (
-                <T variant="label" tone="textMuted">
-                  Captain
-                </T>
-              ) : null}
             </PressScale>
-            {squad.myRole === "captain" && !mine ? <IconButton icon="ellipsis" label={`Options for ${nameOf(m)}`} disabled={busy} onPress={() => void manage(m, act)} /> : null}
+            {squad.myRole === "captain" && !mine ? (
+              <View style={styles.more}>
+                <IconButton icon="ellipsis" label={`Options for ${nameOf(m)}`} disabled={busy} onPress={() => void manage(m, act)} />
+              </View>
+            ) : null}
           </View>
         );
       })}
@@ -103,4 +107,7 @@ const styles = StyleSheet.create({
   person: { flex: 1, flexDirection: "row", alignItems: "center", gap: space.md, minHeight: size.avatar.member + space.md, paddingVertical: space.sm },
   named: { flexDirection: "row", alignItems: "center", gap: space.xs },
   shrink: { flexShrink: 1 },
+  role: { flexGrow: 1 },
+  // The dots end where the words above them do; what can be touched around them reaches into the gutter.
+  more: { marginRight: -space.inset },
 });
