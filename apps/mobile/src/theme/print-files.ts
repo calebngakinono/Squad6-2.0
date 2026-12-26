@@ -96,6 +96,7 @@ export const lanterns = {
   bank: { drawing: () => require("@/assets/art/lanterns/bank.json") },
   lantern: { drawing: () => require("@/assets/art/lanterns/lantern.json") },
   hook: { drawing: () => require("@/assets/art/lanterns/hook.json") },
+  sign: { drawing: () => require("@/assets/art/lanterns/sign.json") },
   shine: { drawing: () => require("@/assets/art/lanterns/shine.json") },
 };
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
@@ -148,7 +149,7 @@ export const lakes: Record<"winter" | "spring" | "summer" | "fall", { night: { s
   winter: {
     night: {
       sky: [[0, "#071421"], [0.4, "#0D2347"], [0.72, "#1D3F74"]],
-      ink: { lit: "#557DB2", gold: "#6B93C6", half: "#2A5088", ice: "#3A659C", shade: "#1B3A68", deep: "#132C54", rock: "#15305A", hill: "#1A3661", wood: "#0C1F3D", water: "#16325C", wave: "#24497C", gleam: "#3A659C", star: "#CFE3F4", cord: "#93A7C0", paper: "#4F70AB", side: "#37558F", rib: "#2A477F", cap: "#0A182C", flame: "#4F70AB", ground: "#071421" },
+      ink: { lit: "#557DB2", gold: "#6B93C6", half: "#2A5088", ice: "#3A659C", shade: "#1B3A68", deep: "#132C54", rock: "#15305A", hill: "#1A3661", wood: "#0C1F3D", water: "#16325C", wave: "#24497C", gleam: "#3A659C", star: "#CFE3F4", cord: "#93A7C0", paper: "#4F70AB", side: "#37558F", rib: "#2A477F", cap: "#0A182C", flame: "#4F70AB", ground: "#071421", board: "#3BE9C9", edge: "#1C9F8C" },
     },
     dawn: {
       sun: "#FF6A32",
@@ -159,7 +160,7 @@ export const lakes: Record<"winter" | "spring" | "summer" | "fall", { night: { s
   spring: {
     night: {
       sky: [[0, "#071421"], [0.4, "#0E2A45"], [0.72, "#1F5168"]],
-      ink: { lit: "#5E97A6", gold: "#79B0B8", half: "#2F6678", ice: "#417F90", shade: "#1C4A5E", deep: "#143B4E", rock: "#184255", hill: "#184A55", wood: "#0B2A35", water: "#17414F", wave: "#256071", gleam: "#438696", star: "#D6EFE9", cord: "#8FB3B5", paper: "#4E8894", side: "#356C7A", rib: "#265663", cap: "#081D26", flame: "#4E8894", ground: "#071421" },
+      ink: { lit: "#5E97A6", gold: "#79B0B8", half: "#2F6678", ice: "#417F90", shade: "#1C4A5E", deep: "#143B4E", rock: "#184255", hill: "#184A55", wood: "#0B2A35", water: "#17414F", wave: "#256071", gleam: "#438696", star: "#D6EFE9", cord: "#8FB3B5", paper: "#4E8894", side: "#356C7A", rib: "#265663", cap: "#081D26", flame: "#4E8894", ground: "#071421", board: "#3BE9C9", edge: "#1C9F8C" },
     },
     dawn: {
       sun: "#FFB23F",
@@ -170,7 +171,7 @@ export const lakes: Record<"winter" | "spring" | "summer" | "fall", { night: { s
   summer: {
     night: {
       sky: [[0, "#0A1428"], [0.4, "#1F2555"], [0.72, "#57407E"]],
-      ink: { lit: "#8A7BC0", gold: "#A892CC", half: "#554B95", ice: "#6B5EA9", shade: "#393674", deep: "#2B2A61", rock: "#322F69", hill: "#2D2C62", wood: "#17193F", water: "#2C2C63", wave: "#474286", gleam: "#7567AE", star: "#EFE3F4", cord: "#A79DCB", paper: "#7568B2", side: "#574B93", rib: "#463C7E", cap: "#121230", flame: "#7568B2", ground: "#071421" },
+      ink: { lit: "#8A7BC0", gold: "#A892CC", half: "#554B95", ice: "#6B5EA9", shade: "#393674", deep: "#2B2A61", rock: "#322F69", hill: "#2D2C62", wood: "#17193F", water: "#2C2C63", wave: "#474286", gleam: "#7567AE", star: "#EFE3F4", cord: "#A79DCB", paper: "#7568B2", side: "#574B93", rib: "#463C7E", cap: "#121230", flame: "#7568B2", ground: "#071421", board: "#3BE9C9", edge: "#1C9F8C" },
     },
     dawn: {
       sun: "#FF5F45",
@@ -181,7 +182,7 @@ export const lakes: Record<"winter" | "spring" | "summer" | "fall", { night: { s
   fall: {
     night: {
       sky: [[0, "#0A1322"], [0.4, "#26234A"], [0.72, "#5E3F5E"]],
-      ink: { lit: "#A47A8B", gold: "#C08F8C", half: "#664863", ice: "#7F5B74", shade: "#46334F", deep: "#372942", rock: "#3F2E49", hill: "#3A2A44", wood: "#1D1A30", water: "#352B47", wave: "#523C5A", gleam: "#8A6276", star: "#F4E6DD", cord: "#BFA0A6", paper: "#8B667C", side: "#6C4C63", rib: "#583C53", cap: "#17131F", flame: "#8B667C", ground: "#071421" },
+      ink: { lit: "#A47A8B", gold: "#C08F8C", half: "#664863", ice: "#7F5B74", shade: "#46334F", deep: "#372942", rock: "#3F2E49", hill: "#3A2A44", wood: "#1D1A30", water: "#352B47", wave: "#523C5A", gleam: "#8A6276", star: "#F4E6DD", cord: "#BFA0A6", paper: "#8B667C", side: "#6C4C63", rib: "#583C53", cap: "#17131F", flame: "#8B667C", ground: "#071421", board: "#3BE9C9", edge: "#1C9F8C" },
     },
     dawn: {
       sun: "#FFC02E",

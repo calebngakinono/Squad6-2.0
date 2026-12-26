@@ -1,7 +1,7 @@
 import { hasCommitments, weekPlan, type LeaderboardRow, type SquadActivityRow } from "@squad-six/shared";
 import { router } from "expo-router";
 import { useState } from "react";
-import { Share, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListRow } from "@/components/list-row";
@@ -23,7 +23,7 @@ import { useTheme } from "@/theme/theme";
 import { size, space } from "@/theme/tokens";
 import type { MySquad } from "./api";
 import type { Commitments } from "./commitments-api";
-import { inviteMessage, inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
+import { inviteReason, RANKED_AT, SQUAD_MAX } from "./invite";
 import { JoinRequests } from "./join-requests";
 import { SquadWeek } from "./squad-week";
 import { dayOfWeek, squadWeek } from "./today";
@@ -55,10 +55,7 @@ export function SquadOverview({ squad, data, roster, avatars, userId, today, bus
   const mine = board?.find((r) => r.is_me && r.subject_id === squad.id);
   const captain = squad.myRole === "captain";
   const agreed = commitments?.commitments;
-  const invite = () => {
-    if (squad.inviteCode) void Share.share({ message: inviteMessage(squad.name, squad.inviteCode) });
-    else router.push("/squad-settings");
-  };
+  const invite = () => router.push("/invite");
   const open = (person: { id: string; mine: boolean }) => (person.mine ? router.push("/profile") : router.push({ pathname: "/athlete/[id]", params: { id: person.id } }));
   return (
     <View style={styles.page}>

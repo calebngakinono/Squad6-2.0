@@ -94,6 +94,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="training-places" />
           <Stack.Screen name="training-place" />
           <Stack.Screen name="join" />
+          <Stack.Screen name="invite" options={sheet} />
           <Stack.Screen name="strength" />
           <Stack.Screen name="strength-plan" />
           <Stack.Screen name="exercise-picker" options={sheet} />

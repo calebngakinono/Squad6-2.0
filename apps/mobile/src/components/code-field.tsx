@@ -1,29 +1,36 @@
 import { useRef, useState, type ComponentRef, type Ref } from "react";
-import { StyleSheet, TextInput, View } from "react-native";
+import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
 import { useKeepInView } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import type { TextFieldHandle } from "@/components/text-field";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, radius, size, space } from "@/theme/tokens";
 
+/** What a code is made of, what of the typed or pasted text belongs to it, and the keyboard it needs. */
+export type CodeKind = { length: number; read: (typed: string) => string; input: TextInputProps };
+
 type Props = {
   ref?: Ref<TextFieldHandle>;
   label: string;
+  /** Default: the six digits from an email. */
+  kind?: CodeKind;
   value: string;
-  onChange: (digits: string) => void;
-  /** Called when the last digit is in. */
+  onChange: (code: string) => void;
+  /** Called when the last character is in. */
   onFilled?: () => void;
+  helper?: string;
   error?: string | null;
   autoFocus?: boolean;
   testID?: string;
 };
 
 export const CODE_LENGTH = 6;
-const HALF = CODE_LENGTH / 2;
+const EMAILED: CodeKind = { length: CODE_LENGTH, read: (typed) => typed.replace(/\D/g, ""), input: { keyboardType: "number-pad", autoComplete: "one-time-code" } };
 
-// The six digits from an email, one box each. It is a single text input drawn as boxes, so pasting, the keyboard's
+// A code, one box for each character. It is a single text input drawn as boxes, so pasting, the keyboard's
 // suggested code and screen readers work as in any other field.
-export function CodeField({ ref, label, value, onChange, onFilled, error, autoFocus, testID }: Props) {
+export function CodeField({ ref, label, kind = EMAILED, value, onChange, onFilled, helper, error, autoFocus, testID }: Props) {
+  const { length, read, input } = kind;
   const t = useTheme();
   const keepInView = useKeepInView();
   const whole = useRef<ComponentRef<typeof View>>(null);
@@ -33,14 +40,14 @@ export function CodeField({ ref, label, value, onChange, onFilled, error, autoFo
       <T variant="label">{label}</T>
       <View>
         <View style={styles.boxes} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          {Array.from({ length: CODE_LENGTH }, (_, i) => {
-            const next = focused && i === Math.min(value.length, CODE_LENGTH - 1);
+          {Array.from({ length }, (_, i) => {
+            const next = focused && i === Math.min(value.length, length - 1);
             return (
               <View
                 key={i}
                 style={[
                   styles.box,
-                  i === HALF && styles.half,
+                  i === length / 2 && styles.half,
                   {
                     backgroundColor: t.color.surface,
                     borderColor: error ? t.color.danger : next ? t.color.focus : t.color.borderStrong,
@@ -58,16 +65,15 @@ export function CodeField({ ref, label, value, onChange, onFilled, error, autoFo
           testID={testID}
           value={value}
           onChangeText={(typed) => {
-            const digits = typed.replace(/\D/g, "").slice(0, CODE_LENGTH);
-            onChange(digits);
-            if (digits.length === CODE_LENGTH && value.length < CODE_LENGTH) onFilled?.();
+            const code = read(typed).slice(0, length);
+            onChange(code);
+            if (code.length === length && value.length < length) onFilled?.();
           }}
           autoFocus={autoFocus}
-          keyboardType="number-pad"
+          {...input}
           keyboardAppearance={t.mode === "light" ? "light" : "dark"}
-          autoComplete="one-time-code"
           accessibilityLabel={label}
-          accessibilityHint={error ?? undefined}
+          accessibilityHint={error ?? helper}
           caretHidden
           selectionColor="transparent"
           onFocus={() => {
@@ -82,6 +88,10 @@ export function CodeField({ ref, label, value, onChange, onFilled, error, autoFo
         <T variant="small" tone="danger" accessibilityLiveRegion="polite">
           {error}
         </T>
+      ) : helper ? (
+        <T variant="small" tone="textMuted">
+          {helper}
+        </T>
       ) : null}
     </View>
   );
@@ -91,7 +101,7 @@ const styles = StyleSheet.create({
   wrap: { gap: space.sm },
   boxes: { flexDirection: "row", gap: space.sm },
   box: { flex: 1, height: size.control, borderRadius: radius.field, borderCurve: "continuous", alignItems: "center", justifyContent: "center" },
-  // Read, and usually written, as two groups of three.
+  // Read, and usually written, in two halves.
   half: { marginLeft: space.sm },
   caret: { width: 2, height: size.icon.navigation, borderRadius: radius.pill },
   // Over the boxes, with its own text unseen.

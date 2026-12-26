@@ -10,9 +10,9 @@ import {
   type RecapField,
   type SquadRecap,
 } from "@squad-six/shared";
-import { Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
+import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
-import { Share, StyleSheet, Switch, View } from "react-native";
+import { StyleSheet, Switch, View } from "react-native";
 import { Button } from "@/components/button";
 import { EmptyState } from "@/components/empty-state";
 import { FilterChip } from "@/components/filter-chip";
@@ -26,7 +26,7 @@ import { SectionHeader } from "@/components/section-header";
 import { activityLabel } from "@/features/history/view";
 import { loadAthleteRecap, loadSquadRecap } from "@/features/recaps/api";
 import { loadSquadHome } from "@/features/squads/api";
-import { inviteMessage, SQUAD_MAX } from "@/features/squads/invite";
+import { SQUAD_MAX } from "@/features/squads/invite";
 import { periodOptions } from "@/features/standings/view";
 import { loadErrorMessage } from "@/lib/errors";
 import { useSession } from "@/lib/session";
@@ -35,10 +35,9 @@ import { useTheme } from "@/theme/theme";
 import { layout, radius, space } from "@/theme/tokens";
 
 type Recap = (AthleteRecap & { kind: "athlete" }) | (SquadRecap & { kind: "squad" });
-type Invite = { squadName: string; code: string } | null;
 
 // A season recap (mine, or my squad's) as a card to share. The athlete picks which numbers go on it; nothing
-// else is shown (no times, places, heart rate, body or food data). The squad recap can also send an invite.
+// else is shown (no times, places, heart rate, body or food data). The squad's recap also leads to its invitation.
 export default function RecapScreen() {
   const t = useTheme();
   const { kind: kindParam } = useLocalSearchParams<{ kind?: string }>();
@@ -49,7 +48,7 @@ export default function RecapScreen() {
   const seasons = periodOptions(today).filter((o) => o.value === "this_season" || /^\d{4}-(winter|spring|summer|fall)$/.test(o.value));
   const [period, setPeriod] = useState("this_season");
   const [recap, setRecap] = useState<{ period: string; recap: Recap | null } | null>(null);
-  const [invite, setInvite] = useState<Invite>(null);
+  const [room, setRoom] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chosen, setChosen] = useState<Set<RecapField>>(() => new Set(DEFAULT_RECAP_FIELDS));
   const { picture, busy, share } = useSharePicture();
@@ -62,8 +61,7 @@ export default function RecapScreen() {
       } else {
         const [r, home] = await Promise.all([loadSquadRecap(period), loadSquadHome(userId).catch(() => null)]);
         setRecap({ period, recap: r ? { ...r, kind: "squad" } : null });
-        const squad = home?.kind === "in-squad" ? home.squad : null;
-        setInvite(squad?.inviteCode && squad.members.length < SQUAD_MAX ? { squadName: squad.name, code: squad.inviteCode } : null);
+        setRoom(home?.kind === "in-squad" && home.squad.members.length < SQUAD_MAX);
       }
       setError(null);
     } catch (e) {
@@ -150,14 +148,8 @@ export default function RecapScreen() {
               </T>
             ))}
           </View>
-          <Button label="Share picture" icon="square.and.arrow.up" busy={busy} onPress={() => share(`${r.period_name} recap`)} />
-          {invite && (
-            <Button
-              label="Invite someone to the squad"
-              variant="secondary"
-              onPress={() => void Share.share({ message: inviteMessage(invite.squadName, invite.code) })}
-            />
-          )}
+          <Button label="Share picture" icon="square.and.arrow.up" busy={busy !== null} onPress={() => share(`${r.period_name} recap`)} />
+          {room ? <Button label="Invite athletes" variant="secondary" onPress={() => router.push("/invite")} /> : null}
           {r.status !== "final" && (
             <T variant="small" tone="textMuted">
               {r.status === "running"
