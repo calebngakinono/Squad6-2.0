@@ -2709,7 +2709,7 @@ isOneToOne: true
                            },
 "season_recap":
 { Args: { "period"?: string }; Returns: {
-              "active_days": number,"active_minutes": number,"best_week": number,"city": string,"city_rank": number,"city_ranked": number,"country": string,"country_rank": number,"country_ranked": number,"period_id": string,"period_name": string,"points": number,"status": string,"titles": (string)[],"top_activity": string,"top_activity_name": string,"weeks_active": number,"workouts": number
+              "active_days": number,"active_minutes": number,"best_week": number,"by_week": (number)[],"city": string,"city_rank": number,"city_ranked": number,"country": string,"country_rank": number,"country_ranked": number,"period_id": string,"period_name": string,"points": number,"status": string,"titles": (string)[],"top_activity": string,"top_activity_name": string,"weeks_active": number,"workouts": number
             }[]
                            },
 "season_start_of":
@@ -2921,7 +2921,7 @@ isOneToOne: true
                            },
 "squad_season_recap":
 { Args: { "period"?: string }; Returns: {
-              "active_members": number,"active_minutes": number,"city": string,"city_rank": number,"city_ranked": number,"country": string,"country_rank": number,"country_ranked": number,"members": number,"period_id": string,"period_name": string,"points": number,"squad_id": string,"squad_name": string,"status": string,"titles": (string)[],"workouts": number
+              "active_members": number,"active_minutes": number,"by_week": (number)[],"city": string,"city_rank": number,"city_ranked": number,"country": string,"country_rank": number,"country_ranked": number,"members": number,"period_id": string,"period_name": string,"points": number,"squad_id": string,"squad_name": string,"status": string,"titles": (string)[],"workouts": number
             }[]
                            },
 "squad_standings":
