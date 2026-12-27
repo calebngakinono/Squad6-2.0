@@ -6,14 +6,14 @@ import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { artworkFor, wordsOn } from "@/theme/prints";
 import { layout, space, state } from "@/theme/tokens";
-import type { NewAward } from "./api";
+import type { Award } from "./api";
 
 /** Width of a print on its own, and of one of several at most. */
 const ONE = 152;
 const SEVERAL = 180;
 
 type Props = {
-  awards: readonly NewAward[];
+  awards: readonly Award[];
   /** The squad some of them may belong to. */
   squad?: string | null;
   /** Whether the prints are in sight: their colors wait for that. */
@@ -30,16 +30,16 @@ export function NewAwards({ awards, squad, seen }: Props) {
     <View style={styles.wrap}>
       <SectionHeader title="New in your trophy cabinet" />
       <View style={styles.prints}>
-        {awards.map(({ award, def, of }, k) => {
+        {awards.map(({ award, def, owner: { kind } }, k) => {
           const artwork = artworkFor(def.artwork, award.period_id);
-          const words = [def.name, def.description, of === "squad" && squad && `For ${squad}`].filter(Boolean);
+          const words = [def.name, def.description, kind === "squad" && squad && `For ${squad}`].filter(Boolean);
           return (
             <PressScale
               key={award.id}
               accessibilityRole="button"
               accessibilityLabel={words.join(". ")}
               accessibilityHint="Opens this achievement"
-              onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: award.id, kind: of } })}
+              onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: award.id, kind } })}
               style={({ pressed }) => [beside ? styles.beside : { width: alone ? undefined : print, gap: space.inset }, pressed && { opacity: state.pressedOpacity }]}
             >
               {artwork ? <PrintReveal id={award.id} artwork={artwork} width={print} words={wordsOn(award)} seen={seen} order={k} /> : null}
@@ -48,7 +48,7 @@ export function NewAwards({ awards, squad, seen }: Props) {
                 <T variant="small" tone="textSecondary">
                   {def.description}
                 </T>
-                {of === "squad" && squad ? (
+                {kind === "squad" && squad ? (
                   <T variant="small" tone="accent">
                     {`For ${squad}`}
                   </T>

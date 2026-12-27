@@ -9,7 +9,7 @@ import { Loading } from "@/components/loading";
 import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 import { Notice } from "@/components/notice";
 import { PictureHeader, usePictureHeader } from "@/components/picture-header";
-import { PressScale } from "@/components/press-scale";
+import { Plaque, PLAQUE_FACE } from "@/components/plaque";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
@@ -23,7 +23,7 @@ import { boardOf, nameOf, type Asked, type Entry } from "@/features/standings/vi
 import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
 import { artworkFor } from "@/theme/prints";
-import { layout, motion, palette, space, state } from "@/theme/tokens";
+import { layout, motion, palette, space } from "@/theme/tokens";
 
 export default function HallOfFameScreen() {
   const { session } = useSession();
@@ -71,7 +71,7 @@ function Hall({ userId }: { userId: string }) {
       <View onLayout={onPicture} style={styles.wide}>
         <CupStand
           season={!data ? null : (latest?.id ?? coming?.id ?? seasonOf(today).id)}
-          cup={latest || nobody ? { name: cup, won: !!latest } : null}
+          cup={latest || nobody ? { name: cup, metal: latest ? 1 : null } : null}
           header={top}
           onWords={onWords}
           waiting={<Loading label="Loading the Hall of Fame" fill />}
@@ -145,34 +145,17 @@ function Hall({ userId }: { userId: string }) {
 
 /** Whoever won the latest season, under their cup. */
 function Champion({ row, squads, title, onOpen }: { row: Entry; squads: boolean; title: string; onOpen: (id: string) => void }) {
-  const name = nameOf(row, squads);
-  const marks = useNameMarkLabels([squads ? null : row.subject_id])[row.subject_id];
-  const points = row.points === null ? null : pointsOf(row.points).split(" ");
+  const labels = useNameMarkLabels([squads ? null : row.subject_id])[row.subject_id];
   return (
-    <PressScale
-      accessibilityRole="button"
-      accessibilityLabel={[[name, marks, squads && row.is_me ? "your squad" : null].filter(Boolean).join(", "), title, points?.join(" ")].filter(Boolean).join(". ")}
+    <Plaque
+      face={<Mark row={row} squads={squads} size={PLAQUE_FACE} />}
+      name={nameOf(row, squads)}
+      mine={row.is_me && (squads ? "your squad" : true)}
+      marks={labels ? { labels, shown: <NameMarks userId={row.subject_id} size={18} /> } : null}
+      line={title}
+      points={row.points === null ? null : pointsOf(row.points)}
       onPress={() => onOpen(row.subject_id)}
-      style={({ pressed }) => [styles.champion, pressed && { opacity: state.pressedOpacity }]}
-    >
-      <Mark row={row} squads={squads} size={72} />
-      <View style={styles.words}>
-        <View style={styles.name}>
-          <T variant="sign" tone={row.is_me ? "accent" : "text"} style={styles.shrink}>
-            {name}
-          </T>
-          {marks ? <NameMarks userId={row.subject_id} size={18} /> : null}
-        </View>
-        <T variant="small" tone="textSecondary" lineBreakStrategyIOS="push-out">
-          {title}
-        </T>
-        {points ? (
-          <T variant="small" tone="textSecondary">
-            <T variant="metric">{points[0]}</T> {points[1]}
-          </T>
-        ) : null}
-      </View>
-    </PressScale>
+    />
   );
 }
 
@@ -180,10 +163,6 @@ const styles = StyleSheet.create({
   wide: { marginHorizontal: -layout.gutter },
   winners: { gap: space.md, paddingHorizontal: layout.gutter, paddingBottom: space.md },
   open: { gap: space.sm },
-  champion: { flexDirection: "row", alignItems: "center", gap: space.md },
-  words: { flex: 1, gap: space.xxs },
-  name: { flexDirection: "row", alignItems: "center", gap: space.sm },
-  shrink: { flexShrink: 1 },
   rest: { gap: layout.sectionGap },
   earlier: { gap: space.lg },
 });

@@ -87,7 +87,7 @@ export default function Showcase() {
       </View>
       <SectionHeader title="Trophies" subtitle={print.period.name} />
       <View style={styles.row}>
-        {[1, 2, 3].map((place) => <Print key={place} artwork={artworkFor(`trophy:city-${place}`, print.period.id)!} width={96} proof={place === 3} />)}
+        {[1, 2, 3].map((place) => <Print key={place} artwork={artworkFor(`trophy:city-${place}`, print.period.id)!} width={96} inked={place === 3 ? 0.4 : 1} />)}
       </View>
       <View style={styles.row}><Badge label="Earned" tone="accent" /><Badge label="Pending" tone="warning" /><Badge label="Locked" /></View>
       <SectionHeader title="Workout" subtitle="The sets of an exercise, and a number to change" />

@@ -47,6 +47,13 @@ export async function loadMyWorkout(id: string): Promise<MyWorkout | null> {
   return parsed.success ? parsed.data : null;
 }
 
+/** My workout that ended at this very moment. The server dates an achievement with the workout that reached it. */
+export async function loadMyWorkoutOf(endedAt: string): Promise<MyWorkout | null> {
+  const { data, error } = await finished().eq("ended_at", endedAt).limit(1);
+  if (error) throw error;
+  return readWorkouts(data)[0] ?? null;
+}
+
 /** What my squad did recently (summaries only). Empty when I am not in a squad. */
 export async function loadSquadActivity(days = 14): Promise<SquadActivityRow[]> {
   const { data, error } = await supabase.rpc("squad_activity", { days, max_rows: 100 });

@@ -1,6 +1,6 @@
 import { standingsPlaceSchema, type CompetitionPeriod, type LeaderboardRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { boardOf, compactNumber, excerpt, formatPoints, movementOf, periodOf, periodOptions, placedBy, raceOf, squadPlace, statusOf, whyUnranked } from "./view";
+import { boardOf, choiceOf, compactNumber, excerpt, formatPoints, movementOf, periodOf, periodOptions, placedBy, raceOf, squadPlace, statusOf, whyUnranked } from "./view";
 
 const denver = { city_id: 5419384, city: "Denver", country_code: "US", country: "United States" };
 
@@ -100,6 +100,21 @@ describe("periodOptions", () => {
     expect(periodOptions("2026-12-18").map((o) => o.label)).toEqual(["This month", "Last month", "This season", "All time", "Fall 2026", "Summer 2026", "Spring 2026", "Winter 2026"]);
     expect(periodOptions("2026-01-10").map((o) => o.value)).toEqual(["this_month", "last_month", "this_season", "all_time"]);
     expect(periodOptions("2027-03-02")[4]).toEqual({ value: "2027-winter", label: "Winter 2027" });
+  });
+});
+
+describe("choiceOf", () => {
+  it("shows the month or season a link names, whatever its name is among the choices", () => {
+    expect(["2026-11", "2026-12", "2027-winter", "2026-fall", "last_month"].map((asked) => choiceOf(asked, "2026-12-26"))).toEqual(["last_month", "this_month", "this_season", "2026-fall", "last_month"]);
+    expect(choiceOf(undefined, "2026-12-26")).toBe("this_season");
+  });
+  it("offers a month further back next to the others for as long as it is shown", () => {
+    expect(choiceOf("2026-10", "2026-12-26")).toBe("2026-10");
+    expect(periodOptions("2026-12-26", "2026-10").map((o) => o.label).slice(0, 4)).toEqual(["This month", "Last month", "October 2026", "This season"]);
+    expect(periodOf("2026-10", "2026-12-26")?.name).toBe("October 2026");
+  });
+  it("doesn't follow a link to nowhere", () => {
+    expect(["2027-03", "2025-02", "nonsense"].map((asked) => choiceOf(asked, "2026-12-26"))).toEqual(["this_season", "this_season", "this_season"]);
   });
 });
 

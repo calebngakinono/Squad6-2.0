@@ -21,7 +21,7 @@ import { BoardTitle } from "@/features/standings/board-title";
 import { MyPlace } from "@/features/standings/my-place";
 import { BoardRow, Break } from "@/features/standings/rows";
 import { useBoard } from "@/features/standings/use-board";
-import { boardOf, excerpt, periodOf, periodOptions, placedBy, raceOf, statusOf, whyUnranked, type Board } from "@/features/standings/view";
+import { boardOf, choiceOf, excerpt, periodOf, periodOptions, placedBy, raceOf, statusOf, whyUnranked, type Board } from "@/features/standings/view";
 import { part } from "@/lib/page-parts";
 import { useSession } from "@/lib/session";
 import { useTabChoice } from "@/lib/tab-link";
@@ -52,8 +52,8 @@ function Standings({ userId }: { userId: string }) {
   const { data: mine, today, refresh, refreshing } = usePage(userId, partsOf);
   // A link (Home's season, my squad's place) opens what it names, whatever was picked here last.
   const [asked, pick] = useTabChoice(({ period, board, scope }) => ({ period, board, scope }));
-  const periods = periodOptions(today);
-  const choice = asked.period && periods.some((p) => p.value === asked.period) ? asked.period : "this_season";
+  const choice = choiceOf(asked.period, today);
+  const periods = periodOptions(today, choice);
   const picked = mine ? boardOf(asked, { squads: mine.squads, people: mine.people, inSquad: mine.home?.kind === "in-squad" }) : null;
   const board: Board = picked?.board ?? (asked.board === "people" ? "people" : "squads");
   const { data, failed, read, add, adding } = useBoard(picked?.scope ? { board, scope: picked.scope, period: choice } : null, today);
