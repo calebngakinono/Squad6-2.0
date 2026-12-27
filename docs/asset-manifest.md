@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 136 |
+| In the app | 137 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
-| To be drawn in code | 4 |
+| To be drawn in code | 3 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -566,7 +566,7 @@ Let a workout, a badge or a season leave the app looking like Squad Six.
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
 | Workout | The mountains the workout lit, or the season's landscape for a run or a class. What it earned stands in the sky, its real numbers under its name, the squad's shield at the foot (`features/history/poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone, about 1 MB. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
-| Achievement | The print at full size with name and date. | To be drawn in code |  |
+| Achievement | Its own print out to all four edges, with its name, its owner and when it was earned on the ground of it (`features/achievements/poster.tsx`). Drawn live from the print's own file, so it adds no picture to the app. Dimensions: 1,080 × 1,350 px on every phone, about 1 MB. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
 | Squad season | Six names, the squad's place and the season's print. | To be drawn in code |  |
 | Open place | The squad's lanterns, all lit, and a sign on the first empty hook that asks “You?”. Its name, city, invite code and open places stand on the shore. Never who is in it (`features/squads/invite-poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
 

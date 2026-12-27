@@ -1,4 +1,4 @@
-import { joinParts, spoken, unbroken, type SocialAchievementCard } from "@squad-six/shared";
+import { spoken, unbroken, type SocialAchievementCard } from "@squad-six/shared";
 import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
 import { Bleed } from "@/components/print";
 import { T } from "@/components/screen-text";
@@ -16,26 +16,37 @@ export function PostedAchievement({ card, onPress }: Props) {
   const { width, fontScale } = useWindowDimensions();
   const artwork = artworkFor(card.artwork, card.period_id);
   const on = artwork !== null && fontScale <= layout.largeText;
-  const line = joinParts(card.squad?.name, lineOf(card));
+  const line = lineOf(card);
   const ink = on ? styles.cream : null;
   const words = (
     <View style={on ? styles.on : styles.above}>
       <T variant="workoutTitle" numberOfLines={on ? 1 : undefined} adjustsFontSizeToFit={on} minimumFontScale={0.6} style={ink}>
         {unbroken(card.name)}
       </T>
-      <View style={styles.line}>
-        {card.squad ? <SquadAvatar squadId={card.squad.id} size={size.icon.navigation} /> : null}
-        <T variant="label" style={[styles.shrink, ink]}>
+      {card.squad ? (
+        <View style={styles.squad}>
+          <SquadAvatar squadId={card.squad.id} size={size.avatar.small} />
+          <View style={styles.shrink}>
+            <T variant="label" style={ink}>
+              {card.squad.name}
+            </T>
+            <T variant="small" style={ink}>
+              {line}
+            </T>
+          </View>
+        </View>
+      ) : (
+        <T variant="label" style={ink}>
           {line}
         </T>
-      </View>
+      )}
     </View>
   );
   return (
     <Pressable
       accessible
       accessibilityRole={onPress ? "button" : "image"}
-      accessibilityLabel={`${card.name}, ${spoken(line)}`}
+      accessibilityLabel={[card.name, card.squad?.name, spoken(line)].filter(Boolean).join(", ")}
       accessibilityHint={onPress && "Opens this achievement"}
       disabled={!onPress}
       onPress={onPress}
@@ -56,7 +67,7 @@ export function PostedAchievement({ card, onPress }: Props) {
 const styles = StyleSheet.create({
   on: { position: "absolute", left: layout.gutter, right: layout.gutter, bottom: space.md },
   above: { paddingHorizontal: layout.gutter, paddingBottom: space.inset },
-  line: { flexDirection: "row", alignItems: "center", gap: space.sm },
+  squad: { flexDirection: "row", alignItems: "center", gap: space.sm },
   shrink: { flexShrink: 1 },
   cream: { color: CREAM },
 });

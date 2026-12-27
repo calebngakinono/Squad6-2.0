@@ -34,7 +34,7 @@ export function AchievementPoster({ card, athlete, width, picture }: Props) {
         <View style={styles.credit}>
           <Face owner={card.squad ? { kind: "squad", id: card.squad.id } : { kind: "athlete", id: athlete.id }} name={name} size={px(36)} />
           <View style={styles.who}>
-            <T variant="label" maxFontSizeMultiplier={1} numberOfLines={1} style={styles.name}>
+            <T variant="label" maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={styles.name}>
               {name}
             </T>
             <T variant="caption" maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[posterText.small, styles.cream]}>
