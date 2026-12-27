@@ -1,0 +1,52 @@
+import { Stack } from "expo-router";
+import type { ReactNode, RefObject } from "react";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
+import { useSharePicture, type CardHandle } from "@/lib/share-image";
+import { layout, space } from "@/theme/tokens";
+import { Button } from "./button";
+import { Screen } from "./screen";
+import { SheetClose } from "./sheet-close";
+
+/** The picture takes this much of the screen's height at most, so the ways to share it are on the screen as well. */
+const SHARE = 0.55;
+
+type Props = {
+  title: string;
+  /** What the picture is called where it ends up. */
+  name: string;
+  poster: (at: { width: number; picture: RefObject<CardHandle | null> }) => ReactNode;
+  /** Ways out other than the phone's own. */
+  others?: ReactNode;
+  /** What came of them. */
+  children?: ReactNode;
+};
+
+// Something of mine on its way out: its picture as large as it fits, and under it the ways to share it.
+export function ShareSheet({ title, name, poster, others, children }: Props) {
+  const { width, height } = useWindowDimensions();
+  const { picture, busy, share } = useSharePicture();
+  const wide = Math.min(width, layout.modalWidth) - 2 * layout.gutter;
+  return (
+    <Screen
+      header
+      footer={
+        <>
+          <Button label="Share picture" icon="square.and.arrow.up" busy={busy !== null} onPress={() => share(name)} />
+          {others}
+        </>
+      }
+    >
+      <Stack.Screen options={{ title, headerLeft: () => <SheetClose label="Close" /> }} />
+      <View style={styles.middle}>
+        {poster({ width: Math.round(Math.min(wide, height * SHARE * 0.8)), picture })}
+        <View style={styles.said}>{children}</View>
+      </View>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  middle: { flexGrow: 1, alignItems: "center", justifyContent: "center", gap: space.inset },
+  // Its room is always there, so the picture stays where it is when the words come.
+  said: { alignSelf: "stretch", minHeight: 21 },
+});

@@ -6,6 +6,7 @@ import Animated, { FadeIn } from "react-native-reanimated";
 import { CupStand, LIT } from "@/components/cup-stand";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/facts";
+import { IconButton } from "@/components/icon-button";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
@@ -21,7 +22,8 @@ import { boardOf, InYourSquad, NextOne, NextToMyName, OtherTimes, Section } from
 import { Face, openOwner } from "@/features/achievements/face";
 import { areaOf } from "@/features/achievements/month";
 import { isNew, setOpened } from "@/features/achievements/opened";
-import { describe, factsOf, plaqueOf, soFar, tieOf, whenOf } from "@/features/achievements/record";
+import { cardOf, describe, factsOf, plaqueOf, soFar, tieOf, whenOf } from "@/features/achievements/record";
+import { openShareAchievement } from "@/features/achievements/share";
 import { useAchievement } from "@/features/achievements/use-achievement";
 import { LatestWorkouts } from "@/features/history/latest-workouts";
 import { pointsOf } from "@/features/standings/hall";
@@ -30,7 +32,7 @@ import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
 import { useArrived } from "@/lib/use-arrived";
 import { artworkFor, cupOf, wordsOn } from "@/theme/prints";
-import { useTheme } from "@/theme/theme";
+import { Field, useTheme } from "@/theme/theme";
 import { layout, motion, size, space } from "@/theme/tokens";
 
 export default function AchievementScreen() {
@@ -74,19 +76,33 @@ function Achievement({ id, kind, userId }: { id: string; kind: "athlete" | "squa
   if (subject.kind === "goal") return <Goal def={subject.def} toward={subject.toward} rest={rest} problem={problem} />;
   const { award, mine } = subject;
   const Page = award.def.kind === "championship" ? Title : Earned;
-  return <Page of={award} mine={mine} name={around?.name ?? null} rest={rest} problem={problem} />;
+  const name = around?.name ?? null;
+  // Its picture says whose it is, and an artwork this version doesn't have yet makes none.
+  const share = mine && name && artworkFor(award.def.artwork, award.award.period_id) ? () => openShareAchievement({ card: cardOf(award, name), name }) : undefined;
+  return <Page of={award} mine={mine} name={name} share={share} rest={rest} problem={problem} />;
 }
 
 type PageProps = { rest: ReactNode; problem: ReactNode };
-type AwardProps = PageProps & { of: Award; mine: boolean; /** Whose it is, once that is known. */ name: string | null };
+type AwardProps = PageProps & { of: Award; mine: boolean; /** Whose it is, once that is known. */ name: string | null; share?: () => void };
+
+/** The way out for one of mine, at the right of the header. `field`: whether that stands on the picture's navy. */
+const shareButton = (share: (() => void) | undefined, field: boolean) =>
+  share &&
+  (() => (
+    <Field on={field}>
+      <IconButton icon="square.and.arrow.up" label="Share this achievement" onPress={share} />
+    </Field>
+  ));
+
+type PrintPageProps = { name: string; print: (width: number) => ReactNode; /** Right under its name. */ line: string | null; share?: () => void; children: ReactNode };
 
 /** A print as wide as the page, its label, and what goes with it. */
-function PrintPage({ name, print, line, children }: { name: string; print: (width: number) => ReactNode; /** Right under its name. */ line: string | null; children: ReactNode }) {
+function PrintPage({ name, print, line, share, children }: PrintPageProps) {
   const { width } = useWindowDimensions();
   const { top, closed, named, onWords, onScroll } = usePictureHeader(space.xs);
   return (
     <Screen header="picture" onScroll={onScroll}>
-      <PictureHeader closed={closed} field={false} title={named ? name : ""} />
+      <PictureHeader closed={closed} field={false} title={named ? name : ""} headerRight={shareButton(share, false)} />
       <View style={{ paddingTop: top + space.xs }}>{print(Math.min(width - 2 * layout.gutter, WIDEST))}</View>
       <View onLayout={onWords} style={styles.label}>
         <T variant="sign" accessibilityRole="header">
@@ -103,7 +119,7 @@ function PrintPage({ name, print, line, children }: { name: string; print: (widt
   );
 }
 
-function Earned({ of, mine, name, rest, problem }: AwardProps) {
+function Earned({ of, mine, name, share, rest, problem }: AwardProps) {
   const { award, def } = of;
   // Asked once: it counts as opened as soon as its colors begin to come in.
   const [fresh] = useState(() => mine && isNew(award));
@@ -116,6 +132,7 @@ function Earned({ of, mine, name, rest, problem }: AwardProps) {
     <PrintPage
       name={def.name}
       line={whenOf(award)}
+      share={share}
       print={(width) =>
         artwork &&
         (fresh ? <PrintReveal id={award.id} artwork={artwork} width={width} words={words} seen={arrived} onColored={haptic.success} /> : <Print artwork={artwork} width={width} words={words} />)
@@ -155,7 +172,7 @@ function Goal({ def, toward, rest, problem }: PageProps & { def: AchievementDefi
   );
 }
 
-function Title({ of, mine, name, rest, problem }: AwardProps) {
+function Title({ of, mine, name, share, rest, problem }: AwardProps) {
   const { award, def } = of;
   // A new title of mine, or of my squad: the light comes over the cup when it is opened, and that is felt.
   const [fresh] = useState(() => mine && isNew(award));
@@ -168,7 +185,7 @@ function Title({ of, mine, name, rest, problem }: AwardProps) {
   const { top, closed, named, field, onWords, onPicture, onScroll } = usePictureHeader();
   return (
     <Screen header="picture" onScroll={onScroll}>
-      <PictureHeader closed={closed} field={field} title={named ? def.name : ""} />
+      <PictureHeader closed={closed} field={field} title={named ? def.name : ""} headerRight={shareButton(share, field)} />
       <View onLayout={onPicture} style={styles.wide}>
         <CupStand
           season={award.period_id}

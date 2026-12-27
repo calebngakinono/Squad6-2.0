@@ -17,6 +17,7 @@ import { reportProfilePhoto } from "@/features/photos/api";
 import { compactNumber, formatPoints } from "@/features/standings/view";
 import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { blockUser, loadProfile, socialErrorMessage, unblockUser } from "@/features/social/api";
+import { compose } from "@/features/social/compose";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
 import { MessageButton } from "@/features/messages/message-button";
@@ -102,7 +103,7 @@ export default function AthleteScreen() {
             <EmptyState
               title={profile?.is_me ? "You haven't posted yet" : `${name} hasn't posted yet`}
               message={profile?.is_me ? "Share a workout or a photo from the Social tab." : undefined}
-              action={profile?.is_me ? { label: "Write a post", onPress: () => router.push("/social-new") } : undefined}
+              action={profile?.is_me ? { label: "Write a post", onPress: () => compose() } : undefined}
             />
           }
         />

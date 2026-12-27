@@ -1,4 +1,4 @@
-import { countLabel, timeAgo, type SocialAchievementCard, type SocialPost } from "@squad-six/shared";
+import { countLabel, timeAgo, type SocialLevelCard, type SocialPost } from "@squad-six/shared";
 import { router } from "expo-router";
 import { memo, useEffect, useRef, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, View } from "react-native";
@@ -10,6 +10,7 @@ import { Medal } from "@/components/medal";
 import { T } from "@/components/screen-text";
 import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
+import { openShareAchievement } from "@/features/achievements/share";
 import { openShare } from "@/features/history/share";
 import { activityLabel } from "@/features/history/view";
 import { deviceToday } from "@/lib/today";
@@ -19,6 +20,7 @@ import { layout, minTouch, motion, radius, space } from "@/theme/tokens";
 import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } from "./api";
 import { like, patchFeeds } from "./use-feed";
 import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
+import { PostedAchievement } from "./posted-achievement";
 import { PostedWorkout } from "./posted-workout";
 
 type Props = {
@@ -28,15 +30,14 @@ type Props = {
   onDeleted?: () => void;
 };
 
-
 const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
 const MAX_RATIO = 16 / 9; // widest
 
 // One post (Social v2, 2026-12-10). Reads like a photo feed, not a results sheet: the athlete's name in
 // plain semibold (teal when it's me), then the picture straight under it, full-bleed, then likes and
 // comments as compact icons on the left, then the caption. Text and workout posts keep their words and
-// numbers up top. Posts are separated by space and a hairline, not heavy lane lines. Challenge tiers
-// use the podium's metals.
+// numbers up top. Posts are separated by space and a hairline, not heavy lane lines. An achievement is
+// its print, shown like a photo.
 export const PostCard = memo(function PostCard({ post, full = false, onDeleted }: Props) {
   const t = useTheme();
   const [expanded, setExpanded] = useState(full);
@@ -44,12 +45,18 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const name = post.author_name || "Squad Six athlete";
   const marks = useNameMarkLabels([post.author_id])[post.author_id];
 
-  const workout = post.workout;
+  const { workout, achievement } = post;
   const hasMedia = (post.kind === "photo" || post.kind === "video") && !!post.media_path;
+  const isPicture = hasMedia || achievement !== null;
+  const share = workout
+    ? { label: "Share workout", onPress: () => openShare({ card: workout, done: {}, name: activityLabel(workout.activity, workout.name) }) }
+    : achievement
+      ? { label: "Share achievement", onPress: () => openShareAchievement({ card: achievement, name, posted: true }) }
+      : undefined;
   const body = post.body ? (
     <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
-      <T numberOfLines={expanded ? undefined : hasMedia ? 3 : 6}>{post.body}</T>
-      {!expanded && post.body.length > (hasMedia ? 140 : 280) ? (
+      <T numberOfLines={expanded ? undefined : isPicture ? 3 : 6}>{post.body}</T>
+      {!expanded && post.body.length > (isPicture ? 140 : 280) ? (
         <T variant="label" tone="link">
           More
         </T>
@@ -97,15 +104,21 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
         </T>
       )}
 
-      {hasMedia ? null : body}
+      {isPicture ? null : body}
 
       {hasMedia ? <Media post={post} onLike={() => !post.liked_by_me && void like(post)} /> : null}
       {workout ? <PostedWorkout card={workout} postedOn={deviceToday(new Date(post.created_at))} /> : null}
-      {post.achievement ? <AchievementTile card={post.achievement} /> : null}
+      {achievement ? (
+        <PostedAchievement
+          card={achievement}
+          onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: achievement.achievement, kind: achievement.squad ? "squad" : undefined } })}
+        />
+      ) : null}
+      {post.level ? <LevelTile card={post.level} /> : null}
 
-      <Actions post={post} onComments={full ? undefined : open} onShare={workout && post.mine ? () => openShare({ card: workout, done: {}, name: activityLabel(workout.activity, workout.name) }) : undefined} />
-      {/* On a photo the words are its caption, under the likes, like any photo feed. */}
-      {hasMedia ? body : null}
+      <Actions post={post} onComments={full ? undefined : open} share={post.mine ? share : undefined} />
+      {/* On a picture the words are its caption, under the likes, like any photo feed. */}
+      {isPicture ? body : null}
     </View>
   );
 });
@@ -229,7 +242,7 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
 const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 /** A challenge level reached, with its medal. */
-function AchievementTile({ card }: { card: SocialAchievementCard }) {
+function LevelTile({ card }: { card: SocialLevelCard }) {
   const t = useTheme();
   const tier = card.tier.charAt(0).toUpperCase() + card.tier.slice(1);
   return (
@@ -248,7 +261,7 @@ function AchievementTile({ card }: { card: SocialAchievementCard }) {
   );
 }
 
-function Actions({ post, onComments, onShare }: { post: SocialPost; onComments?: () => void; onShare?: () => void }) {
+function Actions({ post, onComments, share }: { post: SocialPost; onComments?: () => void; share?: { label: string; onPress: () => void } }) {
   const t = useTheme();
   const reduced = useReducedMotion();
   const scale = useSharedValue(1);
@@ -290,8 +303,8 @@ function Actions({ post, onComments, onShare }: { post: SocialPost; onComments?:
           </T>
         ) : null}
       </Pressable>
-      {onShare ? (
-        <Pressable accessibilityRole="button" accessibilityLabel="Share workout" accessibilityHint="Shows it as a picture to send" onPress={onShare} style={[styles.action, styles.share]}>
+      {share ? (
+        <Pressable accessibilityRole="button" accessibilityLabel={share.label} accessibilityHint="Shows it as a picture to send" onPress={share.onPress} style={[styles.action, styles.share]}>
           <Icon name="square.and.arrow.up" size={22} color={t.color.text} />
         </Pressable>
       ) : null}
@@ -316,6 +329,7 @@ const styles = StyleSheet.create({
   board: { flexDirection: "row", alignItems: "center", gap: space.md, paddingVertical: space.md, paddingHorizontal: layout.gutter },
   boardText: { flex: 1, gap: 2 },
   actions: { flexDirection: "row", gap: space.sm, marginLeft: layout.gutter - space.xs, marginVertical: -space.xs },
-  share: { marginLeft: "auto", marginRight: layout.gutter - space.xs },
+  // Its sign ends where the page's margin begins.
+  share: { marginLeft: "auto", marginRight: -space.xs, justifyContent: "flex-end" },
   action: { flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: minTouch, minWidth: minTouch, paddingHorizontal: space.xs },
 });

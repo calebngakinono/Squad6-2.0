@@ -10,6 +10,7 @@ import { Segmented } from "@/components/segmented";
 import { useSession } from "@/lib/session";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { loadSettings } from "@/features/settings/api";
+import { compose } from "@/features/social/compose";
 import { FeedList } from "@/features/social/feed-list";
 import { useFeed } from "@/features/social/use-feed";
 import { useDmUnread } from "@/features/messages/use-dm";
@@ -88,7 +89,7 @@ export default function SocialScreen() {
               title={tab === "city" ? `Nobody in ${city ?? "your city"} has posted yet` : "The community is just getting started"}
               scene="no_posts"
               message="Share a workout, a photo or a video."
-              action={{ label: "Write the first post", onPress: () => router.push("/social-new") }}
+              action={{ label: "Write the first post", onPress: () => compose() }}
             />
           )
         }
@@ -106,7 +107,7 @@ function ComposePrompt({ userId, name }: { userId: string; name: string | null }
       accessibilityRole="button"
       accessibilityLabel="New post"
       accessibilityHint="Share a workout, a photo or a short video"
-      onPress={() => router.push("/social-new")}
+      onPress={() => compose()}
       style={[styles.prompt, { backgroundColor: t.color.surface }]}
     >
       <Avatar name={name} path={path} size={36} tone="accent" />
@@ -157,7 +158,7 @@ function NewPostButton() {
     <Pressable
       accessibilityRole="button"
       accessibilityLabel="New post"
-      onPress={() => router.push("/social-new")}
+      onPress={() => compose()}
       hitSlop={space.sm}
       style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
     >

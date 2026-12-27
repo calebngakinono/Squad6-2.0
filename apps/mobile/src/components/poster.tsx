@@ -20,7 +20,7 @@ type Props = {
   children: ReactNode;
 };
 
-// A picture that leaves the app (a workout, an invitation). For other people: its words don't follow this phone's text size.
+// A picture that leaves the app (a workout, an achievement, an invitation). For other people: its words don't follow this phone's text size.
 export function Poster({ width, picture, label, children }: Props) {
   const { color } = useTheme();
   return (
@@ -50,20 +50,23 @@ export function PosterFact({ value, label, tone, size = 26 }: { value: string; l
   );
 }
 
-/** Along the lower edge: where it comes from, and something at the other end. */
-export function PosterFoot({ children }: { children?: ReactNode }) {
-  return (
-    <View style={styles.foot}>
-      <View style={styles.from}>
-        <Image source={require("@/assets/images/icon.png")} style={styles.mark} accessible={false} accessibilityIgnoresInvertColors />
-        <T variant="brand" maxFontSizeMultiplier={1} style={styles.brand}>
-          Squad Six
-        </T>
-      </View>
-      {children}
-    </View>
-  );
-}
+/** Where it comes from. `color`: that of the words around it, where they have their own. */
+export const PosterBrand = ({ color }: { color?: string }) => (
+  <View style={styles.from}>
+    <Image source={require("@/assets/images/icon.png")} style={styles.mark} accessible={false} accessibilityIgnoresInvertColors />
+    <T variant="brand" maxFontSizeMultiplier={1} style={[styles.brand, color ? { color } : null]}>
+      Squad Six
+    </T>
+  </View>
+);
+
+/** That along the lower edge, with something at the other end. */
+export const PosterFoot = ({ children }: { children?: ReactNode }) => (
+  <View style={styles.foot}>
+    <PosterBrand />
+    {children}
+  </View>
+);
 
 export const posterText = StyleSheet.create({
   small: { fontSize: px(13), lineHeight: px(17) },

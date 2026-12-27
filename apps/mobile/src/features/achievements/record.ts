@@ -1,16 +1,45 @@
-import { andList, awardPeriod, awardPlace, periodById, previousPeriod, statOf, type AchievementDefinition, type EarnedAchievement, type Toward } from "@squad-six/shared";
+import {
+  andList,
+  awardPeriod,
+  awardPlace,
+  joinParts,
+  periodById,
+  previousPeriod,
+  statOf,
+  type AchievementDefinition,
+  type EarnedAchievement,
+  type SocialAchievementCard,
+  type Toward,
+} from "@squad-six/shared";
 import type { Fact } from "@/components/facts";
+import type { Award } from "./api";
 
-// The words on an achievement's page. Pure, so they are unit-tested. The numbers are the server's, as they were when it was earned.
+// The words on an achievement's page, on its picture and in a post. Pure, so they are unit-tested. The numbers are the server's, as they were when it was earned.
 
 const figure = (n: number) => n.toLocaleString("en-US");
 const count = (n: number, one: string) => `${figure(n)} ${n === 1 ? one : `${one}s`}`;
 
 /** "December 4, 2026", or for what a month or a season decides "Denver, November 2026". */
-export function whenOf(award: EarnedAchievement): string {
+export function whenOf(award: Pick<EarnedAchievement, "earned_at" | "period_id" | "stats">): string {
   const period = awardPeriod(award);
   return period ? [awardPlace(award), period].filter(Boolean).join(", ") : new Date(award.earned_at).toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 }
+
+/** What a picture or a post says about an award. `name` is its owner's. When it is posted, the server writes the same from its own record. */
+export const cardOf = ({ award, def, owner }: Award, name: string): SocialAchievementCard => ({
+  achievement: award.id,
+  name: def.name,
+  artwork: def.artwork,
+  earned_at: award.earned_at,
+  period_id: award.period_id ?? undefined,
+  place: awardPlace(award) ?? undefined,
+  number: statOf(award.stats, "number") ?? undefined,
+  squad: owner.kind === "squad" ? { id: owner.id, name } : undefined,
+});
+
+/** The line under its name there: "Denver, Fall 2026", or for one of the first athletes "No. 12 ∙ October 9, 2026". */
+export const lineOf = ({ number, earned_at, period_id, place }: SocialAchievementCard): string =>
+  joinParts(number !== undefined && `No. ${figure(number)}`, whenOf({ earned_at, period_id: period_id ?? null, stats: { place } }));
 
 /** What it takes, said to whoever is reading. The server says "your first workout" about the one and "their city" about the other. */
 export const describe = ({ description }: AchievementDefinition, mine: boolean) =>

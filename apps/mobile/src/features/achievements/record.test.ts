@@ -1,6 +1,6 @@
 import type { AchievementDefinition, EarnedAchievement } from "@squad-six/shared";
 import { describe as group, expect, it } from "vitest";
-import { describe, factsOf, holders, otherTimes, plaqueOf, soFar, tieOf, whenOf } from "./record";
+import { cardOf, describe, factsOf, holders, lineOf, otherTimes, plaqueOf, soFar, tieOf, whenOf } from "./record";
 
 const award = (over: Partial<EarnedAchievement> = {}): EarnedAchievement => ({
   id: "a",
@@ -14,7 +14,23 @@ const award = (over: Partial<EarnedAchievement> = {}): EarnedAchievement => ({
   stats: {},
   ...over,
 });
-const def = (description: string) => ({ description }) as AchievementDefinition;
+const def = (description: string, over: Partial<AchievementDefinition> = {}) => ({ description, ...over }) as AchievementDefinition;
+
+group("on a picture and in a post", () => {
+  const title = { award: award({ id: "t", period_id: "2026-fall", stats: { place: "Denver", points: 2486 } }), def: def("", { name: "City Champion", artwork: "trophy:city-1" }) };
+
+  it("says what it is, where and when, and whose if it is a squad's", () => {
+    const mine = cardOf({ ...title, owner: { kind: "athlete", id: "me" } }, "Ana");
+    expect(mine).toEqual({ achievement: "t", name: "City Champion", artwork: "trophy:city-1", earned_at: title.award.earned_at, period_id: "2026-fall", place: "Denver" });
+    expect(lineOf(mine)).toBe("Denver, Fall 2026");
+    expect(cardOf({ ...title, owner: { kind: "squad", id: "s" } }, "Early Birds").squad).toEqual({ id: "s", name: "Early Birds" });
+  });
+
+  it("says a founding athlete's number", () => {
+    const card = cardOf({ award: award({ stats: { number: 12, limit: 1000 } }), def: def(""), owner: { kind: "athlete", id: "me" } }, "Ana");
+    expect(lineOf(card)).toBe("No. 12 ∙ December 4, 2026");
+  });
+});
 
 group("whenOf", () => {
   it("is the day of the workout that earned it", () => {

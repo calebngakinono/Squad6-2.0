@@ -79,6 +79,9 @@ describe.skipIf(!isLocal)("social API against local Supabase", () => {
     current.client = ana.client;
     const e = await api.publish(ana.id, { body: "hi", visibility: "squad", media: null }).catch((x: unknown) => x);
     expect(api.socialErrorMessage(e)).toBe("Join a squad to post just for your squad.");
+    // Only what the server has given out can be shared.
+    const none = await api.shareAchievement(crypto.randomUUID(), "", "everyone").catch((x: unknown) => x);
+    expect(api.socialErrorMessage(none)).toBe("This achievement isn’t yours to share any more.");
     await expect(api.loadSquadPage("00000000-0000-0000-0000-000000000000")).rejects.toThrow("squad_not_found");
   });
 });

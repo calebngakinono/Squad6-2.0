@@ -119,8 +119,8 @@ export function shareWorkout(sessionId: string, body: string, visibility: Visibi
   return call<string>("share_workout_to_social", { target: sessionId, body: body.trim() || undefined, visibility });
 }
 
-export function shareAward(awardId: string, body: string, visibility: Visibility) {
-  return call<string>("share_award_to_social", { target: awardId, body: body.trim() || undefined, visibility });
+export function shareAchievement(awardId: string, body: string, visibility: Visibility) {
+  return call<string>("share_achievement_to_social", { target: awardId, body: body.trim() || undefined, visibility });
 }
 
 /** Deletes my post and then its files (nobody can read them from the moment the post is deleted). */
@@ -157,6 +157,7 @@ const MESSAGES: Record<string, string> = {
   invalid_media: "That photo or video couldn't be used. Try another one.",
   already_shared: "You've already shared this. Delete that post to share it again.",
   workout_not_finished: "Finish the workout before sharing it.",
+  achievement_not_found: "This achievement isn’t yours to share any more.",
   post_not_found: "This post isn't available any more.",
   comment_not_found: "This comment isn't available any more.",
   profile_not_found: "This profile isn't available.",
