@@ -75,7 +75,7 @@ function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: 
   const calendar = calendarOf(season);
   const free = some?.kind === "squad" ? SQUAD_SIZE - some.members : 0;
 
-  const onShare = () => {
+  const share = () => {
     if (!some) return;
     // What still waits to be opened isn't given away on a picture.
     const open = earned.filter(({ awards: [award] }) => award.period_id && !isNew(award));
@@ -93,7 +93,13 @@ function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: 
       header="picture"
       onScroll={onScroll}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={palette.field.accent} progressViewOffset={top} />}
-      footer={some ? <Button label="Share" icon="square.and.arrow.up" accessibilityHint="Choose what goes on its picture" onPress={onShare} /> : undefined}
+      footer={
+        some ? (
+          <Button label="Share" icon="square.and.arrow.up" accessibilityHint="Choose what goes on its picture" onPress={share} />
+        ) : recap && running && !squads ? (
+          <Button label="Open your training program" onPress={() => router.push("/strength")} />
+        ) : undefined
+      }
     >
       <PictureHeader closed={closed} field={field} title={named ? season.name : ""} />
       <View onLayout={onPicture} style={styles.wide}>

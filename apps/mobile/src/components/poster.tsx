@@ -47,7 +47,7 @@ export function PosterFact({ value, label, tone, size = 26, color }: { value: st
       <T variant="metric" tone={tone ?? "text"} numeric maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit style={[{ fontSize: px(size), lineHeight: px(size + 3) }, own]}>
         {value}
       </T>
-      <T variant="small" tone="textSecondary" maxFontSizeMultiplier={1} style={[posterText.small, own]}>
+      <T variant="small" tone="textSecondary" maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[posterText.small, own]}>
         {label}
       </T>
     </View>
