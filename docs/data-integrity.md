@@ -59,7 +59,9 @@ about their fitness. Squad Six only works if people trust the standings and trus
 - **Social is opt-in, every time** (2026-12-01). Nothing is posted automatically. A shared workout or
   challenge tier is a card the server builds from the record (activity, minutes, outcome, points; distance only
   if the athlete ticks it), never routes, heart rate, Apple Health data or precise location. A shared achievement
-  (2026-12-26) says what it is, whose, when, and in which city or country, and none of the numbers behind it.
+  (2026-12-26) says what it is, whose, when, and in which city or country, and none of the numbers behind it. A shared
+  season (2026-12-26) shows how its weeks compare with each other. Every number, award and place on it was chosen by the
+  person, a season of practice has no places, and a squad's season has totals only.
   Photos and videos
   are stripped of metadata on the phone (JPEG segments; MP4 `udta`/`meta`/`uuid` boxes blanked in place) and
   refused if a location tag remains. Squad-only posts reach current squad members only, and Social never reads
