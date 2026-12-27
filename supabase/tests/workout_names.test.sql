@@ -1,5 +1,5 @@
 begin;
-select plan(12);
+select plan(17);
 
 -- One workout name everywhere: Social cards, squad chat cards and push notifications use the workout's own
 -- name (Calisthenics, an import's platform name) when it has one, and "Gym" for strength otherwise.
@@ -44,6 +44,12 @@ select is((select body from public.notification_outbox where kind = 'scoring' an
 select is((select body from public.notification_outbox where kind = 'squad_activity' and user_id = '00000000-0000-0000-0000-000000000cb1'),
   'Tama just finished a Calisthenics workout and earned 170 points.', 'so does their squadmate');
 
+-- The Calisthenics workout's sets: three of dips, then two of rows. One more was a slip and is deleted.
+insert into public.strength_sets (session_id, client_set_id, exercise, reps, effective_at, deleted_at)
+select 'cb000000-0000-0000-0000-000000000001', gen_random_uuid(), x.exercise, 8, now() - x.ago * interval '1 minute', x.gone
+from (values ('Dips', 45, null), ('dips ', 40, null), ('Dips', 35, null), ('Ring rows', 30, null), ('Ring rows', 25, null),
+             ('Ring rows', 24, now()), ('Handstand', 20, now())) as x (exercise, ago, gone);
+
 -- Shared cards carry the name; a Gym workout's card has none (the app shows "Gym" from the activity).
 set local role authenticated;
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-000000000ca1","role":"authenticated"}', true);
@@ -58,6 +64,18 @@ select ok((select not (workout ? 'name') from public.share_workout_to_squad('cb0
   'a Gym workout''s chat card has no name key (not a null one)');
 select is((select card ->> 'activity' from public.social_posts where id = (select id from posts where k = 'gym')),
   'strength', 'cards still carry the activity, so older app builds keep working');
+
+-- They also say how many sets each exercise had, in the order they were done: that draws the workout's own mountains.
+select is((select card -> 'sets' from public.social_posts where id = (select id from posts where k = 'cali')),
+  '[3, 2]'::jsonb, 'the Social card has the sets of each exercise, without the deleted ones');
+select is((select workout -> 'sets' from public.squad_messages where workout_session_id = 'cb000000-0000-0000-0000-000000000001'),
+  '[3, 2]'::jsonb, 'so has the squad chat card');
+select ok((select not (card ? 'sets') from public.social_posts where id = (select id from posts where k = 'gym')),
+  'a workout without logged sets has none');
+select ok((select card::text !~* 'dips|rows' from public.social_posts where id = (select id from posts where k = 'cali')),
+  'which exercises they were stays with the athlete');
+select throws_ok($$select public.shared_sets('cb000000-0000-0000-0000-000000000001')$$, '42501', null,
+  'nobody can ask for the sets of a workout directly');
 
 select * from finish();
 rollback;

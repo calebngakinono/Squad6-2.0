@@ -1,6 +1,6 @@
 import { type ComponentRef, type ReactNode, type Ref, useRef, useState } from "react";
 import { Pressable, StyleSheet, Text, TextInput, View, type TextInputProps } from "react-native";
-import { useKeepInView } from "@/components/screen";
+import { useKeepInView } from "@/components/in-sight";
 import { useTheme } from "@/theme/theme";
 import { borderWidth, minTouch, radius, size, space, state } from "@/theme/tokens";
 

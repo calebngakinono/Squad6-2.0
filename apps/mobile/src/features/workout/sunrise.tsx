@@ -45,12 +45,14 @@ type Props = {
   season: SeasonType;
   /** The sun: 0 behind the mountains and the sky at night, 1 all the way up. */
   up: SharedValue<number>;
+  /** What is lit shines like this metal, in place of the season's morning. */
+  metal?: Ink;
 };
 
 // The picture a workout draws of itself: a mountain for every exercise, as high as it has sets, with the light as far down
 // as sets are logged, and a sun that comes up behind them. It measures a rest, and at the end it celebrates the workout.
 // Decorative: whatever stands on it says the same in words, so screen readers skip it.
-export function Sunrise({ width, height, top, figure, climbs, fresh, glow, doing, season, up }: Props) {
+export function Sunrise({ width, height, top, figure, climbs, fresh, glow, doing, season, up, metal }: Props) {
   const day = daylight[season];
   const scale = width / WIDE;
   const floor = height - (GROUND - FEET) * scale;
@@ -76,7 +78,7 @@ export function Sunrise({ width, height, top, figure, climbs, fresh, glow, doing
       <Animated.View style={[styles.sun, { left: width * EAST - radius, width: 2 * radius, height: 2 * radius, borderRadius: radius, backgroundColor: day.sun }, sun]} />
       <Svg width={width} height={height - from} viewBox={`0 ${from} ${width} ${height - from}`} style={{ position: "absolute", top: from }}>
         <Wide part="hills" ink={daylight.night.ink} width={width} y={floor - 30 * scale} />
-        <Range {...{ width, floor, tall, climbs, fresh, glow, doing }} ink={day.ink} />
+        <Range {...{ width, floor, tall, climbs, fresh, glow, doing }} ink={metal ?? day.ink} />
         <Wide part="ground" ink={daylight.night.ink} width={width} y={height - GROUND * scale} />
       </Svg>
     </View>

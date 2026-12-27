@@ -1,9 +1,10 @@
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
 import { Icon } from "@/components/icon";
+import { IconButton } from "@/components/icon-button";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { Segmented } from "@/components/segmented";
@@ -15,7 +16,7 @@ import { FeedList } from "@/features/social/feed-list";
 import { useFeed } from "@/features/social/use-feed";
 import { useDmUnread } from "@/features/messages/use-dm";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space, state } from "@/theme/tokens";
+import { minTouch, radius, space } from "@/theme/tokens";
 
 type Tab = "foryou" | "city";
 
@@ -72,15 +73,16 @@ export default function SocialScreen() {
         key={tab}
         feed={feed}
         header={header}
+        toFollow={tab === "city"}
         trendingIntro={
           <T variant="small" tone="textMuted">
-            Follow athletes and squads you like: tap a name to follow, and their posts come first.
+            Follow the athletes you like, and their posts come first here.
           </T>
         }
         empty={
           tab === "city" && city === null ? (
             <EmptyState
-              title="Set your city to see who's near you"
+              title="Set your city to see who’s near you"
               message="We only use your city, never where you are."
               action={{ label: "Open Settings", onPress: () => router.push("/settings") }}
             />
@@ -119,59 +121,19 @@ function ComposePrompt({ userId, name }: { userId: string; name: string | null }
   );
 }
 
+/** My private messages, with how many are new, and a new post. */
 function HeaderButtons() {
-  return (
-    <View style={styles.headerButtons}>
-      <MessagesButton />
-      <NewPostButton />
-    </View>
-  );
-}
-
-/** Private messages, with a teal count of unread ones. */
-function MessagesButton() {
-  const t = useTheme();
   const unread = useDmUnread();
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={unread > 0 ? `Messages, ${unread} unread` : "Messages"}
-      onPress={() => router.push("/messages")}
-      hitSlop={space.sm}
-      style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
-    >
-      <Icon name="paperplane" size={20} color={t.color.text} />
-      {unread > 0 ? (
-        <View style={[styles.unread, { backgroundColor: t.color.accent, borderColor: t.color.background }]}>
-          <T variant="caption" numeric style={[styles.unreadText, { color: t.color.onAccent }]}>
-            {unread > 9 ? "9+" : String(unread)}
-          </T>
-        </View>
-      ) : null}
-    </Pressable>
-  );
-}
-
-function NewPostButton() {
-  const t = useTheme();
-  return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel="New post"
-      onPress={() => compose()}
-      hitSlop={space.sm}
-      style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
-    >
-      <Icon name="square.and.pencil" size={20} color={t.color.text} />
-    </Pressable>
+    <View style={styles.headerButtons}>
+      <IconButton icon="paperplane" label={unread > 0 ? `Messages, ${unread} unread` : "Messages"} unread={unread} onPress={() => router.push("/messages")} />
+      <IconButton icon="square.and.pencil" label="New post" onPress={() => compose()} />
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
   prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingHorizontal: space.sm, paddingRight: space.md, borderRadius: radius.pill },
   promptText: { flex: 1 },
-  headerButtons: { flexDirection: "row", alignItems: "center", gap: space.xs },
-  unread: { position: "absolute", top: 4, right: 0, minWidth: 18, height: 18, borderRadius: 9, borderWidth: 2, paddingHorizontal: 3, alignItems: "center", justifyContent: "center" },
-  unreadText: { fontSize: 11, lineHeight: 13 },
-  headerButton: { minHeight: minTouch, minWidth: minTouch - 8, alignItems: "center", justifyContent: "center" },
+  headerButtons: { flexDirection: "row", alignItems: "center" },
 });

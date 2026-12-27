@@ -1,7 +1,7 @@
 import { ActivityIndicator, Pressable, StyleSheet, View } from "react-native";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
-import { useReveal } from "@/components/screen";
+import { useReveal } from "@/components/in-sight";
 import { T } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
 import { loadCity, searchCities } from "@/features/cities/api";

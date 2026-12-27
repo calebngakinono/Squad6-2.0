@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countLabel, FEED_START, mergePage, nextCursor, nextTimeCursor, socialPostSchema, socialWorkoutCardSchema, timeAgo } from "./social";
+import { addPage, countLabel, FEED_START, mergePage, nextCursor, patchFeed, nextTimeCursor, socialPostSchema, socialWorkoutCardSchema, timeAgo } from "./social";
 
 const row = (id: string, at: string) => ({ id, created_at: at });
 
@@ -24,6 +24,40 @@ describe("For you feed paging", () => {
 
   it("never shows the same post twice", () => {
     expect(mergePage([{ id: "a" }, { id: "b" }], [{ id: "b" }, { id: "c" }]).map((r) => r.id)).toEqual(["a", "b", "c"]);
+  });
+});
+
+describe("a feed with trending posts", () => {
+  const post = (id: string, author_id = id) => ({ id, author_id, likes: 0 });
+  const start = { rows: [], trendingFrom: null };
+
+  it("knows where the trending ones begin, and keeps it on the pages after", () => {
+    const following = addPage(start, [post("a"), post("b")], false);
+    expect(following.trendingFrom).toBeNull();
+    const trending = addPage(following, [post("b"), post("x")], true);
+    expect(trending.rows.map((r) => r.id)).toEqual(["a", "b", "x"]);
+    expect(trending.trendingFrom).toBe(2);
+    expect(addPage(trending, [post("y")], true).trendingFrom).toBe(2);
+  });
+
+  it("has none when no trending post is new", () => {
+    expect(addPage(addPage(start, [post("a")], false), [post("a")], true).trendingFrom).toBeNull();
+  });
+
+  const feed = { rows: [post("a", "ana"), post("b", "ben"), post("c", "ana"), post("x", "xia"), post("y", "ana")], trendingFrom: 3 };
+
+  it("keeps the heading at the same post when one before it is gone", () => {
+    const deleted = patchFeed(feed, { id: "b", remove: true });
+    expect(deleted.rows[deleted.trendingFrom!].id).toBe("x");
+    const blocked = patchFeed(feed, { author: "ana", remove: true });
+    expect(blocked.rows.map((r) => r.id)).toEqual(["b", "x"]);
+    expect(blocked.rows[blocked.trendingFrom!].id).toBe("x");
+  });
+
+  it("changes one post, or all by an author", () => {
+    expect(patchFeed(feed, { id: "a", post: { likes: 1 } }).rows.map((r) => r.likes)).toEqual([1, 0, 0, 0, 0]);
+    expect(patchFeed(feed, { author: "ana", post: { likes: 1 } }).rows.map((r) => r.likes)).toEqual([1, 0, 1, 0, 1]);
+    expect(patchFeed(feed, { id: "a", post: { likes: 1 } }).trendingFrom).toBe(3);
   });
 });
 
@@ -87,5 +121,10 @@ describe("workout cards", () => {
   });
   it("still parse without one (Gym workouts, cards posted before names)", () => {
     expect(socialWorkoutCardSchema.parse(card).name).toBeUndefined();
+  });
+  it("carry the sets of each exercise, and lose only those when they make no sense", () => {
+    expect(socialWorkoutCardSchema.parse({ ...card, sets: [4, 3, 3] }).sets).toEqual([4, 3, 3]);
+    expect(socialWorkoutCardSchema.parse({ ...card, sets: [4, 0, "x"] })).toEqual({ ...card, sets: undefined });
+    expect(socialWorkoutCardSchema.parse(card).sets).toBeUndefined();
   });
 });

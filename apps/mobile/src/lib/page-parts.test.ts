@@ -18,12 +18,12 @@ describe("readParts", () => {
     const page = await readParts({ squad: part("your squad", Promise.resolve("Early Birds")), days: part("your week", broken()) });
     expect(page.parts).toEqual({ squad: "Early Birds", days: null });
     expect(page.missing).toEqual(["days"]);
-    expect(page.error).toBe("Couldn't load your week. Squad Six is having trouble on our side. Try again in a minute.");
+    expect(page.error).toBe("Couldn’t load your week. Squad Six is having trouble on our side. Try again in a minute.");
     expect(page.offline).toBe(false);
   });
 
   it("says it once when several fail, and says when it is the connection", async () => {
-    expect((await readParts({ a: part("your squad", broken()), b: part("your week", broken()) })).error).toMatch(/^Couldn't load all updates\./);
+    expect((await readParts({ a: part("your squad", broken()), b: part("your week", broken()) })).error).toMatch(/^Couldn’t load all updates\./);
     expect(await readParts({ a: part("your squad", offline()), b: part("your week", offline()) })).toEqual({
       parts: { a: null, b: null },
       missing: ["a", "b"],

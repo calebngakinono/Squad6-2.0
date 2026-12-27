@@ -25,7 +25,7 @@ export function FollowButton({ kind, id, following, onChange }: { kind: "person"
           refreshFeeds();
         } catch (e) {
           onChange(!next);
-          Alert.alert("Couldn't do that", socialErrorMessage(e) ?? "Check your connection and try again.");
+          Alert.alert("Couldn’t do that", socialErrorMessage(e));
         } finally {
           setBusy(false);
         }

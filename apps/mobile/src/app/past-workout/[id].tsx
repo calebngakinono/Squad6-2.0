@@ -140,7 +140,7 @@ export default function PastWorkoutScreen() {
   const records = strength.complete ? recordsBySession(strength.workouts).get(id) : undefined;
 
   // Its distance only as the phone's own GPS had it.
-  const shared = workout ? shareCard(workout, outcome, gps?.value) : null;
+  const shared = workout ? shareCard(workout, outcome, { distance: gps?.value, sets: lifted?.exercises.map((e) => e.sets.length) }) : null;
 
   const large = fontScale > layout.largeText;
   const athlete = lifted && !large ? Math.round(Math.min(height * 0.27, 230)) : 0;
@@ -190,7 +190,7 @@ export default function PastWorkoutScreen() {
                   <IconButton
                     icon="square.and.arrow.up"
                     label="Share this workout"
-                    onPress={() => openShare({ card: shared, done: { sets: lifted?.exercises.map((e) => e.sets.length), bests: records?.size }, name, sessionId: id })}
+                    onPress={() => openShare({ card: shared, bests: records?.size, name, sessionId: id })}
                   />
                 </Field>
               )

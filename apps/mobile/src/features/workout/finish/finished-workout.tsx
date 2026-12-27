@@ -87,7 +87,7 @@ export function FinishedWorkout({ workout, showing, onLeave }: Props) {
           {health.available ? <HealthRecord health={health} /> : null}
         </View>
       }
-      done={{ sets: plan.items.map((i) => i.sets.length), bests: count.bests }}
+      bests={count.bests}
       healthConnected={health.connected}
       matched={health.status === "attached"}
       leave={{

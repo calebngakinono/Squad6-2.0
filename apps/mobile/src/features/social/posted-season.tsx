@@ -1,10 +1,11 @@
 import { joinParts, periodById, type SocialSeasonCard } from "@squad-six/shared";
-import { Pressable, StyleSheet, useWindowDimensions, View } from "react-native";
+import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { T } from "@/components/screen-text";
 import { PICTURE, SeasonPicture } from "@/features/recaps/picture";
 import { spokenOf, whoseOf, wordsOf } from "@/features/recaps/view";
 import { Field } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
+import { Posted } from "./posted";
 
 type Props = { card: SocialSeasonCard; onPress?: () => void };
 
@@ -14,21 +15,14 @@ export function PostedSeason({ card, onPress }: Props) {
   const { width, fontScale } = useWindowDimensions();
   const on = fontScale <= layout.largeText;
   return (
-    <Pressable
-      accessible
-      accessibilityRole={onPress ? "button" : "image"}
-      accessibilityLabel={spokenOf(card)}
-      accessibilityHint={onPress && "Opens this post"}
-      disabled={!onPress}
-      onPress={onPress}
-    >
+    <Posted label={spokenOf(card)} onPress={onPress}>
       {on ? null : <Words card={card} />}
       <Field>
         <View style={[styles.picture, { height: Math.round((width * PICTURE.tall) / PICTURE.wide) }]}>
           <SeasonPicture card={card} unit={width / PICTURE.wide} grow={Math.max(1, fontScale)} worded={on} />
         </View>
       </Field>
-    </Pressable>
+    </Posted>
   );
 }
 

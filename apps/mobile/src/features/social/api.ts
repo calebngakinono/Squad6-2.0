@@ -16,6 +16,7 @@ import {
 } from "@squad-six/shared";
 import * as Crypto from "expo-crypto";
 import { photoUrl, preparePhoto, upload } from "@/features/photos/api";
+import { causeMessage } from "@/lib/errors";
 import { supabase } from "@/lib/supabase";
 import { prepareVideo, type MediaChoice } from "./video";
 
@@ -53,12 +54,19 @@ export async function loadFeedPage(scope: FeedScope, cursor: FeedCursor): Promis
   );
 }
 
+/** Null for one that is gone, or that I can't see. */
 export async function loadPost(id: string): Promise<SocialPost | null> {
   return posts(await call("social_list", { scope: "post", target: id }))[0] ?? null;
 }
 
+/** None for a post that is gone. */
 export async function loadComments(postId: string): Promise<SocialComment[]> {
-  return socialCommentSchema.array().parse((await call("social_comments_for", { target: postId })) ?? []);
+  try {
+    return socialCommentSchema.array().parse((await call("social_comments_for", { target: postId })) ?? []);
+  } catch (e) {
+    if ((e as Error).message === "post_not_found") return [];
+    throw e;
+  }
 }
 
 export async function loadProfile(id: string): Promise<SocialProfile> {
@@ -163,31 +171,35 @@ export const loadBlocked = () => call<BlockedPerson[]>("my_blocked_users");
 export const mediaUrl = (path: string): Promise<string | null> => photoUrl(BUCKET, path);
 
 const MESSAGES: Record<string, string> = {
-  slow_down: "You're posting faster than we allow. Take a breather and try again in a few minutes.",
+  slow_down: "You’re posting faster than we allow. Take a breather and try again in a few minutes.",
   no_squad: "Join a squad to post just for your squad.",
   empty_post: "Write something or add a photo or video.",
   post_too_long: "Keep posts under 2,000 characters.",
   comment_too_long: "Keep comments under 500 characters.",
   empty_comment: "Write a comment first.",
-  invalid_media: "That photo or video couldn't be used. Try another one.",
-  already_shared: "You've already shared this. Delete that post to share it again.",
+  invalid_media: "That photo or video couldn’t be used. Try another one.",
+  already_shared: "You’ve already shared this. Delete that post to share it again.",
   workout_not_finished: "Finish the workout before sharing it.",
   achievement_not_found: "This achievement isn’t yours to share any more.",
   nothing_to_share: "There’s no workout in this season to share yet.",
-  post_not_found: "This post isn't available any more.",
-  comment_not_found: "This comment isn't available any more.",
-  profile_not_found: "This profile isn't available.",
-  squad_not_found: "This squad isn't available.",
-  cannot_report_own: "You can't report your own post. Delete it instead.",
+  post_not_found: "This post isn’t available any more.",
+  comment_not_found: "This comment isn’t available any more.",
+  profile_not_found: "This profile isn’t available.",
+  squad_not_found: "This squad isn’t available.",
+  cannot_report_own: "You can’t report your own post. Delete it instead.",
   video_too_long: "Videos can be up to a minute. Trim it and try again.",
   video_too_big: "That video is too big (over 30 MB). Try a shorter one.",
-  video_metadata: "That video couldn't be cleaned of its location details, so it wasn't posted. Try another one.",
-  video_unreadable: "That video couldn't be read. Try another one.",
-  bad_video: "That video couldn't be read. Try another one.",
-  photo_metadata: "That photo couldn't be cleaned of its location details, so it wasn't posted. Try another one.",
+  video_metadata: "That video couldn’t be cleaned of its location details, so it wasn’t posted. Try another one.",
+  video_unreadable: "That video couldn’t be read. Try another one.",
+  bad_video: "That video couldn’t be read. Try another one.",
+  photo_metadata: "That photo couldn’t be cleaned of its location details, so it wasn’t posted. Try another one.",
 };
 
-export function socialErrorMessage(e: unknown): string | null {
+/**
+ * What went wrong and what to do about it: a refusal of the server's in plain words, or that it couldn't be reached. `otherwise`
+ * stands for anything else, where the server had no part in it.
+ */
+export function socialErrorMessage(e: unknown, otherwise = causeMessage(e)): string {
   const code = (e as { message?: string } | null)?.message?.trim() ?? "";
-  return MESSAGES[code] ?? null;
+  return MESSAGES[code] ?? otherwise;
 }

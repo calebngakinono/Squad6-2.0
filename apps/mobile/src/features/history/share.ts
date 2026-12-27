@@ -1,11 +1,11 @@
 import type { SocialWorkoutCard } from "@squad-six/shared";
 import { router } from "expo-router";
-import type { Done } from "./share-card";
 
 /** One of my workouts on its way out. */
 export type Shared = {
   card: SocialWorkoutCard;
-  done: Done;
+  /** How many new bests were in it. */
+  bests?: number;
   name: string;
   /** Without it the workout is on Social already, and only its picture can go out. */
   sessionId?: string;

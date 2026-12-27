@@ -41,7 +41,7 @@ export default function AthleteScreen() {
       setProfile(await loadProfile(id));
       setError(null);
     } catch (e) {
-      if (socialErrorMessage(e) && (e as Error).message === "profile_not_found") setProfile(null);
+      if ((e as Error).message === "profile_not_found") setProfile(null);
       else setError(loadErrorMessage("this profile", e));
     }
   }, [id]);
@@ -209,11 +209,11 @@ function MoreButton({ profile, name, onChange }: { profile: SocialProfile; name:
             Alert.alert("Thanks for reporting", "We'll take a look.");
           } else if (choice === "block" && (await confirm(`Block ${name}?`, "You won't see each other's posts, comments or profiles. You can unblock them here or in Settings.", "Block"))) {
             await blockUser(profile.id);
-            patchFeeds({ id: "", removeAuthor: profile.id });
+            patchFeeds({ author: profile.id, remove: true });
             onChange();
           }
         } catch (e) {
-          Alert.alert("Couldn't do that", socialErrorMessage(e) ?? "Check your connection and try again.");
+          Alert.alert("Couldn’t do that", socialErrorMessage(e));
         }
       }}
     >

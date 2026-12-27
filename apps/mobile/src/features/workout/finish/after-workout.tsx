@@ -18,7 +18,7 @@ import { SquadRoster } from "@/components/squad-roster";
 import { NewAwards } from "@/features/achievements/new-awards";
 import { whenLine } from "@/features/history/log";
 import { openShare } from "@/features/history/share";
-import { shareCard, type Done } from "@/features/history/share-card";
+import { shareCard } from "@/features/history/share-card";
 import { WeeklyGoal } from "@/features/home/sections";
 import { useAvatarPaths } from "@/features/photos/avatars";
 import { WorkoutPlaceRow } from "@/features/places/workout-place";
@@ -79,8 +79,8 @@ type Props = {
   measured: ReactNode;
   /** What to do about one that nothing verified, in place of the usual tips. */
   help?: ReactNode;
-  /** For the picture to share: how many sets each exercise had, and how many new bests. */
-  done?: Done;
+  /** For the picture to share: how many new bests there were. */
+  bests?: number;
   healthConnected: boolean;
   /** A health record was matched to it: that can raise its score. */
   matched?: boolean;
@@ -89,7 +89,7 @@ type Props = {
 
 // The end of a workout: what it was, what it earned, and what it did for the week and the squad. Then how its points add up,
 // what was done in it and what was measured. Everything about points comes from the server.
-export function AfterWorkout({ workout, server, score, fresh, offline = false, question = null, notice, unsaved, did, measured, help, done = {}, healthConnected, matched = false, leave }: Props) {
+export function AfterWorkout({ workout, server, score, fresh, offline = false, question = null, notice, unsaved, did, measured, help, bests, healthConnected, matched = false, leave }: Props) {
   const insets = useSafeAreaInsets();
   const { width, height, fontScale } = useWindowDimensions();
   const { session } = useSession();
@@ -148,7 +148,7 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
 
   const { name, facts, climbs, from } = workout;
   const day = after?.history?.find((w) => w.id === server?.id)?.local_date ?? deviceToday(new Date(workout.startedAt));
-  const shared = saved ? shareCard({ activity: workout.activity, activity_name: workout.activityName, active_seconds: workout.seconds, local_date: day }, outcome) : null;
+  const shared = saved ? shareCard({ activity: workout.activity, activity_name: workout.activityName, active_seconds: workout.seconds, local_date: day }, outcome, { sets: climbs.map((c) => c.done) }) : null;
 
   const squad = after?.squad ?? null;
   const avatars = useAvatarPaths(squad?.members.map((m) => m.userId) ?? []);
@@ -188,7 +188,7 @@ export function AfterWorkout({ workout, server, score, fresh, offline = false, q
   const actions =
     shared && server ? (
       <ButtonRow>
-        <Button label="Share" icon="square.and.arrow.up" variant="secondary" onPress={() => openShare({ card: shared, done, name, sessionId: server.id })} />
+        <Button label="Share" icon="square.and.arrow.up" variant="secondary" onPress={() => openShare({ card: shared, bests, name, sessionId: server.id })} />
         {wayOut}
       </ButtonRow>
     ) : (
