@@ -1,6 +1,7 @@
-import { addDays, periodById, seasonIdSchema, type LeaderboardRow, type MyWorkout, type Progress, type WeekGoalRow } from "@squad-six/shared";
+import { addDays, joinParts, periodById, seasonIdSchema, type LeaderboardRow, type MyWorkout, type Progress, type WeekGoalRow } from "@squad-six/shared";
 import { isKept } from "@/features/history/log";
 import { outcomeLabel } from "@/features/history/view";
+import { raceOf, raceWords, whyUnranked } from "@/features/standings/view";
 import type { ProgramDay } from "@/features/strength/schedule";
 import type { LocalState } from "@/features/workout/machine";
 
@@ -31,28 +32,39 @@ export function completedDates(goal: Pick<WeekGoalRow, "week_start" | "days_this
   return dates.size === goal.days_this_week ? [...dates] : null;
 }
 
-type Board = Pick<LeaderboardRow, "is_me" | "subject_id" | "period_id" | "city" | "points_to_next" | "rank" | "is_ranked" | "points">;
-type ProgressSummary = Pick<Progress, "period_name" | "season_points">;
 const shortPlace = (city?: string | null) => city?.split(",")[0]?.trim() || undefined;
-const entry = (row: Board, place?: string) => ({ points: row.points, rank: row.is_ranked ? row.rank : null, place });
 
-export function competition(people: readonly Board[] | null, teams: readonly Board[] | null, progress: ProgressSummary | null, squadId: string | undefined, fallback: string) {
+/**
+ * My squad's and my own line on the boards of my city this season, as the server ranks them: my place, and under the name how far
+ * the next one is.
+ */
+export function competition(
+  people: readonly LeaderboardRow[] | null,
+  teams: readonly LeaderboardRow[] | null,
+  progress: Pick<Progress, "period_name" | "season_points"> | null,
+  squadId: string | undefined,
+  fallback: string,
+) {
   // Rows in a response refer to the same period, even when my row is absent.
   const id = [people?.[0]?.period_id, teams?.[0]?.period_id].find((p) => seasonIdSchema.safeParse(p).success) ?? fallback;
   const period = periodById(id);
   const me = people?.find((r) => r.is_me && r.period_id === id);
-  const team = squadId ? teams?.find((r) => r.is_me && r.subject_id === squadId && r.period_id === id) : null;
+  const team = squadId ? teams?.find((r) => r.is_me && r.subject_id === squadId && r.period_id === id) : undefined;
   const city = shortPlace(me?.city);
   const teamCity = shortPlace(team?.city);
   const separate = !!me && !!team && city !== teamCity;
-  // At a rollover a slow progress response may belong to another season.
-  const personal = progress?.period_name === period.name ? progress : null;
+  const line = (row: LeaderboardRow, rows: readonly LeaderboardRow[], squads: boolean) => {
+    const race = raceOf(rows, false);
+    return { row, note: joinParts(separate && shortPlace(row.city), race ? raceWords(race, squads) : whyUnranked(row, null)) || undefined };
+  };
   return {
     period,
     title: separate ? "City standings" : `${city ?? teamCity ?? "City"} standings`,
-    athlete: me ? entry(me, separate ? city : undefined) : personal ? { points: personal.season_points, rank: null, place: undefined } : null,
-    squad: team ? entry(team, separate ? teamCity : undefined) : null,
-    pointsToNext: me?.is_ranked && me.rank && me.rank > 1 ? me.points_to_next : null,
-    hasAthleteRow: !!me,
+    squad: team ? line(team, teams!, true) : null,
+    athlete: me ? line(me, people!, false) : null,
+    // At a rollover a slow progress response may belong to another season.
+    points: !me && progress?.period_name === period.name ? progress.season_points : null,
+    /** Without a city there is nowhere to be ranked. */
+    noCity: !!people && !me,
   };
 }

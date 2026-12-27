@@ -19,7 +19,7 @@ import { months, special } from "./prints/moon.mjs";
 import { squads } from "./prints/range.mjs";
 import { scenes } from "./prints/scenes.mjs";
 import { moon, summit, summits } from "./prints/summit.mjs";
-import { cup, metals, place } from "./prints/titles.mjs";
+import { cup, metals, place, unlit } from "./prints/titles.mjs";
 import { daylight, workout } from "./prints/workout.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "../..");
@@ -153,6 +153,8 @@ const list = () => {
     "export const metals: Record<1 | 2 | 3, Record<string, string>> = {",
     ...tones(metals),
     "};",
+    "/** And before anybody has won it. */",
+    `export const unlit: Ink = ${inks(unlit)};`,
     "/** What an emblem's tones are in each color set. */",
     "export const emblemSets: Record<string, Record<string, string>> = {",
     ...tones(sets),

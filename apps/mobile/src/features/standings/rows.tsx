@@ -1,4 +1,3 @@
-import type { LeaderboardRow } from "@squad-six/shared";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
@@ -8,34 +7,43 @@ import { T } from "@/components/screen-text";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { useTheme } from "@/theme/theme";
 import { layout, size, space } from "@/theme/tokens";
-import { formatPoints, movementOf } from "./view";
-
-export const nameOf = (row: LeaderboardRow, squads: boolean) => (squads ? row.name?.trim() || "Squad" : row.is_me ? "You" : row.name?.trim() || "Athlete");
+import { formatPoints, movementOf, nameOf, type Entry } from "./view";
 
 /** A squad's shield, or an athlete's round picture. */
-export function Mark({ row, squads, size }: { row: LeaderboardRow; squads: boolean; size: number }) {
+export function Mark({ row, squads, size }: { row: Entry; squads: boolean; size: number }) {
   return squads ? <SquadAvatar squadId={row.subject_id} size={size} /> : <Avatar name={row.name} path={row.avatar_path} size={size} tone={row.is_me ? "accent" : "raised"} />;
 }
 
+/** The number of a place: the first three in their metal, mine in teal. */
+export function Rank({ row: { rank, is_me } }: { row: Entry }) {
+  const { medal } = useTheme();
+  const metal = rank === 1 || rank === 2 || rank === 3 ? { color: medal[rank] } : null;
+  return (
+    <T variant="rank" tone={is_me ? "accent" : "textSecondary"} align="center" numberOfLines={1} adjustsFontSizeToFit style={[styles.number, metal]}>
+      {rank}
+    </T>
+  );
+}
+
 type Props = {
-  row: LeaderboardRow;
+  row: Entry;
   squads: boolean;
   /** On a board with more than one city. */
   city?: boolean;
-  /** Why it has no place. */
-  why?: string;
+  /** What there is to say about its place: why it has none, or how far the next one is. */
+  note?: string;
   onOpen: (id: string) => void;
 };
 
 /** One line of a board: the place with what has changed since yesterday, who it is, and the points. */
-export function BoardRow({ row, squads, city = false, why, onOpen }: Props) {
+export function BoardRow({ row, squads, city = false, note, onOpen }: Props) {
   const name = nameOf(row, squads);
   const large = useWindowDimensions().fontScale > layout.largeText;
   const marks = useNameMarkLabels([squads ? null : row.subject_id])[row.subject_id];
   const moved = movementOf(row);
   const tone = row.is_me ? "accent" : "text";
-  const points = formatPoints(row.points);
-  const under = why ?? (city && row.city ? row.city : undefined);
+  const points = row.points === null ? null : formatPoints(row.points);
+  const under = note ?? (city && row.city ? row.city : undefined);
   return (
     <ListRow
       title={name}
@@ -45,14 +53,12 @@ export function BoardRow({ row, squads, city = false, why, onOpen }: Props) {
       highlighted={row.is_me}
       chevron={false}
       onPress={() => onOpen(row.subject_id)}
-      accessibilityLabel={[row.rank === null ? null : `Place ${row.rank}`, name, marks, squads && row.is_me ? "your squad" : null, under, `${points} points`, moved?.words].filter(Boolean).join(", ")}
+      accessibilityLabel={[row.rank === null ? null : `Place ${row.rank}`, name, marks, squads && row.is_me ? "your squad" : null, under, points && `${points} points`, moved?.words].filter(Boolean).join(", ")}
       leading={
         <View style={styles.lead}>
           {row.rank === null ? null : (
             <View style={styles.rank}>
-              <T variant="rank" tone={row.is_me ? "accent" : "textSecondary"} align="center" numberOfLines={1} adjustsFontSizeToFit style={styles.number}>
-                {row.rank}
-              </T>
+              <Rank row={row} />
               {moved ? <Moved {...moved} /> : null}
             </View>
           )}

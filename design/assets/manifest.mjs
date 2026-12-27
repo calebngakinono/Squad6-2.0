@@ -35,7 +35,7 @@ export const groups = [
   {
     title: "Seasonal landscapes",
     purpose: "The face of a season. The first collection, First Light, is approved and is the reference for everything below.",
-    placement: "Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, season headers and archives",
+    placement: "Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, and behind the latest champions in the Hall of Fame",
     dimensions: "1,320 × 660 px in the app. Originals 1,774 × 887 px",
     format: "WebP. Near-lossless originals in `design/assets/originals/first-light`",
     transparency: "No",
@@ -347,6 +347,19 @@ export const groups = [
       { name: "Clouds", art: "summit:streaks", description: "Long cuts that rise to the right. Over all time, where it is always night, they are the Milky Way." },
       { name: "Stars", art: "summit:stars", description: "For the nights. None stands behind words." },
       { name: "The moon's face", art: "summit:face", description: "Four cuts that turn a plain disc into the moon." },
+    ],
+  },
+  {
+    title: "The champion's cup",
+    purpose: "Who holds a season's title: its cup on a rock in front of the season's approved landscape. Until somebody has won it, it stands there in the dark. Then the light comes on over it, once, from the side the sun is on.",
+    placement: "Top of the Hall of Fame",
+    ...drawn,
+    dimensions: "Full width, about 402 × 245 points, under a sky that begins behind the page's title. The rock is 400 × 98 units",
+    format: "The rock as JSON paths, with the cups and the landscapes that are there already, put together and moved by the app (`components/cup-stand.tsx`)",
+    transparency: "Yes, everything but the rock",
+    items: [
+      { name: "The rock", art: "summit:stand", description: "Near-black and rough, with a flat place on the left for the cup and steps down to the right. Light only on the edges that look at the sun, in the season's own color." },
+      { name: "A cup nobody has won", description: "The same four cups in night blue: no sun on them yet. Also what a title looks like before it is given." },
     ],
   },
   {

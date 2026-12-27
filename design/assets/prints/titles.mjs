@@ -262,6 +262,8 @@ export const metals = {
   2: { glint: "#FFFFFF", top: "#E6EEF4", mid: "#A9BCCB", deep: "#6C8296", line: "#3E5268" },
   3: { glint: "#FFE9D2", top: "#F2B584", mid: "#CF7D48", deep: "#8E4A2A", line: "#5A2B1B" },
 };
+/** The same cup before anybody has won it: no sun on it yet. */
+export const unlit = { glint: "#4A6480", top: "#2B435C", mid: "#1D3349", deep: "#12263A", line: "#0A1828" };
 const smooth = (pts, k = 7) => {
   const out = [];
   for (let i = 0; i < pts.length - 1; i++) {

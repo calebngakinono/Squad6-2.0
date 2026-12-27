@@ -1,10 +1,9 @@
-import { MIN_RANKED_SQUAD_MEMBERS, weekStart, type Progress, type WeekGoalRow } from "@squad-six/shared";
+import { joinParts, weekStart, type Progress, type WeekGoalRow } from "@squad-six/shared";
 import { router } from "expo-router";
 import { StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
 import { Icon } from "@/components/icon";
 import { ListRow } from "@/components/list-row";
-import { RankSummary } from "@/components/rank-summary";
 import { T } from "@/components/screen-text";
 import { SectionLink } from "@/components/section-link";
 import { SquadRoster } from "@/components/squad-roster";
@@ -18,6 +17,8 @@ import { seekingWords } from "@/features/squads/joining";
 import { MyRequests } from "@/features/squads/my-requests";
 import { SquadAvatar } from "@/features/squads/squad-photo";
 import { rosterToday } from "@/features/squads/today";
+import { BoardRow } from "@/features/standings/rows";
+import { formatPoints } from "@/features/standings/view";
 import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
 import { size, space } from "@/theme/tokens";
@@ -25,6 +26,7 @@ import { completedDates, resultLabel, type competition, type TrainingState } fro
 import type { HomeData } from "./use-home";
 
 const profile = () => router.push("/profile");
+const settings = () => router.push("/settings");
 const trainingHistory = () => router.push("/history");
 const openSquad = () => openTab("/squad");
 const members = () => openTab("/squad?view=squad");
@@ -42,7 +44,7 @@ export function WeeklyGoal({ me, history, progress, today, landed }: {
   return (
     <View style={styles.block}>
       <SectionLink title={past ? "Last week" : reached ? "Goal reached" : "Weekly goal"} value={goal ? goalLabel(me.days_this_week, goal) : "Set a goal"}
-        emphasis onPress={goal ? profile : () => router.push("/settings")} hint={goal ? "See weekly progress on your profile" : "Open Settings"} />
+        emphasis onPress={goal ? profile : settings} hint={goal ? "See weekly progress on your profile" : "Open Settings"} />
       {completed ? <WeekCalendar monday={me.week_start} today={today} completed={completed} landed={landed} /> :
         <T variant="small" tone="textMuted">Workout dates unavailable. Pull to refresh.</T>}
       {progress && progress.goal_streak > 1 ? <T variant="small" tone="textSecondary">{progress.goal_streak} weeks in a row at your goal</T> : null}
@@ -95,24 +97,21 @@ export function NoSquad({ pending, today, busy, cancel }: { pending: MyPendingRe
   );
 }
 
-export function Standings({ results, squad, today, progress }: {
-  results: ReturnType<typeof competition>; squad: MySquad | null; today: string; progress: Progress | null;
-}) {
+const board = (on: "squads" | "people") => () => openTab(`/standings?period=this_season&scope=city&board=${on}`);
+
+/** My squad's place in the city and mine, like on the boards. */
+export function Standings({ results, today, progress }: { results: ReturnType<typeof competition>; today: string; progress: Progress | null }) {
   const { color } = useTheme();
-  const { period, athlete, hasAthleteRow } = results;
-  const opening = today === period.startsOn;
-  const closing = today === period.endsOn;
+  const { period, squad, athlete, points, noCity } = results;
+  const day = today === period.startsOn ? "Opening day" : today === period.endsOn && "Last day";
   const workouts = progress?.period_name === period.name ? progress.season_workouts : null;
   return (
-    <View style={styles.block}>
-      <SectionLink title={results.title} value={period.name} onPress={standings} leading={<Icon name="cup" size={size.icon.action} color={color.info} />} />
-      {opening || closing ? <T tone="info" variant="label">{opening ? "Opening day" : "Final day · Results are provisional"}</T> : null}
-      <RankSummary athlete={hasAthleteRow ? athlete : null} squad={results.squad} pointsToNext={results.pointsToNext} />
-      {!hasAthleteRow && athlete ? <T variant="headline" numeric>{athlete.points.toLocaleString()} season points</T> : null}
-      {!hasAthleteRow ? <T variant="small" tone="textMuted">Your city rank isn’t available yet.</T> : null}
-      {squad && squad.members.length < MIN_RANKED_SQUAD_MEMBERS && !results.squad?.rank ? (
-        <T variant="small" tone="textMuted">Squads enter the rankings with {MIN_RANKED_SQUAD_MEMBERS} members.</T>
-      ) : null}
+    <View>
+      <SectionLink title={results.title} value={joinParts(period.name, day)} onPress={standings} leading={<Icon name="cup" size={size.icon.action} color={color.info} />} />
+      {squad ? <BoardRow {...squad} squads onOpen={board("squads")} /> : null}
+      {athlete ? <BoardRow {...athlete} squads={false} onOpen={board("people")} /> : null}
+      {points !== null ? <ListRow title="Season points" value={formatPoints(points)} onPress={standings} /> : null}
+      {noCity ? <ListRow title="Set your city" subtitle="Then you take your place in its standings" onPress={settings} /> : null}
       {workouts != null ? <ListRow title="Season workouts" value={workouts.toLocaleString()} divider={false} onPress={trainingHistory} /> : null}
     </View>
   );

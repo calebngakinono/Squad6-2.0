@@ -46,7 +46,7 @@ No database change and no scoring change. Places, equal places, movement and gap
 - **No gold, silver or bronze blocks.** Metal is only the ink of the numbers. The pictures of the three are what people came for.
 - **Practice says so.** The [app contract](../scoring-v2/frontend-integration.md) asks for the word, and that no title is promised. A practice period never becomes official later, so the note at the end of the page says that too. No season is switched to official in this PR.
 - **Large words don't fit on the ledges.** At a very large text size the names on them stop growing, and the table starts with first place again.
-- **The Hall of Fame is still the old page.** It is the third part of this phase.
+- **The Hall of Fame** is the [third part of this phase](past-seasons.md).
 
 ## How it works
 

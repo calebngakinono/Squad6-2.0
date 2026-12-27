@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { contrastRatio } from "./contrast";
-import { fontFaces, minTouch, motion, palette, resolveTextStyle, size, type, type ColorRole } from "./tokens";
+import { fontFaces, medal, minTouch, motion, palette, resolveTextStyle, size, type, type ColorRole } from "./tokens";
 
 // WCAG: 4.5:1 for normal text, 3:1 for large text and for control boundaries / focus indicators.
 const TEXT = 4.5;
@@ -57,6 +57,10 @@ describe.each(["light", "dark", "field"] as const)("%s palette contrast", (mode)
     const ratio = contrastRatio(palette[mode][fg], palette[mode][bg]);
     expect(ratio, `${palette[mode][fg]} on ${palette[mode][bg]}`).toBeGreaterThanOrEqual(min);
   });
+});
+
+test.each(["light", "dark", "field"] as const)("%s: the first three places can be read", (mode) => {
+  for (const color of Object.values(medal[mode])) for (const bg of surfaces) expect(contrastRatio(color, palette[mode][bg]), `${color} on ${bg}`).toBeGreaterThanOrEqual(TEXT);
 });
 
 // Too much contrast glares: white on near-black seems to glow at the edges and tires eyes (a tester said the

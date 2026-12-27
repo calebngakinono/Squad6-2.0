@@ -1,6 +1,5 @@
 import { periodById, type EarnedAchievement, type SeasonType } from "@squad-six/shared";
-import { cups, places, prints } from "./print-files";
-import type { medal } from "./tokens";
+import { cups, places, prints, type metals } from "./print-files";
 
 // Squad Six's own artwork: small prints drawn in code (design/assets), one for every achievement. The server names
 // the artwork ("badge:workouts-100", "trophy:squad-city-1"); this file says which one that is. Each comes as a drawing,
@@ -13,8 +12,9 @@ export type Drawing = { size: [number, number]; edge: string; sky: { d: string; 
 /** A print, or for a championship the season's own place with a cup in gold, silver or bronze in front of it. */
 export type Artwork = Pictures & {
   drawing: () => Drawing;
-  cup?: Pictures & { drawing: () => Pick<Drawing, "art">; metal: keyof typeof medal };
+  cup?: Pictures & { drawing: () => Pick<Drawing, "art">; metal: Metal };
 };
+type Metal = keyof typeof metals;
 type Pictures = { small: () => number; medium: () => number };
 
 const has = <T extends object>(all: T, name: string): name is Extract<keyof T, string> => Object.hasOwn(all, name);
@@ -36,7 +36,7 @@ export function artworkFor(name: string, periodId?: string | null): Artwork | nu
   const title = /^trophy:(squad-)?(city|national)-([123])$/.exec(name);
   if (title) {
     const cup = `${title[2]}${title[1] ? "-squad" : ""}`;
-    const metal = Number(title[3]) as keyof typeof medal;
+    const metal = Number(title[3]) as Metal;
     if (!has(cups, cup)) return null;
     const { drawing, small, medium } = cups[cup];
     return { ...places[seasonIn(periodId) ?? "winter"], cup: { drawing, small: small[metal], medium: medium[metal], metal } };

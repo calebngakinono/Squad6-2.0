@@ -219,8 +219,9 @@ export const radius = { none: 0, field: 12, bar: 14, tile: 14, card: 16, sheet: 
 
 export const borderWidth = { thin: 1, thick: 2 } as const;
 
-/** The number of a first, second and third place, on the navy field: gold, silver and bronze. The number itself says which one it is. */
-export const medal = { 1: "#F5CD77", 2: "#D5DEE8", 3: "#E9A97F" } as const;
+/** The number of a first, second and third place: gold, silver and bronze, darker on a light page. The number itself says which one it is. */
+const metal = { 1: "#F5CD77", 2: "#D5DEE8", 3: "#E9A97F" };
+export const medal = { light: { 1: "#805900", 2: "#55616D", 3: "#8A4B22" }, dark: metal, field: metal };
 
 /** Minimum size of anything tappable, in points (above Apple's 44 and Android's 48 dp). */
 export const minTouch = 48;

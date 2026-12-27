@@ -1,6 +1,6 @@
 import { standingsPlaceSchema, type CompetitionPeriod, type LeaderboardRow } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { boardOf, compactNumber, excerpt, formatPoints, movementOf, periodOf, periodOptions, raceOf, squadPlace, statusOf, whyUnranked } from "./view";
+import { boardOf, compactNumber, excerpt, formatPoints, movementOf, periodOf, periodOptions, placedBy, raceOf, squadPlace, statusOf, whyUnranked } from "./view";
 
 const denver = { city_id: 5419384, city: "Denver", country_code: "US", country: "United States" };
 
@@ -27,6 +27,27 @@ describe("boardOf", () => {
     const area = (country: string) => boardOf({ scope: "country" }, { ...mine, squads: { ...denver, country } }).area;
     expect(["United States", "Netherlands", "Dominican Republic", "Cayman Islands"].map(area)).toEqual(["the United States", "the Netherlands", "the Dominican Republic", "the Cayman Islands"]);
     expect(["Canada", "Germany", "Mexico"].map(area)).toEqual(["Canada", "Germany", "Mexico"]);
+  });
+});
+
+describe("placedBy", () => {
+  const mine = { squads: denver, people: denver, inSquad: true };
+  const boise = [{ city: "Boise", country: "Canada" }] as LeaderboardRow[];
+  const labels = (scope: string, rows: LeaderboardRow[]) => {
+    const { places, area } = placedBy(boardOf({ board: "people", scope }, mine), rows);
+    return [...places.map((p) => p.label), area];
+  };
+
+  it("calls a board by the city it was ranked in, which can be another one than today's", () => {
+    expect(labels("city", boise)).toEqual(["My squad", "Boise", "United States", "Boise"]);
+    expect(labels("country", boise)).toEqual(["My squad", "Denver", "Canada", "Canada"]);
+  });
+
+  it("keeps its name without rows, and for my squad, whose people live anywhere", () => {
+    expect(labels("city", [])).toEqual(["My squad", "Denver", "United States", "Denver"]);
+    expect(labels("squad", boise)).toEqual(["My squad", "Denver", "United States", "your squad"]);
+    const nowhere = boardOf({}, { squads: null, people: null, inSquad: false });
+    expect(placedBy(nowhere, boise)).toBe(nowhere);
   });
 });
 

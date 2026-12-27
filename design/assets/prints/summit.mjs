@@ -1,6 +1,7 @@
 // The standings: three ledges of one rock, seen against the season the points were earned in. It is the rock a champion's cup
 // stands on (titles.mjs), from further back. A season has its sun behind the first place and a month its moon.
 // The app puts the parts together and sets each ledge as high as its place (components/summit.tsx).
+// And the rock for the champion's cup itself, in the Hall of Fame (components/cup-stand.tsx).
 import { between, circle, cut, firs, heightAt, inks, land, massif, poly, ridge, rng, sliver, sweep } from "../kit/ink.mjs";
 
 const WIDE = 400;
@@ -9,7 +10,7 @@ const TALL = 214;
 
 /** An app drawing without a block around it. */
 const part = (seed, [w, h], draw) => () => {
-  const art = [], pen = (d, tone) => { const list = [d].flat().join(""); if (list) art.push([tone, list]); };
+  const art = [], pen = (d, tone, ...opacity) => { const list = [d].flat().join(""); if (list) art.push([tone, list, ...opacity]); };
   Object.assign(pen, { w, h });
   draw(rng(seed), pen);
   return { w, h, sky: { stops: [] }, art };
@@ -140,13 +141,37 @@ const ledges = {
   middle: ledge(7, { from: 4, to: 136, out: [-6, 146], sun: 0 }),
   right: ledge(12, { from: 0, to: 116, out: [-6, 180], sun: -1, hang: 0.72 }),
 };
+/**
+ * The rock a champion's cup stands on, in front of a season's whole landscape (../originals): a flat place on the left, then
+ * down in rough steps towards the sun, which is on the right in all four. Nearly black, as their foregrounds are, with light
+ * only where the sun touches it.
+ */
+const stand = part(11, [WIDE, 98], (r, pen) => {
+  const j = (v) => between(r, -v, v);
+  const steps = [[[-4, 21], [24, 14.6], 4, 1.4], [[24, 14.6], [104, 13.6], 9, 0.8], [[104, 13.6], [186, 15.4], 9, 0.8], [[186, 15.4], [204, 44], 5, 3.2], [[204, 44], [240, 48.6], 6, 1.2], [[240, 48.6], [254, 65], 4, 2.4], [[254, 65], [298, 69], 6, 1.2], [[298, 69], [309, 81], 4, 1.8], [[309, 81], [352, 84], 6, 1], [[352, 84], [362, 91], 3, 1.2], [[362, 91], [WIDE + 4, 93], 5, 0.8]].map(([a, b, k, rough]) => ridge(r, a, b, k, rough));
+  pen(poly([...steps.flatMap((p, i) => (i ? p.slice(1) : p)), [WIDE + 4, 102], [-4, 102]]), "rock");
+  // The flat place, seen a little from above, with the cup's shadow on the side away from the sun.
+  const near = ridge(r, [-4, 27], [192, 24], 14, 1.1);
+  pen(poly([...steps[0], ...steps[1].slice(1), ...steps[2].slice(1), [192, 24], ...near.slice(1, -1).reverse(), [-4, 27]]), "deep", 0.55);
+  pen(cut(52, 22.4, 134, 21.8, 2.6), "rock");
+  // Fine cuts down its face, close together at the corners and none under the cup.
+  const face = [];
+  for (const [x, y, k, wide, long] of [[190, 28, 9, 30, 30], [244, 60, 7, 24, 20], [302, 78, 5, 18, 12], [12, 30, 6, 34, 26]])
+    for (let i = 0; i < k; i++) { const u = i / k, x1 = x - wide * u + j(1.6), y1 = y + 4 * u + j(1.4), h = long * between(r, 0.5, 1) * (1 - 0.45 * u); face.push(cut(x1, y1, x1 + h * between(r, 0.12, 0.3), y1 + h, between(r, 0.6, 1.5))); }
+  pen(face, "half", 0.6);
+  // The light: along the near edge, and on the sides that look at the sun.
+  const light = [], run = (pts, w, share) => { for (let i = 1; i < pts.length; i++) if (r() < share) { const [x1, y1] = pts[i - 1], [x2, y2] = pts[i]; light.push(cut(x1, y1 + 0.5, x2 + 1.2, y2 + 0.5, between(r, w * 0.6, w), -0.2)); } };
+  run(near.slice(1), 1.7, 0.9);
+  for (const [i, w] of [[3, 2.2], [4, 1.5], [5, 1.9], [6, 1.3], [7, 1.5], [8, 1.1], [9, 1.2], [10, 0.9]]) run(steps[i], w, i % 2 ? 1 : 0.75);
+  pen(light, "rim");
+});
 /** What gives a moon its face: a few cuts, drawn for a radius of 40. */
 const face = part(5, [80, 80], (_, pen) => pen([[-0.42, -0.3, 0.5, 0.1], [-0.1, -0.52, 0.42, 0.07], [0.1, -0.12, 0.62, 0.12], [-0.6, 0.1, 0.44, 0.09], [-0.28, 0.34, 0.7, 0.12], [0.18, 0.56, 0.34, 0.06], [0.3, 0.2, 0.36, 0.07], [-0.34, -0.06, 0.26, 0.05]].map(([a, b, l, w]) => cut(40 + a * 40, 40 + b * 40, 40 + (a + l) * 40, 40 + (b - l * 0.38) * 40, w * 40)), "mark"));
 
 /** Over the words nothing is drawn, so these begin below them. */
 const stars = part(77, [WIDE, 100], (r, pen) => pen(Array.from({ length: 24 }, () => circle(between(r, 6, 394), between(r, 6, 94), between(r, 0.5, 1.15))), "star"));
 
-export const summit = { ...Object.fromEntries(Object.entries(places).map(([name, draw], i) => [name, part(40 + i, [WIDE, TALL], draw)])), ...ledges, streaks, stars, face };
+export const summit = { ...Object.fromEntries(Object.entries(places).map(([name, draw], i) => [name, part(40 + i, [WIDE, TALL], draw)])), ...ledges, stand, streaks, stars, face };
 
 /** What moonlight makes of the darkest and of the lightest color of each season. */
 const moonlight = {

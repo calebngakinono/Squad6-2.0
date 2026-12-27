@@ -79,8 +79,6 @@ export function groupHallOfFame(rows: readonly HallOfFameRow[]): HallOfFameSeaso
   return seasons;
 }
 
-export const PLACE_WORDS = { 1: "Champion", 2: "Runner-up", 3: "Third" } as const;
-
 /**
  * competition_now(on_date): the season and the month a day belongs to, and what they count for. A server that doesn't send
  * `ranked` or `titles` yet says nothing about them: show no label and promise no title (docs/scoring-v2/frontend-integration.md).
