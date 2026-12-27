@@ -21,7 +21,7 @@ Native captures from the iOS simulator with a local test account. Posts and badg
 - **Medals are struck coins with peaks:** one for bronze, two for silver, three for gold, so the level doesn't rest on color. A level not reached yet is a proof in one ink, like a badge that isn't earned.
 - **The badge an athlete shows is now that badge.** Beside a name it used to be the same gray medal for everyone. It is a tiny copy of the print now: chat, comments, posts, followers, standings, the squad's week and the profile.
 
-A title beside a name stands in winter for now, because the server doesn't send the season along. The cabinet and the achievement screen have the right one. This belongs to the achievements phase.
+A title beside a name stood in winter at first, because the server didn't send the season along. It does now ([achievements](achievements.md#later-a-title-next-to-a-name)).
 
 ## Checked
 

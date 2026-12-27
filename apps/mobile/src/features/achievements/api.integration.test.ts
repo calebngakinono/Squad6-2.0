@@ -34,7 +34,7 @@ describe.skipIf(!isLocal)("achievements against local Supabase", () => {
     expect(await api.loadAchievementProgress()).toEqual({ accepted_workouts: 0, weeks_in_a_row: 0 });
     expect(await api.loadMyFeatured(me)).toBeNull();
 
-    await expect(api.setFeatured(me, { achievementId: crypto.randomUUID(), key: "workouts_1000", name: "x", artwork: "" })).rejects.toMatchObject({
+    await expect(api.setFeatured(me, { achievementId: crypto.randomUUID(), key: "workouts_1000", name: "x", artwork: "", period: null })).rejects.toMatchObject({
       message: "achievement_not_found",
     });
     const { error } = await client

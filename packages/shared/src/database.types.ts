@@ -2116,7 +2116,7 @@ isOneToOne: true
                            },
 "featured_badges":
 { Args: { "ids": (string)[] }; Returns: {
-              "achievement_id": string,"artwork": string,"definition_key": string,"name": string,"user_id": string
+              "achievement_id": string,"artwork": string,"definition_key": string,"name": string,"period_id": string,"user_id": string
             }[]
                            },
 "finalize_due_periods":

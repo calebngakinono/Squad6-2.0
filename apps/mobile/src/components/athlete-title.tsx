@@ -1,5 +1,6 @@
 import { StyleSheet, View } from "react-native";
 import { CertifiedMark } from "@/components/certified-mark";
+import { badgeLabel } from "@/components/name-marks";
 import { Print } from "@/components/print";
 import { T } from "@/components/screen-text";
 import { useFeaturedBadges } from "@/features/achievements/api";
@@ -15,10 +16,10 @@ import { space } from "@/theme/tokens";
 export function AthleteTitle({ userId }: { userId: string }) {
   const certified = useCertified([userId])[userId] ?? false;
   const badge = useFeaturedBadges([userId])[userId] ?? null;
-  const artwork = badge && artworkFor(badge.artwork);
+  const artwork = badge && artworkFor(badge.artwork, badge.period);
   const title = certified ? "Certified athlete" : "Athlete";
   return (
-    <View style={styles.row} accessible accessibilityLabel={badge ? `${title}, badge: ${badge.name}` : title}>
+    <View style={styles.row} accessible accessibilityLabel={badge ? `${title}, ${badgeLabel(badge)}` : title}>
       <T variant="caption" tone="textMuted">
         {title}
       </T>

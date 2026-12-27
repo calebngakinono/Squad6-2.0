@@ -115,7 +115,7 @@ export function NextToMyName({ award: { award, def }, userId, name, featured, on
     setSaving(true);
     onChange(shown ? award.id : null);
     try {
-      await setFeatured(userId, shown ? { achievementId: award.id, key: def.key, name: def.name, artwork: def.artwork } : null);
+      await setFeatured(userId, shown ? { achievementId: award.id, key: def.key, name: def.name, artwork: def.artwork, period: award.period_id } : null);
     } catch {
       onChange(featured);
       Alert.alert("Couldn’t change that", "Check your connection and try again.");

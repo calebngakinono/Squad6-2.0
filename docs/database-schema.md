@@ -275,7 +275,8 @@ the phone (`reachedMilestones` / `nextMilestone` in `packages/shared/src/progres
 - `profile_private.hide_achievements`: owner-editable. When it's on, others see no cabinet and no badge.
 - `profiles.featured_achievement_id`: set only with `set_featured_achievement(id or null)`, which accepts only
   one of the caller's own unrevoked awards.
-- `featured_badges(ids)`: at most 100 ids. Hidden athletes and revoked awards are left out.
+- `featured_badges(ids)`: at most 100 ids. Hidden athletes and revoked awards are left out. `period_id` is the month or
+  season it was won in, null for milestones (`20261226020000_badge_season.sql`).
 - `achievement_progress()`: my accepted workouts and current run of weeks with two or more workouts.
 
 ### Squad commitments and custom rules (2026-12-19)

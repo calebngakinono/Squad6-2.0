@@ -1,3 +1,4 @@
+import { unbroken } from "@squad-six/shared";
 import type { ReactNode } from "react";
 import { Image, ScrollView, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
@@ -100,8 +101,7 @@ export function Mantel({ seasons, header, words, onWords }: Props) {
                   </View>
                   <View style={styles.label}>
                     <T variant="label" align="center">
-                      {/* "Runner-up" stays on one line. */}
-                      {name.replace("-", "\u2060-\u2060")}
+                      {unbroken(name)}
                     </T>
                     {lines.map((line) => (
                       <T key={line} variant="caption" tone={waiting ? "accent" : "textMuted"} align="center">

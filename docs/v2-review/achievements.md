@@ -41,6 +41,12 @@ Simulator captures of the real app on a local backend. The people, awards and nu
 
 No database change and no scoring change. What is earned, and when, comes from the server, as before.
 
+### Later: a title next to a name
+
+![A title next to a name, before and now](achievements/badge-seasons.jpg)
+
+Next to a name, a title now stands in the season it was won in. All of them used to stand in winter, because the server didn't say which season it was. `featured_badges` does so since `20261226020000_badge_season.sql`, and VoiceOver reads it as well: "badge: City Champion, Fall 2026".
+
 ## Decisions
 
 - **The picture comes first, and the rest comes in at once.** The page never waits for what goes with an award, and nothing moves while it is read. A part that can't be loaded is left out, and the page says so.

@@ -231,14 +231,21 @@ export async function loadMyFeatured(userId: string): Promise<string | null> {
   return data.featured_achievement_id;
 }
 
-export type FeaturedBadge = { achievementId: string; key: string; name: string; artwork: string };
+export type FeaturedBadge = {
+  achievementId: string;
+  key: string;
+  name: string;
+  artwork: string;
+  /** The month or season it was won in, which is where its picture is drawn. */
+  period: string | null;
+};
 
 // Featured badges by user id (featured_badges), looked up in batches like profile pictures.
 const featured = createIdLookup<FeaturedBadge | null>(async (ids) => {
   const { data, error } = await supabase.rpc("featured_badges", { ids });
   if (error) throw error;
   return new Map(
-    (data ?? []).map((r) => [r.user_id, { achievementId: r.achievement_id, key: r.definition_key, name: r.name, artwork: r.artwork }]),
+    (data ?? []).map((r) => [r.user_id, { achievementId: r.achievement_id, key: r.definition_key, name: r.name, artwork: r.artwork, period: r.period_id }]),
   );
 }, null);
 
