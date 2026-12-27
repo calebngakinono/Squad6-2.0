@@ -1,8 +1,9 @@
 import { useId, type ReactNode } from "react";
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
 import Svg, { ClipPath, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
-import { metals } from "@/theme/print-files";
+import { metals, proofInks } from "@/theme/print-files";
 import type { Artwork, Drawing, Layer } from "@/theme/prints";
+import { inProof } from "@/theme/proof";
 import { useTheme } from "@/theme/theme";
 import { fontFaces } from "@/theme/tokens";
 
@@ -24,10 +25,12 @@ type Props = {
 // One of Squad Six's own prints (design/assets). Decorative: the words next to it carry the meaning, so screen readers
 // skip it. It looks the same in light and dark, as a picture on a wall does.
 export function Print({ artwork, width = 44, words, inked = 1, style }: Props) {
-  const colors = width > MEDIUM ? <Live artwork={artwork} /> : <Picture artwork={artwork} size={width > SMALL ? "medium" : "small"} />;
+  const paper = usePaper();
+  const live = width > MEDIUM;
+  const colors = live ? <Live artwork={artwork} /> : <Picture artwork={artwork} size={width > SMALL ? "medium" : "small"} />;
   return (
     <View style={[{ width, aspectRatio: 4 / 5 }, style]} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      {inked < 1 ? <Live artwork={artwork} proof /> : null}
+      {inked >= 1 ? null : artwork.proof && !live ? <Ready source={artwork.proof[paper]()} /> : <Live artwork={artwork} proof={paper} />}
       {inked >= 1 ? (
         colors
       ) : inked > 0 ? (
@@ -48,14 +51,13 @@ export function Print({ artwork, width = 44, words, inked = 1, style }: Props) {
   );
 }
 
-const Picture = ({ artwork: { cup, ...print }, size }: { artwork: Artwork; size: "small" | "medium" }) =>
-  [print, ...(cup ? [cup] : [])].map((one, i) => <Image key={i} source={one[size]()} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />);
+const Ready = ({ source }: { source: number }) => <Image source={source} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />;
 
-function Live({ artwork: { drawing, cup }, proof = false }: { artwork: Artwork; proof?: boolean }) {
-  const [dark, light] = useProofInks();
+const Picture = ({ artwork: { cup, ...print }, size }: { artwork: Artwork; size: "small" | "medium" }) => [print, ...(cup ? [cup] : [])].map((one, i) => <Ready key={i} source={one[size]()} />);
+
+function Live({ artwork: { drawing, cup }, proof }: { artwork: Artwork; /** As a first proof on this paper. */ proof?: Paper }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
-  // design/assets/build.mjs makes the ready-made proofs the same way.
-  const ink = (hex: string) => (proof ? mix(dark, light, Math.min(1, Math.max(0, lightness(hex) - 0.1) * 1.1)) : hex);
+  const ink = (hex: string) => (proof ? inProof(hex, proofInks[proof]) : hex);
   return (
     <Block drawing={drawing()} ink={ink}>
       {cup ? <Shapes art={cup.drawing().art} ink={(tone) => ink(metals[cup.metal][tone])} id={`c${id}`} /> : null}
@@ -107,25 +109,10 @@ export function Shapes({ art, ink, id }: { art: Layer[]; ink: (color: string) =>
   );
 }
 
-/** The one ink of a proof on this theme's paper: how it prints what is dark, and what is light. */
-export function useProofInks(): [dark: string, light: string] {
-  const { surface, surfaceRaised, textMuted } = useTheme().color;
-  return lightness(surface) < 0.5 ? [surfaceRaised, textMuted] : [mix(textMuted, surface, 0.35), surface];
-}
+type Paper = keyof typeof proofInks;
 
-const channels = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-
-/** How light an ink is, 0 to 1. */
-function lightness(hex: string) {
-  const [r, g, b] = channels(hex);
-  return (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-}
-
-/** The color `share` of the way from one to the other. */
-function mix(from: string, to: string, share: number) {
-  const end = channels(to);
-  return `#${channels(from).map((v, i) => Math.round(v + (end[i] - v) * share).toString(16).padStart(2, "0")).join("")}`;
-}
+/** Which paper a proof is printed on here. */
+export const usePaper = (): Paper => (useTheme().mode === "light" ? "light" : "dark");
 
 const styles = StyleSheet.create({
   picture: { position: "absolute", width: "100%", height: "100%" },

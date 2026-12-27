@@ -1,4 +1,4 @@
-import type { AchievementDefinition } from "@squad-six/shared";
+import { awardPeriod, type AchievementDefinition, type EarnedAchievement } from "@squad-six/shared";
 import { router } from "expo-router";
 import { useState, type ReactNode } from "react";
 import { Alert, StyleSheet, Switch, View } from "react-native";
@@ -15,8 +15,12 @@ import { useTheme } from "@/theme/theme";
 import { layout, minTouch, size, space, state } from "@/theme/tokens";
 import { setFeatured, type Award, type Holder, type Next } from "./api";
 import { holders, soFar } from "./record";
+import { earnedDate } from "./shelf";
 
 // What goes with an achievement on its page.
+
+/** Width of a print of another time. */
+const TIME = 72;
 
 /** The next one of its kind, with the colors it has already. */
 export function NextOne({ next: { def, toward }, of }: { next: Next; of: "athlete" | "squad" }) {
@@ -42,6 +46,37 @@ export function NextOne({ next: { def, toward }, of }: { next: Next; of: "athlet
       </View>
       <Icon name="chevron.right" size={size.icon.detail} color={color.textMuted} />
     </PressScale>
+  );
+}
+
+/** A month's award or a run of weeks can come again. Each time has its own page. */
+export function OtherTimes({ all, def, of }: { all: readonly EarnedAchievement[]; def: AchievementDefinition; of: "athlete" | "squad" }) {
+  if (all.length === 0) return null;
+  return (
+    <Section title="Also earned">
+      <View style={styles.times}>
+        {all.map((award) => {
+          const artwork = artworkFor(def.artwork, award.period_id);
+          const when = awardPeriod(award) ?? earnedDate(award.earned_at);
+          return (
+            <PressScale
+              key={award.id}
+              accessibilityRole="button"
+              accessibilityLabel={`${def.name}, ${when}`}
+              accessibilityHint="Opens this achievement"
+              // One time after the other would pile up behind the page.
+              onPress={() => router.replace({ pathname: "/achievement/[id]", params: { id: award.id, kind: of } })}
+              style={({ pressed }) => [styles.time, pressed && { opacity: state.pressedOpacity }]}
+            >
+              {artwork ? <Print artwork={artwork} width={TIME} /> : null}
+              <T variant="caption" tone="textMuted">
+                {when}
+              </T>
+            </PressScale>
+          );
+        })}
+      </View>
+    </Section>
   );
 }
 
@@ -126,6 +161,8 @@ export const boardOf = ({ subject }: Pick<AchievementDefinition, "subject">) => 
 const styles = StyleSheet.create({
   section: { gap: layout.headingGap },
   next: { flexDirection: "row", alignItems: "center", gap: space.md },
+  times: { flexDirection: "row", flexWrap: "wrap", columnGap: space.inset, rowGap: space.md },
+  time: { minWidth: TIME, gap: space.xs },
   words: { flex: 1, gap: space.xxs },
   faces: { flexDirection: "row", flexWrap: "wrap", alignItems: "center", columnGap: space.inset, rowGap: space.sm },
   row: { flexDirection: "row", gap: space.xs },

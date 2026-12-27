@@ -4,7 +4,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Avatar } from "@/components/avatar";
-import { CupStand, LIT, type Cup } from "@/components/cup-stand";
+import { CupStand, LIT } from "@/components/cup-stand";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/facts";
 import { ListRow } from "@/components/list-row";
@@ -18,7 +18,7 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionLink } from "@/components/section-link";
 import type { Award, CabinetOwner } from "@/features/achievements/api";
-import { boardOf, InYourSquad, NextOne, NextToMyName, Section } from "@/features/achievements/around";
+import { boardOf, InYourSquad, NextOne, NextToMyName, OtherTimes, Section } from "@/features/achievements/around";
 import { isNew, setOpened } from "@/features/achievements/opened";
 import { describe, factsOf, plaqueOf, soFar, tieOf, whenOf } from "@/features/achievements/record";
 import { useAchievement } from "@/features/achievements/use-achievement";
@@ -30,7 +30,7 @@ import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
 import { useArrived } from "@/lib/use-arrived";
-import { artworkFor, wordsOn } from "@/theme/prints";
+import { artworkFor, cupOf, wordsOn } from "@/theme/prints";
 import { useTheme } from "@/theme/theme";
 import { layout, motion, size, space } from "@/theme/tokens";
 
@@ -65,6 +65,7 @@ function Achievement({ id, kind, userId }: { id: string; kind: "athlete" | "squa
         </Section>
       ) : null}
       {subject.kind === "award" && around.featured !== undefined ? <NextToMyName award={subject.award} userId={userId} name={around.name ?? null} featured={around.featured} onChange={setFeatured} /> : null}
+      {subject.kind === "award" && around.others ? <OtherTimes all={around.others} def={subject.award.def} of={kind} /> : null}
       {around.next ? <NextOne next={around.next} of={kind} /> : null}
       {around.holders ? <InYourSquad all={around.holders} me={userId} too={subject.kind === "award"} /> : null}
       {subject.kind === "award" && subject.mine ? <Results of={subject.award} /> : null}
@@ -194,12 +195,6 @@ function Title({ of, mine, name, rest, problem }: AwardProps) {
       {rest}
     </Screen>
   );
-}
-
-/** "trophy:squad-city-1" is the squads' city cup in gold. */
-function cupOf(artwork: string): { name: Cup; metal: 1 | 2 | 3 } | null {
-  const [, squad, place, rank] = /^trophy:(squad-)?(city|national)-([123])$/.exec(artwork) ?? [];
-  return place ? { name: `${place}${squad ? "-squad" : ""}` as Cup, metal: Number(rank) as 1 | 2 | 3 } : null;
 }
 
 /** An athlete's round picture, or a squad's shield. */

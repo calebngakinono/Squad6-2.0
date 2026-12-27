@@ -1,13 +1,14 @@
 import { useState, type ReactNode } from "react";
 import { Image, StyleSheet, useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
 import Animated, { Easing, FadeIn, useAnimatedStyle } from "react-native-reanimated";
-import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
+import Svg from "react-native-svg";
 import { useOnce } from "@/lib/use-once";
 import { cups, metals, summit, summits, unlit } from "@/theme/print-files";
 import { seasonPrint } from "@/theme/seasons";
 import { Field } from "@/theme/theme";
 import { layout, motion, palette, space } from "@/theme/tokens";
 import { standOf } from "./cup-stand-line";
+import { Dusk } from "./dusk";
 import { Piece, type Ink } from "./scenery";
 
 export type Cup = keyof typeof cups;
@@ -111,27 +112,12 @@ function Sunlit({ width, height, still: there, children }: { width: number; heig
   );
 }
 
-const Metal = ({ of, ink, k }: { of: Cup; ink: Ink; k: number }) => (
+/** A cup as large as the view around it. */
+export const Metal = ({ of, ink, k }: { of: Cup; ink: Ink; k: number }) => (
   <Svg width="100%" height="100%" style={StyleSheet.absoluteFill}>
     <Piece of={cups[of]} ink={ink} k={k} />
   </Svg>
 );
-
-/** The landscape comes out of the page's own ground, so the words over it have it behind them. */
-function Dusk({ width, top, height }: { width: number; top: number; height: number }) {
-  return (
-    <Svg width={width} height={height} style={[styles.part, { top }]}>
-      <Defs>
-        <LinearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
-          <Stop offset="0" stopColor={INK} />
-          <Stop offset="0.42" stopColor={INK} stopOpacity={0.7} />
-          <Stop offset="1" stopColor={INK} stopOpacity={0} />
-        </LinearGradient>
-      </Defs>
-      <Rect width={width} height={height} fill="url(#dusk)" />
-    </Svg>
-  );
-}
 
 const INK = palette.field.background;
 

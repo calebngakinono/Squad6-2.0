@@ -1,6 +1,8 @@
 import { describe, expect, test } from "vitest";
 import * as files from "./print-files";
-import { artworkFor, editionOf } from "./prints";
+import { artworkFor, cupOf, editionOf } from "./prints";
+import { inProof, proofInksOn } from "./proof";
+import { palette } from "./tokens";
 
 // Reads the files on disk; plain JavaScript, so that Node's types stay out of the app.
 type Check = { stale: () => string[]; unlisted: () => string[]; pictures: () => { path: string; size: [number, number] }[]; databaseNames: () => string[] };
@@ -20,14 +22,20 @@ describe("the prints", () => {
     }
     expect(Object.fromEntries(found)).toEqual({
       "prints 168 × 210": count(prints),
-      "prints 372 × 465": count(prints),
+      "prints 372 × 465": count(prints) * 3, // finished, and a first proof on dark and on light paper
       "places 168 × 210": count(places),
       "places 372 × 465": count(places),
       "cups 168 × 210": count(cups) * 3,
       "cups 372 × 465": count(cups) * 3,
-      "medals 168 × 168": count(medals) * 2, // and each one's proof
+      "medals 168 × 168": count(medals) * 3, // the same
       "emblems 108 × 120": count(emblems) * count(emblemSets),
     });
+  });
+
+  test("have their first proofs in the theme's own colors", () => {
+    expect(files.proofInks).toEqual({ dark: proofInksOn(palette.dark), light: proofInksOn(palette.light) });
+    expect(inProof("#000000", files.proofInks.dark)).toBe(palette.dark.surfaceRaised.toLowerCase());
+    expect(inProof("#FFFFFF", files.proofInks.light)).toBe("#fefefe");
   });
 
   test("cover every achievement in the database", () => {
@@ -42,7 +50,7 @@ describe("the prints", () => {
   });
 
   test("are left out for artwork this version doesn't know", () => {
-    for (const name of ["badge:workouts-7", "trophy:world-1", "trophy:city-4", "badge:toString", ""]) expect(artworkFor(name)).toBeNull();
+    for (const name of ["badge:workouts-7", "trophy:world-1", "trophy:city-4", "badge:toString", ""]) expect([artworkFor(name), cupOf(name)]).toEqual([null, null]);
   });
 
   test("carry the edition: a short month, or a season with its year", () => {

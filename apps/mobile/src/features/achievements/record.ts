@@ -54,6 +54,10 @@ export function tieOf({ stats }: EarnedAchievement, squads: boolean): string | n
   return others > 0 ? `Shared with ${count(others, squads ? "other squad" : "other athlete")}, on the same points.` : null;
 }
 
+/** Every other time the same was earned, the last one first. */
+export const otherTimes = (earned: readonly EarnedAchievement[], { id, definition_key }: EarnedAchievement): EarnedAchievement[] =>
+  earned.filter((e) => e.definition_key === definition_key && e.id !== id).sort((a, b) => b.earned_at.localeCompare(a.earned_at));
+
 /** How far I am, and what is left: "34 so far, 16 to go". */
 export function soFar({ done, total, unit }: Toward): string {
   const togo = done > 0 ? `${figure(total - done)} to go` : `${count(total, unit === "weeks" ? "week" : "workout")} to go`;

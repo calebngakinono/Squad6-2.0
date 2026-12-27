@@ -12,6 +12,9 @@ import { SectionHeader } from "@/components/section-header";
 import { SectionLink } from "@/components/section-link";
 import { ShowMoreRow } from "@/components/show-more-row";
 import { SquadPortraits, type Portrait } from "@/components/squad-roster";
+import { NextOne } from "@/features/achievements/around";
+import { TrophyCabinet } from "@/features/achievements/cabinet";
+import type { Cabinet } from "@/features/achievements/shelf";
 import { LatestMessage } from "@/features/chat/latest-message";
 import { firstName } from "@/features/goals/view";
 import { FeedRow } from "@/features/history/feed-row";
@@ -47,7 +50,7 @@ type Props = {
 // The squad as its members see each other: who wants to join, who has trained today, what was said last, everybody's week, what
 // they agreed on and where they stand. Summaries only: no routes, distances or health data are ever shown to teammates.
 export function SquadOverview({ squad, data, roster, avatars, userId, today, busy, act }: Props) {
-  const { activity, goals, board, commitments } = data;
+  const { activity, goals, board, commitments, cabinet } = data;
   const alone = squad.members.length === 1;
   // Someone who asked before the last place was taken: there is nothing to approve, so the squad itself comes first.
   const full = squad.members.length >= SQUAD_MAX;
@@ -101,6 +104,11 @@ export function SquadOverview({ squad, data, roster, avatars, userId, today, bus
           <Workouts rows={activity} avatars={avatars} today={today} />
         </Ruled>
       ) : null}
+      {cabinet ? (
+        <Ruled>
+          <Trophies squadId={squad.id} cabinet={cabinet} />
+        </Ruled>
+      ) : null}
       <Ruled>
         {mine ? <Place row={mine} /> : null}
         <ListRow title="Season recap" subtitle="Your squad’s season in numbers, to share" divider={false} onPress={() => router.push({ pathname: "/recap", params: { kind: "squad" } })} />
@@ -118,6 +126,17 @@ function Agreement({ commitments: c, rules }: Commitments) {
       <SectionLink title="Squad commitments" value={value} onPress={() => router.push("/squad-commitments")} />
       {c?.schedule ? <T tone="textSecondary">{c.schedule}</T> : null}
     </>
+  );
+}
+
+/** What the squad has won together, and before that the first thing there is to win. */
+function Trophies({ squadId, cabinet }: { squadId: string; cabinet: Cabinet }) {
+  const first = cabinet.earned.length === 0 ? [...cabinet.defs.values()].find((d) => d.subject === "squad" && d.kind === "milestone") : undefined;
+  return (
+    <View>
+      <TrophyCabinet owner={{ kind: "squad", id: squadId }} mine cabinet={cabinet} title="Squad trophies" />
+      {first ? <NextOne next={{ def: first, toward: null }} of="squad" /> : null}
+    </View>
   );
 }
 

@@ -1,4 +1,4 @@
-import { progressToward, type AchievementDefinition, type MyWorkout, type Toward } from "@squad-six/shared";
+import { progressToward, type AchievementDefinition, type EarnedAchievement, type MyWorkout, type Toward } from "@squad-six/shared";
 import { useCallback, useRef, useState } from "react";
 import { loadMyWorkoutOf } from "@/features/history/api";
 import { isOffline, loadErrorMessage } from "@/lib/errors";
@@ -6,6 +6,7 @@ import { part, readParts } from "@/lib/page-parts";
 import { useShown } from "@/lib/use-page";
 import { knownAward, loadAchievementProgress, loadAward, loadCabinet, loadDefinitions, loadHolders, loadMyFeatured, loadMyTeam, loadNext, loadOwnerName, type Award, type CabinetOwner, type Holder, type Next } from "./api";
 import { isNew } from "./opened";
+import { otherTimes } from "./record";
 
 /** An award, or one that is still to be earned. */
 export type Subject =
@@ -19,6 +20,8 @@ export type Around = {
   /** My workout that reached it. */
   workout?: MyWorkout | null;
   next?: Next | null;
+  /** The other times it was earned. */
+  others?: EarnedAchievement[] | null;
   /** Who in my squad has the same. */
   holders?: Holder[] | null;
   /** The one I show next to my name. */
@@ -55,11 +58,14 @@ const partsOf = (subject: Subject, userId: string, team: Team) => {
   const def = subject.kind === "award" ? subject.award.def : subject.def;
   const athletes = def.subject === "athlete";
   const own = subject.kind === "award" && subject.mine;
+  const cabinet = award && loadCabinet(award.owner);
   // A title has one winner, and so does every award of a month that goes to the first.
   const mates = athletes && !def.exclusive && team ? team.ids.filter((id) => id !== award?.owner.id) : [];
   return {
-    ...(award ? { name: part("whose it is", loadOwnerName(award.owner)) } : {}),
-    ...(award && own && !award.award.period_id ? { workout: part("the workout behind it", loadMyWorkoutOf(award.award.earned_at)), next: part("what comes next", loadNext(award)) } : {}),
+    ...(award && cabinet ? { name: part("whose it is", loadOwnerName(award.owner)), others: part("the other times", cabinet.then(({ earned }) => otherTimes(earned, award.award))) } : {}),
+    ...(award && cabinet && own && !award.award.period_id
+      ? { workout: part("the workout behind it", loadMyWorkoutOf(award.award.earned_at)), next: part("what comes next", loadNext(award.def, cabinet)) }
+      : {}),
     ...(own && athletes ? { featured: part("your badge", loadMyFeatured(userId)) } : {}),
     holders: part("your squad", loadHolders(def.key, award?.award.period_id ?? null, mates)),
   };

@@ -45,7 +45,7 @@ The four approved seasonal landscapes (`originals/first-light`) are the referenc
 - **Type.** Barlow Condensed ExtraBold Italic in cream, digits only inside a drawing. Words are set by the app so that they can change.
 - **People.** Small, seen from afar, no faces, no uniforms, nothing military. If a person matters to the picture, it needs an
   illustrator or an image generator. Don't fake it in code.
-- **Not earned yet** is a first proof: the same print in a single ink. `Print` does this with `proof`.
+- **Not earned yet** is a first proof: the same print in a single ink, one for dark pages and one for light ones (`theme/proof.ts`). `Print` does this with `inked={0}`.
 - **Signs** have one line weight (1.8 on a 24 grid) with flat ends, and solid discs only for a head or the sun. What is ours gets a
   sign of ours. What every phone has (close, share, search, back) keeps the phone's symbol, because people already know it.
 - **Emblems** are crests, not scenes: three to five large shapes that still read at 32 points, in the tones of a color set. People are
@@ -94,9 +94,9 @@ the app's own thread is busy until the picture is on the page. An empty box take
 | A squad's lake with its lanterns | 29 ms with four lit, 36 ms in the morning, once. After that it only fades | not possible, it follows the day |
 | The week's climb | 101 views with three levels reached, no more than one print | not possible, it follows the week |
 | Memory for one print | 2.2 MB at 224 points | 138 KB in a list, 680 KB on a shelf |
-| Size in the app, all prints | 520 KB of paths | 274 KB small, 657 KB medium |
+| Size in the app, all prints | 520 KB of paths | 274 KB small, 657 KB medium, 467 KB first proofs with those of the medals |
 
 So what is small, or stands in a list or on a shelf, is a ready-made picture: prints up to 168 points wide, emblems up to 40
 points tall, and medals always. Everything larger is drawn. A drawing stays sharp at any size, can be recolored for a proof, exported at 1,080
 pixels for sharing, and moved. Each file is read only when it is first shown. Twelve cup pictures and four places make all 48
-titles. A medal's proof is one extra picture that holds only how light the coin is, and the app prints it in the theme's own ink.
+titles. A trophy cabinet's wall can hold twenty first proofs at once, so they are ready-made too, in the inks of a dark and of a light page.

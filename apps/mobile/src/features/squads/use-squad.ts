@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
+import { loadCabinet } from "@/features/achievements/api";
 import { loadMyChallenges } from "@/features/challenges/api";
 import { loadWeekGoals } from "@/features/goals/api";
 import { loadSquadActivity } from "@/features/history/api";
@@ -11,24 +12,22 @@ import { loadSquadHome } from "./api";
 import { loadCommitments } from "./commitments-api";
 import { squadErrorMessage } from "./errors";
 
-/** My squad with its people, and what they agreed on. */
-function squadParts(userId: string) {
-  const home = loadSquadHome(userId);
-  return {
-    home: part("your squad", home),
-    // Without the squad itself there is nothing to say about its commitments: that failure is reported already.
-    commitments: part(
-      "your squad's commitments",
-      home.then(
-        (h) => (h.kind === "in-squad" ? loadCommitments(h.squad.id) : null),
-        () => null,
-      ),
-    ),
-  };
-}
+/** Something of my squad's. Without the squad itself there is nothing to say about it: that failure is reported already. */
+const ofSquad = <T>(home: ReturnType<typeof loadSquadHome>, read: (squadId: string) => Promise<T>) =>
+  home.then(
+    (h) => (h.kind === "in-squad" ? read(h.squad.id) : null),
+    () => null,
+  );
 
-const tabParts = (userId: string) => ({
-  ...squadParts(userId),
+/** My squad with its people, and what they agreed on. */
+const squadParts = (userId: string, home = loadSquadHome(userId)) => ({
+  home: part("your squad", home),
+  commitments: part("your squad's commitments", ofSquad(home, loadCommitments)),
+});
+
+const tabParts = (userId: string, home = loadSquadHome(userId)) => ({
+  ...squadParts(userId, home),
+  cabinet: part("your squad's trophies", ofSquad(home, (id) => loadCabinet({ kind: "squad", id }))),
   activity: part("your squad's workouts", loadSquadActivity(14)),
   goals: part("your squad's week", loadWeekGoals()),
   board: part("your squad's place", loadLeaderboard("squads", "city", "this_season", 0, 3)),
