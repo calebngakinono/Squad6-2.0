@@ -19,9 +19,9 @@ import { minTouch, radius, space, state } from "@/theme/tokens";
 
 type Tab = "foryou" | "city";
 
-// The Social tab: the community beyond your squad. For you shows posts from the people and squads you
-// follow first, then what's trending this week; Your city shows everyone posting from your city. Open
-// to everyone, squad or not. Squad chat stays private on the Squad tab.
+// The Social tab. For you shows the posts of your squad and of the people and squads you follow first,
+// then what's trending this week; Your city shows everyone posting from your city. Open to everyone,
+// squad or not. The squad's chat stays private on the Squad tab.
 export default function SocialScreen() {
   const { session } = useSession();
   const userId = session!.user.id;

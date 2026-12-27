@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "
 import { loadErrorMessage } from "@/lib/errors";
 import { loadFeedPage, PAGE, toggleLike, type FeedScope } from "./api";
 
-// A paged feed. For you loads people and squads I follow first, then trending; `trendingFrom` is the
+// A paged feed. For you loads my squad and the people and squads I follow first, then trending; `trendingFrom` is the
 // index of the first trending post, so the list can put a heading there. Likes update at once and are
 // put back if the server refuses.
 
