@@ -138,6 +138,8 @@ export const type = {
   meta: { family: "text", fontSize: 14, lineHeight: 20, fontWeight: "600" },
   eyebrow: { family: "text", fontSize: 13, lineHeight: 18, fontWeight: "700", letterSpacing: 1.1, textTransform: "uppercase" },
   instruction: { family: "text", fontSize: 18, lineHeight: 26, fontWeight: "500" },
+  /** A few words somebody posts on their own, without a picture. */
+  statement: { family: "text", fontSize: 21, lineHeight: 28, fontWeight: "500", letterSpacing: -0.2 },
   /** The live workout timer only: readable at arm's length, mid-run. */
   timer: { family: "display", fontSize: 80, lineHeight: 84, fontWeight: "700", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
   /** Hero numbers: a season total, a finished workout's points. */

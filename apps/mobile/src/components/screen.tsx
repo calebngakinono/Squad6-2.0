@@ -13,7 +13,7 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useKeyboard } from "@/lib/keyboard";
+import { afterKeyboard, useKeyboard } from "@/lib/keyboard";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import { useAboveTabs } from "./above-tabs";
@@ -111,7 +111,7 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
       revealField?.();
     },
     part: (part) => {
-      requestAnimationFrame(() => {
+      afterKeyboard(() => {
         const view = scroller.current?.getNativeScrollRef();
         if (!view || !part || !view.contains(part)) return;
         const bounds = view.getBoundingClientRect();

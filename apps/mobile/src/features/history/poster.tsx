@@ -7,10 +7,11 @@ import { T } from "@/components/screen-text";
 import { SeasonArt } from "@/components/season-art";
 import { useUnitSystem } from "@/features/settings/units";
 import { SquadAvatar } from "@/features/squads/squad-photo";
+import { allDone } from "@/features/workout/mountains";
 import { Sunrise } from "@/features/workout/sunrise";
 import type { CardHandle } from "@/lib/share-image";
 import { seasonPrint } from "@/theme/seasons";
-import { posterWords, type Done } from "./share-card";
+import { posterWords } from "./share-card";
 
 /** Down to the ground, where the words begin. */
 const GROUND = 292;
@@ -18,9 +19,9 @@ const GROUND = 292;
 const CUT = 14;
 
 type Props = {
+  /** With its sets known, the picture is the workout's own range, and the season's place without. */
   card: SocialWorkoutCard;
-  /** What was done in it. With its sets known, the picture is the workout's own range, and the season's place without. */
-  done: Done;
+  bests?: number;
   name: string;
   squad: { id: string; name: string } | null;
   /** How wide it stands on this screen. The picture itself keeps its size. */
@@ -30,12 +31,12 @@ type Props = {
 
 // A finished workout as the picture that leaves the app. It says what the server counted and what the person logged, and
 // never where they were, their route or their heart rate.
-export function WorkoutPoster({ card, done, name, squad, width, picture }: Props) {
+export function WorkoutPoster({ card, bests, name, squad, width, picture }: Props) {
   const miles = useUnitSystem() === "us";
   const up = useSharedValue(1);
-  const { figure, facts } = posterWords(card, done, miles);
+  const { figure, facts } = posterWords(card, miles, bests);
   const season = seasonOf(card.local_date);
-  const range = (done.sets ?? []).map((sets) => ({ sets, done: sets }));
+  const range = allDone(card.sets);
   const day = shortDay(card.local_date);
   const said = [figure, ...facts].map((f) => f.spoken ?? `${f.value} ${f.label}`);
   return (

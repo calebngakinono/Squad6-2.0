@@ -49,7 +49,7 @@ export default function NewPostScreen() {
       const picked = await pickMedia(source);
       if (picked) setMedia(picked);
     } catch (e) {
-      setError(socialErrorMessage(e) ?? "That photo or video couldn't be used. Try another one.");
+      setError(socialErrorMessage(e, "That photo or video couldn’t be used. Try another one."));
     }
   }
 
@@ -72,7 +72,7 @@ export default function NewPostScreen() {
       if (sharing) router.replace({ pathname: "/social-post/[id]", params: { id } });
       else router.back();
     } catch (e) {
-      setError(socialErrorMessage(e) ?? "Couldn't post that. Check your connection and try again.");
+      setError(socialErrorMessage(e));
       setBusy(null);
     }
   }

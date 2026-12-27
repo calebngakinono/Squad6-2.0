@@ -20,10 +20,10 @@ describe("isOffline", () => {
 describe("loadErrorMessage", () => {
   it("says offline only when the phone is offline", () => {
     expect(loadErrorMessage("your squad", new TypeError("Network request failed"))).toBe(
-      "Couldn't load your squad. You seem to be offline. Try again once you're connected.",
+      "Couldn’t load your squad. You seem to be offline. Try again once you’re connected.",
     );
     expect(loadErrorMessage("your squad", { code: "PGRST003", message: "Timed out acquiring connection from connection pool." })).toBe(
-      "Couldn't load your squad. Squad Six is having trouble on our side. Try again in a minute.",
+      "Couldn’t load your squad. Squad Six is having trouble on our side. Try again in a minute.",
     );
   });
 
@@ -32,7 +32,7 @@ describe("loadErrorMessage", () => {
   });
 
   it("explains the word filter and a suspended account instead of blaming the server", () => {
-    expect(causeMessage({ message: "content_not_allowed" })).toMatch(/words Squad Six doesn't allow/);
+    expect(causeMessage({ message: "content_not_allowed" })).toMatch(/words Squad Six doesn’t allow/);
     expect(causeMessage({ message: "account_suspended" })).toMatch(/suspended/);
   });
 });

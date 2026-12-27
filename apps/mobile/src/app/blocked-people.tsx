@@ -61,7 +61,7 @@ export default function BlockedPeopleScreen() {
                       refreshFeeds();
                       void load();
                     } catch (e) {
-                      Alert.alert("Couldn't unblock", socialErrorMessage(e) ?? "Check your connection and try again.");
+                      Alert.alert("Couldn’t unblock", socialErrorMessage(e));
                     }
                   }}
                 />

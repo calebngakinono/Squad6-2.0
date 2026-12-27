@@ -15,13 +15,13 @@ export default function ShareWorkoutScreen() {
 }
 
 // A workout on its way out: as a picture through the phone's own share sheet, into the squad's chat, or as a post.
-function ShareWorkout({ card, done, name, sessionId }: Shared) {
+function ShareWorkout({ card, bests, name, sessionId }: Shared) {
   const chat = useSquadShare(sessionId);
   return (
     <ShareSheet
       title="Share this workout"
       name={`${name}, ${shortDay(card.local_date)}`}
-      poster={(at) => <WorkoutPoster {...at} {...{ card, done, name }} squad={chat.squad} />}
+      poster={(at) => <WorkoutPoster {...at} {...{ card, bests, name }} squad={chat.squad} />}
       others={
         sessionId
           ? [

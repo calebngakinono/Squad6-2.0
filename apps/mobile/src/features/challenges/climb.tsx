@@ -8,10 +8,11 @@ import { T } from "@/components/screen-text";
 import { TopWords } from "@/components/top-words";
 import { Lit } from "@/features/workout/sunrise";
 import { useOnce } from "@/lib/use-once";
-import { lakes, lanterns, metals, workout } from "@/theme/print-files";
+import { lakes, lanterns, workout } from "@/theme/print-files";
 import { Field } from "@/theme/theme";
 import { layout, motion, palette, space } from "@/theme/tokens";
 import { climbOf, type Peak } from "./climb-line";
+import { struckIn } from "./metal";
 import { tierLabel, type Level } from "./view";
 
 /** The mountains come up one after the other, the lowest first. Then the light comes down each of them. */
@@ -25,10 +26,6 @@ const GROUND = 70;
 const FEET = 38;
 /** How far a mountain's own feet reach out of its box, in units of its drawing. */
 const OUT = { left: 20, right: 24, under: 6 };
-
-const METAL: Record<string, 1 | 2 | 3> = { gold: 1, silver: 2, bronze: 3 };
-/** A mountain in the metal of its level, lit like the peaks on the coins (design/assets/prints/medals.mjs). */
-const struck = ({ glint, top, mid, deep, line }: Ink): Ink => ({ lit: glint, gold: top, half: mid, rock: line, shade: deep, ice: mid, deep: line });
 
 type Props = {
   today: string;
@@ -55,7 +52,7 @@ export function Climb({ today, levels, title, line, header }: Props) {
             <Piece of={lanterns.stars} ink={ink} y={header - space.xxl} k={k} />
           </Sky>
           {/* The highest stands at the back. */}
-          {peaks.map((peak, i) => <Mountain key={levels![i].tier} turn={i} peak={peak} share={levels![i].share} night={ink} metal={struck(metals[METAL[levels![i].tier] ?? 1])} />).reverse()}
+          {peaks.map((peak, i) => <Mountain key={levels![i].tier} turn={i} peak={peak} share={levels![i].share} night={ink} metal={struckIn(levels![i].tier)} />).reverse()}
           <Svg width={width} height={GROUND * k + DEEP} style={[styles.part, { top: from }]}>
             <Piece of={workout.ground} ink={ink} k={k} />
             <Rect y={GROUND * k - 1} width={width} height={DEEP + 1} fill={palette.field.background} />

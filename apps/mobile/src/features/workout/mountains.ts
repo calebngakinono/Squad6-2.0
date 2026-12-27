@@ -4,6 +4,9 @@
 /** An exercise: how many sets it has, and how many of them are logged. */
 export type Climb = { sets: number; done: number };
 
+/** The exercises of a workout that is over, by how many sets each had. */
+export const allDone = (sets: readonly number[] = []): Climb[] => sets.map((n) => ({ sets: n, done: n }));
+
 export type Mountain = {
   /** Which exercise, and which of the drawings stands for it. */
   index: number;
