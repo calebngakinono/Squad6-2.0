@@ -2849,6 +2849,9 @@ isOneToOne: true
         isOneToOne: true
         isSetofReturn: false
       } },
+"shared_sets":
+{ Args: { "target": string }; Returns: Json
+                           },
 "social_blocked":
 { Args: { "a": string,"b": string }; Returns: boolean
                            },

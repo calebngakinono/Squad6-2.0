@@ -22,6 +22,8 @@ export const workoutShareSchema = z.object({
   /** counted: points from the scorer. unverified: timer only. other: in review, not scored, … */
   outcome: z.enum(["counted", "unverified", "other"]),
   points: z.number().int(),
+  /** How many sets each exercise of a Gym workout has, in their order. */
+  sets: z.array(z.number().int().positive()).optional().catch(undefined),
 });
 export type WorkoutShare = z.infer<typeof workoutShareSchema>;
 

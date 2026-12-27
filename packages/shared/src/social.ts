@@ -20,6 +20,8 @@ export const socialWorkoutCardSchema = z.object({
   points: z.number().int(),
   /** Only when the athlete chose to include it; validated GPS or a health-app record. */
   distance_m: z.number().optional(),
+  /** How many sets each exercise of a Gym workout has, in their order: its own mountains. Cards from before 27 December have none. */
+  sets: z.array(z.number().int().positive()).optional().catch(undefined),
 });
 export type SocialWorkoutCard = z.infer<typeof socialWorkoutCardSchema>;
 
@@ -202,6 +204,24 @@ export function nextTimeCursor(cursor: FeedCursor, page: readonly { id: string; 
 export function mergePage<T extends { id: string }>(rows: readonly T[], page: readonly T[]): T[] {
   const seen = new Set(rows.map((r) => r.id));
   return [...rows, ...page.filter((p) => !seen.has(p.id))];
+}
+
+/** What a feed shows so far, and from which of its posts on they are trending: a heading stands in front of that one. */
+export type Feed<T> = { rows: T[]; trendingFrom: number | null };
+
+export function addPage<T extends { id: string }>({ rows, trendingFrom }: Feed<T>, page: readonly T[], trending: boolean): Feed<T> {
+  const all = mergePage(rows, page);
+  return { rows: all, trendingFrom: trendingFrom ?? (trending && all.length > rows.length ? rows.length : null) };
+}
+
+/** Something that changed about one post, or about all posts by an author: a like, a follow, or that they are gone. */
+export type FeedPatch<T> = ({ id: string } | { author: string }) & { post?: Partial<T>; remove?: boolean };
+
+export function patchFeed<T extends { id: string; author_id: string }>({ rows, trendingFrom }: Feed<T>, patch: FeedPatch<T>): Feed<T> {
+  const meant = (r: T) => ("id" in patch ? r.id === patch.id : r.author_id === patch.author);
+  if (!patch.remove) return { rows: rows.map((r) => (meant(r) ? { ...r, ...patch.post } : r)), trendingFrom };
+  const stays = (r: T) => !meant(r);
+  return { rows: rows.filter(stays), trendingFrom: trendingFrom === null ? null : rows.slice(0, trendingFrom).filter(stays).length };
 }
 
 /** "now", "5m", "3h", "2d", then a date. */
