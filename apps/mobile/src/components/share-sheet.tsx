@@ -9,6 +9,8 @@ import { SheetClose } from "./sheet-close";
 
 /** The picture takes this much of the screen's height at most, so the ways to share it are on the screen as well. */
 const SHARE = 0.55;
+/** With something under it that changes the picture, both have to be on the screen. */
+const CHANGING = 0.44;
 
 type Props = {
   title: string;
@@ -17,12 +19,14 @@ type Props = {
   poster: (at: { width: number; picture: RefObject<CardHandle | null> }) => ReactNode;
   /** Ways out other than the phone's own. */
   others?: ReactNode;
-  /** What came of them. */
+  /** What to put on the picture. */
+  choices?: ReactNode;
+  /** What came of the ways out. */
   children?: ReactNode;
 };
 
 // Something of mine on its way out: its picture as large as it fits, and under it the ways to share it.
-export function ShareSheet({ title, name, poster, others, children }: Props) {
+export function ShareSheet({ title, name, poster, others, choices, children }: Props) {
   const { width, height } = useWindowDimensions();
   const { picture, busy, share } = useSharePicture();
   const wide = Math.min(width, layout.modalWidth) - 2 * layout.gutter;
@@ -38,8 +42,8 @@ export function ShareSheet({ title, name, poster, others, children }: Props) {
     >
       <Stack.Screen options={{ title, headerLeft: () => <SheetClose label="Close" /> }} />
       <View style={styles.middle}>
-        {poster({ width: Math.round(Math.min(wide, height * SHARE * 0.8)), picture })}
-        <View style={styles.said}>{children}</View>
+        {poster({ width: Math.round(Math.min(wide, height * (choices ? CHANGING : SHARE) * 0.8)), picture })}
+        {choices ?? <View style={styles.said}>{children}</View>}
       </View>
     </Screen>
   );

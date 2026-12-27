@@ -25,13 +25,23 @@ describe.skipIf(!isLocal)("season recaps against local Supabase", () => {
     });
     current.client = client;
 
-    const mine = await api.loadAthleteRecap("this_season");
-    expect(mine).toMatchObject({ status: "running", points: 0, workouts: 0, titles: [] });
-    expect(await api.loadSquadRecap("this_season")).toBeNull();
-    await expect(api.loadAthleteRecap("2026-10")).rejects.toBeTruthy();
+    const mine = await api.loadRecap("athlete", "this_season");
+    expect(mine).toMatchObject({ kind: "athlete", status: "running", points: 0, workouts: 0 });
+    // The weeks of the season so far, and nothing in them.
+    expect(mine!.by_week.length).toBeGreaterThan(0);
+    expect(mine!.by_week.every((k) => k === 0)).toBe(true);
+    await expect(api.loadRecap("athlete", "2026-10")).rejects.toBeTruthy();
 
-    await client.rpc("create_squad", { squad_name: `Recap ${Date.now() % 100000}`, squad_city_id: 5419384, squad_description: "" });
-    const squad = await api.loadSquadRecap("last_season");
-    expect(squad).toMatchObject({ members: 1, workouts: 0 });
+    const { data } = await client.auth.getUser();
+    const me = data.user!.id;
+    expect(await api.loadRecap("squad", "this_season")).toBeNull();
+    expect(await api.loadMySquad(me)).toBeNull();
+
+    const name = `Recap ${Date.now() % 100000}`;
+    const { data: created } = await client.rpc("create_squad", { squad_name: name, squad_city_id: 5419384, squad_description: "" });
+    expect(await api.loadRecap("squad", "last_season")).toMatchObject({ kind: "squad", members: 1, workouts: 0, squad_id: created });
+    const squad = await api.loadMySquad(me);
+    expect(squad).toMatchObject({ id: created, name });
+    expect(Date.parse(squad!.since)).toBeLessThanOrEqual(Date.now() + 60_000);
   });
 });

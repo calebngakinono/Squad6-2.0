@@ -20,6 +20,7 @@ import { medals } from "./prints/medals.mjs";
 import { months, special } from "./prints/moon.mjs";
 import { squads } from "./prints/range.mjs";
 import { scenes } from "./prints/scenes.mjs";
+import { season, seasons } from "./prints/season.mjs";
 import { moon, summit, summits } from "./prints/summit.mjs";
 import { cup, metals, place, unlit } from "./prints/titles.mjs";
 import { daylight, workout } from "./prints/workout.mjs";
@@ -107,6 +108,7 @@ export const families = {
   workout,
   lanterns,
   summit,
+  season,
 };
 /**
  * How wide the ready-made pictures are, in pixels, for a phone with three pixels to the point. Small is for a list: 56 points,
@@ -115,7 +117,7 @@ export const families = {
 const widths = { small: 168, shield: 108, medium: 372 };
 
 /** Families that are always drawn: a scene stands alone and large, and the app puts the others together from their parts and moves them. */
-const live = ["scenes", "loader", "workout", "lanterns", "summit"];
+const live = ["scenes", "loader", "workout", "lanterns", "summit", "season"];
 
 /** The ink of a first proof on dark and on light paper. */
 export const proofInks = { dark: proofInksOn(palette.dark), light: proofInksOn(palette.light) };
@@ -182,6 +184,10 @@ const list = () => {
     "/** The summit in each season by day and by night. The places are drawn in the colors of their day; the night has another ink for each of them. */",
     `export const summits: Record<${names(summits)}, { day: { sun: string; sky: Sky; ink: Ink }; night: { sky: Sky; ink: Ink } }> = {`,
     ...hours(summits),
+    "};",
+    "/** A whole season as a place: its sun, its sky from the top down to the feet of its mountains, and what a picture of it stands on. The mountains have the inks of its daylight. */",
+    `export const seasons: Record<${names(seasons)}, { sun: string; sky: Sky; ground: string }> = {`,
+    ...Object.entries(seasons).map(([name, { sun, sky, ground }]) => `  ${name}: { sun: "${sun}", sky: [${sky.map(([at, color]) => `[${at}, "${color}"]`).join(", ")}], ground: "${ground}" },`),
     "};",
     "/** The moon over a month, and what gives it a face. */",
     `export const moon = ${inks(moon)};`,

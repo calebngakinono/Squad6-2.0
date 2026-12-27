@@ -4,10 +4,10 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 137 |
+| In the app | 147 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
-| To be drawn in code | 3 |
+| To be drawn in code | 1 |
 | Needs an image generator or illustrator | 6 |
 
 ## Seasonal landscapes
@@ -35,7 +35,7 @@ The same four places composed for a phone held upright. The wide originals lose 
 
 |  |  |
 | --- | --- |
-| **Placement** | Season opening and recap (competition phase), 9:16 share pictures (social phase), store pictures (website phase) |
+| **Placement** | 9:16 share pictures, the opening of a season, store pictures (website phase) |
 | **Dimensions** | Master 2,160 × 3,840 px, 9:16. Subject inside the middle 4:5, lower third quiet for words |
 | **Format** | PNG master, WebP in the app at 1,290 px wide |
 | **Transparency** | No |
@@ -515,6 +515,30 @@ This week's challenges as a range: a mountain for every level, in bronze, silver
 | Three levels | As many mountains as the server has levels. Every one carries its name at its foot, so the level never rests on its color. | In the app |  |
 | A line of lanterns | The squad's own challenge: a lantern for everybody who was there when the week began. It is lit once they have done their part. | In the app |  |
 
+## A season to look back on
+
+A whole season as one place. Every week with a workout is a mountain in it, as high as that week's workouts, and the sun stands behind the best one. What is still to come is open land, so nobody's season looks like anybody else's.
+
+|  |  |
+| --- | --- |
+| **Placement** | Top of the season recap, and the picture of it that people share. A title won in the season stands in front as its cup |
+| **Dimensions** | Full width, about 402 × 280 points, under a sky that begins behind the page's title. The land is 400 × 130 units, and what hangs into the sky is in the upper right corner of 400 × 200 |
+| **Format** | Parts as JSON paths, with the workout's mountains and the cups that are there already, put together, inked and moved by the app (`features/recaps/season-range.tsx`). It follows somebody's weeks, so there are no ready-made pictures |
+| **Transparency** | Yes, every part |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Winter | A snowfield, and a dark wood of firs in front of it. | In the app | `assets/art/season/winter` |
+| Winter's sky | Stars, but none behind the season's name. | In the app | `assets/art/season/winter_sky` |
+| Spring | Green hills with long cuts of light. | In the app | `assets/art/season/spring` |
+| Spring's sky | A branch in blossom, and petals on their way down. | In the app | `assets/art/season/spring_sky` |
+| Summer | The open sea with the sun's gold on it, and surf along a dark shore. | In the app | `assets/art/season/summer` |
+| Summer's sky | A pine that leans in from the right. | In the app | `assets/art/season/summer_sky` |
+| Fall | Two rows of burning trees with pale trunks. | In the app | `assets/art/season/fall` |
+| Fall's sky | Maple leaves on two branches, one of them in the wind. | In the app | `assets/art/season/fall_sky` |
+| Clouds | Four long cuts that rise to the right. | In the app | `assets/art/season/streaks` |
+
 ## Workout completion
 
 Makes showing up feel like something, in the two seconds after Finish.
@@ -567,24 +591,8 @@ Let a workout, a badge or a season leave the app looking like Squad Six.
 | --- | --- | --- | --- |
 | Workout | The mountains the workout lit, or the season's landscape for a run or a class. What it earned stands in the sky, its real numbers under its name, the squad's shield at the foot (`features/history/poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone, about 1 MB. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
 | Achievement | Its own print out to all four edges, with its name, its owner and when it was earned on the ground of it (`features/achievements/poster.tsx`). Drawn live from the print's own file, so it adds no picture to the app. Dimensions: 1,080 × 1,350 px on every phone, about 1 MB. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
-| Squad season | Six names, the squad's place and the season's print. | To be drawn in code |  |
+| Season | Somebody's season, or their squad's, as its own range of weeks: the name in its sky, and under the land up to three numbers. A title stands there with its cup. Everything on it is chosen by the person who shares it (`features/recaps/poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone, about 1 MB. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
 | Open place | The squad's lanterns, all lit, and a sign on the first empty hook that asks “You?”. Its name, city, invite code and open places stand on the shore. Never who is in it (`features/squads/invite-poster.tsx`). Dimensions: 1,080 × 1,350 px on every phone. Provenance: Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. | In the app |  |
-
-## Season recap
-
-Closes a season like the last page of a book.
-
-|  |  |
-| --- | --- |
-| **Placement** | Recap, previous seasons |
-| **Dimensions** | 9:16, the phone's full screen |
-| **Format** | Upright landscapes, prints and type, composed in the app |
-| **Transparency** | No |
-| **Provenance** | Will be original, drawn in code in `design/assets`. |
-
-| Asset | What it shows | Status | Where |
-| --- | --- | --- | --- |
-| Recap pages | The season's upright landscape, the person's numbers and the prints earned. Needs the upright landscapes above. | To be drawn in code |  |
 
 ## Scenes for competition history
 

@@ -15,6 +15,8 @@ type Props = {
   facts: readonly Fact[];
   /** Side by side, one under the other with the words lined up, or like a scoreboard: each word under its figure. */
   arrange?: "beside" | "stacked" | "scoreboard";
+  /** The figures of something to look back on. */
+  large?: boolean;
   /** Read aloud as one, in place of each on its own. */
   label?: string;
 };
@@ -23,7 +25,7 @@ type Props = {
 const DIGIT = 14;
 
 // A few numbers and what each of them counts, for the head of a screen.
-export function Facts({ facts, arrange = "beside", label }: Props) {
+export function Facts({ facts, arrange = "beside", large = false, label }: Props) {
   const { fontScale } = useWindowDimensions();
   // Large words don't fit under each other's figures.
   const board = arrange === "scoreboard" && fontScale <= layout.largeText;
@@ -33,7 +35,14 @@ export function Facts({ facts, arrange = "beside", label }: Props) {
     <View style={board ? styles.board : !lined && styles.beside} accessible={!!label} accessibilityLabel={label}>
       {facts.map((f) => (
         <View key={f.label} style={board ? styles.column : styles.fact} accessible={!label} accessibilityLabel={label ? undefined : f.spoken}>
-          <T variant="metric" tone={f.tone ?? "text"} numeric style={lined && { minWidth: DIGIT * digits * Math.min(fontScale, 1.5) }}>
+          <T
+            variant="metric"
+            tone={f.tone ?? "text"}
+            numeric
+            numberOfLines={board ? 1 : undefined}
+            adjustsFontSizeToFit={board}
+            style={[lined && { minWidth: DIGIT * digits * Math.min(fontScale, 1.5) }, board && large && styles.large]}
+          >
             {f.value}
           </T>
           <T variant="small" tone="textSecondary">
@@ -50,4 +59,5 @@ const styles = StyleSheet.create({
   fact: { flexDirection: "row", alignItems: "baseline", gap: space.sm },
   board: { flexDirection: "row", gap: space.sm },
   column: { flex: 1 },
+  large: { fontSize: 38, lineHeight: 42 },
 });

@@ -36,21 +36,25 @@ export function Poster({ width, picture, label, children }: Props) {
   );
 }
 
-/** One number on it, and what it is. */
-export function PosterFact({ value, label, tone, size = 26 }: { value: string; label: string; tone?: TextTone; size?: number }) {
+/** Side by side they are equally wide, unless one has more digits than this. */
+const DIGITS = 5;
+
+/** One number on it, and what it is. `color`: that of the words around it, where they have their own. */
+export function PosterFact({ value, label, tone, size = 26, color }: { value: string; label: string; tone?: TextTone; size?: number; color?: string }) {
+  const own = color ? { color } : null;
   return (
-    <View style={styles.fact}>
-      <T variant="metric" tone={tone ?? "text"} numeric maxFontSizeMultiplier={1} style={{ fontSize: px(size), lineHeight: px(size + 3) }}>
+    <View style={{ flex: Math.max(DIGITS, value.length) }}>
+      <T variant="metric" tone={tone ?? "text"} numeric maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit style={[{ fontSize: px(size), lineHeight: px(size + 3) }, own]}>
         {value}
       </T>
-      <T variant="small" tone="textSecondary" maxFontSizeMultiplier={1} style={posterText.small}>
+      <T variant="small" tone="textSecondary" maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[posterText.small, own]}>
         {label}
       </T>
     </View>
   );
 }
 
-/** Where it comes from. `color`: that of the words around it, where they have their own. */
+/** Where it comes from. */
 export const PosterBrand = ({ color }: { color?: string }) => (
   <View style={styles.from}>
     <Image source={require("@/assets/images/icon.png")} style={styles.mark} accessible={false} accessibilityIgnoresInvertColors />
@@ -61,9 +65,9 @@ export const PosterBrand = ({ color }: { color?: string }) => (
 );
 
 /** That along the lower edge, with something at the other end. */
-export const PosterFoot = ({ children }: { children?: ReactNode }) => (
+export const PosterFoot = ({ color, children }: { color?: string; children?: ReactNode }) => (
   <View style={styles.foot}>
-    <PosterBrand />
+    <PosterBrand color={color} />
     {children}
   </View>
 );
@@ -74,7 +78,6 @@ export const posterText = StyleSheet.create({
 
 const styles = StyleSheet.create({
   sheet: { width: px(WIDE), height: px(TALL), transformOrigin: "top left", backgroundColor: palette.field.background, overflow: "hidden" },
-  fact: { flex: 1 },
   foot: { position: "absolute", left: px(20), right: px(20), bottom: px(15), flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: px(16) },
   from: { flexDirection: "row", alignItems: "center", gap: px(7) },
   mark: { width: px(24), height: px(24), borderRadius: px(12) },

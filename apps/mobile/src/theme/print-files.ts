@@ -113,6 +113,17 @@ export const summit = {
   stars: { drawing: () => require("@/assets/art/summit/stars.json") },
   face: { drawing: () => require("@/assets/art/summit/face.json") },
 };
+export const season = {
+  winter: { drawing: () => require("@/assets/art/season/winter.json") },
+  spring: { drawing: () => require("@/assets/art/season/spring.json") },
+  summer: { drawing: () => require("@/assets/art/season/summer.json") },
+  fall: { drawing: () => require("@/assets/art/season/fall.json") },
+  winter_sky: { drawing: () => require("@/assets/art/season/winter_sky.json") },
+  spring_sky: { drawing: () => require("@/assets/art/season/spring_sky.json") },
+  summer_sky: { drawing: () => require("@/assets/art/season/summer_sky.json") },
+  fall_sky: { drawing: () => require("@/assets/art/season/fall_sky.json") },
+  streaks: { drawing: () => require("@/assets/art/season/streaks.json") },
+};
 /** What a first proof is printed in on dark and on light paper: its dark ink and its light one. The ready-made ones are in them. */
 export const proofInks: Record<"dark" | "light", readonly [string, string]> = { dark: ["#192F45", "#AFC1D1"], light: ["#898582", "#FFFFFF"] };
 /** What a cup's tones are in gold (1), silver (2) and bronze (3). */
@@ -257,6 +268,13 @@ export const summits: Record<"winter" | "spring" | "summer" | "fall", { day: { s
       ink: { "#6A549A": "#523C5F", "#D9C3E6": "#A57D99", "#F0D9DE": "#B68AA2", "#8D74B4": "#6A4E6F", "#4A3A7C": "#3F2D50", "#A28CC6": "#7A5B7C", "#A8323A": "#513350", "#F2A233": "#906877", "#FFD06B": "#AD818F", "#F3DCC0": "#B58A9F", "#D9502F": "#68445C", "#F58A4B": "#896074", "#8A2B3A": "#472D4B", "#3B1A2E": "#2D1E3D", "#E23B2E": "#633D58", "#F07A2C": "#7F576A", star: "#DCE8F4", warm: "#5D4463", glow: "#483454", rock: "#071421", rim: "#C591AC", lit: "#7A5976", half: "#533C5B", deep: "#382849" },
     },
   },
+};
+/** A whole season as a place: its sun, its sky from the top down to the feet of its mountains, and what a picture of it stands on. The mountains have the inks of its daylight. */
+export const seasons: Record<"winter" | "spring" | "summer" | "fall", { sun: string; sky: Sky; ground: string }> = {
+  winter: { sun: "#FF4F1E", sky: [[0, "#0A1F42"], [0.5, "#0F3E68"], [1, "#3B8CA6"]], ground: "#0D2744" },
+  spring: { sun: "#FFB23F", sky: [[0, "#14284F"], [0.52, "#4A5F86"], [1, "#F5A878"]], ground: "#123F35" },
+  summer: { sun: "#FF5F45", sky: [[0, "#16285A"], [0.46, "#8A4C78"], [0.84, "#F77F52"], [1, "#FFCB7D"]], ground: "#10304C" },
+  fall: { sun: "#FFC02E", sky: [[0, "#111C4A"], [0.46, "#4C3472"], [0.82, "#D9545A"], [1, "#FFA45C"]], ground: "#2B1838" },
 };
 /** The moon over a month, and what gives it a face. */
 export const moon = { disc: "#F8ECCB", mark: "#E4D09C" };

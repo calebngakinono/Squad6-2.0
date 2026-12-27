@@ -47,7 +47,7 @@ export function placedBy<Chosen extends ReturnType<typeof boardOf>>(chosen: Chos
 }
 
 /** The place inside a sentence: "in your squad", "in Denver", "in the United States". */
-const areaOf = ({ value, label }: { value: LeaderboardScope; label: string }) =>
+export const areaOf = ({ value, label }: { value: LeaderboardScope; label: string }) =>
   value === "squad" ? "your squad" : value === "country" && /^(United|Netherlands|Philippines|Bahamas|Gambia|Maldives|Seychelles|Comoros)\b|Republic|Islands$/.test(label) ? `the ${label}` : label;
 
 /** The seasons that are over, the latest first. */

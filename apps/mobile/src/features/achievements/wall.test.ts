@@ -1,7 +1,7 @@
-import type { AchievementDefinition, EarnedAchievement } from "@squad-six/shared";
+import { periodById, type AchievementDefinition, type EarnedAchievement } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
 import type { Cabinet } from "./shelf";
-import { cupsOf, lineOf, spokenLine, wallOf } from "./wall";
+import { cupsOf, earnedIn, lineOf, spokenLine, wallOf } from "./wall";
 
 const def = (key: string, kind: AchievementDefinition["kind"], criteria: Record<string, unknown> = {}, more: Partial<AchievementDefinition> = {}): AchievementDefinition => ({
   key, kind, subject: "athlete", exclusive: false, name: key, description: "", criteria, criteria_version: 1, artwork: "", sort: 0, ...more,
@@ -78,6 +78,26 @@ describe("cupsOf", () => {
       ["2026-summer", ["gold"]],
     ]);
     expect(seasons[0].cups[1].cup).toEqual({ name: "national", metal: 3 });
+  });
+});
+
+describe("earnedIn", () => {
+  const won = (key: string, period_id: string, scope: "city" | "country" | null = null) => award(key, "2026-12-14T12:00:00Z", { period_id, scope });
+  const all = cabinet(
+    won("bronze city", "2026-fall", "city"), won("gold", "2026-fall", "city"), won("gold", "2026-summer", "city"),
+    won("perfect", "2026-10"), won("perfect", "2026-09"), won("rookie", "2026-12"),
+    award("five", "2026-09-20T12:00:00Z"), award("one", "2026-08-30T12:00:00Z"), award("weeks", "2026-11-12T12:00:00Z"), award("founding", "2026-12-03T12:00:00Z"),
+  );
+  const of = (season: string) => earnedIn(all, periodById(season)).map((p) => [p.def.key, p.awards.length]);
+
+  it("has a season's cups first, then the awards of its months, then what was reached in it", () => {
+    expect(of("2026-fall")).toEqual([["gold", 1], ["bronze city", 1], ["perfect", 2], ["five", 1], ["weeks", 1]]);
+  });
+
+  it("counts an award to the season of its month, and a milestone to the one it was reached in", () => {
+    expect(of("2026-summer")).toEqual([["gold", 1], ["one", 1]]);
+    expect(of("2027-winter")).toEqual([["rookie", 1], ["founding", 1]]);
+    expect(of("2026-spring")).toEqual([]);
   });
 });
 

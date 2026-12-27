@@ -1,4 +1,4 @@
-import { nextAchievement, periodById, statOf, type AchievementDefinition, type AchievementKind, type AchievementProgress, type EarnedAchievement, type Toward } from "@squad-six/shared";
+import { nextAchievement, periodById, statOf, type AchievementDefinition, type AchievementKind, type AchievementProgress, type EarnedAchievement, type Period, type Toward } from "@squad-six/shared";
 import { deviceToday } from "@/lib/today";
 import { cupOf } from "@/theme/prints";
 import { soFar } from "./record";
@@ -76,6 +76,23 @@ export function cupsOf({ defs, earned }: Cabinet): { season: string; cups: Cup[]
   return [...seasons]
     .map(([season, cups]) => ({ season, cups: cups.sort((a, b) => a.cup.metal - b.cup.metal || wide(b) - wide(a)) }))
     .sort((a, b) => periodById(b.season).startsOn.localeCompare(periodById(a.season).startsOn));
+}
+
+/** Everything that was earned in a season: its cups with the best first, the awards of its months, and what was reached in it. */
+export function earnedIn(cabinet: Cabinet, { id, startsOn, endsOn }: Period): Place[] {
+  const cups = cupsOf(cabinet).find(({ season }) => season === id)?.cups ?? [];
+  const within = ({ period_id, earned_at }: EarnedAchievement) => {
+    const day = period_id ? periodById(period_id).startsOn : deviceToday(new Date(earned_at));
+    return day >= startsOn && day <= endsOn;
+  };
+  const defs = [...cabinet.defs.values()];
+  return [
+    ...cups.map(({ def, award }) => ({ def, awards: [award], toward: null })),
+    ...(["monthly_award", "special", "milestone", "consistency"] as const)
+      .flatMap((kind) => defs.filter((def) => def.kind === kind))
+      .map((def) => ({ def, awards: cabinet.earned.filter((e) => e.definition_key === def.key && within(e)).sort(latestFirst), toward: null }))
+      .filter(({ awards }) => awards.length > 0),
+  ];
 }
 
 /** What stands under a print: where or when it was earned, how often, or how far I am. */
