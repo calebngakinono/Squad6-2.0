@@ -47,7 +47,7 @@ Files are under `src/components` unless a feature or library is named. Reuse a n
 | Navigation and overlay | Expo Router NativeTabs and Stack, theme/navigation, pages with the `sheet` options for forms and short tasks, native Alert for explicit confirmation and destructive prompts |
 | Identity | Brand (mark and name), Icon (our signs, and the phone’s symbols with their Android match), Avatar, SquadShield and squads/SquadAvatar, SquadRoster (the squad in a row of small portraits, on Home and after a workout) and SquadPortraits (large, three by two, on its own page), Badge, CertifiedMark, AthleteTitle, NameMarks |
 | Progress | WeekCalendar, WeekBars, Progress for steps, Ring for labeled quantities, CountUp, Enter, PrintReveal (a new print gets its colors) |
-| Competition | Summit, CupStand (a cup in front of the season it was won in) and Plaque (who won it, under it), standings/BoardTitle, standings/MyPlace (your place between the two next to it), standings/BoardRow (also for the squad and you on Home) and standings/PastSeason, SeasonArt, Print, Medal, achievements/Cabinet, challenges/Climb and challenges/WeekChallenges, LanternRow, progress/SeasonCard |
+| Competition | Summit, CupStand (a cup in front of the season it was won in) and Plaque (who won it, under it), standings/BoardTitle, standings/MyPlace (your place between the two next to it), standings/BoardRow (also for the squad and you on Home) and standings/PastSeason, SeasonPlace (a season by day or by night, for what stands in it: Summit or Moonrise, a month's winners), CupCard (a title that waits to be opened, on Home), SeasonArt, Print, Medal, achievements/Cabinet, challenges/Climb and challenges/WeekChallenges, LanternRow, progress/SeasonCard |
 | Workout and activity | strength/Athlete (what a plan trains), MusclePicture (the same, close up on one exercise), Beside (a short list with the athlete next to it), SessionView (a workout before it starts), ProgramWeek and WeekLanes (the coming sessions on their days, side by side or as a list), ExerciseRow (an exercise in a list, opening its sets in place), SetTable (the sets of a plan, to change them), live/LiveWorkout and its parts WorkoutBand, SetChips, Dial, WorkoutDock and WorkoutClock (see The live workout), workout/Sunrise, workout/finish/AfterWorkout (the end of every workout) and its parts Dawn, SeasonDawn, NewAwards, WhatYouDid and Measured (see After the workout), workout/import/AddWorkout (one from another app: the question, then its end) and FoundWorkouts (the ones that wait, on Home), history/FeedRow and WorkoutRow (one finished workout in a list), LatestWorkouts, MonthHeading, SeasonOpening, ExerciseHero (the top of an exercise: its muscles close up, and the clip over them), ExerciseLine (an exercise in a list to look through or choose from), LadderView, ProgressChart, score and outcome cards, WorkoutPoster (a workout as the picture that leaves the app), social/PostedWorkout (a workout in a post) |
 | Feedback | NotificationToasts owns delivery and routing, Toast renders its contents. Loading, Skeleton, EmptyState, Notice with contextual retry for errors, offline and denied permission states |
 
@@ -136,6 +136,24 @@ The [Hall of Fame](src/app/hall-of-fame.tsx) shows who won, the latest season fi
 - A monthly award I don't have hangs there only while the month gives awards. A month of practice promises nothing.
 - What was earned more than once is one print, with the one before looking out from under it. Every time has its own page.
 - The [shelf](src/features/achievements/cabinet.tsx) on a profile, a squad's page and the Squad tab is the short form: what is new first, then the best kinds.
+
+## A month's awards
+
+[Who won a month](src/app/monthly-awards.tsx) is behind the medal of its standings and behind every monthly award. Keep these:
+
+- The squad and the athlete of the month stand on the stone of the trophy cabinet in front of the moon, equally high: neither is a place on a board. Three at most, when an award is shared. The night behind them is the one of that month's standings ([SeasonPlace](src/components/season-place.tsx)).
+- The other awards are rows: the print, who, and what it was won with. Then what my own squad did, and the months before.
+- The month under way shows its awards as first proofs with what each takes, and the day they are given. A month of practice shows none and says so.
+- Winners, numbers and dates are the server's. A name that is missing may be somebody who hides their achievements, so the page never says that nobody won.
+
+## Announcements on Home
+
+[Home](src/features/home/announcement.tsx) says when something was won or decided, right under the day's workout. Keep these:
+
+- One thing at a time: a title of mine or my squad's, then another new award, then a season or a month that was decided.
+- A title is a [card](src/components/cup-card.tsx) with the whole landscape of its season and the cup in the dark. It is the only card like that. Everything else is one row with its print.
+- Looking at it is enough to make it go away, and after two weeks it goes by itself. Nothing announces what can't be won.
+- What can't be read isn't announced, and Home says nothing about it.
 
 ## The week's challenges
 

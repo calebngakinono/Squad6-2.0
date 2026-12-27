@@ -1,4 +1,5 @@
-// Where everything stands on the summit (summit.tsx draws it, and so does the gallery of our artwork). Pure, so it is unit-tested.
+// Where everything stands on the summit (summit.tsx draws it, and so does the gallery of our artwork), and where a month's winners
+// do (moonrise.tsx). Pure, so it is unit-tested.
 // The drawings are in design/assets/prints/summit.mjs. A season's place is 400 units across, and so is the page.
 
 export type Side = "left" | "middle" | "right";
@@ -40,6 +41,16 @@ export function summitOf(width: number) {
     /** A picture on its ledge: how large, and how far down it begins. */
     mark: (place: Place) => ({ size: Math.round(MARK[place] * k), top: (CREST + LOWER[place]) * k - MARK[place] * k * (1 - SUNK) }),
   };
+}
+
+/** The stone in front that two or three stand on side by side: where its near edge is in its drawing, and how far over the foot of the picture they stand. */
+const STONE = { edge: 21, foot: 26 };
+
+export function shelfOf(width: number, count: number) {
+  const k = width / WIDE;
+  const floor = (TALL - STONE.foot) * k;
+  const size = Math.round((count > 2 ? 70 : 88) * k);
+  return { stone: floor - STONE.edge * k, mark: { size, top: floor - size * (1 - SUNK) } };
 }
 
 /**

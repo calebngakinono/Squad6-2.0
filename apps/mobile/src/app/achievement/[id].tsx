@@ -3,7 +3,6 @@ import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState, type ReactNode } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
-import { Avatar } from "@/components/avatar";
 import { CupStand, LIT } from "@/components/cup-stand";
 import { EmptyState } from "@/components/empty-state";
 import { Facts } from "@/components/facts";
@@ -17,14 +16,14 @@ import { PrintReveal } from "@/components/print-reveal";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionLink } from "@/components/section-link";
-import type { Award, CabinetOwner } from "@/features/achievements/api";
+import type { Award } from "@/features/achievements/api";
 import { boardOf, InYourSquad, NextOne, NextToMyName, OtherTimes, Section } from "@/features/achievements/around";
+import { Face, openOwner } from "@/features/achievements/face";
+import { areaOf } from "@/features/achievements/month";
 import { isNew, setOpened } from "@/features/achievements/opened";
 import { describe, factsOf, plaqueOf, soFar, tieOf, whenOf } from "@/features/achievements/record";
 import { useAchievement } from "@/features/achievements/use-achievement";
 import { LatestWorkouts } from "@/features/history/latest-workouts";
-import { useAvatarPaths } from "@/features/photos/avatars";
-import { SquadAvatar } from "@/features/squads/squad-photo";
 import { pointsOf } from "@/features/standings/hall";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
@@ -68,7 +67,7 @@ function Achievement({ id, kind, userId }: { id: string; kind: "athlete" | "squa
       {subject.kind === "award" && around.others ? <OtherTimes all={around.others} def={subject.award.def} of={kind} /> : null}
       {around.next ? <NextOne next={around.next} of={kind} /> : null}
       {around.holders ? <InYourSquad all={around.holders} me={userId} too={subject.kind === "award"} /> : null}
-      {subject.kind === "award" && subject.mine ? <Results of={subject.award} /> : null}
+      {subject.kind === "award" ? <Results of={subject.award} mine={subject.mine} /> : null}
     </Animated.View>
   ) : null;
 
@@ -197,14 +196,6 @@ function Title({ of, mine, name, rest, problem }: AwardProps) {
   );
 }
 
-/** An athlete's round picture, or a squad's shield. */
-function Face({ owner: { kind, id }, name, size, mine = false }: { owner: CabinetOwner; name: string | null; size: number; mine?: boolean }) {
-  const path = useAvatarPaths([kind === "athlete" ? id : null])[id];
-  return kind === "squad" ? <SquadAvatar squadId={id} size={size} /> : <Avatar name={name} letters={name === null ? "" : undefined} path={path} size={size} tone={mine ? "accent" : "raised"} />;
-}
-
-const openOwner = ({ kind, id }: CabinetOwner) => router.push(kind === "squad" ? { pathname: "/squad-page/[id]", params: { id } } : { pathname: "/athlete/[id]", params: { id } });
-
 /** Whose it is, where it isn't my own. Its line is there from the start, so nothing moves when the name comes in. */
 const Owner = ({ of: { owner }, name }: Pick<AwardProps, "of" | "name">) => (
   <ListRow title={name ?? " "} leading={<Face owner={owner} name={name} size={size.avatar.small} />} onPress={() => openOwner(owner)} />
@@ -226,14 +217,17 @@ function Winner({ of: { award, def, owner }, mine, name }: Pick<AwardProps, "of"
   );
 }
 
-/** The board it was won on. */
-function Results({ of: { award, def } }: { of: Award }) {
-  if (!award.period_id || !award.scope) return null;
+/** The board it was won on, which only I can see of my own city, and who else won something then. */
+function Results({ of: { award, def }, mine }: { of: Award; mine: boolean }) {
+  const { period_id: period, scope } = award;
+  if (!period) return null;
+  const when = whenOf({ ...award, stats: {} });
   const board = boardOf(def);
   return (
     <View>
-      <SectionLink title="Final standings" value={whenOf({ ...award, stats: {} })} onPress={() => openTab(`/standings?period=${award.period_id}&board=${board}&scope=${award.scope}`)} />
-      {def.kind === "championship" ? <SectionLink title="Hall of Fame" onPress={() => router.push({ pathname: "/hall-of-fame", params: { board, scope: award.scope! } })} /> : null}
+      {def.kind === "monthly_award" ? <SectionLink title="Monthly awards" value={when} onPress={() => router.push({ pathname: "/monthly-awards", params: { month: period, place: areaOf(award) ?? undefined } })} /> : null}
+      {mine && scope ? <SectionLink title="Final standings" value={when} onPress={() => openTab(`/standings?period=${period}&board=${board}&scope=${scope}`)} /> : null}
+      {mine && scope && def.kind === "championship" ? <SectionLink title="Hall of Fame" onPress={() => router.push({ pathname: "/hall-of-fame", params: { board, scope } })} /> : null}
     </View>
   );
 }

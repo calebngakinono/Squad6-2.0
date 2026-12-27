@@ -85,4 +85,38 @@ describe.skipIf(!isLocal)("achievements against local Supabase", () => {
     expect(await api.loadOwnerName({ kind: "squad", id: squadId })).toMatch(/^Prints /);
     expect(await next("squad_workouts_100", { kind: "squad", id: squadId })).toMatchObject({ def: { key: "squad_workouts_50" }, toward: null });
   });
+
+  it("reads a month's awards of a place, and what is new", async () => {
+    const api = await import("./api");
+    const { areaOf } = await import("./month");
+    const squads = await import("../squads/api");
+    const client = createClient<Database>(url!, key!, { auth: { persistSession: false } });
+    const { data } = await client.auth.signUp({ email: `ach-month-${Date.now()}@example.com`, password: "test-password-123" });
+    const me = data.user!.id;
+    current.client = client;
+    await client.rpc("complete_onboarding", {
+      flow_version: 2, answers: {}, display_name: "Ari", city_id: 5419384, home_timezone: "America/Denver", weekly_commitment: 3,
+    });
+    const squadId = (await squads.squadApi.create(`Prints ${Date.now()}`, 5419384, ""))!;
+
+    const goals = await api.loadMonthlyGoals();
+    expect(goals.map(({ key }) => key)).toEqual([
+      "squad_of_the_month", "athlete_of_the_month", "most_improved_squad", "most_consistent", "unbroken_squad", "most_improved", "rookie_of_the_month", "perfect_month",
+    ]);
+    expect(goals.filter(({ exclusive }) => !exclusive).map(({ key }) => key)).toEqual(["unbroken_squad", "perfect_month"]);
+
+    // A new athlete in a new squad has none of these. Others in the same city may.
+    expect(await api.loadAwardsIn({ from: "2026-01-01T00:00:00Z" }, me, squadId)).toEqual([]);
+    expect(await api.loadFullMonths([me], squadId, "2025-12")).toEqual([]);
+    expect(await api.loadMonthlyAwards([], "2025-12")).toEqual([]);
+    for (const places of [["city:5419384"], ["city:5419384", "country:US"]] as const) {
+      const all = await api.loadMonthlyAwards(places, "2026-10");
+      for (const { award, def, winner } of all) {
+        expect(places).toContain(areaOf(award));
+        expect(award.period_id! >= "2026-10").toBe(true);
+        expect(def).toMatchObject({ kind: "monthly_award", exclusive: true });
+        expect(winner).toBeTruthy();
+      }
+    }
+  });
 });

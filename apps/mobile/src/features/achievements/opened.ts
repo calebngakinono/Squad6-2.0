@@ -2,7 +2,8 @@ import Storage from "expo-sqlite/kv-store";
 import { useSyncExternalStore } from "react";
 
 // Which awards got their colors on this phone. One that came while nobody was looking, because a month closed or a workout was
-// checked later, waits as a first proof and gets them when it is opened. After two weeks it simply has them.
+// checked later, waits as a first proof and gets them when it is opened. After two weeks it simply has them. The seasons and
+// months whose results have been looked at are remembered here as well.
 
 const KEY = "awards.opened";
 /** More than anybody earns in two weeks. */
@@ -35,6 +36,9 @@ export function setOpened(id: string) {
     // It is remembered until the app is closed.
   }
 }
+
+/** What came before this isn't new any more. */
+export const newSince = (now = new Date()) => new Date(now.getTime() - DAYS * 86_400_000).toISOString();
 
 type Dated = { id: string; earned_at: string };
 const waits = (ids: ReadonlySet<string>, { id, earned_at }: Dated, now = new Date()) => !ids.has(id) && now.getTime() - Date.parse(earned_at) < DAYS * 86_400_000;

@@ -1,6 +1,6 @@
 import { seasonOf } from "@squad-six/shared";
 import { router, useLocalSearchParams } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { RefreshControl, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
 import { Button } from "@/components/button";
@@ -14,6 +14,7 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { SectionLink } from "@/components/section-link";
+import { setOpened } from "@/features/achievements/opened";
 import { BoardTitle } from "@/features/standings/board-title";
 import { comingOf, comingWords, isBoardOf, linesOf, openWords, pointsOf, seasonsOf, titleWords, type HallSeason } from "@/features/standings/hall";
 import { PastSeason } from "@/features/standings/past-season";
@@ -49,9 +50,15 @@ function Hall({ userId }: { userId: string }) {
   const seasons = seasonsOf(rows ?? [], board, [userId, squad]);
   const boards = useFinalBoards(board, scope, seasons);
   const [latest, ...earlier] = seasons;
-  const coming = comingOf([...(data?.last ?? []), ...(data?.now ?? [])]);
+  const coming = comingOf([...(data?.last ?? []), ...(data?.now ?? [])], "season");
   const champions = latest?.podium.filter((row) => row.rank === 1) ?? [];
   const nobody = data && !latest && (scope ? rows : !data.error) ? openWords(coming, { squads, area }) : null;
+
+  // Whoever has seen a season's champions doesn't need Home to tell them.
+  const seen = latest?.id;
+  useEffect(() => {
+    if (seen) setOpened(seen);
+  }, [seen]);
 
   const cup = `${scope === "country" ? "national" : "city"}${squads ? "-squad" : ""}` as const;
   const open = (id: string) => router.push(squads ? { pathname: "/squad-page/[id]", params: { id } } : { pathname: "/athlete/[id]", params: { id } });
@@ -63,6 +70,8 @@ function Hall({ userId }: { userId: string }) {
   };
   const onFinal = latest && table(latest);
   const next = coming && comingWords(coming);
+  // A month of practice has no awards to show.
+  const monthly = data?.now?.some(({ kind, titles }) => kind === "month" && titles);
   const onNext = () => standings(coming?.status === "closing" ? coming.id : "this_season");
 
   return (
@@ -119,6 +128,7 @@ function Hall({ userId }: { userId: string }) {
               ))}
             {onFinal ? <SectionLink title="Final standings" value={latest.name} onPress={onFinal} /> : null}
             {next ? <SectionLink title={next.title} value={next.value ?? undefined} hint="Opens the standings" onPress={onNext} /> : null}
+            {monthly ? <SectionLink title="Monthly awards" hint="Who won each month" onPress={() => router.push({ pathname: "/monthly-awards", params: { scope } })} /> : null}
           </View>
           {earlier.length > 0 ? (
             <View style={styles.earlier}>

@@ -72,9 +72,10 @@ describe("what a champion won", () => {
 
 describe("what comes next", () => {
   it("is the season that is still being checked, then the one under way, never a month", () => {
-    expect(comingOf([december, winter, fall])?.id).toBe("2026-fall");
-    expect(comingOf([december, winter, { ...fall, status: "final" }])?.id).toBe("2027-winter");
-    expect(comingOf([december])).toBeNull();
+    expect(comingOf([december, winter, fall], "season")?.id).toBe("2026-fall");
+    expect(comingOf([december, winter, { ...fall, status: "final" }], "season")?.id).toBe("2027-winter");
+    expect(comingOf([winter, december], "month")?.id).toBe("2026-12");
+    expect(comingOf([december], "season")).toBeNull();
   });
 
   it("promises a title only where the server says that there is one", () => {

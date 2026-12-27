@@ -27,3 +27,25 @@ export function standOf(width: number, sun: number) {
     cup: { top: (TALL - ROCK + FLAT - CUP.wide * CUP.foot) * k, left: (CUP.middle - CUP.wide / 2) * k, width: CUP.wide * k, height: CUP.wide * 1.25 * k },
   };
 }
+
+/** The same on a card (cup-card.tsx), where the whole landscape shows and the cup stands in front of its sun. */
+const CARD = { cup: 196, foot: 24, edge: 21 };
+
+export function cardOf(width: number, height: number, sun: number) {
+  const k = width / WIDE;
+  // It covers the card, with its sun where it is on a page.
+  const land = Math.max(width, 2 * height);
+  const left = Math.min(0, Math.max(width - land, SUN * width - sun * land));
+  const floor = height - CARD.foot * k;
+  const cup = CARD.cup * k;
+  const middle = left + sun * land;
+  return {
+    k,
+    land: { left, top: (height - land / 2) / 2, width: land, height: land / 2 },
+    /** The stone's drawing begins here. */
+    stone: floor - CARD.edge * k,
+    cup: { left: middle - cup / 2, top: floor - cup * CUP.foot, width: cup, height: cup * 1.25 },
+    /** The words end before the cup begins. More than half of its drawing is air. */
+    words: middle - cup * 0.28,
+  };
+}
