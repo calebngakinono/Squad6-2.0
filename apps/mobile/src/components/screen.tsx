@@ -18,7 +18,7 @@ import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import { useAboveTabs } from "./above-tabs";
 import { Fade } from "./fade";
-import { useClearTop } from "./picture-header";
+import { AbovePicture, useClearTop } from "./picture-header";
 
 type Part = ComponentRef<typeof View>;
 type InSight = { field: (field: Part | null) => void; part: (part: Part | null) => void };
@@ -164,6 +164,8 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
           maintainVisibleContentPosition={steadyFrom === undefined ? undefined : { minIndexForVisible: steadyFrom }}
         >
           <InSightContext value={inSight}>{children}</InSightContext>
+          {/* Last, because `steadyFrom` counts the children. */}
+          {header === "picture" ? <AbovePicture refreshing={refreshControl?.props.refreshing} /> : null}
         </ScrollView>
       ) : (
         <View style={[styles.fill, content]}>{children}</View>

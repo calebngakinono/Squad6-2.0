@@ -169,14 +169,14 @@ describe.skipIf(!isLocal)("workout transport against local Supabase", () => {
     expect(await transport.fetchEvidence(second)).toEqual([]);
   });
 
-  it("reads season standings through the app's API (empty while scoring is off, never an error)", async () => {
+  it("reads the season's standings through the app's API (no points while scoring is off, never an error)", async () => {
     const standings = await import("@/features/standings/api");
-    const season = new Date().getFullYear();
-    expect(await standings.loadMySeasonPoints(season)).toBe(0);
     // This athlete chose Denver during onboarding and has no squad.
     expect(await standings.loadMyStandingsPlace()).toMatchObject({ city: "Denver", country_code: "US", country: "United States" });
-    for (const scope of ["city", "country", "world"] as const) {
-      expect(await standings.loadSquadStandings(season, scope)).toEqual([]);
+    for (const scope of ["city", "country"] as const) {
+      const me = (await standings.loadLeaderboard("athletes", scope, "this_season")).find((row) => row.is_me);
+      expect(me).toMatchObject({ rank: null, points: 0, is_ranked: false, city: "Denver" });
+      expect((await standings.loadLeaderboard("squads", scope, "this_season")).some((row) => row.is_me)).toBe(false);
     }
   });
 

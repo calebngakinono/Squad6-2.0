@@ -210,10 +210,12 @@ export const groups = [
   {
     title: "Signs: competition",
     purpose: "Stands for results where a print would be too much.",
-    placement: "Home, beside the standings",
+    placement: "Home and squad pages beside a place, and every row of the standings",
     ...sign,
     items: [
       { name: "Cup", sign: "cup", description: "The open cup of a city title." },
+      { name: "Up", sign: "up", description: "A summit. Places gained since yesterday, always with their number." },
+      { name: "Down", sign: "down", description: "The same summit upside down. Never red: a lost place is not a mistake." },
     ],
   },
   {
@@ -324,6 +326,27 @@ export const groups = [
       { name: "Water", art: "lanterns:water", description: "Still water in level cuts." },
       { name: "Near shore", art: "lanterns:bank", description: "Dark ground with firs at both sides. The squad's name stands on it." },
       { name: "Stars", art: "lanterns:stars", description: "The sky until morning." },
+    ],
+  },
+  {
+    title: "The summit",
+    purpose: "The top three of every board. It is the rock a champion's cup stands on, seen from further back, in the season the points were earned in: the sun stands behind first place in a season and the moon in a month. Equal results stand equally high, and a ledge nobody has reached stays open.",
+    placement: "Top of the Standings tab",
+    ...drawn,
+    dimensions: "Full width, about 402 × 226 points, under a sky that begins behind the page's title. A season's place is 400 × 214 units, a ledge 140 × 130",
+    format: "Parts as JSON paths, put together, inked for the season and the hour, and moved by the app (`components/summit.tsx`). Who stands on it changes all the time, so there are no ready-made pictures",
+    transparency: "Yes, every part",
+    items: [
+      { name: "Winter", art: "summit:winter", description: "Two snow massifs with a gap for the sun, firs at their feet." },
+      { name: "Spring", art: "summit:spring", description: "Green hills, a late mountain and a branch in blossom." },
+      { name: "Summer", art: "summit:summer", description: "The open sea, a pine on a cliff and a rock in the surf." },
+      { name: "Fall", art: "summit:fall", description: "Violet mountains over two rows of burning trees, maple leaves in the wind." },
+      { name: "Second ledge", art: "summit:left", description: "Near-black rock with light only at its edges, so that a number can stand on it." },
+      { name: "First ledge", art: "summit:middle", description: "The same rock, lit from both sides." },
+      { name: "Third ledge", art: "summit:right", description: "The lowest. Its cuts are short, so the names below stay clear." },
+      { name: "Clouds", art: "summit:streaks", description: "Long cuts that rise to the right. Over all time, where it is always night, they are the Milky Way." },
+      { name: "Stars", art: "summit:stars", description: "For the nights. None stands behind words." },
+      { name: "The moon's face", art: "summit:face", description: "Four cuts that turn a plain disc into the moon." },
     ],
   },
   {

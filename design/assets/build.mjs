@@ -18,6 +18,7 @@ import { medals } from "./prints/medals.mjs";
 import { months, special } from "./prints/moon.mjs";
 import { squads } from "./prints/range.mjs";
 import { scenes } from "./prints/scenes.mjs";
+import { moon, summit, summits } from "./prints/summit.mjs";
 import { cup, metals, place } from "./prints/titles.mjs";
 import { daylight, workout } from "./prints/workout.mjs";
 
@@ -102,6 +103,7 @@ export const families = {
   loader,
   workout,
   lanterns,
+  summit,
 };
 /**
  * How wide the ready-made pictures are, in pixels, for a phone with three pixels to the point. Small is for a list: 56 points,
@@ -109,8 +111,8 @@ export const families = {
  */
 const widths = { small: 168, shield: 108, medium: 372 };
 
-/** Families that are always drawn: a scene stands alone and large, and the loader, a workout's picture and a squad's lanterns move. */
-const live = ["scenes", "loader", "workout", "lanterns"];
+/** Families that are always drawn: a scene stands alone and large, and the app puts the others together from their parts and moves them. */
+const live = ["scenes", "loader", "workout", "lanterns", "summit"];
 
 /**
  * The ready-made pictures of one drawing. A cup has one per metal and an emblem one per color set. A medal also has a proof:
@@ -136,11 +138,12 @@ const list = () => {
     });
     return `  ${/^\w+$/.test(name) ? name : `"${name}"`}: { ${[`drawing: ${load(`${family}/${name}.json`)}`, ...sizes].join(", ")} },`;
   };
-  const inks = (all) => `{ ${Object.entries(all).map(([tone, color]) => `${tone}: "${color}"`).join(", ")} }`;
+  const inks = (all) => `{ ${Object.entries(all).map(([tone, color]) => `${/^\w+$/.test(tone) ? tone : `"${tone}"`}: "${color}"`).join(", ")} }`;
   const tones = (table) => Object.entries(table).map(([name, all]) => `  ${name}: ${inks(all)},`);
   const names = (table) => Object.keys(table).map((name) => `"${name}"`).join(" | ");
   const light = ({ sun, sky, ink }, tab) =>
     [...(sun ? [`sun: "${sun}",`] : []), `sky: [${sky.map(([at, color]) => `[${at}, "${color}"]`).join(", ")}],`, `ink: ${inks(ink)},`].map((line) => tab + line);
+  const hours = (table) => Object.entries(table).flatMap(([name, all]) => [`  ${name}: {`, ...Object.entries(all).flatMap(([hour, one]) => [`    ${hour}: {`, ...light(one, "      "), "    },"]), "  },"]);
   return [
     "// Written by design/assets/build.mjs. Don't edit: change the drawing and run it again.",
     "type Sky = [at: number, color: string][];",
@@ -160,10 +163,16 @@ const list = () => {
     "};",
     "/** The lake under a squad's lanterns in each season, by night and when the sun comes up. The night's inks have the lamps that aren't lit. */",
     `export const lakes: Record<${names(lakes)}, { night: { sky: Sky; ink: Ink }; dawn: { sun: string; sky: Sky; ink: Ink } }> = {`,
-    ...Object.entries(lakes).flatMap(([name, hours]) => [`  ${name}: {`, ...Object.entries(hours).flatMap(([hour, one]) => [`    ${hour}: {`, ...light(one, "      "), "    },"]), "  },"]),
+    ...hours(lakes),
     "};",
     "/** A lantern that is lit, and what it puts on the water. */",
     `export const lamp: Ink = ${inks(lamp)};`,
+    "/** The summit in each season by day and by night. The places are drawn in the colors of their day; the night has another ink for each of them. */",
+    `export const summits: Record<${names(summits)}, { day: { sun: string; sky: Sky; ink: Ink }; night: { sky: Sky; ink: Ink } }> = {`,
+    ...hours(summits),
+    "};",
+    "/** The moon over a month, and what gives it a face. */",
+    `export const moon = ${inks(moon)};`,
     "",
   ].join("\n");
 };

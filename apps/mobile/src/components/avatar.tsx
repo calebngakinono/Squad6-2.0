@@ -18,7 +18,7 @@ type Props = {
   /** Fill behind the initials: a soft teal with teal letters (accent), or raised graphite. Not the solid
    * teal of the action bar, which would make a picture look like a button. */
   tone?: "accent" | "raised";
-  /** A ring around the picture (the podium's metals). */
+  /** A ring around the picture: mine in teal, the others' light enough to stand out on a landscape. */
   ringColor?: string;
   ringWidth?: number;
   /**
@@ -38,7 +38,7 @@ export function Avatar({ name, letters: given, path, size, tone = "raised", ring
   const [failed, setFailed] = useState<string | null>(null);
   const showPhoto = !!url && failed !== url;
   const letters = given ?? initialsOf(name);
-  const fontScale = size >= 64 ? "title" : size >= 40 ? "label" : "caption";
+  const fontScale = size > 56 ? "title" : size >= 40 ? "label" : "caption";
 
   const body = (
     <View

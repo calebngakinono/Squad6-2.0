@@ -8,6 +8,34 @@ type Parts = Record<string, ReturnType<typeof part<unknown>>>;
 type Page<P extends Parts> = Awaited<ReturnType<typeof readParts<P>>> & { userId: string; today: string };
 
 /**
+ * Runs `read` whenever what a page shows could be out of date: the page comes into view, the app comes to the front, or a new day
+ * begins. Also when `read` is another one, so it has to stay the same as long as it reads the same.
+ */
+export function useShown(read: () => void) {
+  useFocusEffect(
+    useCallback(() => {
+      let midnight: ReturnType<typeof setTimeout>;
+      const resume = () => {
+        read();
+        const next = new Date();
+        next.setHours(24, 0, 1, 0);
+        clearTimeout(midnight);
+        midnight = setTimeout(resume, next.getTime() - Date.now());
+      };
+      resume();
+      const sub = AppState.addEventListener("change", (state) => {
+        if (state === "active") resume();
+        else clearTimeout(midnight);
+      });
+      return () => {
+        sub.remove();
+        clearTimeout(midnight);
+      };
+    }, [read]),
+  );
+}
+
+/**
  * What a page in a tab shows, for one account. It is read again whenever it could be out of date: the page comes into view, the
  * app comes to the front, or a new day begins. `resumed` runs at the same moments. Both functions must stay the same ones.
  */
@@ -26,33 +54,16 @@ export function usePage<P extends Parts>(userId: string, partsOf: (userId: strin
       const next = await readParts(partsOf(userId));
       if (request !== serial.current) return;
       // Yesterday's page would say that nobody has trained today.
-      setPage((last) => ({ ...next, parts: last?.userId === userId && last.today === day ? keepParts(last.parts, next.parts) : next.parts, userId, today: day }));
+      setPage((last) => ({ ...next, parts: last?.userId === userId && last.today === day ? keepParts(last.parts, next) : next.parts, userId, today: day }));
       setRefreshing(false);
     },
     [userId, partsOf],
   );
 
-  useFocusEffect(
+  useShown(
     useCallback(() => {
-      let midnight: ReturnType<typeof setTimeout>;
-      const resume = () => {
-        void refresh(false);
-        resumed?.();
-        const next = new Date();
-        next.setHours(24, 0, 1, 0);
-        clearTimeout(midnight);
-        midnight = setTimeout(resume, next.getTime() - Date.now());
-      };
-      resume();
-      const sub = AppState.addEventListener("change", (state) => {
-        if (state === "active") resume();
-        else clearTimeout(midnight);
-      });
-      return () => {
-        serial.current++;
-        sub.remove();
-        clearTimeout(midnight);
-      };
+      void refresh(false);
+      resumed?.();
     }, [refresh, resumed]),
   );
 

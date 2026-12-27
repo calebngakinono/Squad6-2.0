@@ -1,6 +1,41 @@
-import { FIRST_SEASON_ID, MIN_RANKED_SQUAD_MEMBERS, periodById, previousPeriod, seasonOf, SEP, type LeaderboardRow } from "@squad-six/shared";
+import {
+  FIRST_SEASON_ID,
+  joinParts,
+  MIN_RANKED_SQUAD_MEMBERS,
+  monthOf,
+  periodById,
+  previousPeriod,
+  seasonOf,
+  type CompetitionPeriod,
+  type LeaderboardRow,
+  type LeaderboardScope,
+  type Period,
+  type StandingsPlace,
+} from "@squad-six/shared";
 
-// Display helpers for the standings screen. Pure, so they are unit-tested.
+// Display helpers for the standings. Pure, so they are unit-tested. Places, points and gaps are the server's.
+
+export type Board = "squads" | "people";
+/** Where my squad is ranked and where I am, and whether I am in a squad. */
+export type Mine = Record<Board, StandingsPlace | null> & { inSquad: boolean };
+/** What a link names or somebody picked. Any of it can be missing, or be something this board doesn't have. */
+export type Asked = { board?: string; scope?: string };
+
+/** The board to show: my squad's in my city, unless something else is asked for. `scope` is null without a city and a squad. */
+export function boardOf(asked: Asked, mine: Mine) {
+  const board: Board = asked.board === "squads" || asked.board === "people" ? asked.board : mine.inSquad ? "squads" : "people";
+  const at = mine[board];
+  const places: { value: LeaderboardScope; label: string }[] = [
+    ...(board === "people" && mine.inSquad ? [{ value: "squad" as const, label: "My squad" }] : []),
+    ...(at ? [{ value: "city" as const, label: at.city }, { value: "country" as const, label: at.country }] : []),
+  ];
+  const place = places.find((p) => p.value === (asked.scope ?? "city")) ?? places[0];
+  return { board, places, scope: place?.value ?? null, area: place ? areaOf(place) : null };
+}
+
+/** The place inside a sentence: "in your squad", "in Denver", "in the United States". */
+const areaOf = ({ value, label }: { value: LeaderboardScope; label: string }) =>
+  value === "squad" ? "your squad" : value === "country" && /^(United|Netherlands|Philippines|Bahamas|Gambia|Maldives|Seychelles|Comoros)\b|Republic|Islands$/.test(label) ? `the ${label}` : label;
 
 /** The period filter: the four standard choices, then finished seasons newest first (the archive). */
 export function periodOptions(today: string): { value: string; label: string }[] {
@@ -17,16 +52,34 @@ export function periodOptions(today: string): { value: string; label: string }[]
   return options;
 }
 
-/** Movement since yesterday: "▲ 2" / "▼ 1", with words for screen readers. Null when there is nothing to show. */
-export function movement(rank: number | null, previous: number | null): { text: string; label: string } | null {
-  if (rank === null) return null;
-  if (previous === null) return null;
-  const d = previous - rank;
-  if (d === 0) return null;
-  const n = Math.abs(d);
-  return d > 0
-    ? { text: `▲ ${n}`, label: `up ${n} ${n === 1 ? "place" : "places"} since yesterday` }
-    : { text: `▼ ${n}`, label: `down ${n} ${n === 1 ? "place" : "places"} since yesterday` };
+/** The month or season a choice stands for today. Null for all time. */
+export function periodOf(choice: string, today: string): Period | null {
+  if (choice === "all_time") return null;
+  if (choice === "this_season") return seasonOf(today);
+  if (choice === "this_month") return monthOf(today);
+  return choice === "last_month" ? previousPeriod(monthOf(today)) : periodById(choice);
+}
+
+const dayOf = (at: string) => new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+
+/** Where a month or season is. Practice has an end but no countdown, because nothing is decided then. */
+export function statusOf(period: CompetitionPeriod): string | null {
+  const { kind, status, ranked, titles, days_left: left } = period;
+  const practice = ranked === false;
+  const none = ranked && titles === false && `No titles this ${kind}`;
+  if (status === "final") return joinParts(practice && "Practice", "Final results", none);
+  if (status === "closing") return joinParts(practice && "Practice", `Provisional until ${dayOf(period.final_at)}`, none);
+  if (status === "upcoming") return `Starts ${dayOf(period.starts_on)}`;
+  if (practice) return `Practice until ${dayOf(period.ends_on)}`;
+  const opening = kind === "season" && period.today === period.starts_on;
+  return joinParts(left === 0 ? "Last day" : opening ? "Opening day" : `${left} ${left === 1 ? "day" : "days"} left`, none);
+}
+
+/** Places gained or lost since yesterday. Null when there is nothing to say. */
+export function movementOf({ rank, previous_rank: before }: Pick<LeaderboardRow, "rank" | "previous_rank">): { up: boolean; places: number; words: string } | null {
+  if (rank === null || before === null || rank === before) return null;
+  const places = Math.abs(before - rank);
+  return { up: rank < before, places, words: `${rank < before ? "Up" : "Down"} ${places} ${places === 1 ? "place" : "places"} since yesterday` };
 }
 
 export const formatPoints = (points: number) => points.toLocaleString("en-US");
@@ -45,18 +98,6 @@ export function compactNumber(n: number): string {
   return `${Number.isInteger(shown) ? shown.toFixed(0) : shown.toFixed(1)}${suffix}`;
 }
 
-/** The line under a squad's name. */
-/** What the squad lines need (from the old squad_standings rows or the new leaderboard rows). */
-type SquadLineInput = { city: string | null; members: number | null; is_ranked: boolean };
-
-export function squadSubtitle(squad: SquadLineInput): string {
-  const members = squad.members ?? 0;
-  const size = `${members} athlete${members === 1 ? "" : "s"}`;
-  if (squad.is_ranked) return squad.city ? `${squad.city}${SEP}${size}` : size;
-  const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - members);
-  return `${squad.city ? `${squad.city}${SEP}` : ""}${size}${SEP}${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
-}
-
 /** Where my squad stands, for its own page: "#2 in Las Vegas", and what it takes to get further. Every number is the server's. */
 export function squadPlace(row: Pick<LeaderboardRow, "rank" | "is_ranked" | "city" | "points" | "points_to_next">): { place: string | null; points: string } {
   const points = `${formatPoints(row.points)} ${row.points === 1 ? "point" : "points"}`;
@@ -68,38 +109,64 @@ export function squadPlace(row: Pick<LeaderboardRow, "rank" | "is_ranked" | "cit
   };
 }
 
-/** What a row needs for the "your place" card. */
-export type PlaceRow = { rank: number | null; name: string; points: number; mine: boolean };
-
-/**
- * Where I stand on a board, from the server's ranked rows: my rank and points and either my lead over
- * second place or the gap to the one just above me. Null when I'm not ranked on it.
- */
-export type MyPlace =
-  | { rank: number; points: number; kind: "lead"; by: number; over: string | null }
-  | { rank: number; points: number; kind: "chase"; gap: number; ahead: string; aheadRank: number };
-
-export function myPlace(rows: PlaceRow[]): MyPlace | null {
-  const ranked = rows.filter((r): r is PlaceRow & { rank: number } => r.rank !== null).sort((a, b) => a.rank - b.rank);
-  const i = ranked.findIndex((r) => r.mine);
-  if (i < 0) return null;
-  const me = ranked[i];
-  if (i === 0) {
-    const next = ranked[1];
-    return { rank: me.rank, points: me.points, kind: "lead", by: next ? me.points - next.points : 0, over: next?.name ?? null };
-  }
-  const above = ranked[i - 1];
-  // Tied places share a rank; one point more passes them.
-  return { rank: me.rank, points: me.points, kind: "chase", gap: Math.max(0, above.points - me.points) + 1, ahead: above.name, aheadRank: above.rank };
+/** Why a row has no place, and what would give it one. `over` names a period that has ended. */
+export function whyUnranked({ members, points }: Pick<LeaderboardRow, "members" | "points">, over: string | null): string {
+  const missing = MIN_RANKED_SQUAD_MEMBERS - (members ?? MIN_RANKED_SQUAD_MEMBERS);
+  if (missing > 0 && !over) return `${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
+  if (points === 0) return over ? `No points in ${over}` : members === null ? "One counted workout puts you on the board" : "No points yet";
+  return missing > 0 ? `Fewer than ${MIN_RANKED_SQUAD_MEMBERS} athletes` : "Hidden from the rankings";
 }
 
-/** A squad's short line under its name: its size, plus the city when the board spans more than one. */
-export function squadLine(squad: SquadLineInput, showCity: boolean): string {
-  const members = squad.members ?? 0;
-  const size = `${members} athlete${members === 1 ? "" : "s"}`;
-  if (!squad.is_ranked) {
-    const missing = Math.max(1, MIN_RANKED_SQUAD_MEMBERS - members);
-    return `${missing} more ${missing === 1 ? "athlete" : "athletes"} to be ranked`;
-  }
-  return showCity && squad.city ? `${squad.city}${SEP}${size}` : size;
+type Rival = { row: LeaderboardRow; words: string };
+export type Race = {
+  me: LeaderboardRow;
+  /** Who is next above me, and what it takes to pass them. Without a `row` they are further up than what has been read. */
+  ahead: { row: LeaderboardRow | null; words: string } | null;
+  behind: Rival | null;
+  /** Somebody I share my place with. */
+  level: LeaderboardRow | null;
+  /** How far I am from the one behind me to the one ahead, 0 to 1. Null unless both are there. */
+  at: number | null;
+};
+
+/**
+ * My place between the two next to it, from the board's rows. The points to the next place are the server's own, which also know
+ * about rows that aren't here. Null when I have no place on this board.
+ */
+export function raceOf(rows: readonly LeaderboardRow[], over: boolean): Race | null {
+  const ranked = rows.filter((row) => row.rank !== null);
+  const i = ranked.findIndex((row) => row.is_me);
+  if (i < 0) return null;
+  const me = ranked[i];
+  const above = ranked.slice(0, i).filter((row) => row.points > me.points).at(-1);
+  // Many can share my place, and then whoever is above them hasn't been read.
+  const next = above && above.points - me.points + 1 === me.points_to_next ? above : null;
+  const below = ranked.slice(i + 1).find((row) => row.points < me.points);
+  const gap = me.points_to_next ? `${formatPoints(over ? me.points_to_next - 1 : me.points_to_next)} ${over ? "behind" : "more to pass"}` : null;
+  return {
+    me,
+    ahead: gap ? { row: next, words: gap } : null,
+    behind: below ? { row: below, words: `${formatPoints(me.points - below.points)} ahead of` } : null,
+    level: ranked.find((row) => row !== me && row.points === me.points) ?? null,
+    at: next && below ? (me.points - below.points) / (next.points - below.points) : null,
+  };
+}
+
+/** How many rows before and after me belong to where I am. The server sends as many. */
+const NEAR = 2;
+
+/**
+ * What of a long board shows at first, after the `from` rows that stand somewhere else: its top, and me among the rows around me.
+ * "break" stands for rows that are left out, also after the `read` rows from the top, where the server goes on with the ones
+ * around me. A single row is never left out.
+ */
+export function excerpt<R extends { rank: number | null; is_me: boolean }>(rows: readonly R[], { from, count, all, read }: { from: number; count: number; all: boolean; read: number }): (R | "break")[] {
+  const me = rows.findIndex((row) => row.is_me);
+  const wanted = (i: number) => all || i < from + count || (me >= 0 && Math.abs(i - me) <= NEAR);
+  const shows = (i: number) => wanted(i) || (wanted(i - 1) && (wanted(i + 1) || i === rows.length - 1));
+  return rows.flatMap((row, i) => {
+    if (i < from || !shows(i)) return [];
+    const unread = i === read && (row.rank ?? 0) > i + 1;
+    return i > from && (unread || !shows(i - 1)) ? ["break" as const, row] : [row];
+  });
 }

@@ -103,6 +103,9 @@ export function periodById(id: string): Period {
   return seasonOf(start);
 }
 
+/** The period as a headline: "Winter ’27", or for a month only its name. */
+export const periodTitle = ({ seasonType, year, name }: Period): string => (seasonType ? `${SEASON_NAMES[seasonType]} ’${pad(year % 100)}` : name.split(" ")[0]);
+
 export const previousPeriod = (p: Period): Period => (p.kind === "month" ? monthOf : seasonOf)(addDays(p.startsOn, -1));
 export const nextPeriod = (p: Period): Period => (p.kind === "month" ? monthOf : seasonOf)(addDays(p.endsOn, 1));
 
