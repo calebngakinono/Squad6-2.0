@@ -34,6 +34,7 @@ export type AthleteRecap = z.infer<typeof athleteRecapSchema>;
 export const squadRecapSchema = z.object({
   ...season,
   squad_id: z.string(),
+  squad_name: z.string(),
   members: z.number().int(),
   /** Everybody who trained with it, also somebody who has left since. */
   active_members: z.number().int(),

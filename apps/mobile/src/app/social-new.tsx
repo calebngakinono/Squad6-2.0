@@ -14,15 +14,16 @@ import { useSession } from "@/lib/session";
 import { deviceToday } from "@/lib/today";
 import { loadSquadHome } from "@/features/squads/api";
 import { PostedAchievement } from "@/features/social/posted-achievement";
+import { PostedSeason } from "@/features/social/posted-season";
 import { PostedWorkout } from "@/features/social/posted-workout";
-import { publish, shareAchievement, shareWorkout, socialErrorMessage, type Visibility } from "@/features/social/api";
+import { publish, shareAchievement, shareSeason, shareWorkout, socialErrorMessage, type Visibility } from "@/features/social/api";
 import { toPost } from "@/features/social/compose";
 import { refreshFeeds } from "@/features/social/use-feed";
 import { pickMedia, type MediaChoice } from "@/features/social/video";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, radius, space } from "@/theme/tokens";
 
-// Writing a post. Opened from Social (words, a photo or a short video), or with a finished workout or an achievement
+// Writing a post. Opened from Social (words, a photo or a short video), or with a finished workout, an achievement or a season
 // (features/social/compose.ts), whose card the server builds from the record. Nothing is shared until the person taps Post.
 export default function NewPostScreen() {
   const { session } = useSession();
@@ -60,9 +61,11 @@ export default function NewPostScreen() {
       const id =
         sharing?.kind === "workout"
           ? await shareWorkout(sharing.id, body, visibility)
-          : sharing
+          : sharing?.kind === "achievement"
             ? await shareAchievement(sharing.card.achievement, body, visibility)
-            : await publish(userId, { body, visibility, media });
+            : sharing
+              ? await shareSeason(sharing.card, body, visibility)
+              : await publish(userId, { body, visibility, media });
       haptic.success();
       refreshFeeds();
       // The feed shows what was written there. Something posted from its own page opens as the post it became.
@@ -128,10 +131,8 @@ export default function NewPostScreen() {
         {sharing?.kind === "workout" ? " Your route, heart rate and location are never part of it." : ""}
       </T>
       {error && <Notice message={error} tone="warning" />}
-      {sharing?.kind === "achievement" ? (
-        <View style={styles.posted}>
-          <PostedAchievement card={sharing.card} />
-        </View>
+      {sharing && sharing.kind !== "workout" ? (
+        <View style={styles.posted}>{sharing.kind === "season" ? <PostedSeason card={sharing.card} /> : <PostedAchievement card={sharing.card} />}</View>
       ) : null}
     </Screen>
   );

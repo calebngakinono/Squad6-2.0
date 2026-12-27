@@ -12,6 +12,7 @@ import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { openShareAchievement } from "@/features/achievements/share";
 import { openShare } from "@/features/history/share";
+import { openShareRecap } from "@/features/recaps/share";
 import { activityLabel } from "@/features/history/view";
 import { deviceToday } from "@/lib/today";
 import { usePhotoUrl } from "@/features/photos/avatars";
@@ -21,6 +22,7 @@ import { blockUser, deletePost, reportPost, socialErrorMessage, unfollowUser } f
 import { like, patchFeeds } from "./use-feed";
 import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 import { PostedAchievement } from "./posted-achievement";
+import { PostedSeason } from "./posted-season";
 import { PostedWorkout } from "./posted-workout";
 
 type Props = {
@@ -37,7 +39,7 @@ const MAX_RATIO = 16 / 9; // widest
 // plain semibold (teal when it's me), then the picture straight under it, full-bleed, then likes and
 // comments as compact icons on the left, then the caption. Text and workout posts keep their words and
 // numbers up top. Posts are separated by space and a hairline, not heavy lane lines. An achievement is
-// its print, shown like a photo.
+// its print and a season its own landscape, both shown like a photo.
 export const PostCard = memo(function PostCard({ post, full = false, onDeleted }: Props) {
   const t = useTheme();
   const [expanded, setExpanded] = useState(full);
@@ -45,14 +47,16 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
   const name = post.author_name || "Squad Six athlete";
   const marks = useNameMarkLabels([post.author_id])[post.author_id];
 
-  const { workout, achievement } = post;
+  const { workout, achievement, season } = post;
   const hasMedia = (post.kind === "photo" || post.kind === "video") && !!post.media_path;
-  const isPicture = hasMedia || achievement !== null;
+  const isPicture = hasMedia || achievement !== null || season !== null;
   const share = workout
     ? { label: "Share workout", onPress: () => openShare({ card: workout, done: {}, name: activityLabel(workout.activity, workout.name) }) }
     : achievement
       ? { label: "Share achievement", onPress: () => openShareAchievement({ card: achievement, name, posted: true }) }
-      : undefined;
+      : season
+        ? { label: "Share season", onPress: () => openShareRecap({ name, posted: season }) }
+        : undefined;
   const body = post.body ? (
     <Pressable style={styles.inset} disabled={full} onPress={() => (expanded ? open() : setExpanded(true))} accessibilityRole={full ? "text" : "button"}>
       <T numberOfLines={expanded ? undefined : isPicture ? 3 : 6}>{post.body}</T>
@@ -114,6 +118,7 @@ export const PostCard = memo(function PostCard({ post, full = false, onDeleted }
           onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: achievement.achievement, kind: achievement.squad ? "squad" : undefined } })}
         />
       ) : null}
+      {season ? <PostedSeason card={season} onPress={full ? undefined : open} /> : null}
       {post.level ? <LevelTile card={post.level} /> : null}
 
       <Actions post={post} onComments={full ? undefined : open} share={post.mine ? share : undefined} />

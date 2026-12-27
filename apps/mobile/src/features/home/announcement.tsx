@@ -8,6 +8,8 @@ import { Print } from "@/components/print";
 import { T } from "@/components/screen-text";
 import type { Award } from "@/features/achievements/api";
 import { useIsNew } from "@/features/achievements/opened";
+import { LookBack } from "@/features/recaps/look-back";
+import type { Recap } from "@/features/recaps/view";
 import { artworkFor, cupOf } from "@/theme/prints";
 import { useTheme } from "@/theme/theme";
 import { size, space, state } from "@/theme/tokens";
@@ -17,26 +19,27 @@ import { newsOf, newsWords, type News } from "./news";
 const PRINT = 56;
 
 function open(news: News) {
+  if (news.kind === "season") return router.push({ pathname: "/recap", params: { season: news.recap.period_id } });
   if (news.kind === "decided") return router.push(news.period.kind === "season" ? "/hall-of-fame" : { pathname: "/monthly-awards", params: { month: news.period.id } });
   if (news.kind === "awards" && news.awards.length > 1) return router.push({ pathname: "/cabinet/[id]", params: { id: news.owner.id, kind: news.owner.kind } });
   const { award, owner } = news.kind === "title" ? news.award : news.awards[0];
   router.push({ pathname: "/achievement/[id]", params: { id: award.id, kind: owner.kind } });
 }
 
-const artworksOf = (news: Exclude<News, { kind: "title" }>) =>
+const artworksOf = (news: Extract<News, { kind: "awards" | "decided" }>) =>
   news.kind === "awards"
     ? news.awards.slice(0, 2).map(({ award, def }) => artworkFor(def.artwork, award.period_id))
     : [artworkFor(news.period.kind === "season" ? "trophy:squad-city-1" : "award:squad-of-the-month", news.period.id)];
 
-type Props = { awards: readonly Award[]; periods: readonly CompetitionPeriod[]; squad: string | null };
+type Props = { awards: readonly Award[]; recap: Recap | null; periods: readonly CompetitionPeriod[]; squad: string | null };
 
 // What Home has to announce, one thing at a time: a title in front of its season, another award that waits to be opened as the first
-// proof it still is, or a season or a month that was decided. It is gone as soon as somebody has looked, and after two weeks in any
-// case.
-export function Announcement({ awards, periods, squad }: Props) {
+// proof it still is, a season of mine that is over, or a season or a month that was decided. It is gone as soon as somebody has
+// looked, and after two weeks in any case.
+export function Announcement({ awards, recap, periods, squad }: Props) {
   const { color } = useTheme();
   const isNew = useIsNew();
-  const news = newsOf({ awards, periods, isNew });
+  const news = newsOf({ awards, recap, periods, isNew });
   if (!news) return null;
   const { title, line } = newsWords(news, squad);
   if (news.kind === "title") {
@@ -44,6 +47,7 @@ export function Announcement({ awards, periods, squad }: Props) {
     const cup = cupOf(def.artwork);
     return cup && award.period_id ? <CupCard season={award.period_id} cup={cup.name} title={title} line={line} action={owner.kind === "squad" ? "Open the squad’s cup" : "Open your cup"} onPress={() => open(news)} /> : null;
   }
+  if (news.kind === "season") return <LookBack recap={news.recap} title={title} line={line} action="Look back on it" onPress={() => open(news)} />;
   const waiting = news.kind === "awards";
   const [front, behind] = artworksOf(news);
   return (

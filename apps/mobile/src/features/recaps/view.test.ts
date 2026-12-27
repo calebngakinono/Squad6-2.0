@@ -1,6 +1,6 @@
 import { athleteRecapSchema, joinParts, periodById, squadRecapSchema } from "@squad-six/shared";
 import { describe, expect, it } from "vitest";
-import { calendarOf, choicesOf, chosenWith, detailsOf, FIRST_CHOICE, mainNumbers, openingOf, pictured, placesOf, seasonsSince, type Choice, type Recap } from "./view";
+import { calendarOf, cardOf, choicesOf, chosenWith, detailsOf, endOf, FIRST_CHOICE, mainNumbers, openingOf, placesOf, seasonsSince, spokenOf, whoseOf, wordsOf, type Choice, type Recap } from "./view";
 
 const place = { city: "Denver", city_rank: 2, city_ranked: 212, country: "United States", country_rank: 140, country_ranked: 5310 };
 const me: Recap = {
@@ -8,7 +8,7 @@ const me: Recap = {
   by_week: [2, 3, 4, 3, 5, 4, 2, 0, 3, 4, 5, 6, 4, 1], top_activity: "strength", top_activity_name: "Calisthenics", ...place,
 };
 const squad: Recap = {
-  kind: "squad", period_id: "2027-winter", status: "running", squad_id: "s", members: 5, active_members: 1, points: 1, workouts: 1, active_minutes: 45,
+  kind: "squad", period_id: "2027-winter", status: "running", squad_id: "s", squad_name: "Early Birds", members: 5, active_members: 1, points: 1, workouts: 1, active_minutes: 45,
   by_week: [0, 1, 0, 0], ...place, city: null, city_rank: null, city_ranked: null,
 };
 
@@ -81,47 +81,71 @@ describe("what it says", () => {
 });
 
 describe("what goes on its picture", () => {
-  const titled = { recap: me, titles: ["City Champion", "Perfect Month"], ranked: true };
+  const won = (...names: string[]) => names.map((name) => ({ id: name, name, artwork: "a" }));
+  const titled = { recap: me, titles: won("City Champion", "Perfect Month"), ranked: true };
+  const said = (chosen: readonly Choice[]) => wordsOf(cardOf(titled, chosen));
 
   it("is what there is, a line in its own words", () => {
     expect(choicesOf(titled).map((c) => c.chip)).toEqual([
       "Workouts", "Points", "Time", "Training days", "Best week", "Awards", "#2 of 212 in Denver", "#140 of 5,310 in the United States", "Mostly Calisthenics",
     ]);
-    expect(choicesOf({ recap: squad, titles: ["City Champions"], ranked: true }).map((c) => c.chip)).toEqual([
+    expect(choicesOf({ recap: squad, titles: won("City Champions"), ranked: true }).map((c) => c.chip)).toEqual([
       "Workouts", "Points", "Time", "Athletes", "Best week", "City Champions", "#140 of 5,310 in the United States",
     ]);
   });
 
   it("has no place in a season of practice", () => {
-    expect(choicesOf({ ...titled, titles: [], ranked: false }).map((c) => c.key)).toEqual(["workouts", "points", "time", "days", "best", "activity"]);
+    expect(choicesOf({ ...titled, titles: [], ranked: false }).map((c) => c.key)).toEqual(["workouts", "points", "minutes", "days", "best", "activity"]);
   });
 
   it("begins without a place, because that says which city somebody is in", () => {
-    expect(pictured(titled, FIRST_CHOICE)).toEqual({ title: "City Champion", more: "Perfect Month", facts: mainNumbers(me), lines: [] });
+    expect(said(FIRST_CHOICE)).toEqual({ title: "City Champion", more: "Perfect Month", facts: mainNumbers(me), lines: [] });
   });
 
   it("is only what was chosen, in the order of the picture", () => {
-    const { title, more, facts, lines } = pictured(titled, ["activity", "best", "city", "workouts"]);
+    const { title, more, facts, lines } = said(["activity", "best", "city", "workouts"]);
     expect(facts.map((f) => `${f.value} ${f.label}`)).toEqual(["46 workouts", "6 in the best week"]);
     expect([title, more]).toEqual([null, null]);
     expect(lines).toEqual(["#2 of 212 in Denver", "Mostly Calisthenics"]);
   });
 
   it("names the best title, two more, and counts the others", () => {
-    const won = (...titles: string[]) => pictured({ ...titled, titles }, ["titles"]);
-    expect(won("City Champion")).toMatchObject({ title: "City Champion", more: null });
-    expect(won("A", "B", "C", "D").more).toBe(joinParts("B", "C", "D"));
-    expect(won("A", "B", "C", "D", "E", "F").more).toBe(joinParts("B", "C", "3 more"));
+    const of = (...names: string[]) => wordsOf(cardOf({ ...titled, titles: won(...names) }, ["titles"]));
+    expect(of("City Champion")).toMatchObject({ title: "City Champion", more: null });
+    expect(of("A", "B", "C", "D").more).toBe(joinParts("B", "C", "D"));
+    expect(of("A", "B", "C", "D", "E", "F").more).toBe(joinParts("B", "C", "3 more"));
   });
 
   it("has room for three numbers: a fourth takes the place of the one chosen first", () => {
-    const numbers = (chosen: readonly Choice[]) => pictured(titled, chosen).facts.map((f) => f.label);
+    const numbers = (chosen: readonly Choice[]) => said(chosen).facts.map((f) => f.label);
     const more = chosenWith(FIRST_CHOICE, "days");
     expect(numbers(more)).toEqual(["workouts", "points", "training days"]);
     expect(numbers(chosenWith(more, "best"))).toEqual(["workouts", "training days", "in the best week"]);
     expect(chosenWith(FIRST_CHOICE, "city")).toEqual([...FIRST_CHOICE, "city"]);
-    expect(chosenWith(FIRST_CHOICE, "points")).toEqual(["time", "workouts", "titles"]);
+    expect(chosenWith(FIRST_CHOICE, "points")).toEqual(["minutes", "workouts", "titles"]);
   });
+
+  it("doesn't carry what wasn't chosen", () => {
+    expect(cardOf(titled, [])).toEqual({ season: "2026-fall", heights: [33, 50, 67, 50, 83, 67, 33, 0, 50, 67, 83, 100, 67, 17] });
+    expect(cardOf({ recap: squad, titles: [], ranked: true }, ["points", "days", "city", "titles", "activity"])).toEqual({
+      season: "2027-winter", running: true, heights: [0, 33, 0, 0], squad: { id: "s", name: "Early Birds" }, points: 1,
+    });
+  });
+
+  it("says whose it is, and that it isn't over", () => {
+    const of = (recap: Recap) => cardOf({ recap, titles: [], ranked: true }, []);
+    expect([whoseOf(of(me)), whoseOf(of(me), "Maya"), whoseOf(of({ ...me, status: "running" }))]).toEqual(["", "Maya", "So far"]);
+    expect(whoseOf(of(squad), "Maya")).toBe(joinParts("Early Birds", "so far"));
+  });
+
+  it("is said in one sentence", () => {
+    expect(spokenOf(cardOf(titled, FIRST_CHOICE), "Maya")).toBe("Fall 2026, Maya, City Champion, Perfect Month, 46 workouts, 9,840 points, 41 hours trained");
+    expect(spokenOf(cardOf({ recap: squad, titles: [], ranked: true }, ["country"]))).toBe("Winter 2027, Early Birds, so far, #140 of 5,310 in the United States");
+  });
+});
+
+it("waits to be looked back on from the day after it", () => {
+  expect(endOf(periodById("2026-fall"))).toEqual({ id: "recap:2026-fall", earned_at: "2026-12-01T00:00:00Z" });
 });
 
 it("reads what the server sends, also from one that doesn't know about weeks yet", () => {

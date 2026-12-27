@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { seasonIdSchema } from "./seasons";
 
 // Social as the server returns it (supabase/migrations/*_social.sql). Posts are written only through
 // the social functions; workout and achievement cards are the server's snapshot of the record, never
@@ -47,6 +48,38 @@ export const socialAchievementCardSchema = z.object({
 });
 export type SocialAchievementCard = z.infer<typeof socialAchievementCardSchema>;
 
+const place = z.object({ name: z.string(), rank: z.number().int(), of: z.number().int() });
+
+/** What of a season somebody can choose to show, as the server calls it: up to three numbers, and lines. */
+export const SEASON_NUMBERS = ["workouts", "points", "minutes", "days", "athletes", "best"] as const;
+export const SEASON_LINES = ["city", "country", "activity"] as const;
+
+/** A season of the person who posted it, or of their squad: how it looked, and of the rest only what they chose. */
+export const socialSeasonCardSchema = z.object({
+  /** "2026-fall" */
+  season: seasonIdSchema,
+  /** It wasn't over yet. */
+  running: z.boolean().optional(),
+  /** Its weeks from the first one on, in percent of the best. How many workouts that were isn't said. */
+  heights: z.array(z.number().int().min(0).max(100)),
+  workouts: z.number().int().optional(),
+  points: z.number().int().optional(),
+  minutes: z.number().int().optional(),
+  days: z.number().int().optional(),
+  athletes: z.number().int().optional(),
+  /** Workouts in the best week. */
+  best: z.number().int().optional(),
+  /** Titles and monthly awards that were won in it, the best first. */
+  titles: z.array(z.object({ id: z.string(), name: z.string(), artwork: z.string() })).optional(),
+  city: place.optional(),
+  country: place.optional(),
+  /** What was trained most. */
+  activity: z.object({ key: z.string(), name: z.string().optional() }).optional(),
+  /** Whose it is, if it isn't their own. */
+  squad: z.object({ id: z.string(), name: z.string() }).optional(),
+});
+export type SocialSeasonCard = z.infer<typeof socialSeasonCardSchema>;
+
 const num = z.coerce.number();
 
 export const socialPostSchema = z
@@ -78,6 +111,7 @@ export const socialPostSchema = z
     workout: p.kind === "workout" ? (socialWorkoutCardSchema.safeParse(p.card).data ?? null) : null,
     achievement: p.kind === "achievement" ? (socialAchievementCardSchema.safeParse(p.card).data ?? null) : null,
     level: p.kind === "achievement" ? (socialLevelCardSchema.safeParse(p.card).data ?? null) : null,
+    season: p.kind === "achievement" ? (socialSeasonCardSchema.safeParse(p.card).data ?? null) : null,
   }));
 export type SocialPost = z.output<typeof socialPostSchema>;
 

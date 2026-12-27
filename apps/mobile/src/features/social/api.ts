@@ -1,4 +1,6 @@
 import {
+  SEASON_LINES,
+  SEASON_NUMBERS,
   socialCommentSchema,
   socialFollowRowSchema,
   socialPostSchema,
@@ -9,6 +11,7 @@ import {
   type SocialFollowRow,
   type SocialPost,
   type SocialProfile,
+  type SocialSeasonCard,
   type SocialSquad,
 } from "@squad-six/shared";
 import * as Crypto from "expo-crypto";
@@ -123,6 +126,18 @@ export function shareAchievement(awardId: string, body: string, visibility: Visi
   return call<string>("share_achievement_to_social", { target: awardId, body: body.trim() || undefined, visibility });
 }
 
+/** The server builds the card again from its own record. This one only says which parts of the season are on it. */
+export function shareSeason(card: SocialSeasonCard, body: string, visibility: Visibility) {
+  return call<string>("share_season_to_social", {
+    season: card.season,
+    show: [...SEASON_NUMBERS, ...SEASON_LINES].filter((part) => card[part] !== undefined),
+    awards: card.titles?.map(({ id }) => id) ?? [],
+    of_squad: card.squad !== undefined,
+    body: body.trim() || undefined,
+    visibility,
+  });
+}
+
 /** Deletes my post and then its files (nobody can read them from the moment the post is deleted). */
 export async function deletePost(id: string): Promise<void> {
   const paths = await call<string[] | null>("delete_social_post", { target: id });
@@ -158,6 +173,7 @@ const MESSAGES: Record<string, string> = {
   already_shared: "You've already shared this. Delete that post to share it again.",
   workout_not_finished: "Finish the workout before sharing it.",
   achievement_not_found: "This achievement isn’t yours to share any more.",
+  nothing_to_share: "There’s no workout in this season to share yet.",
   post_not_found: "This post isn't available any more.",
   comment_not_found: "This comment isn't available any more.",
   profile_not_found: "This profile isn't available.",
