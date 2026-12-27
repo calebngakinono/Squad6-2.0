@@ -104,7 +104,7 @@ function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: 
       <PictureHeader closed={closed} field={field} title={named ? season.name : ""} />
       <View onLayout={onPicture} style={styles.wide}>
         <Field>
-          <View style={styles.page}>
+          <View style={[styles.page, t.mode === "light" && styles.edge]}>
             <View onLayout={onWords} style={[styles.words, { marginTop: top + space.xs }]}>
               <BoardTitle
                 title={season.name}
@@ -141,7 +141,7 @@ function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: 
                   <T tone="textSecondary">
                     {running
                       ? `Every week ${squads ? "your squad trains" : "you train"} becomes a mountain here, as high as its workouts. It starts with the first one that counts.`
-                      : `Nothing ${squads ? "your squad did" : "you did"} counted for points in ${season.name}.`}
+                      : `No workout of ${squads ? "your squad’s" : "yours"} counted for points in ${season.name}.`}
                   </T>
                 </View>
               ) : page ? null : (
@@ -195,6 +195,8 @@ function Risen({ now, ...range }: { now: boolean } & Omit<Parameters<typeof Seas
 const styles = StyleSheet.create({
   wide: { marginHorizontal: -layout.gutter },
   page: { backgroundColor: palette.field.background },
+  // Only on a light page does it end somewhere.
+  edge: { paddingBottom: space.lg },
   // Over the sky, which begins behind them.
   words: { zIndex: 1, paddingHorizontal: layout.gutter },
   // As tall as the numbers, so nothing moves when they come.

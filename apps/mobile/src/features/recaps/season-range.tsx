@@ -8,7 +8,7 @@ import { Piece, Sky, type Ink } from "@/components/scenery";
 import { T } from "@/components/screen-text";
 import { daylight, season as drawn, seasons, workout } from "@/theme/print-files";
 import { borderWidth, layout, space } from "@/theme/tokens";
-import { acrossOf, cupIn, rangeOf } from "./range";
+import { acrossOf, cupIn, rangeOf, type Range } from "./range";
 import type { Calendar } from "./view";
 
 /** The drawings are in tenths of a unit, and the season's are 400 units across. */
@@ -49,41 +49,18 @@ type Props = {
 export function SeasonRange({ season, weeks, all, width, feet, room, sky = 0, hanging = 0, page, cup, up }: Props) {
   const k = width / WIDE;
   const own = seasons[season];
-  const ink = daylight[season].ink;
-  const { mountains, sun } = rangeOf(weeks, all, { width, feet, room });
+  const range = rangeOf(weeks, all, { width, feet, room });
   const stops = page ? [[0, page] as const, ...own.sky.map(([at, color]) => [DUSK + (1 - DUSK) * at, color] as const)] : own.sky;
-  // The range takes only the room it needs, so the phone keeps a smaller picture of it in memory.
-  const from = Math.floor(Math.min(feet, ...mountains.map((m) => m.y)) - space.sm);
-  const high = feet - from + GROUND * k;
-  const low = sun ? feet - sun.y + sun.r + UNDER * k : 0;
-  const range = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - eased(up.get() / 0.7)) * high }] }));
-  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - eased((up.get() - 0.25) / 0.75)) * low }] }));
   const won = useAnimatedStyle(() => ({ opacity: eased((up.get() - 0.7) / 0.3) }));
-  const place = cup && sun ? cupIn({ width, feet, room }, sun.x) : null;
+  const place = cup && range ? cupIn({ width, feet, room }, range.sun.x) : null;
   return (
     <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
       <View style={[styles.behind, { top: -sky, height: sky + feet + GROUND * k }]}>
         <Sky stops={stops} width={width} height={sky + feet + UNDER * k}>
-          <Piece of={drawn.streaks} ink={ink} y={sky + hanging} k={k} />
+          <Piece of={drawn.streaks} ink={daylight[season].ink} y={sky + hanging} k={k} />
           {season === "winter" ? <Piece of={drawn.winter_sky} y={sky + hanging} k={k} /> : null}
         </Sky>
-        {sun ? (
-          <Animated.View
-            style={[styles.part, { left: sun.x - sun.r, top: sky + sun.y - sun.r, width: 2 * sun.r, height: 2 * sun.r, borderRadius: sun.r, backgroundColor: own.sun }, rise]}
-          />
-        ) : null}
-        <Animated.View style={[styles.part, { left: 0, top: sky + from }, range]}>
-          <Svg width={width} height={feet - from + UNDER * k}>
-            {mountains.map((m) => {
-              const name = `mountain_${m.shape + 1}` as keyof typeof workout;
-              return (
-                <G key={m.index} transform={`translate(${m.x} ${m.y - from}) scale(${m.scaleX * TENTH} ${m.scaleY * TENTH})`}>
-                  <Shapes art={workout[name].drawing().art} ink={(tone) => ink[tone as keyof typeof ink]} id={`${season}${m.index}`} />
-                </G>
-              );
-            })}
-          </Svg>
-        </Animated.View>
+        {range ? <Rising {...range} season={season} width={width} feet={feet} sky={sky} up={up} /> : null}
       </View>
       <Svg width={width} height={LAND * k} style={[styles.part, { left: 0, top: feet - FEET * k }]}>
         <Piece of={drawn[season]} ink={{ ground: page ?? own.ground }} k={k} />
@@ -101,6 +78,40 @@ export function SeasonRange({ season, weeks, all, width, feet, room, sky = 0, ha
         </Svg>
       )}
     </View>
+  );
+}
+
+type RisingProps = Range & Pick<Props, "season" | "width" | "feet" | "up"> & { sky: number };
+
+// The mountains, and later the sun behind them. On their own, because their way up has to be known when they first appear: else
+// they stand there finished for a moment, and only then begin.
+function Rising({ mountains, sun, season, width, feet, sky, up }: RisingProps) {
+  const k = width / WIDE;
+  const { ink } = daylight[season];
+  // The range takes only the room it needs, so the phone keeps a smaller picture of it in memory.
+  const from = Math.floor(Math.min(...mountains.map((m) => m.y)) - space.sm);
+  const high = feet - from + GROUND * k;
+  const low = feet - sun.y + sun.r + UNDER * k;
+  const range = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - eased(up.get() / 0.7)) * high }] }));
+  const rise = useAnimatedStyle(() => ({ transform: [{ translateY: (1 - eased((up.get() - 0.25) / 0.75)) * low }] }));
+  return (
+    <>
+      <Animated.View
+        style={[styles.part, { left: sun.x - sun.r, top: sky + sun.y - sun.r, width: 2 * sun.r, height: 2 * sun.r, borderRadius: sun.r, backgroundColor: seasons[season].sun }, rise]}
+      />
+      <Animated.View style={[styles.part, { left: 0, top: sky + from }, range]}>
+        <Svg width={width} height={feet - from + UNDER * k}>
+          {mountains.map((m) => {
+            const name = `mountain_${m.shape + 1}` as keyof typeof workout;
+            return (
+              <G key={m.index} transform={`translate(${m.x} ${m.y - from}) scale(${m.scaleX * TENTH} ${m.scaleY * TENTH})`}>
+                <Shapes art={workout[name].drawing().art} ink={(tone) => ink[tone as keyof typeof ink]} id={`${season}${m.index}`} />
+              </G>
+            );
+          })}
+        </Svg>
+      </Animated.View>
+    </>
   );
 }
 

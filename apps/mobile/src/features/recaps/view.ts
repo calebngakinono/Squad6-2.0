@@ -59,11 +59,11 @@ type Counted = keyof typeof numbers;
 export const mainNumbers = (r: Recap): Fact[] => (["workouts", "points", "time"] as const).map((key) => numbers[key].of(r));
 
 const DAY = { month: "long", day: "numeric", timeZone: "UTC" } as const;
-/** "November 16 to 22", "October 26 to November 1", or the one day a week has in its season. */
+/** "November 16 to 22", "October 26 to November 1", or the one day a week has in its season. The last word doesn't stand alone. */
 function daysOf(from: string, to: string): string {
   const [a, b] = [from, to].map((day) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", DAY));
   if (from === to) return a;
-  return `${a} to ${from.slice(0, 7) === to.slice(0, 7) ? Number(to.slice(8)) : b}`;
+  return `${a} to\u00a0${from.slice(0, 7) === to.slice(0, 7) ? Number(to.slice(8)) : b.replace(" ", "\u00a0")}`;
 }
 
 /** What else there is to tell, a line for each. */

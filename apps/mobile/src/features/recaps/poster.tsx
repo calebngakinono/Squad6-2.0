@@ -112,7 +112,7 @@ export function RecapPoster({ recap, titles, ranked, name, cup, chosen, width, p
 const styles = StyleSheet.create({
   sky: { position: "absolute", top: px(17), left: px(20), right: px(20) },
   season: { fontSize: px(56), lineHeight: px(56), color: CREAM },
-  whose: { flexDirection: "row", alignItems: "center", gap: px(7), marginTop: px(1) },
+  whose: { flexDirection: "row", alignItems: "center", gap: px(7), marginTop: px(-3) },
   name: { flexShrink: 1, fontSize: px(15), lineHeight: px(22), color: CREAM },
   words: { position: "absolute", left: px(20), right: px(20) },
   title: { fontSize: px(26), lineHeight: px(28), marginBottom: px(2), color: CREAM },

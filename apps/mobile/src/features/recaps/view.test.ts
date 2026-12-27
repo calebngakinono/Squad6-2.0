@@ -53,18 +53,18 @@ describe("what it says", () => {
 
   it("names the best week, the last of several", () => {
     expect(detailsOf(me)).toEqual([
-      { title: "Best week", value: "6 workouts", when: "November 16 to 22" },
+      { title: "Best week", value: "6 workouts", when: "November 16 to\u00a022" },
       { title: "Weeks with a workout", value: "13 of 14" },
       { title: "Training days", value: "44" },
       { title: "Trained most", value: "Calisthenics" },
     ]);
-    expect(detailsOf({ ...me, by_week: [3, 1, 3] })[0].when).toBe("September 14 to 20");
+    expect(detailsOf({ ...me, by_week: [3, 1, 3] })[0].when).toBe("September 14 to\u00a020");
   });
 
   it("keeps the days of a week inside its season", () => {
     const best = (week: number) => detailsOf({ ...me, by_week: Array.from({ length: 14 }, (_, i) => (i === week ? 2 : 1)) })[0].when;
-    expect(best(0)).toBe("September 1 to 6");
-    expect(best(4)).toBe("September 28 to October 4");
+    expect(best(0)).toBe("September 1 to\u00a06");
+    expect(best(4)).toBe("September 28 to\u00a0October\u00a04");
     expect(best(13)).toBe("November 30");
   });
 

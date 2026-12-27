@@ -13,6 +13,8 @@ export type WeekMountain = {
   scaleY: number;
 };
 
+export type Range = { mountains: WeekMountain[]; sun: { x: number; y: number; r: number } };
+
 type Space = {
   width: number;
   /** Where the mountains have their feet, and how much free sky there is over that. */
@@ -46,11 +48,12 @@ export const acrossOf = (width: number, share: number) => (width / LAND) * (INSE
 /**
  * One mountain for every week with a workout, as high as its workouts, from back to front: the lower ones stand in front, so none
  * disappears. `weeks` begins with the season's first week, and `all` is how many it has: what is still to come stays open land.
- * The sun is behind the best week, the last one if there are several, and each of the others is lit from the side it is on.
+ * The sun is behind the best week, the last one if there are several, and each of the others is lit from the side it is on. Without a
+ * workout there is nothing.
  */
-export function rangeOf(weeks: readonly number[], all: number, { width, feet, room }: Space): { mountains: WeekMountain[]; sun: { x: number; y: number; r: number } | null } {
+export function rangeOf(weeks: readonly number[], all: number, { width, feet, room }: Space): Range | null {
   const best = Math.max(0, ...weeks);
-  if (best === 0) return { mountains: [], sun: null };
+  if (best === 0) return null;
   const tall = Math.max(0, room - (CLEAR * width) / LAND) / WHOLE;
   const peak = weeks.lastIndexOf(best);
   const count = Math.max(all, weeks.length);

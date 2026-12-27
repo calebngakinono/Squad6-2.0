@@ -7,7 +7,7 @@ const summit = (m: { y: number }) => space.feet - m.y;
 
 describe("the weeks of a season as mountains", () => {
   it("have one for each week with a workout, higher for more of them", () => {
-    const { mountains } = rangeOf(fall, 14, space);
+    const { mountains } = rangeOf(fall, 14, space)!;
     expect(mountains.map((m) => m.index).sort((a, b) => a - b)).toEqual([0, 1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13]);
     const of = (week: number) => summit(mountains.find((m) => m.index === week)!);
     expect(of(11)).toBeGreaterThan(of(10));
@@ -16,41 +16,41 @@ describe("the weeks of a season as mountains", () => {
   });
 
   it("stand from back to front, so a low one isn't hidden", () => {
-    const heights = rangeOf(fall, 14, space).mountains.map(summit);
+    const heights = rangeOf(fall, 14, space)!.mountains.map(summit);
     expect(heights).toEqual([...heights].sort((a, b) => b - a));
   });
 
   it("have the sun behind the best week, the last of several, and are lit from its side", () => {
-    const { mountains, sun } = rangeOf([1, 4, 2, 4, 3, 1], 13, space);
-    expect(sun!.x).toBeCloseTo(acrossOf(400, 3.5 / 13));
+    const { mountains, sun } = rangeOf([1, 4, 2, 4, 3, 1], 13, space)!;
+    expect(sun.x).toBeCloseTo(acrossOf(400, 3.5 / 13));
     expect(mountains.filter((m) => m.scaleX < 0).map((m) => m.index).sort()).toEqual([4, 5]);
   });
 
   it("keep the sun on the page and under the words", () => {
     for (const weeks of [[5], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 3], fall]) {
-      const { sun } = rangeOf(weeks, 14, space);
-      expect(sun!.x - sun!.r).toBeGreaterThan(0);
-      expect(sun!.x + sun!.r).toBeLessThan(400);
-      expect(sun!.y - sun!.r).toBeGreaterThanOrEqual(space.feet - space.room);
+      const { sun } = rangeOf(weeks, 14, space)!;
+      expect(sun.x - sun.r).toBeGreaterThan(0);
+      expect(sun.x + sun.r).toBeLessThan(400);
+      expect(sun.y - sun.r).toBeGreaterThanOrEqual(space.feet - space.room);
     }
   });
 
   it("leave open land for what is still to come", () => {
-    const { mountains } = rangeOf([1, 3, 4, 2], 13, space);
+    const { mountains } = rangeOf([1, 3, 4, 2], 13, space)!;
     const ends = mountains.map((m) => Math.max(m.x, m.x + 120 * m.scaleX));
     expect(Math.max(...ends)).toBeLessThan(240);
   });
 
   it("don't make a single workout look like the best week there can be", () => {
-    const height = (weeks: number[]) => summit(rangeOf(weeks, 13, space).mountains[0]);
+    const height = (weeks: number[]) => summit(rangeOf(weeks, 13, space)!.mountains[0]);
     expect(height([1])).toBeLessThan(height([2]));
     expect(height([2])).toBeLessThan(height([3]));
     expect(height([3])).toBeCloseTo(height([7]));
   });
 
-  it("are none without a workout, and there is no sun", () => {
-    expect(rangeOf([0, 0, 0], 13, space)).toEqual({ mountains: [], sun: null });
-    expect(rangeOf([], 13, space)).toEqual({ mountains: [], sun: null });
+  it("are not there without a workout, and neither is the sun", () => {
+    expect(rangeOf([0, 0, 0], 13, space)).toBeNull();
+    expect(rangeOf([], 13, space)).toBeNull();
   });
 });
 

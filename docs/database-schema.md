@@ -404,8 +404,8 @@ country name, never anything more precise). Never touches points.
 
 ### Season recaps (2026-12-19)
 
-`20261219070000_season_recaps.sql`, pgTAP `season_recaps.test.sql`. Two read-only functions; no table, nothing
-written. `period`: `this_season`, `last_season` or a season id; anything else raises `invalid_period`.
+`20261219070000_season_recaps.sql`, newest version `20261226040000_recap_weeks.sql`, pgTAP
+`season_recaps.test.sql`. Two read-only functions; no table, nothing written. `period`: `this_season`, `last_season` or a season id; anything else raises `invalid_period`.
 `status`: `running`, `provisional` (over, not closed) or `final`.
 
 - `season_recap(period)`: my season.
@@ -419,8 +419,14 @@ written. `period`: `this_season`, `last_season` or a season id; anything else ra
   - Points, workouts done as the squad, members, and members who trained.
   - Minutes, city and national rank, and titles.
   - No member's own numbers.
-- Neither returns times, places, routes, heart rate, body or food data. On the phone the athlete switches on
-  each number that goes on the shared picture; ranks start off, because they name the city.
+- Both: `by_week` (2026-12-26), the accepted workouts of every week the season touches, Monday to Sunday, from the
+  first week to the last, or to the current one while the season runs.
+  - A week without a workout is 0. Days outside the season don't count, so a week that two seasons share is in
+    both with its own days. A season that hasn't begun has none.
+  - The app draws them as mountains and works out the best week and the weeks with a workout from them.
+    `weeks_active`, `best_week`, `period_name` and `titles` stay for versions of the app that read them.
+- Neither returns times, places, routes, heart rate, body or food data. On the phone the athlete chooses what goes
+  on the shared picture; ranks start off, because they name the city, and a practice season offers none.
 
 ### Home gyms and training places (2026-12-19)
 
