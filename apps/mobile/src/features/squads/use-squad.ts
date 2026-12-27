@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
+import { loadMyChallenges } from "@/features/challenges/api";
 import { loadWeekGoals } from "@/features/goals/api";
 import { loadSquadActivity } from "@/features/history/api";
 import { loadLeaderboard } from "@/features/standings/api";
@@ -31,9 +32,10 @@ const tabParts = (userId: string) => ({
   activity: part("your squad's workouts", loadSquadActivity(14)),
   goals: part("your squad's week", loadWeekGoals()),
   board: part("your squad's place", loadLeaderboard("squads", "city", "this_season", 0, 3)),
+  challenges: part("this week’s challenges", loadMyChallenges()),
 });
 
-/** Everything the Squad tab shows about my squad, or what I have asked for without one. */
+/** Everything the Squad tab shows: my squad, or what I have asked for without one, and this week's challenges. */
 export const useSquad = (userId: string) => usePage(userId, tabParts);
 export type SquadData = NonNullable<ReturnType<typeof useSquad>["data"]>;
 
@@ -50,15 +52,15 @@ export function useMySquad(userId: string) {
 
 export type Act = (change: () => Promise<unknown>) => Promise<void>;
 
-/** Asks the server for a change to the squad, says why when it refuses, and reads the squad again either way. */
-export function useSquadAction(reload: () => Promise<void>): { busy: boolean; act: Act } {
+/** Asks the server for a change, says why when it refuses, and reads the page again either way. */
+export function useSquadAction(reload: () => Promise<void>, why = squadErrorMessage): { busy: boolean; act: Act } {
   const [busy, setBusy] = useState(false);
   const act: Act = async (change) => {
     setBusy(true);
     try {
       await change();
     } catch (e) {
-      Alert.alert("Couldn’t do that", squadErrorMessage(e as { message?: string } | null));
+      Alert.alert("Couldn’t do that", why(e as { message?: string } | null));
     }
     await reload();
     setBusy(false);

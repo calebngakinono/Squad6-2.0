@@ -177,7 +177,22 @@ function Light({ turn, x, y, shore, k, cord, still }: LightProps) {
   );
 }
 
+/** Lanterns that hang from the line over a part of a page, one for each. The first `lit` of them burn. */
+export function LanternRow({ season, count, lit }: { season: SeasonType; count: number; lit: number }) {
+  const { ink } = lakes[season].night;
+  return (
+    <View style={styles.row} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {Array.from({ length: count }, (_, i) => (
+        <Svg key={i} width={2 * HALF.lantern} height={48}>
+          <Piece of={lanterns.lantern} ink={i < lit ? { ...lamp, cord: ink.cord } : ink} k={1} />
+        </Svg>
+      ))}
+    </View>
+  );
+}
+
 const styles = StyleSheet.create({
+  row: { flexDirection: "row", justifyContent: "space-around" },
   lake: { backgroundColor: palette.field.background },
   part: { position: "absolute", top: 0, left: 0 },
   hung: { transformOrigin: "top" },

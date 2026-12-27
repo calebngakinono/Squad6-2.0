@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 130 |
+| In the app | 132 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 4 |
@@ -463,6 +463,23 @@ The top three of every board. It is the rock a champion's cup stands on, seen fr
 | Clouds | Long cuts that rise to the right. Over all time, where it is always night, they are the Milky Way. | In the app | `assets/art/summit/streaks` |
 | Stars | For the nights. None stands behind words. | In the app | `assets/art/summit/stars` |
 | The moon's face | Four cuts that turn a plain disc into the moon. | In the app | `assets/art/summit/face` |
+
+## The week's climb
+
+This week's challenges as a range: a mountain for every level, in bronze, silver and gold, each higher than the one before. The light comes down from the summit as far as you are, like it does in a workout. A level that is reached stands in its full metal.
+
+|  |  |
+| --- | --- |
+| **Placement** | Top of the challenges in the Squad tab, in the same night and the same place as the squad's lanterns |
+| **Dimensions** | Full width, about 402 × 280 points |
+| **Format** | No files of its own: the workout's mountains and ground in the metals of the medals, under the lanterns' stars, put together and moved by the app (`features/challenges/climb.tsx`). It follows the week, so there are no ready-made pictures |
+| **Transparency** | No |
+| **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
+
+| Asset | What it shows | Status | Where |
+| --- | --- | --- | --- |
+| Three levels | As many mountains as the server has levels. Every one carries its name at its foot, so the level never rests on its color. | In the app |  |
+| A line of lanterns | The squad's own challenge: a lantern for everybody who was there when the week began. It is lit once they have done their part. | In the app |  |
 
 ## Workout completion
 
