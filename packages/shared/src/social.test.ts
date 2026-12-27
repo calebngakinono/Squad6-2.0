@@ -41,8 +41,16 @@ describe("posts", () => {
     expect(p.workout?.distance_m).toBeUndefined();
   });
 
+  it("tells an achievement from a challenge level", () => {
+    const read = (card: object) => socialPostSchema.parse({ ...base, kind: "achievement", card });
+    const title = read({ achievement: "a", name: "City Champion", artwork: "trophy:city-1", earned_at: "2026-12-15T07:00:00+00:00", period_id: "2026-fall", place: "Denver" });
+    expect([title.achievement?.name, title.achievement?.squad, title.level]).toEqual(["City Champion", undefined, null]);
+    const gold = read({ challenge: "Weekly tiers", tier: "gold", points: 120, week_start: "2026-12-21" });
+    expect([gold.achievement, gold.level?.tier]).toEqual([null, "gold"]);
+  });
+
   it("treats a broken card as missing rather than failing the feed", () => {
-    expect(socialPostSchema.parse({ ...base, kind: "achievement", card: { nope: 1 } }).achievement).toBeNull();
+    expect(socialPostSchema.parse({ ...base, kind: "achievement", card: { nope: 1 } })).toMatchObject({ achievement: null, level: null });
   });
 
   it("reads a video's length sent as text", () => {
