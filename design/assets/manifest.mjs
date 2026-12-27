@@ -35,7 +35,7 @@ export const groups = [
   {
     title: "Seasonal landscapes",
     purpose: "The face of a season. The first collection, First Light, is approved and is the reference for everything below.",
-    placement: "Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, and behind the latest champions in the Hall of Fame",
+    placement: "Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it. Behind the latest champions in the Hall of Fame, the cups of a trophy cabinet and a new title on Home",
     dimensions: "1,320 × 660 px in the app. Originals 1,774 × 887 px",
     format: "WebP. Near-lossless originals in `design/assets/originals/first-light`",
     transparency: "No",
@@ -113,7 +113,7 @@ export const groups = [
   {
     title: "Monthly awards",
     purpose: "A month is a moon. The month and year are set into the print on the achievement screen.",
-    placement: "Trophy cabinet, achievement screen",
+    placement: "Trophy cabinet, achievement screen, a month's awards, and Home as long as a new one waits to be opened",
     ...drawn,
     items: [
       { name: "Athlete of the month", art: "prints:athlete_of_the_month", description: "One lamp near the summit, in front of the full moon." },
@@ -141,7 +141,7 @@ export const groups = [
   {
     title: "Championship trophies: the cup",
     purpose: "Tells the title at a glance: open or with a summit lid, plain or fluted, in gold, silver or bronze.",
-    placement: "In front of the season's place: trophy cabinet, achievement screen. Alone: a season's announcement",
+    placement: "In front of the season's place: trophy cabinet, achievement screen. In front of its landscape: Hall of Fame, trophy cabinet, a new title on Home",
     ...drawn,
     transparency: "Yes, everything but the cup",
     items: [
@@ -214,6 +214,7 @@ export const groups = [
     ...sign,
     items: [
       { name: "Cup", sign: "cup", description: "The open cup of a city title." },
+      { name: "Medal", sign: "medal", description: "A disc on a ribbon, for the awards of a month." },
       { name: "Up", sign: "up", description: "A summit. Places gained since yesterday, always with their number." },
       { name: "Down", sign: "down", description: "The same summit upside down. Never red: a lost place is not a mistake." },
     ],
@@ -331,10 +332,10 @@ export const groups = [
   {
     title: "The summit",
     purpose: "The top three of every board. It is the rock a champion's cup stands on, seen from further back, in the season the points were earned in: the sun stands behind first place in a season and the moon in a month. Equal results stand equally high, and a ledge nobody has reached stays open.",
-    placement: "Top of the Standings tab",
+    placement: "Top of the Standings tab. The places with their moon are also the top of a month's awards",
     ...drawn,
     dimensions: "Full width, about 402 × 226 points, under a sky that begins behind the page's title. A season's place is 400 × 214 units, a ledge 140 × 130",
-    format: "Parts as JSON paths, put together, inked for the season and the hour, and moved by the app (`components/summit.tsx`). Who stands on it changes all the time, so there are no ready-made pictures",
+    format: "Parts as JSON paths, put together, inked for the season and the hour, and moved by the app (`components/season-place.tsx` and in it `summit.tsx` or `moonrise.tsx`). Who stands on it changes all the time, so there are no ready-made pictures",
     transparency: "Yes, every part",
     items: [
       { name: "Winter", art: "summit:winter", description: "Two snow massifs with a gap for the sun, firs at their feet." },
@@ -352,7 +353,7 @@ export const groups = [
   {
     title: "The champion's cup",
     purpose: "Who holds a season's title: its cup on a rock in front of the season's approved landscape. Until somebody has won it, it stands there in the dark. Then the light comes on over it, once, from the side the sun is on.",
-    placement: "Top of the Hall of Fame",
+    placement: "Top of the Hall of Fame. The cup in the dark also on Home, as long as a new title waits to be opened",
     ...drawn,
     dimensions: "Full width, about 402 × 245 points, under a sky that begins behind the page's title. The rock is 400 × 98 units",
     format: "The rock as JSON paths, with the cups and the landscapes that are there already, put together and moved by the app (`components/cup-stand.tsx`)",
@@ -365,7 +366,7 @@ export const groups = [
   {
     title: "The mantel",
     purpose: "All the cups somebody has won, side by side on one stone shelf, each in front of the season it was won in. The landscapes are cut off from each other along one slanted line. A new cup stands there in the dark until it is opened.",
-    placement: "Top of a trophy cabinet with at least one title in it",
+    placement: "Top of a trophy cabinet with at least one title in it. The stone is also under a month's winners and under a new title on Home",
     ...drawn,
     dimensions: "Full width, about 402 × 268 points. More than three cups run on to the right. The stone is 400 × 74 units",
     format: "The stone as JSON paths, with the cups and the landscapes that are there already, put together by the app (`components/mantel.tsx`)",

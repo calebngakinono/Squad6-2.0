@@ -4,7 +4,7 @@ Written from [`design/assets/manifest.mjs`](../design/assets/manifest.mjs) by `n
 
 | Status | Assets |
 | --- | ---: |
-| In the app | 135 |
+| In the app | 136 |
 | Drawn, not shown yet | 3 |
 | In the app, to be replaced | 0 |
 | To be drawn in code | 4 |
@@ -16,7 +16,7 @@ The face of a season. The first collection, First Light, is approved and is the 
 
 |  |  |
 | --- | --- |
-| **Placement** | Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it, and behind the latest champions in the Hall of Fame |
+| **Placement** | Home, onboarding, the training program, training history, workouts in Social posts, adding a workout from another app and the page after it. Behind the latest champions in the Hall of Fame, the cups of a trophy cabinet and a new title on Home |
 | **Dimensions** | 1,320 × 660 px in the app. Originals 1,774 × 887 px |
 | **Format** | WebP. Near-lossless originals in `design/assets/originals/first-light` |
 | **Transparency** | No |
@@ -135,7 +135,7 @@ A month is a moon. The month and year are set into the print on the achievement 
 
 |  |  |
 | --- | --- |
-| **Placement** | Trophy cabinet, achievement screen |
+| **Placement** | Trophy cabinet, achievement screen, a month's awards, and Home as long as a new one waits to be opened |
 | **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, outside the uneven block edge |
@@ -177,7 +177,7 @@ Tells the title at a glance: open or with a summit lid, plain or fluted, in gold
 
 |  |  |
 | --- | --- |
-| **Placement** | In front of the season's place: trophy cabinet, achievement screen. Alone: a season's announcement |
+| **Placement** | In front of the season's place: trophy cabinet, achievement screen. In front of its landscape: Hall of Fame, trophy cabinet, a new title on Home |
 | **Dimensions** | Drawing at any size, 4:5. Small picture 168 × 210 px, for up to 56 × 70 points. Medium picture 372 × 465 px, for a shelf or a wall, 124 × 155 points. First proofs in two inks, for dark and light pages, 372 × 465 px |
 | **Format** | Drawing as JSON paths for `react-native-svg`, small and medium picture as WebP |
 | **Transparency** | Yes, everything but the cup |
@@ -287,6 +287,7 @@ Stands for results where a print would be too much.
 | Asset | What it shows | Status | Where |
 | --- | --- | --- | --- |
 | Cup | The open cup of a city title. | In the app | [icons.mjs](../design/assets/icons.mjs) `cup` |
+| Medal | A disc on a ribbon, for the awards of a month. | In the app | [icons.mjs](../design/assets/icons.mjs) `medal` |
 | Up | A summit. Places gained since yesterday, always with their number. | In the app | [icons.mjs](../design/assets/icons.mjs) `up` |
 | Down | The same summit upside down. Never red: a lost place is not a mistake. | In the app | [icons.mjs](../design/assets/icons.mjs) `down` |
 
@@ -445,9 +446,9 @@ The top three of every board. It is the rock a champion's cup stands on, seen fr
 
 |  |  |
 | --- | --- |
-| **Placement** | Top of the Standings tab |
+| **Placement** | Top of the Standings tab. The places with their moon are also the top of a month's awards |
 | **Dimensions** | Full width, about 402 × 226 points, under a sky that begins behind the page's title. A season's place is 400 × 214 units, a ledge 140 × 130 |
-| **Format** | Parts as JSON paths, put together, inked for the season and the hour, and moved by the app (`components/summit.tsx`). Who stands on it changes all the time, so there are no ready-made pictures |
+| **Format** | Parts as JSON paths, put together, inked for the season and the hour, and moved by the app (`components/season-place.tsx` and in it `summit.tsx` or `moonrise.tsx`). Who stands on it changes all the time, so there are no ready-made pictures |
 | **Transparency** | Yes, every part |
 | **Provenance** | Original. Drawn in code for Squad Six in December 2026 (`design/assets/prints`). No outside source. |
 
@@ -470,7 +471,7 @@ Who holds a season's title: its cup on a rock in front of the season's approved 
 
 |  |  |
 | --- | --- |
-| **Placement** | Top of the Hall of Fame |
+| **Placement** | Top of the Hall of Fame. The cup in the dark also on Home, as long as a new title waits to be opened |
 | **Dimensions** | Full width, about 402 × 245 points, under a sky that begins behind the page's title. The rock is 400 × 98 units |
 | **Format** | The rock as JSON paths, with the cups and the landscapes that are there already, put together and moved by the app (`components/cup-stand.tsx`) |
 | **Transparency** | Yes, everything but the rock |
@@ -487,7 +488,7 @@ All the cups somebody has won, side by side on one stone shelf, each in front of
 
 |  |  |
 | --- | --- |
-| **Placement** | Top of a trophy cabinet with at least one title in it |
+| **Placement** | Top of a trophy cabinet with at least one title in it. The stone is also under a month's winners and under a new title on Home |
 | **Dimensions** | Full width, about 402 × 268 points. More than three cups run on to the right. The stone is 400 × 74 units |
 | **Format** | The stone as JSON paths, with the cups and the landscapes that are there already, put together by the app (`components/mantel.tsx`) |
 | **Transparency** | No |

@@ -53,10 +53,10 @@ export const pointsOf = (points: number) => `${formatPoints(points)} ${points ==
 
 const nameOf = ({ id }: CompetitionPeriod) => periodById(id).name;
 
-/** Which season decides next: one that is over and still being checked, or the one under way. */
-export function comingOf(periods: readonly CompetitionPeriod[]): CompetitionPeriod | null {
-  const seasons = periods.filter(({ kind }) => kind === "season");
-  return seasons.find(({ status }) => status === "closing") ?? seasons.find(({ status }) => status === "active") ?? null;
+/** Which season or month is decided next: one that is over and still being checked, or the one under way. */
+export function comingOf(periods: readonly CompetitionPeriod[], kind: CompetitionPeriod["kind"]): CompetitionPeriod | null {
+  const these = periods.filter((period) => period.kind === kind);
+  return these.find(({ status }) => status === "closing") ?? these.find(({ status }) => status === "active") ?? null;
 }
 
 /** That season in one line. "Next title" only where the server says that there is one. */

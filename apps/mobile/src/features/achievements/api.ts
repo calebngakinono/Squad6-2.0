@@ -12,6 +12,7 @@ import { createIdLookup } from "@/features/photos/lookup";
 import { people } from "@/features/squads/api";
 import { remembered } from "@/lib/remembered";
 import { supabase } from "@/lib/supabase";
+import type { Area, Won } from "./month";
 import type { Cabinet } from "./shelf";
 
 // Achievements are awarded by the server; the app reads them and chooses which one to show next to my name.
@@ -82,14 +83,14 @@ const withDefinitions = (rows: readonly EarnedAchievement[], defs: ReadonlyMap<s
   });
 
 /**
- * What one finished workout earned besides points, for me and for the squad it counted for. The server dates an award with
- * the finish of the workout that reached it.
+ * What I earned since a moment, or between two, and what my squad did. The server dates an award with the finish of the workout that
+ * reached it, so one workout has its own from that moment to the same.
  */
-export async function loadAwardsOf(workout: { ended_at: string }, userId: string, squadId: string | null): Promise<Award[]> {
+export async function loadAwardsIn({ from, to = "infinity" }: { from: string; to?: string }, userId: string, squadId: string | null): Promise<Award[]> {
   const [defs, mine, ours] = await Promise.all([
     loadDefinitions(),
-    supabase.from("athlete_achievements").select(EARNED_COLUMNS).eq("user_id", userId).eq("earned_at", workout.ended_at).is("revoked_at", null),
-    squadId ? supabase.from("squad_achievements").select(EARNED_COLUMNS).eq("squad_id", squadId).eq("earned_at", workout.ended_at) : null,
+    supabase.from("athlete_achievements").select(EARNED_COLUMNS).eq("user_id", userId).gte("earned_at", from).lte("earned_at", to).is("revoked_at", null),
+    squadId ? supabase.from("squad_achievements").select(EARNED_COLUMNS).eq("squad_id", squadId).gte("earned_at", from).lte("earned_at", to) : null,
   ]);
   if (mine.error ?? ours?.error) throw mine.error ?? ours?.error;
   return [
@@ -124,6 +125,55 @@ export async function loadAward(kind: CabinetOwner["kind"], id: string): Promise
   ]);
   if (error) throw error;
   return data ? (withDefinitions(parseEarned([data]), defs, { kind, id: data.owner })[0] ?? null) : null;
+}
+
+type OwnedRows = { athletes: { owner: string }[]; squads: { owner: string }[] };
+
+/** Awards of many athletes and squads, with what each is and whose. */
+async function withWinners({ athletes, squads }: OwnedRows): Promise<Won[]> {
+  const ids = (rows: { owner: string }[]) => [...new Set(rows.map(({ owner }) => owner))];
+  const [defs, names, teams] = await Promise.all([
+    loadDefinitions(),
+    people(ids(athletes)),
+    squads.length > 0 ? supabase.from("squads").select("id, name").in("id", ids(squads)) : { data: [], error: null },
+  ]);
+  if (teams.error) throw teams.error;
+  const called = new Map(teams.data.map(({ id, name }) => [id, name]));
+  return [
+    ...athletes.flatMap((row) => withDefinitions(parseEarned([row]), defs, { kind: "athlete", id: row.owner }).map((award) => ({ ...award, winner: names.get(row.owner)?.name ?? null }))),
+    ...squads.flatMap((row) => withDefinitions(parseEarned([row]), defs, { kind: "squad", id: row.owner }).map((award) => ({ ...award, winner: called.get(row.owner) ?? null }))),
+  ];
+}
+
+/** What there is to win in a month: against others in a city or a country, or by everybody who does it. */
+export const loadMonthlyGoals = async (): Promise<AchievementDefinition[]> =>
+  [...(await loadDefinitions()).values()].filter(({ kind }) => kind === "monthly_award").sort((a, b) => a.sort - b.sort || b.subject.localeCompare(a.subject));
+
+/** Who won the awards of every month since this one ("2025-12") in these cities and countries. */
+export async function loadMonthlyAwards(areas: readonly Area[], since: string): Promise<Won[]> {
+  if (areas.length === 0) return [];
+  const defs = (await loadMonthlyGoals()).filter(({ exclusive }) => exclusive);
+  const keys = (of: CabinetOwner["kind"]) => defs.filter(({ subject }) => subject === of).map(({ key }) => key);
+  const there = areas
+    .map((area) => area.split(":"))
+    .map(([scope, at]) => `and(scope.eq.${scope},${scope === "city" ? "city_id" : "country_code"}.eq.${at})`)
+    .join();
+  const [athletes, squads] = await Promise.all([
+    supabase.from("athlete_achievements").select(`${EARNED_COLUMNS}, owner:user_id`).in("definition_key", keys("athlete")).or(there).gte("period_id", since).is("revoked_at", null),
+    supabase.from("squad_achievements").select(`${EARNED_COLUMNS}, owner:squad_id`).in("definition_key", keys("squad")).or(there).gte("period_id", since),
+  ]);
+  if (athletes.error ?? squads.error) throw athletes.error ?? squads.error;
+  return withWinners({ athletes: athletes.data ?? [], squads: squads.data ?? [] });
+}
+
+/** The months since this one in which every week counted, for these athletes and for their squad as a whole. */
+export async function loadFullMonths(ids: string[], squadId: string | null, since: string): Promise<Won[]> {
+  const [athletes, squads] = await Promise.all([
+    supabase.from("athlete_achievements").select(`${EARNED_COLUMNS}, owner:user_id`).eq("definition_key", "perfect_month").in("user_id", ids).gte("period_id", since).is("revoked_at", null),
+    squadId ? supabase.from("squad_achievements").select(`${EARNED_COLUMNS}, owner:squad_id`).eq("definition_key", "unbroken_squad").eq("squad_id", squadId).gte("period_id", since) : null,
+  ]);
+  if (athletes.error ?? squads?.error) throw athletes.error ?? squads?.error;
+  return withWinners({ athletes: athletes.data ?? [], squads: squads?.data ?? [] });
 }
 
 /** What comes next in a row of milestones or weeks, with how far I am. A squad's workouts aren't counted for the app. */

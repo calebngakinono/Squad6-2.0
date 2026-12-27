@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { loadAwardsOf } from "@/features/achievements/api";
+import { loadAwardsIn } from "@/features/achievements/api";
 import { loadWeekGoals } from "@/features/goals/api";
 import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
 import { loadMyProgress } from "@/features/progress/api";
@@ -12,7 +12,7 @@ const read = <T>(request: Promise<T>): Promise<T | null> => request.catch(() => 
 async function readAfter(userId: string, workout: { id: string; ended_at: string }) {
   const withSquad = read(loadSquadHome(userId)).then(async (home) => {
     const squad = home?.kind === "in-squad" ? home.squad : null;
-    const [awards, points] = await Promise.all([read(loadAwardsOf(workout, userId, squad?.id ?? null)), squad ? read(loadSquadPoints(workout.id, squad.id)) : null]);
+    const [awards, points] = await Promise.all([read(loadAwardsIn({ from: workout.ended_at, to: workout.ended_at }, userId, squad?.id ?? null)), squad ? read(loadSquadPoints(workout.id, squad.id)) : null]);
     return { home, squad, awards: awards ?? [], squadPoints: points ?? 0 };
   });
   const [goals, history, progress, activity, rest] = await Promise.all([read(loadWeekGoals()), read(loadMyWorkouts(28)), read(loadMyProgress()), read(loadSquadActivity(7)), withSquad, read(refreshLifts())]);

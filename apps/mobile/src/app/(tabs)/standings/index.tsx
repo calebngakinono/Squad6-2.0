@@ -89,8 +89,12 @@ function Standings({ userId }: { userId: string }) {
 
   const problem = mine?.error ? { message: mine.error, offline: mine.offline } : failed;
   const retry = () => void Promise.all([refresh(), read()]);
-  // The same board there, unless it is my squad's own.
-  const hall = () => router.push({ pathname: "/hall-of-fame", params: { board, scope: chosen?.scope === "country" ? "country" : "city" } });
+  // The same place there, unless it is my squad's own board.
+  const scope = chosen?.scope === "country" ? "country" : "city";
+  const hall = () => router.push({ pathname: "/hall-of-fame", params: { board, scope } });
+  // A month has its awards and a season its champions. A month for practice has none.
+  const awarded = competition?.kind === "month" && !!competition.titles;
+  const awards = () => router.push({ pathname: "/monthly-awards", params: { scope, month: competition?.id } });
   const open = (subject: string) => router.push(squads ? { pathname: "/squad-page/[id]", params: { id: subject } } : { pathname: "/athlete/[id]", params: { id: subject } });
 
   return (
@@ -106,7 +110,7 @@ function Standings({ userId }: { userId: string }) {
         title={named ? title : ""}
         headerRight={() => (
           <Field on={field}>
-            <IconButton icon="cup" label="Hall of Fame" onPress={hall} />
+            {awarded ? <IconButton icon="medal" label="Monthly awards" onPress={awards} /> : <IconButton icon="cup" label="Hall of Fame" onPress={hall} />}
           </Field>
         )}
       />
@@ -186,7 +190,10 @@ function Standings({ userId }: { userId: string }) {
       {/* Not before the rows, which would push it down. */}
       {data || problem || (chosen && !chosen.scope) ? (
         <>
-          <SectionLink title="Hall of Fame" leading={<Icon name="cup" size={size.icon.action} color={color.achievement} />} hint="The champions of every season" onPress={hall} />
+          <View>
+            {awarded ? <SectionLink title="Monthly awards" leading={<Icon name="medal" size={size.icon.action} color={color.achievement} />} hint="What was won in this month, or still is to be won" onPress={awards} /> : null}
+            <SectionLink title="Hall of Fame" leading={<Icon name="cup" size={size.icon.action} color={color.achievement} />} hint="The champions of every season" onPress={hall} />
+          </View>
           <T variant="small" tone="textMuted">
             {[
               practice && `This ${competition.kind} is for practice. Points count as always, but it has no titles and never becomes official.`,

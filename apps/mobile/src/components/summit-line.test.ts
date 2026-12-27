@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { summits } from "@/theme/print-files";
 import { palette } from "@/theme/tokens";
-import { ledgesOf, SKY, summitOf } from "./summit-line";
+import { ledgesOf, shelfOf, SKY, summitOf } from "./summit-line";
 
 const PHONES = [320, 360, 375, 402, 430];
 const at = (rows: { rank: number | null; name: string }[]) => ledgesOf(rows).map(({ place, row }) => `${place} ${row?.name ?? "–"}`);
@@ -82,3 +82,24 @@ function contrast(text: string, behind: number[]) {
   const [high, low] = [light(channels(text)), light(behind)].sort((x, y) => y - x);
   return (high + 0.05) / (low + 0.05);
 }
+
+describe("the stone a month's winners stand on", () => {
+  it("has room for two or three next to each other, on every phone", () => {
+    for (const width of PHONES)
+      for (const count of [1, 2, 3]) {
+        const { stone, mark } = shelfOf(width, count);
+        const { base, sun } = summitOf(width);
+        expect(mark.size).toBeLessThan(width / count);
+        // They stand on it, over the foot of the picture.
+        expect(mark.top + mark.size).toBeGreaterThan(stone);
+        expect(mark.top + mark.size).toBeLessThan(base);
+        // The moon is up behind them.
+        expect(sun.y - sun.r).toBeLessThan(mark.top);
+      }
+  });
+
+  it("leaves the moon free between two", () => {
+    const { mark } = shelfOf(400, 2);
+    expect(100 + mark.size / 2).toBeLessThan(200 - summitOf(400).sun.r + 6);
+  });
+});
