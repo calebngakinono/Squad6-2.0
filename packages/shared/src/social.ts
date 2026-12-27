@@ -169,7 +169,7 @@ export const socialFollowRowSchema = z.object({
 });
 export type SocialFollowRow = z.infer<typeof socialFollowRowSchema>;
 
-// The For you feed: posts from people and squads I follow (newest first), then trending posts.
+// The For you feed: posts from my squad and from the people and squads I follow (newest first), then trending posts.
 
 export type FeedPhase = "following" | "trending" | "done";
 export type FeedCursor = { phase: FeedPhase; beforeAt: string | null; beforeId: string | null; offset: number };

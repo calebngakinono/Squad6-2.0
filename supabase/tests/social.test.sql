@@ -1,5 +1,5 @@
 begin;
-select plan(54);
+select plan(59);
 
 -- Squad 1: captain A and member B. Squad 2: D. C is in no squad. A, B and C live in the same city.
 insert into auth.users (id, email) values
@@ -86,6 +86,21 @@ select throws_ok(format($$select public.delete_social_comment(%L)$$, pg_temp.id(
 select pg_temp.as_user('a');
 select is((select can_delete from public.social_comments_for(pg_temp.id('a_public')) where id = pg_temp.id('c_comment')), true,
   'the post''s author can remove comments on it');
+
+-- My own squad ---------------------------------------------------------------------------------------
+select pg_temp.as_user('b');
+select ok(pg_temp.seen('b', 'following', 'a_squad'), 'what is posted to my squad reaches me without following anybody');
+select ok(pg_temp.seen('b', 'following', 'a_public'), 'and so do my squad mates'' posts for everyone');
+select ok(not pg_temp.seen('b', 'trending', 'a_public'), 'but not a second time under trending');
+select is((select following_author from public.social_list('following') where id = pg_temp.id('a_public')), false,
+  'being in one squad doesn''t mean that I follow them');
+reset role;
+update public.squad_members set left_at = now(), left_reason = 'left' where user_id = '00000000-0000-0000-0000-0000000005b1';
+set local role authenticated;
+select ok(not pg_temp.seen('b', 'following', 'a_public'), 'once I have left the squad, only people I follow do');
+reset role;
+update public.squad_members set left_at = null, left_reason = null where user_id = '00000000-0000-0000-0000-0000000005b1';
+set local role authenticated;
 
 -- Following and the For you feed ---------------------------------------------------------------------
 select pg_temp.as_user('d');
