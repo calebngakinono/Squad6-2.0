@@ -1,5 +1,5 @@
 begin;
-select plan(27);
+select plan(29);
 
 -- Achievements and the trophy cabinet (supabase/migrations/*_achievements.sql).
 insert into auth.users (id, email)
@@ -94,6 +94,7 @@ select throws_ok(format($$select public.set_featured_achievement(%L)$$,
   'nobody can feature someone else''s achievement');
 select is((select count(*)::int from public.athlete_achievements where user_id = pg_temp.uid(1)), 3, 'others see my achievements');
 select is((select name from public.featured_badges(array[pg_temp.uid(1)])), '5 workouts', 'and my featured badge');
+select is((select period_id from public.featured_badges(array[pg_temp.uid(1)])), null, 'a milestone belongs to no season');
 
 select pg_temp.act_as(1);
 update public.profile_private set hide_achievements = true where user_id = pg_temp.uid(1);
@@ -108,6 +109,15 @@ update public.athlete_achievements set revoked_at = now(), revoked_reason = 'tes
 set local role authenticated;
 select pg_temp.act_as(2);
 select is((select count(*)::int from public.featured_badges(array[pg_temp.uid(1)])), 0, 'a revoked award is never shown as a badge');
+
+-- A title next to a name says which season it was won in, because its picture is drawn in that season.
+reset role;
+insert into public.athlete_achievements (user_id, definition_key, criteria_version, award_key, earned_at, period_id, scope, city_id, country_code)
+values (pg_temp.uid(1), 'city_champion', 1, 'test:city_champion', '2026-12-15 00:00+00', '2026-fall', 'city', 5419384, 'US');
+update public.profiles set featured_achievement_id = (select id from public.athlete_achievements where award_key = 'test:city_champion') where id = pg_temp.uid(1);
+set local role authenticated;
+select pg_temp.act_as(2);
+select is((select definition_key || ' ' || period_id from public.featured_badges(array[pg_temp.uid(1)])), 'city_champion 2026-fall', 'a title comes with its season');
 select pg_temp.act_as(5);
 select ok((select count(*) from public.achievement_definitions where active and key in ('workouts_1', 'founding_athlete', 'squad_workouts_50')) = 3, 'every signed-in athlete can read what can be earned');
 

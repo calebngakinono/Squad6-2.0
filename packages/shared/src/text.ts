@@ -20,3 +20,6 @@ export const andList = (names: readonly string[]): string =>
 export function joinParts(...parts: (string | null | undefined | false)[]): string {
   return parts.filter((p): p is string => typeof p === "string" && p.length > 0).join(SEP);
 }
+
+/** Keeps "Runner-up" on one line: a line would break behind its hyphen. Only for words on the screen, not for a label. */
+export const unbroken = (words: string): string => words.replaceAll("-", "\u2060-\u2060");

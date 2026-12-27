@@ -1,4 +1,4 @@
-import { awardPeriod, awardPlace } from "@squad-six/shared";
+import { awardPeriod, awardPlace, unbroken } from "@squad-six/shared";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { FlatList, StyleSheet, useWindowDimensions, View } from "react-native";
@@ -102,7 +102,7 @@ export function TrophyCabinet({ owner: { kind, id }, mine, cabinet, failed = fal
               >
                 {artwork ? <Print artwork={artwork} width={width} inked={waiting ? 0 : 1} words={waiting ? null : wordsOn(award)} /> : <View style={[styles.blank, { backgroundColor: color.surface }]} />}
                 <View style={styles.words}>
-                  <T variant="label">{def.name}</T>
+                  <T variant="label">{unbroken(def.name)}</T>
                   <T variant="caption" tone={waiting || beside ? "accent" : "textMuted"}>
                     {waiting ? "New" : beside ? "Next to your name" : underPrint(award)}
                   </T>

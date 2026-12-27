@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { andList, joinParts, SEP, spoken } from "./text";
+import { andList, joinParts, SEP, spoken, unbroken } from "./text";
 
 describe("SEP", () => {
   it("is the bullet operator, never the zero-width middle dot in Overpass", () => {
@@ -26,5 +26,13 @@ describe("spoken", () => {
   it("reads the dot between the parts as a pause", () => {
     expect(spoken(joinParts("Gym", "53 min"))).toBe("Gym, 53 min");
     expect(spoken("Rest day")).toBe("Rest day");
+  });
+});
+
+describe("unbroken", () => {
+  it("keeps a word with a hyphen on one line, and looks the same", () => {
+    expect(unbroken("National Runner-up")).toBe("National Runner\u2060-\u2060up");
+    expect(unbroken("National Runner-up").replaceAll("\u2060", "")).toBe("National Runner-up");
+    expect(unbroken("City Champion")).toBe("City Champion");
   });
 });

@@ -1,3 +1,4 @@
+import { unbroken } from "@squad-six/shared";
 import { useState } from "react";
 import { Image, StyleSheet, useWindowDimensions, View } from "react-native";
 import Svg, { Defs, LinearGradient, Rect, Stop } from "react-native-svg";
@@ -74,7 +75,7 @@ export function CupCard({ season, cup, title, line, action, onPress }: Props) {
       <PressScale accessibilityRole="button" accessibilityLabel={[title, line, action].join(". ")} onPress={onPress} style={[styles.card, { minHeight: least }]}>
         {above ? null : picture}
         <View style={[styles.words, above ? styles.over : { maxWidth: at.words }]}>
-          <T variant="sign">{title.replace("-", "\u2060-\u2060")}</T>
+          <T variant="sign">{unbroken(title)}</T>
           <T variant="small" tone="textSecondary">
             {line}
           </T>
