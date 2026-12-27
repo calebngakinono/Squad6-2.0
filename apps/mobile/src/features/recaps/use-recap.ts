@@ -14,6 +14,8 @@ const partsOf = (kind: Recap["kind"], userId: string, signedUp: string, season: 
     recap: part("the season", loadRecap(kind, season)),
     owner: part("whose it is", squad ?? loadOwnerName({ kind, id: userId }).then((name): Owner => ({ id: userId, name, since: signedUp }))),
     cabinet: part("what was won", squad ? squad.then((of) => of && loadCabinet({ kind, id: of.id })) : loadCabinet({ kind, id: userId })),
+    /** The one I am in, which has a season of its own. */
+    mine: part("your squad", squad ? Promise.resolve(null) : loadMySquad(userId).catch(() => null)),
     /** Whether anybody was ranked in it, and how final its places are. */
     period: part("the standings", loadCompetition(periodById(season).endsOn).then((both) => both.find(({ id }) => id === season) ?? null)),
   };
@@ -22,15 +24,16 @@ const partsOf = (kind: Recap["kind"], userId: string, signedUp: string, season: 
 type Read = Awaited<ReturnType<typeof readParts<ReturnType<typeof partsOf>>>>;
 
 /**
- * One season after the other, mine or my squad's. It begins with the one to look back on, or with the one that is on where there
- * is nothing to see in that. What has been read of a season is there at once when somebody comes back to it.
+ * One season after the other, mine or my squad's. It begins with the one that was asked for, or with the one to look back on, or with
+ * the one that is on where there is nothing to see in that. What has been read of a season is there at once when somebody comes back
+ * to it.
  */
-export function useRecap(kind: Recap["kind"], userId: string, signedUp: string) {
+export function useRecap(kind: Recap["kind"], userId: string, signedUp: string, asked: string | null) {
   const serial = useRef(0);
   const [today] = useState(() => deviceToday());
   const running = seasonOf(today).id;
-  const [season, setSeason] = useState(() => openingOf(today, kind === "athlete" ? deviceToday(new Date(signedUp)) : null));
-  const [picked, setPicked] = useState(false);
+  const [season, setSeason] = useState(() => asked ?? openingOf(today, kind === "athlete" ? deviceToday(new Date(signedUp)) : null));
+  const [picked, setPicked] = useState(asked !== null);
   const [read, setRead] = useState<Record<string, Read>>({});
   const [refreshing, setRefreshing] = useState(false);
 

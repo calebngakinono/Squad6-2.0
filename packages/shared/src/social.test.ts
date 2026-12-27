@@ -49,8 +49,16 @@ describe("posts", () => {
     expect([gold.achievement, gold.level?.tier]).toEqual([null, "gold"]);
   });
 
+  it("knows a season by its weeks, with nothing that wasn't chosen", () => {
+    const read = (card: object) => socialPostSchema.parse({ ...base, kind: "achievement", card });
+    const season = read({ season: "2026-fall", heights: [0, 33, 100], points: 2884, activity: { key: "strength", name: "Gym" } });
+    expect(season).toMatchObject({ achievement: null, level: null, season: { season: "2026-fall", heights: [0, 33, 100], points: 2884 } });
+    expect([season.season?.workouts, season.season?.titles, season.season?.city]).toEqual([undefined, undefined, undefined]);
+    expect(read({ season: "2026-10", heights: [] }).season).toBeNull();
+  });
+
   it("treats a broken card as missing rather than failing the feed", () => {
-    expect(socialPostSchema.parse({ ...base, kind: "achievement", card: { nope: 1 } })).toMatchObject({ achievement: null, level: null });
+    expect(socialPostSchema.parse({ ...base, kind: "achievement", card: { nope: 1 } })).toMatchObject({ achievement: null, level: null, season: null });
   });
 
   it("reads a video's length sent as text", () => {

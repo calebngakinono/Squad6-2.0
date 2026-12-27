@@ -26,8 +26,8 @@ const DUSK = 0.16;
 
 type Props = {
   season: SeasonType;
-  /** The workouts of each week, from the season's first one on, and how many weeks it has. */
-  weeks: readonly number[];
+  /** How high each week is, in percent of the best, from the season's first one on, and how many weeks it has. */
+  heights: readonly number[];
   all: number;
   width: number;
   /** Where the mountains have their feet, and how much free sky there is over that. */
@@ -46,10 +46,10 @@ type Props = {
 
 // A season as one place (design/assets/prints/season.mjs): a mountain for every week somebody trained in it, as high as the week's
 // workouts, and the sun behind the best one. What is still to come is open land. Decorative: the page says the same in words.
-export function SeasonRange({ season, weeks, all, width, feet, room, sky = 0, hanging = 0, page, cup, up }: Props) {
+export function SeasonRange({ season, heights, all, width, feet, room, sky = 0, hanging = 0, page, cup, up }: Props) {
   const k = width / WIDE;
   const own = seasons[season];
-  const range = rangeOf(weeks, all, { width, feet, room });
+  const range = rangeOf(heights, all, { width, feet, room });
   const stops = page ? [[0, page] as const, ...own.sky.map(([at, color]) => [DUSK + (1 - DUSK) * at, color] as const)] : own.sky;
   const won = useAnimatedStyle(() => ({ opacity: eased((up.get() - 0.7) / 0.3) }));
   const place = cup && range ? cupIn({ width, feet, room }, range.sun.x) : null;

@@ -1,10 +1,12 @@
-import { monthOf, previousPeriod } from "@squad-six/shared";
+import { monthOf, previousPeriod, seasonOf } from "@squad-six/shared";
 import { useCallback, useState } from "react";
 import { loadAwardsIn } from "@/features/achievements/api";
-import { newSince } from "@/features/achievements/opened";
+import { isNew, newSince } from "@/features/achievements/opened";
 import { loadWeekGoals } from "@/features/goals/api";
 import { loadMyWorkouts, loadSquadActivity } from "@/features/history/api";
 import { loadMyProgress } from "@/features/progress/api";
+import { loadRecap } from "@/features/recaps/api";
+import { endOf } from "@/features/recaps/view";
 import { loadSquadHome } from "@/features/squads/api";
 import { loadCompetition, loadLeaderboard } from "@/features/standings/api";
 import { syncImports } from "@/features/workout/import/store";
@@ -12,6 +14,12 @@ import { hydrateWorkout } from "@/features/workout/store";
 import { part } from "@/lib/page-parts";
 import { deviceToday } from "@/lib/today";
 import { usePage } from "@/lib/use-page";
+
+/** My last season, for as long as Home can say that it is over. */
+const lookBack = async () => {
+  const last = previousPeriod(seasonOf(deviceToday()));
+  return isNew(endOf(last)) ? loadRecap("athlete", last.id) : null;
+};
 
 const parts = (userId: string) => {
   const home = loadSquadHome(userId);
@@ -28,6 +36,7 @@ const parts = (userId: string) => {
     progress: part("your season", loadMyProgress()),
     // Nobody misses these when they can't be read, so nothing is said about it.
     awards: part("what is new", awards.catch(() => [])),
+    recap: part("what is new", lookBack().catch(() => null)),
     decided: part("what is new", decided.catch(() => [])),
   };
 };

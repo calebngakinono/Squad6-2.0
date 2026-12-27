@@ -1,9 +1,10 @@
 import { Stack } from "expo-router";
-import type { ReactNode, RefObject } from "react";
+import { Children, type ReactNode, type RefObject } from "react";
 import { StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSharePicture, type CardHandle } from "@/lib/share-image";
 import { layout, space } from "@/theme/tokens";
 import { Button } from "./button";
+import { ButtonRow } from "./button-row";
 import { Screen } from "./screen";
 import { SheetClose } from "./sheet-close";
 
@@ -17,7 +18,7 @@ type Props = {
   /** What the picture is called where it ends up. */
   name: string;
   poster: (at: { width: number; picture: RefObject<CardHandle | null> }) => ReactNode;
-  /** Ways out other than the phone's own. */
+  /** Buttons for ways out other than the phone's own. One stands beside it, two have a row under it, and large words a line for each. */
   others?: ReactNode;
   /** What to put on the picture. */
   choices?: ReactNode;
@@ -27,17 +28,28 @@ type Props = {
 
 // Something of mine on its way out: its picture as large as it fits, and under it the ways to share it.
 export function ShareSheet({ title, name, poster, others, choices, children }: Props) {
-  const { width, height } = useWindowDimensions();
+  const { width, height, fontScale } = useWindowDimensions();
   const { picture, busy, share } = useSharePicture();
   const wide = Math.min(width, layout.modalWidth) - 2 * layout.gutter;
+  const ways = Children.toArray(others);
+  const beside = ways.length === 1 && fontScale <= layout.largeText;
+  // Beside another one there is no room for its sign on a small phone.
+  const own = <Button label="Share picture" icon={beside ? undefined : "square.and.arrow.up"} busy={busy !== null} onPress={() => share(name)} />;
   return (
     <Screen
       header
       footer={
-        <>
-          <Button label="Share picture" icon="square.and.arrow.up" busy={busy !== null} onPress={() => share(name)} />
-          {others}
-        </>
+        beside ? (
+          <ButtonRow>
+            {own}
+            {ways}
+          </ButtonRow>
+        ) : (
+          <>
+            {own}
+            {ways.length > 0 ? <ButtonRow>{ways}</ButtonRow> : null}
+          </>
+        )
       }
     >
       <Stack.Screen options={{ title, headerLeft: () => <SheetClose label="Close" /> }} />

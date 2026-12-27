@@ -390,7 +390,7 @@ export const groups = [
   {
     title: "A season to look back on",
     purpose: "A whole season as one place. Every week with a workout is a mountain in it, as high as that week's workouts, and the sun stands behind the best one. What is still to come is open land, so nobody's season looks like anybody else's.",
-    placement: "Top of the season recap, and the picture of it that people share. A title won in the season stands in front as its cup",
+    placement: "Top of the season recap, the picture of it that people share, the same picture in a post on Social, and the card on Home when a season is over. A title won in the season stands in front as its cup",
     ...drawn,
     dimensions: "Full width, about 402 × 280 points, under a sky that begins behind the page's title. The land is 400 × 130 units, and what hangs into the sky is in the upper right corner of 400 × 200",
     format: "Parts as JSON paths, with the workout's mountains and the cups that are there already, put together, inked and moved by the app (`features/recaps/season-range.tsx`). It follows somebody's weeks, so there are no ready-made pictures",

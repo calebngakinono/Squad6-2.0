@@ -1,7 +1,6 @@
 import { Redirect, router } from "expo-router";
 import { useState } from "react";
 import { Button } from "@/components/button";
-import { ButtonRow } from "@/components/button-row";
 import { Notice } from "@/components/notice";
 import { T } from "@/components/screen-text";
 import { ShareSheet } from "@/components/share-sheet";
@@ -24,21 +23,22 @@ function ShareWorkout({ card, done, name, sessionId }: Shared) {
       name={`${name}, ${shortDay(card.local_date)}`}
       poster={(at) => <WorkoutPoster {...at} {...{ card, done, name }} squad={chat.squad} />}
       others={
-        sessionId ? (
-          <ButtonRow>
-            {!chat.squad ? null : chat.state === "sent" ? (
-              <Button label="Open chat" variant="secondary" onPress={() => router.replace("/chat")} />
-            ) : (
-              <Button label="Send to squad" variant="secondary" busy={chat.state === "sending"} accessibilityHint={`Puts it in the chat of ${chat.squad.name}`} onPress={() => void chat.send()} />
-            )}
-            <Button
-              label="Post on Social"
-              variant="secondary"
-              accessibilityHint="Add a caption and choose who sees it before posting"
-              onPress={() => compose({ kind: "workout", id: sessionId, card }, "replace")}
-            />
-          </ButtonRow>
-        ) : null
+        sessionId
+          ? [
+              !chat.squad ? null : chat.state === "sent" ? (
+                <Button key="chat" label="Open chat" variant="secondary" onPress={() => router.replace("/chat")} />
+              ) : (
+                <Button key="chat" label="Send to squad" variant="secondary" busy={chat.state === "sending"} accessibilityHint={`Puts it in the chat of ${chat.squad.name}`} onPress={() => void chat.send()} />
+              ),
+              <Button
+                key="social"
+                label="Post on Social"
+                variant="secondary"
+                accessibilityHint="Add a caption and choose who sees it before posting"
+                onPress={() => compose({ kind: "workout", id: sessionId, card }, "replace")}
+              />,
+            ]
+          : null
       }
     >
       {chat.error ? <Notice message={chat.error} /> : null}

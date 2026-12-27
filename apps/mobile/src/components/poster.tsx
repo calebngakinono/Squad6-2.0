@@ -39,15 +39,15 @@ export function Poster({ width, picture, label, children }: Props) {
 /** Side by side they are equally wide, unless one has more digits than this. */
 const DIGITS = 5;
 
-/** One number on it, and what it is. `color`: that of the words around it, where they have their own. */
-export function PosterFact({ value, label, tone, size = 26, color }: { value: string; label: string; tone?: TextTone; size?: number; color?: string }) {
+/** One number on it, and what it is. `color`: that of the words around it, where they have their own. `unit`: one of the picture's, where it has another size than here. */
+export function PosterFact({ value, label, tone, size = 26, color, unit: at = unit }: { value: string; label: string; tone?: TextTone; size?: number; color?: string; unit?: number }) {
   const own = color ? { color } : null;
   return (
     <View style={{ flex: Math.max(DIGITS, value.length) }}>
-      <T variant="metric" tone={tone ?? "text"} numeric maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit style={[{ fontSize: px(size), lineHeight: px(size + 3) }, own]}>
+      <T variant="metric" tone={tone ?? "text"} numeric maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit style={[{ fontSize: at * size, lineHeight: at * (size + 3) }, own]}>
         {value}
       </T>
-      <T variant="small" tone="textSecondary" maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[posterText.small, own]}>
+      <T variant="small" tone="textSecondary" maxFontSizeMultiplier={1} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={[{ fontSize: at * 13, lineHeight: at * 17 }, own]}>
         {label}
       </T>
     </View>

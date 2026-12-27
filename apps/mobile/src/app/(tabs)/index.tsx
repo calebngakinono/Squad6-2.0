@@ -97,7 +97,7 @@ function Home({ userId }: { userId: string }) {
       </Field>
       <AbovePicture top={insets.top} refreshing={refreshing} />
       <FoundWorkouts list={found} />
-      {data ? <Announcement awards={data.awards ?? []} periods={results.noCity ? [] : (data.decided ?? [])} squad={squad?.name ?? null} /> : null}
+      {data ? <Announcement awards={data.awards ?? []} recap={data.recap} periods={results.noCity ? [] : (data.decided ?? [])} squad={squad?.name ?? null} /> : null}
       {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: retry }} /> : null}
       {!data ? <Skeleton label="Loading goals, squad and standings" /> : null}
       {data && me ? <WeeklyGoal me={me} history={data.history} progress={data.progress} today={today} /> : null}

@@ -1,5 +1,6 @@
-import { joinParts } from "@squad-six/shared";
+import { joinParts, seasonIdSchema } from "@squad-six/shared";
 import { router, Stack, useLocalSearchParams } from "expo-router";
+import { useEffect } from "react";
 import { RefreshControl, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, FadeIn } from "react-native-reanimated";
 import { Button } from "@/components/button";
@@ -13,18 +14,20 @@ import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { SectionLink } from "@/components/section-link";
-import { useIsNew } from "@/features/achievements/opened";
+import { setOpened, useIsNew } from "@/features/achievements/opened";
 import { cupsOf, earnedIn } from "@/features/achievements/wall";
 import { WallSection } from "@/features/achievements/wall-section";
 import { SQUAD_SIZE } from "@/features/goals/view";
+import { heightsOf } from "@/features/recaps/range";
 import { Months, SeasonRange } from "@/features/recaps/season-range";
 import { openShareRecap } from "@/features/recaps/share";
 import { useRecap } from "@/features/recaps/use-recap";
-import { calendarOf, detailsOf, mainNumbers, placesOf, type Recap } from "@/features/recaps/view";
+import { calendarOf, detailsOf, endOf, mainNumbers, placesOf, type Recap } from "@/features/recaps/view";
 import { BoardTitle } from "@/features/standings/board-title";
 import { formatPoints, statusOf } from "@/features/standings/view";
 import { useSession } from "@/lib/session";
 import { openTab } from "@/lib/tab-link";
+import { deviceToday } from "@/lib/today";
 import { useOnce } from "@/lib/use-once";
 import { metals, unlit } from "@/theme/print-files";
 import { Field, useTheme } from "@/theme/theme";
@@ -43,20 +46,33 @@ const RISE = 1500;
 
 export default function RecapScreen() {
   const { session } = useSession();
-  const { kind } = useLocalSearchParams<{ kind?: string }>();
-  return session ? <SeasonRecap key={session.user.id} kind={kind === "squad" ? "squad" : "athlete"} userId={session.user.id} signedUp={session.user.created_at} /> : null;
+  const { kind, season } = useLocalSearchParams<{ kind?: string; season?: string }>();
+  return session ? (
+    <SeasonRecap
+      key={session.user.id}
+      kind={kind === "squad" ? "squad" : "athlete"}
+      userId={session.user.id}
+      signedUp={session.user.created_at}
+      asked={seasonIdSchema.safeParse(season).data ?? null}
+    />
+  ) : null;
 }
 
 // A season of mine or of my squad to look back on: its weeks as mountains in the season's own land, then its numbers, where it
 // ended in the standings and what was earned in it. From here it goes out as a picture.
-function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: string; signedUp: string }) {
+function SeasonRecap({ kind, userId, signedUp, asked }: { kind: Recap["kind"]; userId: string; signedUp: string; asked: string | null }) {
   const t = useTheme();
   const { width } = useWindowDimensions();
   const { top, closed, named, field, onWords, onPicture, onScroll } = usePictureHeader();
-  const { season, running, seasons, page, pick, refresh, refreshing } = useRecap(kind, userId, signedUp);
+  const { season, running, seasons, page, pick, refresh, refreshing } = useRecap(kind, userId, signedUp, asked);
   const isNew = useIsNew();
   const squads = kind === "squad";
   const k = width / WIDE;
+  // Home says that a season of mine is over until it has been looked at.
+  const seen = !squads && (page?.recap?.workouts ?? 0) > 0 ? endOf(season).id : null;
+  useEffect(() => {
+    if (seen) setOpened(seen);
+  }, [seen]);
 
   if (page && !page.recap && !page.error) {
     return (
@@ -80,11 +96,8 @@ function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: 
     // What still waits to be opened isn't given away on a picture.
     const open = earned.filter(({ awards: [award] }) => award.period_id && !isNew(award));
     openShareRecap({
-      recap: some,
-      ranked: !!page?.period?.ranked,
-      titles: open.map(({ def }) => def.name),
-      cup: cups.find(({ award }) => !isNew(award))?.cup ?? null,
       name: page?.owner?.name ?? null,
+      of: { recap: some, ranked: !!page?.period?.ranked, titles: open.map(({ def, awards: [{ id }] }) => ({ id, name: def.name, artwork: def.artwork })) },
     });
   };
 
@@ -118,7 +131,7 @@ function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: 
                 key={season.id}
                 now={!!some}
                 season={season.seasonType!}
-                weeks={some?.by_week ?? []}
+                heights={heightsOf(some?.by_week ?? [])}
                 all={calendar.weeks}
                 width={width}
                 feet={FEET * k}
@@ -179,6 +192,9 @@ function SeasonRecap({ kind, userId, signedUp }: { kind: Recap["kind"]; userId: 
             </View>
           ) : null}
           {earned.length > 0 ? <WallSection title={`Earned in ${season.name}`} places={earned} of={kind} mine featured={null} /> : null}
+          {page?.mine && deviceToday(new Date(page.mine.since)) <= season.endsOn ? (
+            <SectionLink title={`Your squad’s ${season.name}`} onPress={() => router.push({ pathname: "/recap", params: { kind: "squad", season: season.id } })} />
+          ) : null}
           {free > 0 ? <SectionLink title="Invite athletes" value={`${free} ${free === 1 ? "place" : "places"} free`} onPress={() => router.push("/invite")} /> : null}
         </Animated.View>
       ) : null}

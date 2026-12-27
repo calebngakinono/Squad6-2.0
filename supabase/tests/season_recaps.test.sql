@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(39);
 
 -- Start from periods nobody has closed. The hourly job (squadsix-finalize-periods) closes past months and seasons
 -- on its own, so on a database that has been up past :17 they are already closed and the results would depend on
@@ -88,6 +88,59 @@ select throws_ok($$select * from public.squad_season_recap('2026-fall')$$, 'P000
 select is((select workouts from public.season_recap('2026-fall')), 1, 'everyone gets their own recap');
 select is((select by_week[14] from public.season_recap('2026-fall')), 0, 'a week two seasons share: the first has only its own days');
 select is((select by_week[1] from public.season_recap('2027-winter')), 1, 'and the second the others');
+
+-- Sharing one on Social (*_share_season.sql) ------------------------------------------------------------------------------------
+reset role;
+update public.competition_periods set ranked = (id = '2026-fall'), titles = false where kind = 'season';
+insert into public.squad_achievements (squad_id, definition_key, criteria_version, award_key, earned_at, period_id, scope, city_id, country_code)
+values ('eeeeeeee-0000-0000-0000-00000000000a', 'squad_of_the_month', 1, 'test-sotm', '2026-11-09 12:00+00', '2026-10', 'city', 5419384, 'US');
+create temp table award as
+  select a.award_key as k, a.id from public.athlete_achievements a where a.award_key like 'test-%'
+  union all select a.award_key, a.id from public.squad_achievements a where a.award_key like 'test-%';
+create temp table posted (k text primary key, id uuid);
+grant all on award, posted to authenticated;
+create function pg_temp.award(key text) returns uuid[] language sql as $$ select array(select id from award where k = key) $$;
+create function pg_temp.card(key text) returns jsonb language sql as $$
+  select l.card from posted p, public.social_list('post', p.id) l where p.k = key
+$$;
+grant execute on all functions in schema pg_temp to authenticated;
+set local role authenticated;
+
+select set_config('request.jwt.claims', json_build_object('sub', pg_temp.uid(1))::text, true);
+select throws_ok($$select public.share_season_to_social('2026-fall', '{workouts,points,minutes,days}')$$, 'P0001', 'invalid_choice', 'three numbers at most');
+select throws_ok($$select public.share_season_to_social('2026-fall', '{route}')$$, 'P0001', 'invalid_choice', 'nothing else can be asked for');
+select throws_ok($$select public.share_season_to_social('2026-summer', '{city}')$$, 'P0001', 'invalid_choice', 'a season of practice has no places');
+select throws_ok($$select public.share_season_to_social('2026-spring')$$, 'P0001', 'nothing_to_share', 'a season without a workout isn''t shared');
+select throws_ok($$select public.share_season_to_social('2026-fall', '{}', pg_temp.award('test-aotm-summer'))$$, 'P0001', 'achievement_not_found',
+  'an award of another season doesn''t belong on it');
+select throws_ok($$select public.share_season_to_social('2026-fall', '{}', pg_temp.award('test-sotm'))$$, 'P0001', 'achievement_not_found',
+  'nor does one of the squad''s on mine');
+
+insert into posted select 'bare', public.share_season_to_social('2026-summer');
+select is(pg_temp.card('bare'), '{"season": "2026-summer", "heights": [0,0,0,0,0,0,0,0,0,0,0,33,0,0]}'::jsonb,
+  'without a choice only what the season looked like, not how many workouts that were');
+insert into posted select 'mine', public.share_season_to_social('2026-fall', '{workouts,minutes,best,city,activity}', pg_temp.award('test-aotm'), false, ' My fall. ');
+select is(pg_temp.card('mine') - 'titles' - 'city', '{"season": "2026-fall", "heights": [0,0,0,0,0,100,0,0,0,0,33,0,0,0], "workouts": 4, "minutes": 180, "best": 3,
+  "activity": {"key": "strength", "name": "Calisthenics"}}'::jsonb, 'what was chosen, from the server''s own numbers');
+select is(pg_temp.card('mine') -> 'city', (select jsonb_build_object('name', city, 'rank', city_rank, 'of', city_ranked) from r), 'my place as the recap has it');
+select is(pg_temp.card('mine') -> 'titles', jsonb_build_array(jsonb_build_object('id', (pg_temp.award('test-aotm'))[1], 'name', 'Athlete of the Month', 'artwork', 'award:athlete-of-the-month')),
+  'and what was won in it');
+select throws_ok($$select public.share_season_to_social('2026-fall')$$, 'P0001', 'already_shared', 'a season is posted once');
+insert into posted select 'ours', public.share_season_to_social('2026-fall', '{points,athletes}', pg_temp.award('test-sotm'), true, null, 'squad');
+select is(pg_temp.card('ours') - 'titles', '{"season": "2026-fall", "heights": [0,0,0,0,0,100,0,0,0,0,25,0,0,0], "points": 850, "athletes": 2,
+  "squad": {"id": "eeeeeeee-0000-0000-0000-00000000000a", "name": "Recap Squad"}}'::jsonb, 'the squad''s is another post, with totals only');
+
+select set_config('request.jwt.claims', json_build_object('sub', pg_temp.uid(2))::text, true);
+select lives_ok($$select public.share_season_to_social('2026-fall', '{points}', '{}', true)$$, 'and everybody in the squad can post it');
+select throws_ok($$select public.share_season_to_social('2026-fall', '{}', pg_temp.award('test-aotm'))$$, 'P0001', 'achievement_not_found', 'but nobody somebody else''s award');
+select set_config('request.jwt.claims', json_build_object('sub', pg_temp.uid(5))::text, true);
+select throws_ok($$select public.share_season_to_social('2026-fall', '{}', '{}', true)$$, 'P0001', 'no_squad', 'no squad, nothing of a squad to share');
+
+reset role;
+update public.athlete_achievements set revoked_at = now(), revoked_reason = 'test' where id = any (pg_temp.award('test-aotm'));
+select is((select p.card ->> 'workouts' || (p.card ->> 'titles') from public.social_posts p join posted on posted.id = p.id where k = 'mine'), '4[]',
+  'an award that is taken back leaves the season it was shown in');
+select is((select jsonb_array_length(p.card -> 'titles') from public.social_posts p join posted on posted.id = p.id where k = 'ours'), 1, 'and no other');
 
 select * from finish();
 rollback;

@@ -2821,6 +2821,9 @@ isOneToOne: true
 "share_award_to_social":
 { Args: { "body"?: string,"target": string,"visibility"?: string }; Returns: string
                            },
+"share_season_to_social":
+{ Args: { "awards"?: (string)[],"body"?: string,"of_squad"?: boolean,"season": string,"show"?: (string)[],"visibility"?: string }; Returns: string
+                           },
 "share_workout_to_social":
 { Args: { "body"?: string,"include_distance"?: boolean,"target": string,"visibility"?: string }; Returns: string
                            },

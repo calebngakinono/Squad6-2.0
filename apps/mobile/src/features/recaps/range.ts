@@ -27,7 +27,7 @@ const WIDE = 120;
 const HIGH = 100;
 /** How far along each drawing its main summit is. */
 const SUMMITS = [56, 70, 46, 74, 80, 60, 50, 66];
-/** Workouts that make a week as high as it can be. A better week raises the measure for all. */
+/** Workouts that make a week as high as it can be. A better week raises the measure for all. The server does the same for a post. */
 const FULL = 3;
 /** Even one workout is a hill to be seen. */
 const HILL = 0.2;
@@ -45,26 +45,32 @@ const INSET = 14;
 /** How far from the left something of the season is, where `share` is 0 at the beginning of its first week and 1 at the end of its last. */
 export const acrossOf = (width: number, share: number) => (width / LAND) * (INSET + (LAND - 2 * INSET) * share);
 
+/** How high each week is, in percent of the best one, from its workouts. */
+export function heightsOf(weeks: readonly number[]): number[] {
+  const best = Math.max(FULL, ...weeks);
+  return weeks.map((workouts) => Math.round((100 * workouts) / best));
+}
+
 /**
- * One mountain for every week with a workout, as high as its workouts, from back to front: the lower ones stand in front, so none
- * disappears. `weeks` begins with the season's first week, and `all` is how many it has: what is still to come stays open land.
- * The sun is behind the best week, the last one if there are several, and each of the others is lit from the side it is on. Without a
- * workout there is nothing.
+ * One mountain for every week with a workout, from back to front: the lower ones stand in front, so none disappears. `heights`
+ * begins with the season's first week, and `all` is how many it has: what is still to come stays open land. The sun is behind the
+ * best week, the last one if there are several, and each of the others is lit from the side it is on. Without a workout there is
+ * nothing.
  */
-export function rangeOf(weeks: readonly number[], all: number, { width, feet, room }: Space): Range | null {
-  const best = Math.max(0, ...weeks);
+export function rangeOf(heights: readonly number[], all: number, { width, feet, room }: Space): Range | null {
+  const best = Math.max(0, ...heights);
   if (best === 0) return null;
   const tall = Math.max(0, room - (CLEAR * width) / LAND) / WHOLE;
-  const peak = weeks.lastIndexOf(best);
-  const count = Math.max(all, weeks.length);
+  const peak = heights.lastIndexOf(best);
+  const count = Math.max(all, heights.length);
   const place = width / count;
   const middle = (index: number) => acrossOf(width, (index + 0.5) / count);
-  const height = (workouts: number) => tall * (HILL + ((1 - HILL) * workouts) / Math.max(FULL, best));
-  const mountains = weeks
-    .map((workouts, index) => ({ workouts, index }))
-    .filter(({ workouts }) => workouts > 0)
-    .map(({ workouts, index }) => {
-      const scaleY = height(workouts) / HIGH;
+  const high = (height: number) => tall * (HILL + ((1 - HILL) * height) / 100);
+  const mountains = heights
+    .map((height, index) => ({ height, index }))
+    .filter(({ height }) => height > 0)
+    .map(({ height, index }) => {
+      const scaleY = high(height) / HIGH;
       // They overlap like a range does, and none is a needle.
       const scaleX = Math.max(scaleY * 0.8, (place * 2.2) / WIDE) * (index > peak ? -1 : 1);
       const shape = index % SUMMITS.length;
@@ -73,7 +79,7 @@ export function rangeOf(weeks: readonly number[], all: number, { width, feet, ro
     .sort((a, b) => b.scaleY - a.scaleY);
   const r = tall * SUN;
   const edge = r * MARGIN;
-  return { mountains, sun: { x: Math.min(width - edge, Math.max(edge, middle(peak))), y: feet - height(best) + r * BEHIND, r } };
+  return { mountains, sun: { x: Math.min(width - edge, Math.max(edge, middle(peak))), y: feet - high(best) + r * BEHIND, r } };
 }
 
 /** A cup's drawing is 120 by 150 and its foot ends 104 down. In the land it is this wide, with its middle here and its foot below the mountains'. */
