@@ -1,10 +1,9 @@
 import { StatusBar } from "expo-status-bar";
-import { createContext, useContext, useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
+import { useEffect, useRef, type ComponentRef, type ReactElement, type ReactNode } from "react";
 import {
   Platform,
   ScrollView,
   StyleSheet,
-  TextInput,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -13,25 +12,13 @@ import {
   type ViewStyle,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { afterKeyboard, useKeyboard } from "@/lib/keyboard";
+import { useKeyboard } from "@/lib/keyboard";
 import { useTheme } from "@/theme/theme";
 import { layout, space } from "@/theme/tokens";
 import { useAboveTabs } from "./above-tabs";
 import { Fade } from "./fade";
+import { FADE, InSightContext, useInSight } from "./in-sight";
 import { AbovePicture, useClearTop } from "./picture-header";
-
-type Part = ComponentRef<typeof View>;
-type InSight = { field: (field: Part | null) => void; part: (part: Part | null, how?: { opening: boolean }) => void };
-const InSightContext = createContext<InSight>({ field: () => {}, part: () => {} });
-
-/** For a field to call when it gets focus or changes height: the screen keeps its label, input and message in sight. */
-export const useKeepInView = () => useContext(InSightContext).field;
-
-/**
- * For a part to call when it opens or grows: the screen scrolls just far enough to show it, or to its top if it is taller.
- * `opening` is for a page that opens at it: it is there at once, without a scroll.
- */
-export const useReveal = () => useContext(InSightContext).part;
 
 type Props = {
   children: ReactNode;
@@ -73,9 +60,6 @@ type Props = {
   testID?: string;
 };
 
-/** How far above a pinned area the content fades out: the room the last row keeps from it, so that one never fades. */
-const FADE = layout.gutter;
-
 // The frame of every screen: background, safe areas, scrolling, keyboard avoidance and a bottom
 // action area.
 export function Screen({ children, footer: pinned, footerWhileTyping = true, header = false, scroll = true, scrollEnabled = true, refreshControl, contentStyle, aboveTabBar = false, onScroll, steadyFrom, page, testID }: Props) {
@@ -84,57 +68,10 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
   const keyboard = useKeyboard();
   const footer = footerWhileTyping || !keyboard.open ? pinned : null;
   const scroller = useRef<ComponentRef<typeof ScrollView>>(null);
-  const typingIn = useRef<Part | null>(null);
-  /** What the page opened at. The header and the footer take their room from it a moment later, so it is kept in sight until then. */
-  const openedAt = useRef<Part | null>(null);
+  const { context, follows } = useInSight(scroller, { footer: !!footer, fields: Platform.OS === "ios" && !!pinned && scrollEnabled });
   useEffect(() => {
     if (page !== undefined) scroller.current?.scrollTo({ y: 0, animated: false });
   }, [page]);
-  // On iOS the keyboard lifts the footer. UIKit can still consider
-  // a field behind that footer visible. Measure the actual scroll viewport after
-  // it resizes and when focus moves between fields with the keyboard already up.
-  const revealField = Platform.OS === "ios" && pinned && scrollEnabled ? () => {
-    requestAnimationFrame(() => {
-      const view = scroller.current?.getNativeScrollRef();
-      const input = TextInput.State.currentlyFocusedInput();
-      if (!view || !input || !view.contains(input)) return;
-      const bounds = view.getBoundingClientRect();
-      const fits = (box: DOMRect | undefined) => box && box.height + space.sm + FADE <= bounds.height;
-      // The whole field if there is room, so an error under the input is not left behind the footer.
-      const whole = typingIn.current?.contains(input) ? typingIn.current.getBoundingClientRect() : undefined;
-      const field = whole && fits(whole) ? whole : input.getBoundingClientRect();
-      if (!fits(field)) return;
-      const below = field.bottom + FADE - bounds.bottom;
-      const above = field.top - space.sm - bounds.top;
-      const delta = Math.max(0, below) + Math.min(0, above);
-      if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
-    });
-  } : undefined;
-  const show = (part: Part | null, animated: boolean) => {
-    const view = scroller.current?.getNativeScrollRef();
-    if (!view || !part || !view.contains(part)) return;
-    const bounds = view.getBoundingClientRect();
-    const box = part.getBoundingClientRect();
-    const above = box.top - space.sm - bounds.top;
-    const below = box.bottom + (footer ? FADE : space.sm) - bounds.bottom;
-    const delta = above < 0 ? above : Math.max(0, Math.min(above, below));
-    if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated });
-  };
-  const inSight: InSight = {
-    field: (field) => {
-      typingIn.current = field;
-      revealField?.();
-    },
-    part: (part, { opening } = { opening: false }) => {
-      openedAt.current = opening ? part : null;
-      afterKeyboard(() => show(part, !opening));
-    },
-  };
-  const onLayout = () => {
-    revealField?.();
-    if (keyboard.open) openedAt.current = null;
-    else if (openedAt.current) show(openedAt.current, false);
-  };
   useClearTop(header === "picture");
   const { bottom, bar } = useAboveTabs(aboveTabBar);
   const footerBottom = Math.max(bottom, space.md) + (aboveTabBar ? layout.tabGap : 0);
@@ -163,9 +100,7 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
       {scroll ? (
         <ScrollView
           ref={scroller}
-          onLayout={onLayout}
-          onFocus={revealField}
-          onScrollBeginDrag={() => (openedAt.current = null)}
+          {...follows}
           style={styles.fill}
           contentContainerStyle={content}
           keyboardShouldPersistTaps="handled"
@@ -176,7 +111,7 @@ export function Screen({ children, footer: pinned, footerWhileTyping = true, hea
           scrollEventThrottle={onScroll ? 32 : undefined}
           maintainVisibleContentPosition={steadyFrom === undefined ? undefined : { minIndexForVisible: steadyFrom }}
         >
-          <InSightContext value={inSight}>{children}</InSightContext>
+          <InSightContext value={context}>{children}</InSightContext>
           {/* Last, because `steadyFrom` counts the children. */}
           {header === "picture" ? <AbovePicture refreshing={refreshControl?.props.refreshing} /> : null}
         </ScrollView>

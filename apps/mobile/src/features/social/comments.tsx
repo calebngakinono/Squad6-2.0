@@ -5,7 +5,7 @@ import { Alert, Pressable, StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { Icon } from "@/components/icon";
 import { NameMarks } from "@/components/name-marks";
-import { useReveal } from "@/components/screen";
+import { useReveal } from "@/components/in-sight";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { chooseAction } from "@/lib/action-sheet";

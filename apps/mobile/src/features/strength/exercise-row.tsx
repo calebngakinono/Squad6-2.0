@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useRef, type ComponentRef } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeIn, LinearTransition } from "react-native-reanimated";
 import { Icon } from "@/components/icon";
-import { useReveal } from "@/components/screen";
+import { useReveal } from "@/components/in-sight";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";

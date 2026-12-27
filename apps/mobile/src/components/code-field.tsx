@@ -1,6 +1,6 @@
 import { useRef, useState, type ComponentRef, type Ref } from "react";
 import { StyleSheet, TextInput, View, type TextInputProps } from "react-native";
-import { useKeepInView } from "@/components/screen";
+import { useKeepInView } from "@/components/in-sight";
 import { T } from "@/components/screen-text";
 import type { TextFieldHandle } from "@/components/text-field";
 import { useTheme } from "@/theme/theme";
