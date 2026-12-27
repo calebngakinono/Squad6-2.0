@@ -87,7 +87,7 @@ describe("what goes on its picture", () => {
 
   it("is what there is, a line in its own words", () => {
     expect(choicesOf(titled).map((c) => c.chip)).toEqual([
-      "Workouts", "Points", "Time", "Training days", "Best week", "Awards", "#2 of 212 in Denver", "#140 of 5,310 in the United States", "Mostly Calisthenics",
+      "Workouts", "Points", "Time", "Training days", "Best week", "Awards", "Mostly Calisthenics", "#2 of 212 in Denver", "#140 of 5,310 in the United States",
     ]);
     expect(choicesOf({ recap: squad, titles: won("City Champions"), ranked: true }).map((c) => c.chip)).toEqual([
       "Workouts", "Points", "Time", "Athletes", "Best week", "City Champions", "#140 of 5,310 in the United States",

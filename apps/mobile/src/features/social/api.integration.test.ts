@@ -1,4 +1,4 @@
-import { FEED_START, nextCursor, type Database } from "@squad-six/shared";
+import { FEED_START, nextCursor, seasonOf, type Database } from "@squad-six/shared";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
@@ -82,6 +82,9 @@ describe.skipIf(!isLocal)("social API against local Supabase", () => {
     // Only what the server has given out can be shared.
     const none = await api.shareAchievement(crypto.randomUUID(), "", "everyone").catch((x: unknown) => x);
     expect(api.socialErrorMessage(none)).toBe("This achievement isn’t yours to share any more.");
+    const { id: season } = seasonOf(new Date().toISOString().slice(0, 10));
+    const empty = await api.shareSeason({ season, heights: [], workouts: 0 }, "", "everyone").catch((x: unknown) => x);
+    expect(api.socialErrorMessage(empty)).toBe("There’s no workout in this season to share yet.");
     await expect(api.loadSquadPage("00000000-0000-0000-0000-000000000000")).rejects.toThrow("squad_not_found");
   });
 });

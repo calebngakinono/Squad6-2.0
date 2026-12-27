@@ -146,13 +146,15 @@ const linesOf = ({ city, country, activity }: SocialSeasonCard): [Choice, string
   ...(activity ? [["activity", `Mostly ${activityLabel(activity.key, activity.name)}`] as [Choice, string]] : []),
 ];
 
-/** Everything there is to choose from, in the order of the picture. A line stands there in its own words. */
+/** Everything there is to choose from: the numbers, the awards, and the lines in their own words. The short one goes first, so the places take fewer rows. */
 export function choicesOf(titled: Titled): { key: Choice; chip: string }[] {
   const all = cardOf(titled, EVERYTHING);
   return [
     ...SEASON_NUMBERS.filter((key) => all[key] !== undefined).map((key) => ({ key, chip: numbers[key].chip })),
     ...(all.titles ? [{ key: "titles" as const, chip: all.titles.length > 1 ? "Awards" : all.titles[0].name }] : []),
-    ...linesOf(all).map(([key, chip]) => ({ key, chip })),
+    ...linesOf(all)
+      .sort(([a], [b]) => Number(b === "activity") - Number(a === "activity"))
+      .map(([key, chip]) => ({ key, chip })),
   ];
 }
 
