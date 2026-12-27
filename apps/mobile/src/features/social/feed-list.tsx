@@ -12,7 +12,7 @@ import { useShown } from "@/lib/use-page";
 import { useTheme } from "@/theme/theme";
 import { layout, palette, space } from "@/theme/tokens";
 import { PostCard } from "./post-card";
-import type { useFeed } from "./use-feed";
+import { useNewPost, type useFeed } from "./use-feed";
 
 type Props = {
   aboveTabBar?: boolean;
@@ -43,6 +43,8 @@ export function FeedList({ feed, header, picture, waiting = false, empty, trendi
   const rows = waiting ? [] : (feed.rows ?? []);
   const { trendingFrom, freshen, failed } = feed;
   const at = useRef(0);
+  const list = useRef<FlatList<SocialPost>>(null);
+  useNewPost(() => list.current?.scrollToOffset({ offset: 0, animated: false }));
   useShown(
     useCallback(() => {
       if (at.current < TOP) freshen();
@@ -65,6 +67,7 @@ export function FeedList({ feed, header, picture, waiting = false, empty, trendi
   return (
     <>
       <FlatList
+        ref={list}
         data={rows}
         keyExtractor={(p) => p.id}
         renderItem={renderItem}

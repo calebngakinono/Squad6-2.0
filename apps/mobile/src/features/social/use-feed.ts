@@ -20,12 +20,29 @@ export function useFeedPatches(onPatch: (p: FeedPatch<SocialPost>) => void) {
   }, []);
 }
 
-/** Bumped after posting, so feeds reload to show the new post. */
+/** Bumped when other posts belong into the feeds than before, so they are read again. */
 let version = 0;
 const versionListeners = new Set<() => void>();
 export function refreshFeeds() {
   version++;
   versionListeners.forEach((fn) => fn());
+}
+/** What the open lists do once I have posted something. */
+const lists = new Set<() => void>();
+/** My new post is at the top of the feeds: they are read again, and a list that is open goes there. */
+export function showNewPost() {
+  refreshFeeds();
+  lists.forEach((toTop) => toTop());
+}
+export function useNewPost(toTop: () => void) {
+  const go = useEffectEvent(toTop);
+  useEffect(() => {
+    const fn = () => go();
+    lists.add(fn);
+    return () => {
+      lists.delete(fn);
+    };
+  }, []);
 }
 const useFeedVersion = () =>
   useSyncExternalStore(

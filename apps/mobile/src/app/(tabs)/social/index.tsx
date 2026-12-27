@@ -1,5 +1,6 @@
-import { router, Stack, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { joinParts, spoken } from "@squad-six/shared";
+import { router, Stack } from "expo-router";
+import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import { Avatar } from "@/components/avatar";
 import { EmptyState } from "@/components/empty-state";
@@ -9,14 +10,18 @@ import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { Segmented } from "@/components/segmented";
 import { useSession } from "@/lib/session";
+import { minutesText } from "@/features/history/log";
 import { useAvatarPaths } from "@/features/photos/avatars";
-import { loadSettings } from "@/features/settings/api";
+import { useMe } from "@/features/settings/me";
 import { compose } from "@/features/social/compose";
 import { FeedList } from "@/features/social/feed-list";
+import { justFinished, useUnposted } from "@/features/social/unposted";
 import { useFeed } from "@/features/social/use-feed";
 import { useDmUnread } from "@/features/messages/use-dm";
+import { ACTIVITY_SYMBOL } from "@/features/workout/activity-symbol";
+import type { Activity } from "@/features/workout/machine";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { minTouch, radius, size, space } from "@/theme/tokens";
 
 type Tab = "foryou" | "city";
 
@@ -29,23 +34,10 @@ export default function SocialScreen() {
   const [tab, setTab] = useState<Tab>("foryou");
   // Your city loads the first time it's opened, not with the tab.
   const [cityOpened, setCityOpened] = useState(false);
-  const [city, setCity] = useState<string | null | undefined>(undefined);
-  const [myName, setMyName] = useState<string | null>(null);
+  const me = useMe(userId);
   const forYou = useFeed({ kind: "foryou" });
   const nearby = useFeed({ kind: "city" }, cityOpened);
   const feed = tab === "foryou" ? forYou : nearby;
-
-  useFocusEffect(
-    useCallback(() => {
-      loadSettings(userId).then(
-        (s) => {
-          setCity(s.city);
-          setMyName(s.displayName || null);
-        },
-        () => setCity(null),
-      );
-    }, [userId]),
-  );
 
   const header = (
     <>
@@ -61,7 +53,7 @@ export default function SocialScreen() {
           setTab(next);
         }}
       />
-      <ComposePrompt userId={userId} name={myName} />
+      <ComposePrompt userId={userId} name={me?.name ?? null} />
     </>
   );
 
@@ -80,7 +72,7 @@ export default function SocialScreen() {
           </T>
         }
         empty={
-          tab === "city" && city === null ? (
+          tab === "city" && me?.city === null ? (
             <EmptyState
               title="Set your city to see who’s near you"
               message="We only use your city, never where you are."
@@ -88,7 +80,7 @@ export default function SocialScreen() {
             />
           ) : (
             <EmptyState
-              title={tab === "city" ? `Nobody in ${city ?? "your city"} has posted yet` : "The community is just getting started"}
+              title={tab === "city" ? `Nobody in ${me?.city ?? "your city"} has posted yet` : "The community is just getting started"}
               scene="no_posts"
               message="Share a workout, a photo or a video."
               action={{ label: "Write the first post", onPress: () => compose() }}
@@ -100,23 +92,34 @@ export default function SocialScreen() {
   );
 }
 
-/** "Share a win…" with my avatar, as a soft field at the top of the feed: the quickest way in. */
+/** The quickest way to a post, at the top of the feed. Right after a workout it asks for that one. */
 function ComposePrompt({ userId, name }: { userId: string; name: string | null }) {
-  const t = useTheme();
+  const { color } = useTheme();
   const path = useAvatarPaths([userId])[userId] ?? null;
+  const done = justFinished(useUnposted(), new Date());
+  const what = done && joinParts(done.name, minutesText(Math.round(done.card.active_minutes)));
   return (
     <PressScale
       accessibilityRole="button"
-      accessibilityLabel="New post"
-      accessibilityHint="Share a workout, a photo or a short video"
-      onPress={() => compose()}
-      style={[styles.prompt, { backgroundColor: t.color.surface }]}
+      accessibilityLabel={what ? `Share your workout, ${spoken(what)}` : "New post"}
+      accessibilityHint={what ? "Opens a new post with it" : "Share a workout, a photo or a short video"}
+      onPress={() => compose(done)}
+      style={[styles.prompt, { backgroundColor: color.surface }]}
     >
-      <Avatar name={name} path={path} size={36} tone="accent" />
-      <T tone="textMuted" numberOfLines={1} style={styles.promptText}>
-        Share a win, a photo or a video
-      </T>
-      <Icon name="photo.on.rectangle" size={22} color={t.color.accentText} />
+      <Avatar name={name} path={path} size={size.avatar.small} tone="accent" />
+      <View style={styles.promptText}>
+        {what ? (
+          <>
+            <T variant="label">Share your workout</T>
+            <T variant="caption" tone="textMuted" numberOfLines={1}>
+              {what}
+            </T>
+          </>
+        ) : (
+          <T tone="textMuted">What did you train today?</T>
+        )}
+      </View>
+      <Icon name={done ? ACTIVITY_SYMBOL[done.card.activity as Activity] ?? "timer" : "photo.on.rectangle"} size={size.icon.navigation} color={color.accentText} />
     </PressScale>
   );
 }
@@ -133,7 +136,7 @@ function HeaderButtons() {
 }
 
 const styles = StyleSheet.create({
-  prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingHorizontal: space.sm, paddingRight: space.md, borderRadius: radius.pill },
+  prompt: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 12, paddingLeft: space.inset, paddingRight: space.md, paddingVertical: space.sm, borderRadius: radius.pill, borderCurve: "continuous" },
   promptText: { flex: 1 },
   headerButtons: { flexDirection: "row", alignItems: "center" },
 });

@@ -1,198 +1,272 @@
-import { SOCIAL_POST_MAX } from "@squad-six/shared";
-import { router, Stack } from "expo-router";
-import { useVideoPlayer, VideoView } from "expo-video";
-import { useEffect, useState } from "react";
-import { Alert, Image, Pressable, StyleSheet, TextInput, View } from "react-native";
+import { joinParts, SOCIAL_POST_MAX } from "@squad-six/shared";
+import { router, Stack, usePreventRemove } from "expo-router";
+import { useEffect, useRef, useState, type ComponentRef } from "react";
+import { Alert, Keyboard, StyleSheet, TextInput, View } from "react-native";
+import { Avatar } from "@/components/avatar";
 import { Button } from "@/components/button";
-import { Icon } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
+import { IconButton } from "@/components/icon-button";
+import { useKeepInView } from "@/components/in-sight";
+import { NameMarks } from "@/components/name-marks";
 import { Notice } from "@/components/notice";
+import { Pick } from "@/components/pick";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
-import { Segmented } from "@/components/segmented";
+import { minutesText } from "@/features/history/log";
+import { dayLabel } from "@/features/history/view";
+import { useAvatarPaths } from "@/features/photos/avatars";
+import { useMe } from "@/features/settings/me";
+import { socialErrorMessage, type Visibility } from "@/features/social/api";
+import { Attached } from "@/features/social/attached";
+import { toPost, type Enclosed } from "@/features/social/compose";
+import { isStatement } from "@/features/social/look";
+import { pickPostPhoto, pickVideo } from "@/features/social/media";
+import { send, wasStopped } from "@/features/social/send";
+import { useUnposted } from "@/features/social/unposted";
+import { showNewPost } from "@/features/social/use-feed";
+import { loadSquadHome } from "@/features/squads/api";
+import { chooseAction } from "@/lib/action-sheet";
 import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
-import { deviceToday } from "@/lib/today";
-import { loadSquadHome } from "@/features/squads/api";
-import { PostedAchievement } from "@/features/social/posted-achievement";
-import { PostedSeason } from "@/features/social/posted-season";
-import { PostedWorkout } from "@/features/social/posted-workout";
-import { publish, shareAchievement, shareSeason, shareWorkout, socialErrorMessage, type Visibility } from "@/features/social/api";
-import { toPost } from "@/features/social/compose";
-import { refreshFeeds } from "@/features/social/use-feed";
-import { pickMedia, type MediaChoice } from "@/features/social/video";
 import { useTheme } from "@/theme/theme";
-import { layout, minTouch, radius, space } from "@/theme/tokens";
+import { minTouch, size, space } from "@/theme/tokens";
 
-// Writing a post. Opened from Social (words, a photo or a short video), or with a finished workout, an achievement or a season
-// (features/social/compose.ts), whose card the server builds from the record. Nothing is shared until the person taps Post.
+/** So few letters before the end it says how many are left. */
+const NEAR_THE_END = 200;
+
+// Writing a post, and the page is the post: my head with who can see it, the picture from edge to edge, and the words where they
+// will stand. Opened from Social, or with something of mine to share (features/social/compose.ts), whose card the server builds
+// from the record. Nothing is shared until the person taps Post.
 export default function NewPostScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
   const t = useTheme();
+  const [{ what: handed, fixed }] = useState(toPost);
+  const [enclosed, setEnclosed] = useState<Enclosed | null>(handed);
   const [body, setBody] = useState("");
-  const [media, setMedia] = useState<MediaChoice | null>(null);
   const [visibility, setVisibility] = useState<Visibility>("everyone");
   const [inSquad, setInSquad] = useState(false);
-  const [busy, setBusy] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sharing] = useState(toPost);
+  const onItsWay = useRef<ReturnType<typeof send> | null>(null);
+  const workouts = useUnposted();
 
   useEffect(() => {
     loadSquadHome(userId).then((h) => setInSquad(h.kind === "in-squad"), () => setInSquad(false));
   }, [userId]);
 
-  const canPost = !busy && (sharing !== null || media !== null || body.trim().length > 0);
+  const written = body.trim().length > 0;
+  const started = written || (enclosed !== null && enclosed !== handed);
+  const letGo = usePreventRemove(started || sending, ({ repeat }) => {
+    if (sending) {
+      Alert.alert("Stop sending?", "Your post isn’t out yet. What you made stays here.", [
+        { text: "Keep sending", style: "cancel" },
+        { text: "Stop", style: "destructive", onPress: () => onItsWay.current?.stop() },
+      ]);
+      return;
+    }
+    Alert.alert("Discard this post?", written ? "What you wrote isn’t saved anywhere." : undefined, [
+      { text: "Keep editing", style: "cancel" },
+      {
+        text: "Discard",
+        style: "destructive",
+        onPress: () => {
+          setBody("");
+          setEnclosed(handed);
+          repeat();
+        },
+      },
+    ]);
+  });
 
-  async function attach(source: "library" | "camera") {
+  // With something in it the whole post is to be seen, so the keyboard comes back only if nothing was chosen.
+  async function enclose(pick: () => Promise<Enclosed | null>) {
+    const writing = TextInput.State.currentlyFocusedInput();
+    Keyboard.dismiss();
     setError(null);
     try {
-      const picked = await pickMedia(source);
-      if (picked) setMedia(picked);
+      const picked = await pick();
+      if (picked) setEnclosed(picked);
+      else writing?.focus();
     } catch (e) {
       setError(socialErrorMessage(e, "That photo or video couldn’t be used. Try another one."));
     }
   }
 
+  const pickWorkout = () =>
+    chooseAction<Enclosed>(
+      "Add a workout",
+      workouts.map((workout) => ({ label: joinParts(workout.name, dayLabel(workout.card.local_date, new Date()), minutesText(Math.round(workout.card.active_minutes))), value: workout })),
+    );
+
   async function post() {
-    if (!canPost) return;
-    setBusy(media?.kind === "video" ? "Uploading video…" : media ? "Uploading photo…" : "Posting…");
+    Keyboard.dismiss();
+    setSending(true);
     setError(null);
     try {
-      const id =
-        sharing?.kind === "workout"
-          ? await shareWorkout(sharing.id, body, visibility)
-          : sharing?.kind === "achievement"
-            ? await shareAchievement(sharing.card.achievement, body, visibility)
-            : sharing
-              ? await shareSeason(sharing.card, body, visibility)
-              : await publish(userId, { body, visibility, media });
+      onItsWay.current = send(userId, { what: enclosed, body, visibility });
+      const id = await onItsWay.current.id;
       haptic.success();
-      refreshFeeds();
-      // The feed shows what was written there. Something posted from its own page opens as the post it became.
-      if (sharing) router.replace({ pathname: "/social-post/[id]", params: { id } });
+      letGo();
+      showNewPost();
+      // The feed shows what was written there. Something shared from its own page opens as the post it became.
+      if (fixed) router.replace({ pathname: "/social-post/[id]", params: { id } });
       else router.back();
     } catch (e) {
-      setError(socialErrorMessage(e));
-      setBusy(null);
+      if (!wasStopped(e)) setError(socialErrorMessage(e));
+      setSending(false);
+    } finally {
+      onItsWay.current = null;
     }
   }
 
+  const tools: { icon: IconName; label: string; pick: () => Promise<Enclosed | null> }[] = [
+    { icon: "photo.on.rectangle", label: "Add a photo", pick: () => pickPostPhoto("library") },
+    { icon: "camera", label: "Take a photo", pick: () => pickPostPhoto("camera") },
+    { icon: "video", label: "Add a video", pick: pickVideo },
+    ...(workouts.length > 0 ? [{ icon: "strength" as const, label: "Add a workout", pick: pickWorkout }] : []),
+  ];
+  const publishing = <Button label="Post" busy={sending} disabled={!written && !enclosed} onPress={() => void post()} />;
+
   return (
-    <Screen header footer={<Button label={busy ?? "Post"} busy={!!busy} disabled={!canPost} onPress={() => void post()} />}>
-      <Stack.Screen options={{ title: sharing ? `Share this ${sharing.kind}` : "New post" }} />
-
-      {sharing?.kind === "workout" ? (
-        <View style={styles.posted}>
-          {/* As the post will show it: with whole minutes, and without a distance. */}
-          <PostedWorkout card={{ ...sharing.card, active_minutes: Math.round(sharing.card.active_minutes), distance_m: undefined }} postedOn={deviceToday()} />
-        </View>
+    <Screen
+      header
+      contentStyle={styles.page}
+      footer={
+        <>
+          {error ? <Notice message={error} tone="warning" /> : null}
+          {sending && (enclosed?.kind === "video" || enclosed?.kind === "photo") ? (
+            <T variant="small" tone="textSecondary" align="center" accessibilityLiveRegion="polite">
+              {`Sending your ${enclosed.kind}. Keep Squad Six open.`}
+            </T>
+          ) : null}
+          {fixed ? (
+            publishing
+          ) : (
+            <View style={styles.bar}>
+              {tools.map(({ icon, label, pick }) => (
+                <IconButton key={label} label={label} disabled={sending} onPress={() => void enclose(pick)}>
+                  <Icon name={icon} size={size.icon.navigation} color={sending ? t.color.disabled : t.color.accentText} />
+                </IconButton>
+              ))}
+              <View style={styles.post}>{publishing}</View>
+            </View>
+          )}
+        </>
+      }
+    >
+      <Stack.Screen options={{ title: fixed && handed ? `Share this ${handed.kind}` : "New post" }} />
+      <Head userId={userId} visibility={visibility} onChange={inSquad && !sending ? setVisibility : undefined} />
+      {enclosed ? <Attached what={enclosed} onRemove={fixed || sending ? undefined : () => setEnclosed(null)} /> : null}
+      <Words value={body} onChange={setBody} alone={!enclosed} editable={!sending} />
+      {body.length > SOCIAL_POST_MAX - NEAR_THE_END ? (
+        <T variant="caption" tone="textMuted" align="right" numeric>
+          {`${SOCIAL_POST_MAX - body.length} left`}
+        </T>
       ) : null}
-
-      <TextInput
-        value={body}
-        onChangeText={setBody}
-        placeholder={sharing ? "Add a caption (optional)" : "What did you train today? How did it feel?"}
-        placeholderTextColor={t.color.textMuted}
-        selectionColor={t.color.accent}
-        multiline
-        autoFocus={!sharing}
-        maxLength={SOCIAL_POST_MAX}
-        accessibilityLabel="Post text"
-        style={[t.text("body"), styles.input, { color: t.color.text }]}
-      />
-      {body.length > SOCIAL_POST_MAX - 200 && (
-        <T variant="caption" tone="textMuted" align="right">{`${SOCIAL_POST_MAX - body.length} left`}</T>
-      )}
-
-      {!sharing && (media ? <Attached media={media} onRemove={() => setMedia(null)} /> : (
-        <View style={styles.attachRow}>
-          <AttachButton icon="photo.on.rectangle" label="Photo or video" onPress={() => void attach("library")} />
-          <AttachButton icon="camera" label="Camera" onPress={() => void attach("camera")} />
-        </View>
-      ))}
-
-      {inSquad && (
-        <Segmented<Visibility>
-          label="Who can see it"
-          options={[
-            { value: "everyone", label: "Everyone" },
-            { value: "squad", label: "My squad" },
-          ]}
-          value={visibility}
-          onChange={setVisibility}
-        />
-      )}
-      <T variant="caption" tone="textMuted">
-        {visibility === "squad"
-          ? "Only your squad sees this."
-          : sharing
-            ? "Everyone can see this."
-            : "Everyone can see this. Location is removed from photos and videos."}
-        {sharing?.kind === "workout" ? " Your route, heart rate and location are never part of it." : ""}
-      </T>
-      {error && <Notice message={error} tone="warning" />}
-      {sharing && sharing.kind !== "workout" ? (
-        <View style={styles.posted}>{sharing.kind === "season" ? <PostedSeason card={sharing.card} /> : <PostedAchievement card={sharing.card} />}</View>
-      ) : null}
+      <Note what={enclosed} />
     </Screen>
   );
 }
 
-function AttachButton({ icon, label, onPress }: { icon: "photo.on.rectangle" | "camera"; label: string; onPress: () => void }) {
+/** The words, in the size and the place they will have. */
+function Words({ value, onChange, alone, editable }: { value: string; onChange: (value: string) => void; alone: boolean; editable: boolean }) {
   const t = useTheme();
+  const keep = useKeepInView();
+  const whole = useRef<ComponentRef<typeof View>>(null);
   return (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={({ pressed }) => [styles.attach, { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface, borderColor: t.color.border }]}
-    >
-      <Icon name={icon} size={20} color={t.color.text} />
-      <T variant="label">{label}</T>
-    </Pressable>
-  );
-}
-
-function Attached({ media, onRemove }: { media: MediaChoice; onRemove: () => void }) {
-  const t = useTheme();
-  return (
-    <View style={[styles.preview, { backgroundColor: t.color.surfaceSunken }]}>
-      {media.kind === "photo" ? (
-        <Image source={{ uri: media.uri }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityLabel="Attached photo" />
-      ) : (
-        <LocalVideo uri={media.uri} />
-      )}
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={media.kind === "photo" ? "Remove photo" : "Remove video"}
-        onPress={() =>
-          Alert.alert(media.kind === "photo" ? "Remove this photo?" : "Remove this video?", undefined, [
-            { text: "Keep", style: "cancel" },
-            { text: "Remove", style: "destructive", onPress: onRemove },
-          ])
-        }
-        hitSlop={space.sm}
-        style={styles.remove}
-      >
-        <Icon name="xmark" size={14} color="#FFFFFF" />
-      </Pressable>
+    <View ref={whole} onLayout={() => keep(whole.current)}>
+      <TextInput
+        value={value}
+        onChangeText={onChange}
+        placeholder={alone ? "What did you train today? How did it feel?" : "Add a caption"}
+        placeholderTextColor={t.color.textMuted}
+        selectionColor={t.color.accent}
+        cursorColor={t.color.accent}
+        keyboardAppearance={t.mode === "light" ? "light" : "dark"}
+        multiline
+        scrollEnabled={false}
+        autoFocus={alone}
+        editable={editable}
+        maxLength={SOCIAL_POST_MAX}
+        accessibilityLabel="Post text"
+        style={[t.text(alone && isStatement(value) ? "statement" : "body"), styles.words, alone && styles.alone, { color: t.color.text }]}
+      />
     </View>
   );
 }
 
-/** The picked video, silent and paused on its first frame, playable with the controls. */
-function LocalVideo({ uri }: { uri: string }) {
-  const player = useVideoPlayer(uri, (p) => {
-    p.muted = true;
-    p.loop = true;
-  });
-  return <VideoView player={player} style={StyleSheet.absoluteFill} contentFit="cover" nativeControls />;
+const AUDIENCE = [
+  { value: "everyone", label: "Everyone" },
+  { value: "squad", label: "Only my squad" },
+] as const;
+
+/** Me, like at the top of the post, and under my name who can see it. Without a squad there is nothing to choose. */
+function Head({ userId, visibility, onChange }: { userId: string; visibility: Visibility; onChange?: (value: Visibility) => void }) {
+  const { color } = useTheme();
+  const name = useMe(userId)?.name ?? null;
+  const path = useAvatarPaths([userId])[userId] ?? null;
+  const squad = visibility === "squad";
+  const who = (
+    <>
+      {squad ? <Icon name="squad" size={size.icon.detail} color={onChange ? color.accentText : color.textMuted} /> : null}
+      <T variant="label" tone={onChange ? "accent" : "textMuted"}>
+        {squad ? "Only my squad" : "Everyone"}
+      </T>
+    </>
+  );
+  return (
+    <View style={styles.head}>
+      <Avatar name={name} path={path} size={size.avatar.member} tone="accent" />
+      <View style={styles.me}>
+        <View style={styles.name}>
+          <T variant="headline" numberOfLines={1} style={styles.shrink}>
+            {name ?? "You"}
+          </T>
+          <NameMarks userId={userId} />
+        </View>
+        {onChange ? (
+          <Pick label="Who can see it" value={visibility} options={AUDIENCE} onChange={onChange} style={() => styles.audience}>
+            {who}
+            <Icon name="chevron.down" size={13} color={color.accentText} />
+          </Pick>
+        ) : (
+          <View style={styles.audience}>{who}</View>
+        )}
+      </View>
+    </View>
+  );
+}
+
+/** What of it stays with me. */
+function Note({ what }: { what: Enclosed | null }) {
+  const text =
+    what?.kind === "photo" || what?.kind === "video"
+      ? `The place and other details in your ${what.kind} are removed before it is posted.`
+      : what?.kind === "workout"
+        ? what.card.sets
+          ? "Others see how many exercises and sets there were. Which ones, your weights and your heart rate stay with you."
+          : "Your route, heart rate and exact location stay with you."
+        : null;
+  return text ? (
+    <T variant="small" tone="textMuted">
+      {text}
+    </T>
+  ) : null;
 }
 
 const styles = StyleSheet.create({
-  posted: { marginHorizontal: -layout.gutter },
-  input: { minHeight: 120, textAlignVertical: "top", paddingVertical: space.sm },
-  attachRow: { flexDirection: "row", gap: space.sm },
-  attach: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, minHeight: minTouch + 8, borderRadius: radius.tile, borderWidth: StyleSheet.hairlineWidth, borderCurve: "continuous" },
-  preview: { aspectRatio: 4 / 5, borderRadius: radius.tile, borderCurve: "continuous", overflow: "hidden" },
-  remove: { position: "absolute", top: space.sm, right: space.sm, width: 32, height: 32, borderRadius: 16, backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center" },
+  // The room between its parts is the post's own.
+  page: { gap: space.inset },
+  head: { flexDirection: "row", alignItems: "center", gap: space.inset },
+  me: { flex: 1 },
+  name: { flexDirection: "row", alignItems: "center", gap: space.xs },
+  shrink: { flexShrink: 1 },
+  audience: { alignSelf: "flex-start", flexDirection: "row", alignItems: "center", gap: space.xs, minHeight: size.leading },
+  words: { padding: 0, minHeight: minTouch, textAlignVertical: "top" },
+  // Nothing else is on the page: a tap anywhere near begins to write.
+  alone: { minHeight: 160 },
+  // The first sign begins where the page's margin is.
+  bar: { flexDirection: "row", alignItems: "center", marginLeft: -(minTouch - size.icon.navigation) / 2 },
+  post: { marginLeft: "auto", minWidth: 104 },
 });

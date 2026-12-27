@@ -47,15 +47,15 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Squad Six lets you choose a photo for your profile, your squad's chat or a meal you log. Location and other details are removed before it is shared.",
-          "cameraPermission": "Squad Six lets you take a photo for your profile, your squad's chat or a meal you log, and scan a food's barcode.",
+          "photosPermission": "Squad Six lets you choose a photo for your profile, a post, your squad's chat or a meal you log, or a video for a post. Location and other details are removed before it is shared.",
+          "cameraPermission": "Squad Six lets you take a photo for your profile, a post, your squad's chat or a meal you log, and scan a food's barcode.",
           "microphonePermission": false
         }
       ],
       [
         "expo-camera",
         {
-          "cameraPermission": "Squad Six lets you take a photo for your profile, your squad's chat or a meal you log, and scan a food's barcode.",
+          "cameraPermission": "Squad Six lets you take a photo for your profile, a post, your squad's chat or a meal you log, and scan a food's barcode.",
           "microphonePermission": false,
           "recordAudioAndroid": false,
           "barcodeScannerEnabled": true

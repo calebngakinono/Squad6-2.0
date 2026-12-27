@@ -35,7 +35,7 @@ function ShareWorkout({ card, bests, name, sessionId }: Shared) {
                 label="Post on Social"
                 variant="secondary"
                 accessibilityHint="Add a caption and choose who sees it before posting"
-                onPress={() => compose({ kind: "workout", id: sessionId, card }, "replace")}
+                onPress={() => compose({ kind: "workout", id: sessionId, card }, { fixed: true })}
               />,
             ]
           : null

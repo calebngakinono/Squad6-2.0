@@ -2,7 +2,7 @@
 // where a video was filmed into metadata boxes ("udta" with ©xyz, "meta" with
 // com.apple.quicktime.location.ISO6709, XMP in "uuid"). This blanks those boxes in place: each becomes a
 // "free" box of the same size filled with zeros, so nothing after it moves and the video still plays
-// (players skip free boxes). Pure functions over bytes; the file reading is in features/social/video.ts.
+// (players skip free boxes). Pure functions over bytes; the file reading is in features/social/media.ts.
 
 export type Box = { type: string; start: number; header: number; size: number };
 

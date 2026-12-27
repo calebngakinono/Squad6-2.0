@@ -18,7 +18,7 @@ import * as Crypto from "expo-crypto";
 import { photoUrl, preparePhoto, upload } from "@/features/photos/api";
 import { causeMessage } from "@/lib/errors";
 import { supabase } from "@/lib/supabase";
-import { prepareVideo, type MediaChoice } from "./video";
+import { prepareVideo, type MediaChoice } from "./media";
 
 // Social data: every read and write goes through the database functions in the social migration, and
 // every row is checked with the shared schemas before the app uses it.
@@ -90,17 +90,21 @@ export type Draft = { body: string; visibility: Visibility; media: MediaChoice |
 
 /**
  * Publishes a post. Photos are resized, re-encoded and stripped of metadata; videos are stripped,
- * checked and given a poster. If the server refuses the post, the uploaded files are deleted.
+ * checked and given a poster. If the server refuses the post, or it is stopped on the way, the uploaded files are deleted.
  */
-export async function publish(userId: string, draft: Draft): Promise<string> {
+export async function publish(userId: string, draft: Draft, signal?: AbortSignal): Promise<string> {
   const body = draft.body.trim() || undefined;
   const uploaded: string[] = [];
+  const goOn = () => {
+    if (signal?.aborted) throw new Error("stopped");
+  };
   try {
     if (!draft.media) return await call<string>("create_social_post", { kind: "text", body, visibility: draft.visibility });
     if (draft.media.kind === "photo") {
       const photo = await preparePhoto(draft.media.uri, BUCKET);
       const path = await upload(BUCKET, userId, photo);
       uploaded.push(path);
+      goOn();
       return await call<string>("create_social_post", {
         kind: "photo", body, visibility: draft.visibility, media_path: path, media_width: photo.width, media_height: photo.height,
       });
@@ -109,10 +113,12 @@ export async function publish(userId: string, draft: Draft): Promise<string> {
     try {
       const poster = await upload(BUCKET, userId, video.poster);
       uploaded.push(poster);
+      goOn();
       const path = `${userId}/${Crypto.randomUUID()}.mp4`;
       const { error } = await supabase.storage.from(BUCKET).upload(path, await video.file.arrayBuffer(), { contentType: "video/mp4", upsert: false });
       if (error) throw error;
       uploaded.push(path);
+      goOn();
       return await call<string>("create_social_post", {
         kind: "video", body, visibility: draft.visibility, media_path: path, media_width: video.width, media_height: video.height,
         media_seconds: Math.round(video.seconds * 10) / 10, poster_path: poster,

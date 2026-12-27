@@ -53,6 +53,7 @@ const ICONS = {
   "square.and.pencil": "edit_square",
   target: "target",
   "text.bubble": "chat",
+  video: "videocam",
   xmark: "close",
 } as const satisfies Record<string, AndroidSymbol>;
 

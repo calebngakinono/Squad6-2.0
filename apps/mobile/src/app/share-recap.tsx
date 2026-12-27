@@ -31,7 +31,7 @@ function ShareRecap({ name, of, posted }: SharedRecap) {
             label="Post on Social"
             variant="secondary"
             accessibilityHint="Add a caption and choose who sees it before posting"
-            onPress={() => compose({ kind: "season", card }, "replace")}
+            onPress={() => compose({ kind: "season", card }, { fixed: true })}
           />
         ) : null
       }

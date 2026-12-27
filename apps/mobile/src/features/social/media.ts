@@ -3,45 +3,45 @@ import * as Crypto from "expo-crypto";
 import { File, FileMode, Paths } from "expo-file-system";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
-import { createVideoPlayer } from "expo-video";
-import { Alert, Platform } from "react-native";
+import { createVideoPlayer, type VideoPlayer } from "expo-video";
+import { Image, Platform } from "react-native";
+import { pickPhoto, type Source } from "@/features/photos/api";
 import { base64ToBytes, hasLocationMetadata, stripJpegMetadata } from "@/lib/jpeg";
 import { blankMoovMetadata, hasLocationTags, METADATA, topHeader } from "@/lib/mp4";
 
-// Short workout videos for Social: at most a minute, compressed to 960×540 on the phone (iOS), no
+// Photos and short workout videos for Social. A video is at most a minute long, compressed to 960×540 on the phone (iOS), no
 // bigger than 30 MB, with every location and device tag removed before upload, plus a poster frame (a
 // small JPEG) so the feed never downloads a video until someone taps play.
 
 export type PreparedVideo = { file: File; width: number; height: number; seconds: number; poster: { bytes: Uint8Array; width: number; height: number } };
 
-export type MediaChoice = { kind: "photo"; uri: string } | { kind: "video"; uri: string; width: number; height: number; seconds: number };
+export type MediaChoice = { kind: "photo"; uri: string; width: number; height: number } | { kind: "video"; uri: string; width: number; height: number; seconds: number };
 
-/** Opens the library or camera for a photo or a short video. Null when cancelled or refused. */
-export async function pickMedia(source: "library" | "camera"): Promise<MediaChoice | null> {
-  const options: ImagePicker.ImagePickerOptions = {
-    mediaTypes: ["images", "videos"],
+/** One photo, whole, with the size it is shown in. */
+export async function pickPostPhoto(source: Source): Promise<MediaChoice | null> {
+  const uri = await pickPhoto(source);
+  // The picker's own size can be 0, and doesn't say which way up the phone was held.
+  return uri ? { kind: "photo", uri, ...(await Image.getSize(uri)) } : null;
+}
+
+/**
+ * One short video from the library. On iOS its own editor cuts a longer one down to a minute. There is no filming in here: that
+ * would need the microphone, which the app doesn't ask for (app.json), and iOS then refuses to open the camera for a video.
+ */
+export async function pickVideo(): Promise<MediaChoice | null> {
+  const result = await ImagePicker.launchImageLibraryAsync({
+    mediaTypes: ["videos"],
     quality: 1,
     exif: false,
     videoMaxDuration: SOCIAL_VIDEO_MAX_SECONDS,
     videoExportPreset: ImagePicker.VideoExportPreset.H264_960x540,
-    allowsEditing: Platform.OS === "ios", // lets people trim a longer video to a minute
-  };
-  if (source === "camera") {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert("Camera is off for Squad Six", "Turn it on in the Settings app to film or take a photo here.");
-      return null;
-    }
-  }
-  const result = source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+    allowsEditing: Platform.OS === "ios",
+  });
   const asset = result.canceled ? null : result.assets[0];
   if (!asset) return null;
-  if (asset.type === "video") {
-    const seconds = (asset.duration ?? 0) / 1000;
-    if (seconds > SOCIAL_VIDEO_MAX_SECONDS + 0.5) throw new Error("video_too_long");
-    return { kind: "video", uri: asset.uri, width: asset.width, height: asset.height, seconds: Math.max(0.1, seconds) };
-  }
-  return { kind: "photo", uri: asset.uri };
+  const seconds = (asset.duration ?? 0) / 1000;
+  if (seconds > SOCIAL_VIDEO_MAX_SECONDS + 0.5) throw new Error("video_too_long");
+  return { kind: "video", uri: asset.uri, width: asset.width, height: asset.height, seconds: Math.max(0.1, seconds) };
 }
 
 /** Blanks every metadata box (location, device, dates) in the file, in place, and checks none is left. */
@@ -79,10 +79,24 @@ async function stripVideoMetadata(file: File) {
   }
 }
 
+/** A player loads its video in the background. Before that it has no pictures to give, and doesn't say so. */
+const loaded = (player: VideoPlayer) =>
+  new Promise<void>((ready, failed) => {
+    const look = () => {
+      if (player.status === "readyToPlay") ready();
+      else if (player.status === "error") failed(new Error("video_unreadable"));
+      else return;
+      listening.remove();
+    };
+    const listening = player.addListener("statusChange", look);
+    look();
+  });
+
 /** A frame from the video as a small JPEG, for the feed. */
 async function makePoster(uri: string): Promise<PreparedVideo["poster"]> {
   const player = createVideoPlayer(uri);
   try {
+    await loaded(player);
     const [frame] = await player.generateThumbnailsAsync(0.5, { maxWidth: 960, maxHeight: 960 });
     if (!frame) throw new Error("video_unreadable");
     const image = await ImageManipulator.manipulate(frame).renderAsync();
@@ -96,14 +110,13 @@ async function makePoster(uri: string): Promise<PreparedVideo["poster"]> {
   }
 }
 
-/** Copies the picked video into the app's cache, strips its metadata, checks its size, makes its poster. */
+/** Checks the picked video's size, copies it into the app's cache, strips the copy's metadata and makes its poster. */
 export async function prepareVideo(choice: Extract<MediaChoice, { kind: "video" }>): Promise<PreparedVideo> {
+  const picked = new File(choice.uri);
+  if ((picked.size ?? 0) > SOCIAL_VIDEO_MAX_BYTES) throw new Error("video_too_big");
   const copy = new File(Paths.cache, `social-${Crypto.randomUUID()}.mp4`);
-  new File(choice.uri).copy(copy);
-  if ((copy.size ?? 0) > SOCIAL_VIDEO_MAX_BYTES) {
-    copy.delete();
-    throw new Error("video_too_big");
-  }
+  // Only once it is whole can anything be taken out of it.
+  await picked.copy(copy);
   try {
     await stripVideoMetadata(copy);
     const poster = await makePoster(copy.uri);
