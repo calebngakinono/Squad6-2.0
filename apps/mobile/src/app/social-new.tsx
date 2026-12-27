@@ -1,5 +1,5 @@
-import { SOCIAL_POST_MAX, socialWorkoutCardSchema, type SocialWorkoutCard } from "@squad-six/shared";
-import { router, Stack, useLocalSearchParams } from "expo-router";
+import { SOCIAL_POST_MAX } from "@squad-six/shared";
+import { router, Stack } from "expo-router";
 import { useVideoPlayer, VideoView } from "expo-video";
 import { useEffect, useState } from "react";
 import { Alert, Image, Pressable, StyleSheet, TextInput, View } from "react-native";
@@ -13,18 +13,18 @@ import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
 import { deviceToday } from "@/lib/today";
 import { loadSquadHome } from "@/features/squads/api";
+import { PostedAchievement } from "@/features/social/posted-achievement";
 import { PostedWorkout } from "@/features/social/posted-workout";
-import { publish, shareAward, shareWorkout, socialErrorMessage, type Visibility } from "@/features/social/api";
+import { publish, shareAchievement, shareWorkout, socialErrorMessage, type Visibility } from "@/features/social/api";
+import { toPost } from "@/features/social/compose";
 import { refreshFeeds } from "@/features/social/use-feed";
 import { pickMedia, type MediaChoice } from "@/features/social/video";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, radius, space } from "@/theme/tokens";
 
-// Writing a post. Opened from Social (words, a photo or a short video) or from a finished workout or a
-// reached challenge tier (params), whose card the server builds from the record: nothing is shared
-// until the person taps Post, and distance only if they tick it.
+// Writing a post. Opened from Social (words, a photo or a short video), or with a finished workout or an achievement
+// (features/social/compose.ts), whose card the server builds from the record. Nothing is shared until the person taps Post.
 export default function NewPostScreen() {
-  const params = useLocalSearchParams<{ workout?: string; card?: string; award?: string; awardLabel?: string }>();
   const { session } = useSession();
   const userId = session!.user.id;
   const t = useTheme();
@@ -34,8 +34,7 @@ export default function NewPostScreen() {
   const [inSquad, setInSquad] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const sharing = params.workout ? "workout" : params.award ? "award" : null;
-  const [card] = useState(() => cardFrom(params.card));
+  const [sharing] = useState(toPost);
 
   useEffect(() => {
     loadSquadHome(userId).then((h) => setInSquad(h.kind === "in-squad"), () => setInSquad(false));
@@ -58,12 +57,17 @@ export default function NewPostScreen() {
     setBusy(media?.kind === "video" ? "Uploading video…" : media ? "Uploading photo…" : "Posting…");
     setError(null);
     try {
-      if (params.workout) await shareWorkout(params.workout, body, visibility);
-      else if (params.award) await shareAward(params.award, body, visibility);
-      else await publish(userId, { body, visibility, media });
+      const id =
+        sharing?.kind === "workout"
+          ? await shareWorkout(sharing.id, body, visibility)
+          : sharing
+            ? await shareAchievement(sharing.card.achievement, body, visibility)
+            : await publish(userId, { body, visibility, media });
       haptic.success();
       refreshFeeds();
-      router.back();
+      // The feed shows what was written there. Something posted from its own page opens as the post it became.
+      if (sharing) router.replace({ pathname: "/social-post/[id]", params: { id } });
+      else router.back();
     } catch (e) {
       setError(socialErrorMessage(e) ?? "Couldn't post that. Check your connection and try again.");
       setBusy(null);
@@ -72,20 +76,14 @@ export default function NewPostScreen() {
 
   return (
     <Screen header footer={<Button label={busy ?? "Post"} busy={!!busy} disabled={!canPost} onPress={() => void post()} />}>
-      <Stack.Screen options={{ title: sharing === "workout" ? "Share your workout" : sharing === "award" ? "Share your achievement" : "New post" }} />
+      <Stack.Screen options={{ title: sharing ? `Share this ${sharing.kind}` : "New post" }} />
 
-      {card ? (
+      {sharing?.kind === "workout" ? (
         <View style={styles.posted}>
-          <PostedWorkout card={card} postedOn={deviceToday()} />
+          {/* As the post will show it: with whole minutes, and without a distance. */}
+          <PostedWorkout card={{ ...sharing.card, active_minutes: Math.round(sharing.card.active_minutes), distance_m: undefined }} postedOn={deviceToday()} />
         </View>
       ) : null}
-      {sharing === "award" && (
-        <View style={[styles.share, { backgroundColor: t.color.board }]}>
-          <T variant="headline" tone="onBoard">
-            {params.awardLabel ?? "Challenge tier reached"}
-          </T>
-        </View>
-      )}
 
       <TextInput
         value={body}
@@ -127,22 +125,16 @@ export default function NewPostScreen() {
           : sharing
             ? "Everyone can see this."
             : "Everyone can see this. Location is removed from photos and videos."}
-        {sharing === "workout" ? " Your route, heart rate and location are never part of it." : ""}
+        {sharing?.kind === "workout" ? " Your route, heart rate and location are never part of it." : ""}
       </T>
       {error && <Notice message={error} tone="warning" />}
+      {sharing?.kind === "achievement" ? (
+        <View style={styles.posted}>
+          <PostedAchievement card={sharing.card} />
+        </View>
+      ) : null}
     </Screen>
   );
-}
-
-/** The workout as the post will show it. The server writes the post from its own record, with whole minutes. */
-function cardFrom(param: string | undefined): SocialWorkoutCard | null {
-  if (!param) return null;
-  try {
-    const card = socialWorkoutCardSchema.parse(JSON.parse(param));
-    return { ...card, active_minutes: Math.round(card.active_minutes), distance_m: undefined };
-  } catch {
-    return null;
-  }
 }
 
 function AttachButton({ icon, label, onPress }: { icon: "photo.on.rectangle" | "camera"; label: string; onPress: () => void }) {
@@ -197,7 +189,6 @@ function LocalVideo({ uri }: { uri: string }) {
 
 const styles = StyleSheet.create({
   posted: { marginHorizontal: -layout.gutter },
-  share: { padding: space.md, gap: space.xxs, borderRadius: radius.tile, borderCurve: "continuous" },
   input: { minHeight: 120, textAlignVertical: "top", paddingVertical: space.sm },
   attachRow: { flexDirection: "row", gap: space.sm },
   attach: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: space.sm, minHeight: minTouch + 8, borderRadius: radius.tile, borderWidth: StyleSheet.hairlineWidth, borderCurve: "continuous" },

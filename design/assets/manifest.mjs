@@ -427,7 +427,7 @@ export const groups = [
     ...planned,
     items: [
       { name: "Workout", description: "The mountains the workout lit, or the season's landscape for a run or a class. What it earned stands in the sky, its real numbers under its name, the squad's shield at the foot (`features/history/poster.tsx`).", dimensions: "1,080 × 1,350 px on every phone, about 1 MB", provenance: own, status: "use" },
-      { name: "Achievement", description: "The print at full size with name and date." },
+      { name: "Achievement", description: "Its own print out to all four edges, with its name, its owner and when it was earned on the ground of it (`features/achievements/poster.tsx`). Drawn live from the print's own file, so it adds no picture to the app.", dimensions: "1,080 × 1,350 px on every phone, about 1 MB", provenance: own, status: "use" },
       { name: "Squad season", description: "Six names, the squad's place and the season's print." },
       { name: "Open place", description: "The squad's lanterns, all lit, and a sign on the first empty hook that asks “You?”. Its name, city, invite code and open places stand on the shore. Never who is in it (`features/squads/invite-poster.tsx`).", dimensions: "1,080 × 1,350 px on every phone", provenance: own, status: "use" },
     ],

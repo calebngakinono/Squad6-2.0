@@ -7,7 +7,17 @@ import { cups, places, prints, type metals } from "./print-files";
 
 /** A flat shape in one ink (color, path, opacity), or shapes shown only inside an outline. */
 export type Layer = [color: string, path: string, opacity?: number] | { clip: string; art: Layer[] };
-export type Drawing = { size: [number, number]; edge: string; sky: { d: string; tilt: number; stops: [at: number, color: string][] }; art: Layer[] };
+export type Drawing = {
+  size: [number, number];
+  edge: string;
+  sky: { d: string; tilt: number; stops: [at: number, color: string][] };
+  art: Layer[];
+  /** A milestone's number in the corner. */
+  number?: [color: string, path: string];
+};
+
+/** The cream every print has for its number and its words. */
+export const CREAM = "#FFF1DF";
 
 /** A print, or for a championship the season's own place with a cup in gold, silver or bronze in front of it. */
 export type Artwork = Pictures & {

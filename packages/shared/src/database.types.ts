@@ -929,17 +929,23 @@ isOneToOne: false
                   ]
                 },"social_posts": {
                   Row: {
-                    "author_id": string,"award_id": string | null,"body": string | null,"card": Json | null,"city_id": number | null,"comment_count": number,"created_at": string,"deleted_at": string | null,"hidden_at": string | null,"id": string,"kind": string,"like_count": number,"media_height": number | null,"media_path": string | null,"media_seconds": number | null,"media_width": number | null,"poster_path": string | null,"squad_id": string | null,"visibility": string,"workout_session_id": string | null
+                    "athlete_achievement_id": string | null,"author_id": string,"award_id": string | null,"body": string | null,"card": Json | null,"city_id": number | null,"comment_count": number,"created_at": string,"deleted_at": string | null,"hidden_at": string | null,"id": string,"kind": string,"like_count": number,"media_height": number | null,"media_path": string | null,"media_seconds": number | null,"media_width": number | null,"poster_path": string | null,"squad_achievement_id": string | null,"squad_id": string | null,"visibility": string,"workout_session_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id": string,"award_id"?: string | null,"body"?: string | null,"card"?: Json | null,"city_id"?: number | null,"comment_count"?: number,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"kind": string,"like_count"?: number,"media_height"?: number | null,"media_path"?: string | null,"media_seconds"?: number | null,"media_width"?: number | null,"poster_path"?: string | null,"squad_id"?: string | null,"visibility"?: string,"workout_session_id"?: string | null
+                    "athlete_achievement_id"?: string | null,"author_id": string,"award_id"?: string | null,"body"?: string | null,"card"?: Json | null,"city_id"?: number | null,"comment_count"?: number,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"kind": string,"like_count"?: number,"media_height"?: number | null,"media_path"?: string | null,"media_seconds"?: number | null,"media_width"?: number | null,"poster_path"?: string | null,"squad_achievement_id"?: string | null,"squad_id"?: string | null,"visibility"?: string,"workout_session_id"?: string | null
                   }
                   Update: {
-                    "author_id"?: string,"award_id"?: string | null,"body"?: string | null,"card"?: Json | null,"city_id"?: number | null,"comment_count"?: number,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"kind"?: string,"like_count"?: number,"media_height"?: number | null,"media_path"?: string | null,"media_seconds"?: number | null,"media_width"?: number | null,"poster_path"?: string | null,"squad_id"?: string | null,"visibility"?: string,"workout_session_id"?: string | null
+                    "athlete_achievement_id"?: string | null,"author_id"?: string,"award_id"?: string | null,"body"?: string | null,"card"?: Json | null,"city_id"?: number | null,"comment_count"?: number,"created_at"?: string,"deleted_at"?: string | null,"hidden_at"?: string | null,"id"?: string,"kind"?: string,"like_count"?: number,"media_height"?: number | null,"media_path"?: string | null,"media_seconds"?: number | null,"media_width"?: number | null,"poster_path"?: string | null,"squad_achievement_id"?: string | null,"squad_id"?: string | null,"visibility"?: string,"workout_session_id"?: string | null
                   }
                   Relationships: [
                     {
+      foreignKeyName: "social_posts_athlete_achievement_id_fkey"
+      columns: ["athlete_achievement_id"]
+isOneToOne: false
+      referencedRelation: "athlete_achievements"
+      referencedColumns: ["id"]
+    },{
       foreignKeyName: "social_posts_author_id_fkey"
       columns: ["author_id"]
 isOneToOne: false
@@ -956,6 +962,12 @@ isOneToOne: false
       columns: ["city_id"]
 isOneToOne: false
       referencedRelation: "cities"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "social_posts_squad_achievement_id_fkey"
+      columns: ["squad_achievement_id"]
+isOneToOne: false
+      referencedRelation: "squad_achievements"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "social_posts_squad_id_fkey"
@@ -2802,6 +2814,9 @@ isOneToOne: true
                            },
 "set_workout_place":
 { Args: { "location_checked"?: boolean,"place": string,"session": string }; Returns: undefined
+                           },
+"share_achievement_to_social":
+{ Args: { "body"?: string,"target": string,"visibility"?: string }; Returns: string
                            },
 "share_award_to_social":
 { Args: { "body"?: string,"target": string,"visibility"?: string }; Returns: string

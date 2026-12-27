@@ -287,7 +287,7 @@ export const print =
     // The sky stops a hair inside the block's edge. Otherwise its bright foot would shine through around dark ground.
     const edge = (inset) => plate(rng(seed + 900), w, h, 1 + inset);
     draw(r, pen);
-    return { name, w, h, edge: edge(0), sky: { tilt, stops: sky, d: edge(0.35) }, art: art[0] };
+    return { name, w, h, edge: edge(0), sky: { tilt, stops: sky, d: edge(0.35) }, art: art[0], number: pen.number };
   };
 // Parts that several scenes share.
 export const land = (r, pen, y1, y2, color, rough = 1.6, steps = 9) => {
@@ -343,7 +343,10 @@ export const ripples = (r, pen, y1, y2, k, color, { x = [0, pen.w], len = [8, 34
   }
   pen(c, color);
 };
-export const number = (pen, s, color = "#FFF1DF", cap = 21) => pen(text(s, 9, 141, cap), color);
+/** The number in a print's corner, over everything else. It is kept apart from the picture, because a poster says it in words. */
+export const number = (pen, s, color = "#FFF1DF", cap = 21) => {
+  pen.number = [color, text(s, 9, 141, cap)];
+};
 
 /** A bank of cloud seen from above: rounded heads, torn feet, and a shaded underside. */
 export const billow = (r, x1, x2, y, high, heads) => {

@@ -22,11 +22,28 @@ export const socialWorkoutCardSchema = z.object({
 });
 export type SocialWorkoutCard = z.infer<typeof socialWorkoutCardSchema>;
 
-export const socialAchievementCardSchema = z.object({
+/** A challenge level somebody reached. */
+export const socialLevelCardSchema = z.object({
   challenge: z.string(),
   tier: z.string(),
   points: z.number().int(),
   week_start: z.string(),
+});
+export type SocialLevelCard = z.infer<typeof socialLevelCardSchema>;
+
+/** An achievement of the person who posted it, or of their squad. The numbers behind it are on its own page. */
+export const socialAchievementCardSchema = z.object({
+  /** The award itself, which that page is for. */
+  achievement: z.string(),
+  name: z.string(),
+  artwork: z.string(),
+  earned_at: z.string(),
+  /** The month or season it was won in, where it was won, and a founding athlete's number. */
+  period_id: z.string().optional(),
+  place: z.string().optional(),
+  number: z.number().int().optional(),
+  /** Whose it is, if it isn't their own. */
+  squad: z.object({ id: z.string(), name: z.string() }).optional(),
 });
 export type SocialAchievementCard = z.infer<typeof socialAchievementCardSchema>;
 
@@ -60,6 +77,7 @@ export const socialPostSchema = z
     ...p,
     workout: p.kind === "workout" ? (socialWorkoutCardSchema.safeParse(p.card).data ?? null) : null,
     achievement: p.kind === "achievement" ? (socialAchievementCardSchema.safeParse(p.card).data ?? null) : null,
+    level: p.kind === "achievement" ? (socialLevelCardSchema.safeParse(p.card).data ?? null) : null,
   }));
 export type SocialPost = z.output<typeof socialPostSchema>;
 

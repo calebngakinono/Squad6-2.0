@@ -92,6 +92,7 @@ const file = (p) => ({
   size: [p.w * SCALE, p.h * SCALE],
   ...(p.sky.stops.length ? { edge: compact(p.edge), sky: { ...p.sky, d: compact(p.sky.d) } } : null),
   art: layers(p.art),
+  ...(p.number ? { number: [p.number[0], compact(p.number[1])] } : null),
 });
 
 /** What is drawn, by family. Each name is the file's name. */
@@ -234,7 +235,7 @@ export const files = () => [
 ];
 
 /** A print as SVG markup, from the app's own file. `paint` turns a cup's tones into its metal. */
-export function svg({ edge, sky, art }, id, paint = (c) => c, inside = "") {
+export function svg({ edge, sky, art, number }, id, paint = (c) => c, inside = "") {
   let k = 0;
   const draw = (list) =>
     list
@@ -247,7 +248,7 @@ export function svg({ edge, sky, art }, id, paint = (c) => c, inside = "") {
   if (!sky) return draw(art);
   const stops = sky.stops.map(([at, color]) => `<stop offset="${at}" stop-color="${color}"/>`).join("");
   // One cut through the finished picture. Cutting layer by layer leaves a hairline of every color underneath.
-  return `<defs><mask id="${id}-e"><path fill="#fff" d="${edge}"/></mask><linearGradient id="${id}-s" x1="0" y1="0" x2="${sky.tilt}" y2="1">${stops}</linearGradient></defs><g mask="url(#${id}-e)"><path fill="url(#${id}-s)" d="${sky.d}"/>${draw(art)}${inside}</g>`;
+  return `<defs><mask id="${id}-e"><path fill="#fff" d="${edge}"/></mask><linearGradient id="${id}-s" x1="0" y1="0" x2="${sky.tilt}" y2="1">${stops}</linearGradient></defs><g mask="url(#${id}-e)"><path fill="url(#${id}-s)" d="${sky.d}"/>${draw(art)}${inside}${number ? draw([number]) : ""}</g>`;
 }
 
 /** A drawing as a whole SVG file, `width` pixels wide. A cup needs its metal's colors, an emblem those of a set. */

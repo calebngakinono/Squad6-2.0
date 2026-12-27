@@ -102,6 +102,7 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="reorder" options={sheet} />
           <Stack.Screen name="workout" />
           <Stack.Screen name="share-workout" options={sheet} />
+          <Stack.Screen name="share-achievement" options={sheet} />
           <Stack.Screen name="settings" />
           <Stack.Screen name="change-password" />
           <Stack.Screen name="profile" />

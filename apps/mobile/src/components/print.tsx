@@ -1,8 +1,8 @@
 import { useId, type ReactNode } from "react";
 import { Image, StyleSheet, Text, View, type StyleProp, type ViewStyle } from "react-native";
-import Svg, { ClipPath, Defs, G, LinearGradient, Path, Stop } from "react-native-svg";
+import Svg, { ClipPath, Defs, G, LinearGradient, Path, Rect, Stop } from "react-native-svg";
 import { metals, proofInks } from "@/theme/print-files";
-import type { Artwork, Drawing, Layer } from "@/theme/prints";
+import { CREAM, type Artwork, type Drawing, type Layer } from "@/theme/prints";
 import { inProof } from "@/theme/proof";
 import { useTheme } from "@/theme/theme";
 import { fontFaces } from "@/theme/tokens";
@@ -51,39 +51,57 @@ export function Print({ artwork, width = 44, words, inked = 1, style }: Props) {
   );
 }
 
+/**
+ * A print out to the edges of whatever it fills, which has to be four wide to five tall as well: a picture that is shared, or a
+ * post. It has no uneven edge there, a little more ground for the words, and no number, because the words say it.
+ */
+export const Bleed = ({ artwork }: { artwork: Artwork }) => (
+  <View style={StyleSheet.absoluteFill} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <Live artwork={artwork} bleed />
+  </View>
+);
+
+/** What that shows of a drawing, on the drawing's own grid. */
+const BLEED = "24 100 1152 1440";
+
 const Ready = ({ source }: { source: number }) => <Image source={source} style={styles.picture} accessible={false} accessibilityIgnoresInvertColors />;
 
 const Picture = ({ artwork: { cup, ...print }, size }: { artwork: Artwork; size: "small" | "medium" }) => [print, ...(cup ? [cup] : [])].map((one, i) => <Ready key={i} source={one[size]()} />);
 
-function Live({ artwork: { drawing, cup }, proof }: { artwork: Artwork; /** As a first proof on this paper. */ proof?: Paper }) {
+function Live({ artwork: { drawing, cup }, proof, bleed }: { artwork: Artwork; /** As a first proof on this paper. */ proof?: Paper; bleed?: boolean }) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   const ink = (hex: string) => (proof ? inProof(hex, proofInks[proof]) : hex);
   return (
-    <Block drawing={drawing()} ink={ink}>
+    <Block drawing={drawing()} ink={ink} bleed={bleed}>
       {cup ? <Shapes art={cup.drawing().art} ink={(tone) => ink(metals[cup.metal][tone])} id={`c${id}`} /> : null}
     </Block>
   );
 }
 
+type BlockProps = { drawing: Drawing; ink?: (hex: string) => string; bleed?: boolean; children?: ReactNode };
+
 /** A drawing with its sky and its uneven edge, as large as the view around it. */
-export function Block({ drawing: { size: [w, h], edge, sky, art }, ink = (hex) => hex, children }: { drawing: Drawing; ink?: (hex: string) => string; children?: ReactNode }) {
+export function Block({ drawing: { size: [w, h], edge, sky, art, number }, ink = (hex) => hex, bleed = false, children }: BlockProps) {
   const id = useId().replace(/[^a-zA-Z0-9]/g, "");
   return (
-    <Svg width="100%" height="100%" viewBox={`0 0 ${w} ${h}`}>
+    <Svg width="100%" height="100%" viewBox={bleed ? BLEED : `0 0 ${w} ${h}`}>
       <Defs>
-        <ClipPath id={`edge${id}`}>
-          <Path d={edge} />
-        </ClipPath>
+        {bleed ? null : (
+          <ClipPath id={`edge${id}`}>
+            <Path d={edge} />
+          </ClipPath>
+        )}
         <LinearGradient id={`sky${id}`} x1="0" y1="0" x2={sky.tilt} y2="1">
           {sky.stops.map(([at, hex]) => (
             <Stop key={at} offset={at} stopColor={ink(hex)} />
           ))}
         </LinearGradient>
       </Defs>
-      <Path d={sky.d} fill={`url(#sky${id})`} />
-      <G clipPath={`url(#edge${id})`}>
+      {bleed ? <Rect width={w} height={h} fill={`url(#sky${id})`} /> : <Path d={sky.d} fill={`url(#sky${id})`} />}
+      <G clipPath={bleed ? undefined : `url(#edge${id})`}>
         <Shapes art={art} ink={ink} id={`g${id}`} />
         {children}
+        {number && !bleed ? <Path d={number[1]} fill={ink(number[0])} /> : null}
       </G>
     </Svg>
   );
@@ -118,6 +136,6 @@ const styles = StyleSheet.create({
   picture: { position: "absolute", width: "100%", height: "100%" },
   inked: { position: "absolute", left: 0, right: 0, bottom: 0, overflow: "hidden" },
   whole: { position: "absolute", bottom: 0, aspectRatio: 4 / 5 },
-  // The brand's italic in the cream every print uses for its number.
-  words: { position: "absolute", color: "#FFF1DF", fontFamily: fontFaces.athletic["800"], includeFontPadding: false },
+  // The brand's italic, like its number.
+  words: { position: "absolute", color: CREAM, fontFamily: fontFaces.athletic["800"], includeFontPadding: false },
 });
