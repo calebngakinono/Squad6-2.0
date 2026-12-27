@@ -35,6 +35,10 @@ type Props = {
 
 const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
 const MAX_RATIO = 16 / 9; // widest
+/** Two taps within this time (ms) are a double tap. */
+const DOUBLE = 300;
+/** Longer than a photo takes to open full screen. */
+const OPENS = 1000;
 
 // One post, always in the same order: who, the picture from edge to edge, what they say to it, and the likes and comments. A
 // workout, a level, an achievement and a season are pictures too. Posts are kept apart by room and a thin line.
@@ -175,17 +179,17 @@ function Follow({ post, below }: { post: SocialPost; /** Under the name, which n
   );
 }
 
-/** How much of the words a feed shows, under a picture and on their own. */
-const CLIP = { picture: { lines: 3, length: 140 }, alone: { lines: 6, length: 280 } };
+/** How many lines of long words a feed shows, under a picture and on their own. They are long when that saves a few, not for one. */
+const CLIP = { picture: { lines: 3, long: 220 }, alone: { lines: 6, long: 400 } };
 /** Up to here words that stand on their own are said a little louder. */
 const SHORT = 100;
 
 /** What somebody wrote. Long words wait for a tap, any others open the post. */
 function Words({ body, alone, full, onOpen }: { body: string; alone: boolean; full: boolean; onOpen: () => void }) {
   const [expanded, setExpanded] = useState(full);
-  const { lines, length } = alone ? CLIP.alone : CLIP.picture;
+  const { lines, long } = alone ? CLIP.alone : CLIP.picture;
   const rows = body.split("\n").length;
-  const clipped = !expanded && (body.length > length || rows > lines);
+  const clipped = !expanded && (body.length > long || rows > lines + 2);
   const short = alone && body.length <= SHORT && rows <= 3;
   return (
     <Pressable style={styles.inset} disabled={full} onPress={clipped ? () => setExpanded(true) : onOpen} accessibilityRole={full ? "text" : "button"} accessibilityHint={full ? undefined : clipped ? "Shows all of it" : "Opens this post"}>
@@ -259,34 +263,32 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
   const [failed, setFailed] = useState(false);
   const ratio = Math.min(MAX_RATIO, Math.max(MIN_RATIO, (post.media_width ?? 4) / (post.media_height ?? 3)));
   const lastTap = useRef(0);
-  const mounted = useRef(true);
-  useEffect(
-    () => () => {
-      mounted.current = false;
-    },
-    [],
-  );
+  const openedAt = useRef(0);
+  const opening = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(opening.current), []);
   const heart = useSharedValue(0);
   const heartStyle = useAnimatedStyle(() => ({ opacity: heart.value, transform: [{ scale: 0.6 + heart.value * 0.5 }] }));
 
+  const open = () => {
+    openedAt.current = Date.now();
+    router.push({ pathname: "/media-viewer", params: { path: post.media_path!, kind: post.kind } });
+  };
   const onPress = () => {
     const now = Date.now();
-    if (!isVideo && now - lastTap.current < 280) {
-      lastTap.current = 0;
-      haptic.tap();
-      onLike();
-      if (!reduced) heart.set(withSequence(withSpring(1, motion.spring.press), withTiming(0, { duration: 420 })));
+    // The second tap of somebody slower would open it twice.
+    if (now - openedAt.current < OPENS) return;
+    if (isVideo) return open();
+    // A photo waits for a second tap, which likes it.
+    clearTimeout(opening.current);
+    if (now - lastTap.current >= DOUBLE) {
+      lastTap.current = now;
+      opening.current = setTimeout(open, DOUBLE);
       return;
     }
-    lastTap.current = now;
-    // A short wait tells a single tap from a double tap on photos; videos open at once.
-    setTimeout(
-      () => {
-        if (!mounted.current || (!isVideo && lastTap.current !== now)) return;
-        router.push({ pathname: "/media-viewer", params: { path: post.media_path!, kind: post.kind } });
-      },
-      isVideo ? 0 : 290,
-    );
+    lastTap.current = 0;
+    haptic.tap();
+    onLike();
+    if (!reduced) heart.set(withSequence(withSpring(1, motion.spring.press), withTiming(0, { duration: 420 })));
   };
 
   if (failed) return null;

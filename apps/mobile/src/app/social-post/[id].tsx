@@ -1,4 +1,4 @@
-import { SOCIAL_COMMENT_MAX, type SocialComment, type SocialPost } from "@squad-six/shared";
+import { patchPost, SOCIAL_COMMENT_MAX, type SocialComment, type SocialPost } from "@squad-six/shared";
 import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
 import { useCallback, useState } from "react";
 import { AccessibilityInfo, Alert, Keyboard, StyleSheet, View } from "react-native";
@@ -10,7 +10,7 @@ import { Screen } from "@/components/screen";
 import { addComment, loadComments, loadPost, socialErrorMessage } from "@/features/social/api";
 import { Comments } from "@/features/social/comments";
 import { PostCard } from "@/features/social/post-card";
-import { patchFeeds } from "@/features/social/use-feed";
+import { patchFeeds, useFeedPatches } from "@/features/social/use-feed";
 import { isOffline, loadErrorMessage } from "@/lib/errors";
 import { layout } from "@/theme/tokens";
 
@@ -42,6 +42,9 @@ export default function PostScreen() {
       void load();
     }, [load]),
   );
+
+  // A like shows at once. Whoever deletes the post leaves the page, so until then it stays.
+  useFeedPatches((patch) => setPage((p) => p && { ...p, post: p.post && (patchPost(p.post, patch) ?? p.post) }));
 
   async function send() {
     const body = text.trim();

@@ -1,14 +1,24 @@
 import { addPage, FEED_START, nextCursor, nextTimeCursor, patchFeed, type Feed, type FeedCursor, type FeedPatch, type SocialPost } from "@squad-six/shared";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { loadFeedPage, PAGE, toggleLike, type FeedScope } from "./api";
 
 // A paged feed. For you loads my squad and the people and squads I follow first, then trending; `trendingFrom` is the
 // index of the first trending post, so the list can put a heading there. Likes update at once and are
 // put back if the server refuses.
 
-// Changes made anywhere (a like on the post's page, a deleted post, a block) reach every open feed.
+// Changes made anywhere (a like, a deleted post, a block) reach every open feed, and the page of the post itself.
 const patches = new Set<(p: FeedPatch<SocialPost>) => void>();
 export const patchFeeds = (p: FeedPatch<SocialPost>) => patches.forEach((fn) => fn(p));
+export function useFeedPatches(onPatch: (p: FeedPatch<SocialPost>) => void) {
+  const changed = useEffectEvent(onPatch);
+  useEffect(() => {
+    const fn = (p: FeedPatch<SocialPost>) => changed(p);
+    patches.add(fn);
+    return () => {
+      patches.delete(fn);
+    };
+  }, []);
+}
 
 /** Bumped after posting, so feeds reload to show the new post. */
 let version = 0;
@@ -106,15 +116,9 @@ export function useFeed(scope: FeedScope, enabled = true) {
     };
   }, [loadMore, feedVersion, enabled]);
 
-  useEffect(() => {
-    const fn = (p: FeedPatch<SocialPost>) => {
-      if (shown.current) show(patchFeed(shown.current, p));
-    };
-    patches.add(fn);
-    return () => {
-      patches.delete(fn);
-    };
-  }, [show]);
+  useFeedPatches((p) => {
+    if (shown.current) show(patchFeed(shown.current, p));
+  });
 
   const refresh = useCallback(async () => {
     setRefreshing(true);

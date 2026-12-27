@@ -19,7 +19,7 @@ type Props = {
   comments: readonly SocialComment[];
   /** Who wrote the post: their answers are marked. */
   author: string;
-  /** Scrolls to them: all of them for somebody who asked for the comments, the last one for somebody who just wrote it. */
+  /** Shows them: all of them for somebody who asked for the comments, the last one for somebody who just wrote it. */
   show: "all" | "last" | null;
   onDeleted: () => void;
 };
@@ -31,7 +31,8 @@ export function Comments({ comments, author, show, onDeleted }: Props) {
   const last = useRef<ComponentRef<typeof View>>(null);
   const count = comments.length;
   const typing = useKeyboard().open;
-  const goTo = useEffectEvent((what: "all" | "last") => reveal(what === "last" && count > 0 ? last.current : all.current));
+  const goTo = useEffectEvent((what: "all" | "last") => reveal(what === "last" && count > 0 ? last.current : all.current, { opening: what === "all" }));
+  // The page opens at the comments for whoever asked for them, and moves on to the one just written.
   useEffect(() => {
     if (show && count > 0) goTo(show);
   }, [show, count]);

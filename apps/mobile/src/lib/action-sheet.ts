@@ -6,14 +6,13 @@ export type SheetItem<V> = { label: string; value: V; destructive?: boolean };
 export function chooseAction<V>(title: string, items: SheetItem<V>[], message?: string, cancel = "Cancel"): Promise<V | null> {
   return new Promise((resolve) => {
     if (Platform.OS === "ios") {
-      const destructive = items.findIndex((i) => i.destructive);
       ActionSheetIOS.showActionSheetWithOptions(
         {
           title,
           message,
           options: [...items.map((i) => i.label), cancel],
           cancelButtonIndex: items.length,
-          destructiveButtonIndex: destructive >= 0 ? destructive : undefined,
+          destructiveButtonIndex: items.flatMap((item, i) => (item.destructive ? [i] : [])),
         },
         (i) => resolve(items[i]?.value ?? null),
       );
