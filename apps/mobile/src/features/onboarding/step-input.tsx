@@ -1,22 +1,23 @@
 import type { AnswerValue, OnboardingStep } from "@squad-six/shared";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 import Animated, { FadeIn } from "react-native-reanimated";
+import { Avatar } from "@/components/avatar";
 import { Pill } from "@/components/badge";
 import { Button } from "@/components/button";
-import { Choice } from "@/components/choice";
-import { PressScale } from "@/components/press-scale";
+import { Choice, ChoiceGroup } from "@/components/choice";
 import { CityPicker } from "@/components/city-picker";
-import { T } from "@/components/screen-text";
+import { T, type TextTone } from "@/components/screen-text";
 import { TextField } from "@/components/text-field";
 import { haptic } from "@/lib/haptics";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, motion, radius, size, space } from "@/theme/tokens";
+import { motion, radius, size, space } from "@/theme/tokens";
 import { deviceTimeZone } from "./api";
+import { daysOfWeek } from "./view";
 
 type Props = {
   step: OnboardingStep;
   value: AnswerValue | undefined;
-  /** `picked` is true for one-tap answers (a single choice, a day count): the screen moves on by itself. */
+  /** `picked` is true for one-tap answers (a single choice, a day count, a city): the screen moves on by itself. */
   onChange: (v: AnswerValue | undefined, picked?: boolean) => void;
   /** The keyboard's return key on a text answer: same as Continue. */
   onSubmit?: () => void;
@@ -29,16 +30,18 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
     case "signup":
     case "paywall":
       return null;
-    case "text":
-      return (
+    case "text": {
+      const text = typeof value === "string" ? value : "";
+      const naming = step.field === "display_name";
+      const field = (
         <TextField
           // The screen title already asks the question; the field gets a short label.
-          label={step.field === "display_name" ? "Name" : step.title}
-          value={typeof value === "string" ? value : ""}
+          label={naming ? "Name" : step.title}
+          value={text}
           onChangeText={onChange}
           maxLength={step.maxLength}
-          autoCapitalize={step.field === "display_name" ? "words" : "sentences"}
-          textContentType={step.field === "display_name" ? "name" : "none"}
+          autoCapitalize={naming ? "words" : "sentences"}
+          textContentType={naming ? "name" : "none"}
           // The only thing on this screen: open the keyboard straight away, and let return continue.
           autoFocus
           returnKeyType="next"
@@ -46,13 +49,19 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
           onSubmitEditing={onSubmit}
         />
       );
+      if (!naming) return field;
+      // Their place in the squad, with the initials teammates will see until there is a photo.
+      return (
+        <View style={styles.naming}>
+          <Avatar name={text.trim() || null} letters={text.trim() ? undefined : "You"} size={size.control} tone="accent" />
+          <View style={styles.grow}>{field}</View>
+        </View>
+      );
+    }
     case "number": {
       const n = typeof value === "number" ? value : undefined;
-      // A short range with every value as a preset (days a week): one tap on a big number.
-      const range = Array.from({ length: step.max - step.min + 1 }, (_, i) => step.min + i);
-      if (range.length <= 8 && range.every((v) => step.presets.includes(v))) {
-        return <NumberKeys values={range} value={n} onChange={(v) => onChange(v, true)} />;
-      }
+      const days = daysOfWeek(step);
+      if (days) return <DaysAWeek days={days} none={step.min === 0} value={n} onChange={(v) => onChange(v, true)} />;
       return (
         <View style={styles.stack}>
           {step.presets.length > 0 && (
@@ -70,14 +79,7 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
               disabled={n === undefined || n <= step.min}
               onPress={() => onChange((n ?? step.min) - 1)}
             />
-            <T
-              variant="display"
-              numeric
-              align="center"
-              style={styles.value}
-              accessibilityLiveRegion="polite"
-              accessibilityLabel={n === undefined ? "Not set" : `${n} days`}
-            >
+            <T variant="display" numeric align="center" style={styles.grow} accessibilityLiveRegion="polite" accessibilityLabel={n === undefined ? "Not set" : String(n)}>
               {n ?? "–"}
             </T>
             <Button
@@ -93,16 +95,16 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
     }
     case "single_choice":
       return (
-        <View style={styles.stack} accessibilityRole="radiogroup">
+        <ChoiceGroup>
           {step.options.map((o) => (
             <Choice key={o.value} label={o.label} selected={value === o.value} onPress={() => onChange(o.value, true)} radio />
           ))}
-        </View>
+        </ChoiceGroup>
       );
     case "multi_choice": {
       const selected = Array.isArray(value) ? value : [];
       return (
-        <View style={styles.stack}>
+        <ChoiceGroup>
           {step.options.map((o) => {
             const on = selected.includes(o.value);
             return (
@@ -114,7 +116,7 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
               />
             );
           })}
-        </View>
+        </ChoiceGroup>
       );
     }
     case "city":
@@ -122,7 +124,7 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
         <CityPicker
           label="City"
           value={typeof value === "number" ? value : null}
-          onChange={(id) => onChange(id ?? undefined)}
+          onChange={(id) => onChange(id ?? undefined, id !== null)}
           autoFocus={typeof value !== "number"}
         />
       );
@@ -131,61 +133,69 @@ export function StepInput({ step, value, onChange, onSubmit }: Props) {
   }
 }
 
-// Days-a-week answers: the chosen number large, then a grid of keys in thumb reach. Also used by the
-// strength setup.
-export function NumberKeys({ values, value, onChange }: { values: number[]; value: number | undefined; onChange: (v: number) => void }) {
+/** Days a week, as one bar of seven that fills up to the day tapped. */
+function DaysAWeek({ days, none, value, onChange }: { days: number[]; none: boolean; value: number | undefined; onChange: (v: number) => void }) {
   const t = useTheme();
   return (
-    <View style={styles.keysBlock}>
-      <View style={styles.chosen} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-        {/* The number fades in each time it changes. */}
-        <Animated.View key={String(value)} entering={FadeIn.duration(motion.duration.fast)}>
-          <T variant="display" numeric align="center" tone={value === undefined ? "textMuted" : "accent"} style={styles.big}>
-            {value ?? "–"}
-          </T>
-        </Animated.View>
-        <T variant="small" tone="textMuted" align="center">
-          {value === 1 ? "day a week" : "days a week"}
-        </T>
-      </View>
-      <View style={styles.keys} accessibilityRole="radiogroup">
-        {values.map((v) => {
-          const selected = v === value;
+    <View style={styles.stack} accessibilityRole="radiogroup">
+      <View style={[styles.week, { backgroundColor: t.color.surface }]}>
+        {days.map((day, i) => {
+          const chosen = day === value;
+          const filled = value !== undefined && day <= value;
           return (
-            <PressScale
-              key={v}
+            <Pressable
+              key={day}
               accessibilityRole="radio"
-              accessibilityLabel={v === 1 ? "1 day a week" : `${v} days a week`}
-              accessibilityState={{ selected }}
+              accessibilityLabel={day === 1 ? "1 day a week" : `${day} days a week`}
+              accessibilityState={{ selected: chosen }}
               onPress={() => {
                 haptic.select();
-                onChange(v);
+                onChange(day);
               }}
               style={({ pressed }) => [
-                styles.key,
-                {
-                  backgroundColor: selected ? t.color.accent : pressed ? t.color.surfacePressed : t.color.surface,
-                  borderColor: selected ? t.color.accent : t.color.border,
-                },
+                styles.day,
+                i > 0 && { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: t.color.border },
+                pressed && { backgroundColor: t.color.surfacePressed },
               ]}
             >
-              <T variant="headline" numeric tone={selected ? "onAccent" : "text"}>
-                {v}
-              </T>
-            </PressScale>
+              <Numeral day={day} tone="text" />
+              {/* The colour comes in with its own figure, so the number never drops out of sight. */}
+              {filled ? (
+                <Animated.View
+                  key={chosen ? "chosen" : "filled"}
+                  entering={FadeIn.delay(i * (motion.stagger / 2)).duration(motion.duration.fast)}
+                  style={[StyleSheet.absoluteFill, styles.center, { backgroundColor: chosen ? t.color.accent : t.color.accentSoft }]}
+                >
+                  <Numeral day={day} tone={chosen ? "onAccent" : "accent"} />
+                </Animated.View>
+              ) : null}
+            </Pressable>
           );
         })}
       </View>
+      {none ? (
+        <ChoiceGroup>
+          <Choice radio label="None" selected={value === 0} onPress={() => onChange(0)} />
+        </ChoiceGroup>
+      ) : null}
     </View>
   );
 }
+
+const Numeral = ({ day, tone }: { day: number; tone: TextTone }) => (
+  <T variant="title" numeric tone={tone} maxFontSizeMultiplier={1.2}>
+    {day}
+  </T>
+);
 
 function TimeZoneInput({ value, onChange }: { value: string | undefined; onChange: (v: string | undefined) => void }) {
   const detected = deviceTimeZone();
   return (
     <View style={styles.stack}>
       {detected && (
-        <Choice label={`Use this phone's time zone: ${detected}`} selected={value === detected} onPress={() => onChange(detected)} radio />
+        <ChoiceGroup>
+          <Choice label={`Use this phone's time zone: ${detected}`} selected={value === detected} onPress={() => onChange(detected)} radio />
+        </ChoiceGroup>
       )}
       <TextField
         label="Or type one (e.g. America/Denver)"
@@ -199,22 +209,12 @@ function TimeZoneInput({ value, onChange }: { value: string | undefined; onChang
 }
 
 const styles = StyleSheet.create({
-  stack: { gap: space.sm },
+  stack: { gap: space.inset },
+  grow: { flex: 1 },
+  naming: { flexDirection: "row", alignItems: "flex-end", gap: space.inset },
   pills: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
   stepper: { flexDirection: "row", alignItems: "center", gap: space.md },
-  value: { flex: 1 },
-  keysBlock: { gap: space.lg },
-  chosen: { gap: space.xxs, paddingVertical: space.md },
-  keys: { flexDirection: "row", flexWrap: "wrap", gap: space.sm },
-  key: {
-    flexBasis: "22%",
-    flexGrow: 1,
-    minHeight: size.control + space.xs,
-    alignItems: "center",
-    justifyContent: "center",
-    borderRadius: radius.tile,
-    borderCurve: "continuous",
-    borderWidth: borderWidth.thin,
-  },
-  big: { fontSize: 88, lineHeight: 92, letterSpacing: -0.5 },
+  week: { flexDirection: "row", borderRadius: radius.card, borderCurve: "continuous", overflow: "hidden" },
+  day: { flex: 1, minHeight: size.control + space.md, alignItems: "center", justifyContent: "center" },
+  center: { alignItems: "center", justifyContent: "center" },
 });

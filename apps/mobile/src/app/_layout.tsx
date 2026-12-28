@@ -1,20 +1,14 @@
-// Per-weight imports, so only these five font files are bundled (each package index pulls in all 18).
-import { BarlowCondensed_600SemiBold } from "@expo-google-fonts/barlow-condensed/600SemiBold";
-import { BarlowCondensed_700Bold } from "@expo-google-fonts/barlow-condensed/700Bold";
-import { BarlowCondensed_800ExtraBold } from "@expo-google-fonts/barlow-condensed/800ExtraBold";
-import { Figtree_400Regular } from "@expo-google-fonts/figtree/400Regular";
-import { Figtree_500Medium } from "@expo-google-fonts/figtree/500Medium";
-import { Figtree_600SemiBold } from "@expo-google-fonts/figtree/600SemiBold";
-import { Figtree_700Bold } from "@expo-google-fonts/figtree/700Bold";
-import { useFonts } from "expo-font";
-import { Stack } from "expo-router";
+import { useBrandFonts } from "@/theme/fonts";
+import { Stack, ThemeProvider as NavigationThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { StatusBar } from "expo-status-bar";
 import * as SystemUI from "expo-system-ui";
 import { useEffect, useState } from "react";
+import { sheet } from "@/components/sheet-close";
 import { ThemeProvider, useTheme } from "@/theme/theme";
-import { useStackOptions } from "@/theme/navigation";
-import { fontFaces } from "@/theme/tokens";
+import { useNavigationTheme, useStackOptions } from "@/theme/navigation";
+import { palette } from "@/theme/tokens";
+import { placeFor, type Place } from "@/features/auth/place";
 import { OnboardingStatusProvider, useOnboardingStatus } from "@/features/onboarding/status";
 import { restoreAppearance } from "@/features/settings/appearance";
 import { SessionProvider, useSession } from "@/lib/session";
@@ -24,19 +18,22 @@ import { NotificationToasts } from "@/features/notifications/toast";
 import { registerPush } from "@/lib/push";
 import { refreshUnitCountry } from "@/features/settings/units";
 import { startImportDetection, stopImportDetection } from "@/features/workout/import/store";
-// Register the background location tasks at startup (required by expo-task-manager).
-import "@/features/workout/tracking/device";
-import "@/spike/location-task";
+import { hydrateWorkout } from "@/features/workout/store";
 
 SplashScreen.preventAutoHideAsync();
+
+// A link opened with the app closed (an invite) gets the tabs underneath it, so there is a way back.
+export const unstable_settings = { anchor: "(tabs)" };
 
 function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: boolean; appearanceSettled: boolean }) {
   const { session, loading } = useSession();
   const { status } = useOnboardingStatus();
   const t = useTheme();
   const stackOptions = useStackOptions();
-  const signedIn = !!session;
   const userId = session?.user.id ?? null;
+  const [last, setLast] = useState<Place | null>(null);
+  const place = placeFor(last, { loading, signedIn: !!session, status });
+  if (place && place !== last) setLast(place);
 
   // Workouts from other apps in Apple Health: watched from launch (also when iOS wakes the app in the
   // background for a new one), so they can be offered without opening a workout first.
@@ -45,6 +42,8 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
       stopImportDetection();
       return;
     }
+    // A workout that is still running comes back wherever the app opens: a notification can skip Home.
+    void hydrateWorkout(userId);
     void loadPrefs(userId).catch(() => {});
     // Units follow the profile city (US city: lb, ft, mi; elsewhere metric).
     void refreshUnitCountry(userId).catch(() => {});
@@ -52,17 +51,22 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
     // Pushes from the server reach this phone (only if notifications are already allowed).
     void registerPush(userId);
   }, [userId]);
-  // A tapped notification opens what it's about.
-  useNotificationRouting(signedIn);
-  // While signed in, wait for the onboarding check so the wrong screen never flashes.
+  // Wait until it is known which screens to show, so the wrong one never flashes.
   // Also wait for the font (loaded or failed) so text never re-flows after the splash hides.
   // And for the saved Appearance setting, so the wrong light/dark look never flashes.
-  const ready = fontsSettled && appearanceSettled && !loading && (!signedIn || status !== "loading");
+  const ready = fontsSettled && appearanceSettled && place !== null;
+  const inApp = ready && place === "app";
+  // A tapped notification opens what it's about, once the app's screens are there to open it over. Any earlier
+  // (the tap that launched the app) and the router stacks a second app on the first, with no way back.
+  useNotificationRouting(inApp);
 
-  // The window behind every screen follows the theme, so transitions never flash white in dark mode.
+  // What shows behind the screens, at their corners as they move: the theme's ground, or the navy field that every
+  // screen before the app sits on.
+  const ground = inApp ? t.color.background : palette.field.background;
+  const navigationTheme = useNavigationTheme(ground);
   useEffect(() => {
-    SystemUI.setBackgroundColorAsync(t.color.background).catch(() => {});
-  }, [t.color.background]);
+    SystemUI.setBackgroundColorAsync(ground).catch(() => {});
+  }, [ground]);
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -70,36 +74,43 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
 
   if (!ready) return null;
 
-  // If the onboarding check failed (e.g. offline), fall back to the app rather than blocking it.
-  const needsOnboarding = signedIn && status === "needed";
-
   return (
-    <>
+    <NavigationThemeProvider value={navigationTheme}>
       <Stack screenOptions={stackOptions}>
-        {/* Signed out (or not set up yet), the app opens on onboarding's welcome screen, which has
-            "I already have an account". Without redirectTo the router picked Sign in, so brand-new
-            people were greeted with "Welcome back". */}
-        <Stack.Protected guard={signedIn && !needsOnboarding} redirectTo="/onboarding">
+        {/* Signed out (or not set up yet), the app opens on onboarding's welcome screen, which has a way to
+            sign in. Without redirectTo the router picked Sign in, so brand-new people were greeted with
+            "Welcome back". */}
+        <Stack.Protected guard={inApp} redirectTo="/onboarding">
           {/* The five tabs. Everything below opens over them, without the tab bar: a live workout
               needs the whole screen, and the others are short tasks with their own way back. */}
-          <Stack.Screen name="(tabs)" />
+          {/* Signing in and out fades: a slide would read as going back a step. */}
+          <Stack.Screen name="(tabs)" options={{ animation: "fade" }} />
           <Stack.Screen name="create-squad" />
+          <Stack.Screen name="squad-commitments" />
+          <Stack.Screen name="edit-commitments" />
+          <Stack.Screen name="squad-settings" />
+          <Stack.Screen name="hall-of-fame" />
+          <Stack.Screen name="recap" />
+          <Stack.Screen name="training-places" />
+          <Stack.Screen name="training-place" />
           <Stack.Screen name="join" />
-          <Stack.Screen name="start-workout" />
+          <Stack.Screen name="invite" options={sheet} />
           <Stack.Screen name="strength" />
           <Stack.Screen name="strength-plan" />
-          <Stack.Screen name="exercise-picker" options={{ presentation: "modal" }} />
-          <Stack.Screen name="exercise" options={{ presentation: "modal" }} />
-          <Stack.Screen name="reorder" options={{ presentation: "modal" }} />
-          <Stack.Screen name="plan-workout" />
-          <Stack.Screen name="plan-preview" />
-          <Stack.Screen name="guide-moves" options={{ presentation: "modal" }} />
+          <Stack.Screen name="exercise-picker" options={sheet} />
+          <Stack.Screen name="exercise" options={sheet} />
+          <Stack.Screen name="reorder" options={sheet} />
           <Stack.Screen name="workout" />
+          <Stack.Screen name="share-workout" options={sheet} />
+          <Stack.Screen name="share-achievement" options={sheet} />
+          <Stack.Screen name="share-recap" options={sheet} />
           <Stack.Screen name="settings" />
+          <Stack.Screen name="change-password" />
           <Stack.Screen name="profile" />
           <Stack.Screen name="social-post/[id]" />
-          <Stack.Screen name="social-new" options={{ presentation: "modal" }} />
+          <Stack.Screen name="social-new" options={sheet} />
           <Stack.Screen name="athlete/[id]" />
+          <Stack.Screen name="achievement/[id]" />
           <Stack.Screen name="squad-page/[id]" />
           <Stack.Screen name="follow-list" />
           <Stack.Screen name="media-viewer" options={{ presentation: "fullScreenModal" }} />
@@ -109,50 +120,39 @@ function RootNavigator({ fontsSettled, appearanceSettled }: { fontsSettled: bool
           <Stack.Screen name="chat" />
           <Stack.Screen name="messages/index" />
           <Stack.Screen name="messages/[id]" />
+          <Stack.Screen name="history" />
           <Stack.Screen name="past-workout/[id]" />
           {/* Nutrition: logging a meal is a short task in sheets over the tabs (each way in, then the
               meal check); saving dismisses them all back to the diary. */}
-          <Stack.Screen name="log-food" options={{ presentation: "modal" }} />
-          <Stack.Screen name="meal" options={{ presentation: "modal" }} />
-          <Stack.Screen name="quick-add" options={{ presentation: "modal" }} />
-          <Stack.Screen name="barcode" options={{ presentation: "modal" }} />
-          <Stack.Screen name="describe-meal" options={{ presentation: "modal" }} />
+          <Stack.Screen name="log-food" options={sheet} />
+          <Stack.Screen name="meal" options={sheet} />
+          <Stack.Screen name="quick-add" options={sheet} />
+          <Stack.Screen name="barcode" options={sheet} />
+          <Stack.Screen name="describe-meal" options={sheet} />
           <Stack.Screen name="nutrition-goals" />
           <Stack.Screen name="nutrition-setup" />
-          <Stack.Screen name="read-label" options={{ presentation: "modal" }} />
+          <Stack.Screen name="read-label" options={sheet} />
           <Stack.Screen name="nutrition-week" />
           <Stack.Screen name="weight" />
-          <Stack.Protected guard={__DEV__}>
-            <Stack.Screen name="device-check" />
-          </Stack.Protected>
         </Stack.Protected>
         {/* Onboarding comes first for new people and creates the account near its end. */}
-        <Stack.Protected guard={!signedIn || needsOnboarding}>
-          <Stack.Screen name="onboarding" />
-        </Stack.Protected>
-        <Stack.Protected guard={!signedIn}>
+        <Stack.Protected guard={!inApp}>
+          <Stack.Screen name="onboarding" options={{ animation: "fade" }} />
           <Stack.Screen name="sign-in" />
+          <Stack.Screen name="email-sign-in" />
         </Stack.Protected>
         {/* Outside both groups: the recovery code signs the person in partway through, and the screen
             still has to save their new password after that. */}
         <Stack.Screen name="reset-password" />
       </Stack>
-      {signedIn && !needsOnboarding ? <NotificationToasts /> : null}
-    </>
+      {inApp ? <NotificationToasts /> : null}
+    </NavigationThemeProvider>
   );
 }
 
 export default function RootLayout() {
   // The brand fonts load at runtime (no native rebuild). If they fail, the app uses the system font.
-  const [fontsLoaded, fontError] = useFonts({
-    [fontFaces.display["600"]]: BarlowCondensed_600SemiBold,
-    [fontFaces.display["700"]]: BarlowCondensed_700Bold,
-    [fontFaces.display["800"]]: BarlowCondensed_800ExtraBold,
-    [fontFaces.text["400"]]: Figtree_400Regular,
-    [fontFaces.text["500"]]: Figtree_500Medium,
-    [fontFaces.text["600"]]: Figtree_600SemiBold,
-    [fontFaces.text["700"]]: Figtree_700Bold,
-  });
+  const [fontsLoaded, fontError] = useBrandFonts();
   useEffect(() => {
     if (fontError) console.warn("Brand font failed to load; using the system font.", fontError);
   }, [fontError]);

@@ -16,7 +16,7 @@ import { deleteMeal, saveMeal } from "@/features/nutrition/diary";
 import { gramStep, kcalText, SLOT_LABEL, sum } from "@/features/nutrition/model";
 import { autoTitle, regram, removeItem, replaceItem, toPayload, updatePlate, usePlate, type PlateItem } from "@/features/nutrition/plate";
 import { useMealPhoto } from "@/features/nutrition/meal-photo";
-import { Figure, MacroRow, SheetCancel, sourceText, Stepper } from "@/features/nutrition/ui";
+import { Figure, MacroRow, sourceText, Stepper } from "@/features/nutrition/ui";
 import { useTheme } from "@/theme/theme";
 import { radius, space, state } from "@/theme/tokens";
 
@@ -40,7 +40,7 @@ export default function MealScreen() {
   const [problem, setProblem] = useState<string | null>(null);
   const savedPhoto = useMealPhoto(plate?.photoUri ? null : (plate?.photoPath ?? null));
 
-  if (!plate) return <Screen header><Stack.Screen options={{ headerShown: true, title: "Meal" }} /></Screen>;
+  if (!plate) return <Screen header><Stack.Screen options={{ title: "Meal" }} /></Screen>;
 
   const photo = plate.photoUri ?? savedPhoto;
   const totals = sum(plate.items.filter((i) => !i.needsMatch));
@@ -143,7 +143,7 @@ export default function MealScreen() {
         </>
       }
     >
-      <Stack.Screen options={{ headerShown: true, title: plate.editing ? "Edit meal" : "Check your meal", headerLeft: () => <SheetCancel /> }} />
+      <Stack.Screen options={{ title: plate.editing ? "Edit meal" : "Check your meal" }} />
 
       {photo ? <Image source={{ uri: photo }} style={styles.photo} resizeMode="cover" accessibilityLabel="Your meal photo" /> : null}
 

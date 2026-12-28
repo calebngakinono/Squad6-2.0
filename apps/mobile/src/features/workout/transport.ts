@@ -1,18 +1,19 @@
 import {
+  EVIDENCE_WINDOW_HOURS,
   attachedEvidenceSchema,
   heartRateRecheckSchema,
-  scoringStart,
+  scoringVersionSchema,
   workoutMetricSchema,
   workoutScoreSchema,
   type AttachedEvidence,
   type HeartRateRecheck,
   type PlatformEvidence,
+  type ScoringVersion,
   type WorkoutMetric,
   type WorkoutScore,
 } from "@squad-six/shared";
 import { supabase } from "@/lib/supabase";
 import { TransportError, type ServerSession, type Transport } from "./queue";
-import type { TrackingApi } from "./tracking/upload";
 
 // Turns Supabase responses into the queue's two outcomes: the server refused (a database error code),
 // or we couldn't reach it / the session token needs refreshing (try again later).
@@ -29,17 +30,28 @@ async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
   return data;
 }
 
+/** How soon after tapping Start the workout must reach the server for the gym check to run. */
+const GYM_CHECK_WINDOW_MS = 5 * 60_000;
+
 const SESSION_COLUMNS = "id, version, state, active_seconds, started_at, ended_at";
 
 export function createTransport(deviceId: string): Transport {
   return {
-    start: (cmd) =>
-      rpc<ServerSession>("start_workout", {
+    start: async (cmd) => {
+      const session = await rpc<ServerSession>("start_workout", {
         client_session_id: cmd.clientSessionId,
         activity: cmd.activity,
         client_started_at: new Date(cmd.at).toISOString(),
         device_id: deviceId,
-      }),
+        ...(cmd.variant ? { variant: cmd.variant } : {}),
+      });
+      // The gym check, if turned on: only for a start sent as it happened. One replayed later from the offline
+      // queue would read wherever the phone is by then. Loaded on use; it never holds up the workout.
+      if (Date.now() - cmd.at < GYM_CHECK_WINDOW_MS) {
+        void import("@/features/places/check").then((m) => m.checkPlaceAtStart(session.id)).catch(() => undefined);
+      }
+      return session;
+    },
     transition: (session, cmd) =>
       rpc<ServerSession>(`${cmd.kind}_workout`, {
         session_id: session.id,
@@ -101,23 +113,13 @@ export async function fetchOpenWorkout() {
 export async function fetchWorkoutSets(serverSessionId: string) {
   const { data, error } = await supabase
     .from("strength_sets")
-    .select("session_id, exercise, reps, duration_s, weight_kg, effective_at")
+    .select("id, session_id, exercise, reps, duration_s, weight_kg, effective_at")
     .eq("session_id", serverSessionId)
     .is("deleted_at", null)
     .order("effective_at");
   if (error) throw classify(error);
   return data;
 }
-
-/** Uploads of GPS fixes and steps (see tracking/upload.ts). */
-export const trackingApi: TrackingApi = {
-  sendPoints: async (serverSessionId, points) => {
-    await rpc("add_route_points", { session_id: serverSessionId, points });
-  },
-  sendSteps: async (serverSessionId, samples) => {
-    await rpc("add_motion_samples", { session_id: serverSessionId, samples });
-  },
-};
 
 /** The server-computed measurements for a workout (distance, steps, coverage), each with its source. */
 export async function fetchWorkoutMetrics(serverSessionId: string): Promise<WorkoutMetric[]> {
@@ -154,16 +156,16 @@ export async function fetchEvidence(serverSessionId: string): Promise<AttachedEv
   });
 }
 
-/** Workouts finished in the last 24 hours that have no Apple Health evidence yet (watches can sync late). */
+/** Workouts finished in the last 7 days that have no Apple Health evidence yet (watches can sync late). */
 export async function fetchWorkoutsAwaitingEvidence(): Promise<{ id: string; start: number; end: number }[]> {
-  const since = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
+  const since = new Date(Date.now() - EVIDENCE_WINDOW_HOURS * 60 * 60 * 1000).toISOString();
   const { data, error } = await supabase
     .from("workout_sessions")
     .select("id, started_at, ended_at, workout_evidence(provider)")
     .in("state", ["submitted", "accepted", "needs_review", "rejected"])
     .gt("ended_at", since)
     .order("ended_at", { ascending: false })
-    .limit(10);
+    .limit(50);
   if (error) throw classify(error);
   return data
     .filter((s) => s.ended_at !== null && !s.workout_evidence.some((e) => e.provider === "healthkit"))
@@ -182,21 +184,18 @@ export async function fetchWorkoutScore(serverSessionId: string): Promise<Workou
   return parsed.success ? parsed.data : null;
 }
 
-let scoringStartPromise: Promise<string | null> | null = null;
-/**
- * When points started being awarded in this environment (the earliest switched-on rule), or null when
- * scoring is off. Read once per app run; on failure it is read again next time.
- */
-export function fetchScoringStart(): Promise<string | null> {
-  scoringStartPromise ??= (async () => {
-    const { data, error } = await supabase.from("scoring_rule_versions").select("active_from");
+let scoringVersions: Promise<ScoringVersion[]> | null = null;
+/** The versions of the scoring rules in this environment. Read once per app run; on failure they are read again next time. */
+export function fetchScoringVersions(): Promise<ScoringVersion[]> {
+  scoringVersions ??= (async () => {
+    const { data, error } = await supabase.from("scoring_rule_versions").select("active_from, config");
     if (error) {
-      scoringStartPromise = null;
+      scoringVersions = null;
       throw classify(error);
     }
-    return scoringStart(data ?? []);
+    return (data ?? []).map((v) => scoringVersionSchema.parse(v));
   })();
-  return scoringStartPromise;
+  return scoringVersions;
 }
 
 /** Try again: asks the server to score one of my finished workouts. Never awards points twice. */

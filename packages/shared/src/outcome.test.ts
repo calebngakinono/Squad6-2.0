@@ -35,7 +35,7 @@ describe("workoutOutcome", () => {
   it("counts accepted workouts with the server's points, and keeps the evidence window open while it can still add points", () => {
     const o = workoutOutcome(input({ score: score("accepted", { total: 215, categories: ["motion"], verification: 15 }) }));
     expect(o).toMatchObject({ kind: "counted", points: 215, personal: true });
-    expect(o.evidenceOpenUntil?.toISOString()).toBe("2026-11-23T11:00:00.000Z");
+    expect(o.evidenceOpenUntil?.toISOString()).toBe("2026-11-29T11:00:00.000Z");
     const full = workoutOutcome(input({ score: score("accepted", { total: 245, verification: 30 }) }));
     expect(full.evidenceOpenUntil).toBeNull();
   });
@@ -48,8 +48,10 @@ describe("workoutOutcome", () => {
     expect(workoutOutcome(input({ score: score("recorded", { categories: ["motion"], detail: { reason: "Third or later workout of the day" } }) })).kind).toBe("not_counted");
   });
 
-  it("closes the evidence window 24 hours after the finish", () => {
-    const old = workoutOutcome(input({ endedAt: "2026-11-21T10:00:00Z", startedAt: "2026-11-21T09:00:00Z", score: score("recorded") }));
+  it("closes the evidence window 7 days after the finish", () => {
+    const open = workoutOutcome(input({ endedAt: "2026-11-15T13:00:00Z", startedAt: "2026-11-15T12:00:00Z", score: score("recorded") }));
+    expect(open.evidenceOpenUntil?.toISOString()).toBe("2026-11-22T13:00:00.000Z");
+    const old = workoutOutcome(input({ endedAt: "2026-11-15T11:00:00Z", startedAt: "2026-11-15T10:00:00Z", score: score("recorded") }));
     expect(old.kind).toBe("unverified");
     expect(old.evidenceOpenUntil).toBeNull();
   });

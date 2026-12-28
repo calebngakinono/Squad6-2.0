@@ -1,0 +1,42 @@
+# The long version of the scoring comparison that every PR runs: the same random days through the real database and
+# through the reference model in packages/shared/scoring-reference. A new seed every night. Never uses secrets and only
+# talks to a throwaway database on this machine. (GitHub starts schedules only from the default branch.)
+name: Scoring comparison (nightly)
+
+on:
+  schedule:
+    - cron: "23 4 * * *"
+  workflow_dispatch:
+    inputs:
+      seed:
+        description: Repeat a run with the seed it printed
+        required: false
+
+permissions:
+  contents: read
+
+jobs:
+  compare:
+    name: Database against the reference model
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      SEED: ${{ inputs.seed || github.run_id }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Reference model, 20,000 histories per property
+        run: |
+          echo "seed $SEED"
+          SEED=$((SEED % 2000000000)) HISTORIES=20000 pnpm --filter @squad-six/shared exec vitest run scoring-reference --testTimeout=600000
+      - name: Start disposable local Supabase (applies all migrations)
+        run: >
+          pnpm exec supabase start
+          -x studio,imgproxy,mailpit,edge-runtime,logflare,vector,supavisor,postgres-meta,realtime,storage-api
+      - name: Rule v1, 20,000 athlete days
+        run: pnpm scoring:compare postgresql://postgres:postgres@127.0.0.1:25322/postgres 20000 $((SEED % 2000000000))

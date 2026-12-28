@@ -1,0 +1,131 @@
+import { joinParts, weekStart, type Progress, type WeekGoalRow } from "@squad-six/shared";
+import { router } from "expo-router";
+import { StyleSheet, View } from "react-native";
+import { Button } from "@/components/button";
+import { Icon } from "@/components/icon";
+import { ListRow } from "@/components/list-row";
+import { T } from "@/components/screen-text";
+import { SectionLink } from "@/components/section-link";
+import { SquadRoster } from "@/components/squad-roster";
+import { WeekCalendar } from "@/components/week-calendar";
+import { firstName, goalLabel } from "@/features/goals/view";
+import { FeedRow } from "@/features/history/feed-row";
+import { LatestWorkouts } from "@/features/history/latest-workouts";
+import { activityLabel, dayLabel } from "@/features/history/view";
+import type { MySquad, MyPendingRequest } from "@/features/squads/api";
+import { seekingWords } from "@/features/squads/joining";
+import { MyRequests } from "@/features/squads/my-requests";
+import { SquadAvatar } from "@/features/squads/squad-photo";
+import { rosterToday } from "@/features/squads/today";
+import { BoardRow } from "@/features/standings/rows";
+import { formatPoints } from "@/features/standings/view";
+import { openTab } from "@/lib/tab-link";
+import { useTheme } from "@/theme/theme";
+import { size, space } from "@/theme/tokens";
+import { completedDates, resultLabel, type competition, type TrainingState } from "./presentation";
+import type { HomeData } from "./use-home";
+
+const profile = () => router.push("/profile");
+const settings = () => router.push("/settings");
+const trainingHistory = () => router.push("/history");
+const openSquad = () => openTab("/squad");
+const members = () => openTab("/squad?view=squad");
+const standings = () => openTab("/standings");
+
+export function WeeklyGoal({ me, history, progress, today, landed }: {
+  me: WeekGoalRow; history: HomeData["history"]; progress: Progress | null; today: string;
+  /** The day a workout has only just added. */
+  landed?: string | null;
+}) {
+  const goal = me.weekly_goal;
+  const reached = goal != null && me.days_this_week >= goal;
+  const completed = completedDates(me, history);
+  const past = me.week_start < weekStart(today);
+  return (
+    <View style={styles.block}>
+      <SectionLink title={past ? "Last week" : reached ? "Goal reached" : "Weekly goal"} value={goal ? goalLabel(me.days_this_week, goal) : "Set a goal"}
+        emphasis onPress={goal ? profile : settings} hint={goal ? "See weekly progress on your profile" : "Open Settings"} />
+      {completed ? <WeekCalendar monday={me.week_start} today={today} completed={completed} landed={landed} /> :
+        <T variant="small" tone="textMuted">Workout dates unavailable. Pull to refresh.</T>}
+      {progress && progress.goal_streak > 1 ? <T variant="small" tone="textSecondary">{progress.goal_streak} weeks in a row at your goal</T> : null}
+    </View>
+  );
+}
+
+type SquadProps = {
+  squad: MySquad;
+  avatars: Record<string, string | null | undefined>;
+  userId: string;
+  today: string;
+  activity: HomeData["activity"];
+  mode: TrainingState;
+};
+
+export function SquadSection({ squad, avatars, userId, today, activity, mode }: SquadProps) {
+  const { roster, trained } = rosterToday(squad.members, { userId, avatars, activity, today, state: mode });
+  const latest = activity?.find((a) => !a.is_me && roster.some((p) => p.id === a.user_id));
+  const requests = squad.requests.length;
+  return (
+    <View style={styles.block}>
+      <SectionLink title={squad.name} leading={<SquadAvatar squadId={squad.id} size={40} />} onPress={openSquad}
+        value={activity ? `${trained} of ${roster.length} trained today` : "View squad"} />
+      <SquadRoster members={roster} onOpenSeat={members}
+        onMember={(person) => person.mine ? profile() : router.push({ pathname: "/athlete/[id]", params: { id: person.id } })} />
+      {latest ? (
+        <FeedRow name={firstName(latest.display_name, "Teammate")} nameForInitials={latest.display_name}
+          mine={false} reportable={false} activity={activityLabel(latest.activity, latest.activity_name)} when={dayLabel(latest.local_date, new Date(today + "T12:00:00"))}
+          minutes={latest.active_minutes} outcome={resultLabel({ status: latest.status, total: latest.points })} earned={latest.status === "accepted"}
+          avatarPath={avatars[latest.user_id] ?? null} divider={false} onPress={openSquad} />
+      ) : activity && roster.length > 1 ? <T variant="small" tone="textMuted">No teammate workouts in the last seven days.</T> : null}
+      {requests ? <ListRow title={requests === 1 ? "1 request to join" : `${requests} requests to join`} onPress={members} divider={false} /> : null}
+    </View>
+  );
+}
+
+export function NoSquad({ pending, today, busy, cancel }: { pending: MyPendingRequest[]; today: string; busy: boolean; cancel: (id: string) => void }) {
+  return (
+    <View style={styles.block}>
+      <SectionLink title={seekingWords(pending).title} onPress={openSquad} />
+      {pending.length > 0 ? <View><MyRequests requests={pending} today={today} busy={busy} cancel={cancel} /></View> : (
+        <>
+          <T variant="small" tone="textSecondary">Train with up to five teammates, or keep earning points on your own.</T>
+          <Button label="Join with an invite code" variant="secondary" onPress={() => router.push("/join")} />
+          <Button label="Start a squad" variant="ghost" onPress={() => router.push("/create-squad")} />
+        </>
+      )}
+    </View>
+  );
+}
+
+const board = (on: "squads" | "people") => () => openTab(`/standings?period=this_season&scope=city&board=${on}`);
+
+/** My squad's place in the city and mine, like on the boards. */
+export function Standings({ results, today, progress }: { results: ReturnType<typeof competition>; today: string; progress: Progress | null }) {
+  const { color } = useTheme();
+  const { period, squad, athlete, points, noCity } = results;
+  const day = today === period.startsOn ? "Opening day" : today === period.endsOn && "Last day";
+  const workouts = progress?.period_name === period.name ? progress.season_workouts : null;
+  return (
+    <View>
+      <SectionLink title={results.title} value={joinParts(period.name, day)} onPress={standings} leading={<Icon name="cup" size={size.icon.action} color={color.info} />} />
+      {squad ? <BoardRow {...squad} squads onOpen={board("squads")} /> : null}
+      {athlete ? <BoardRow {...athlete} squads={false} onOpen={board("people")} /> : null}
+      {points !== null ? <ListRow title="Season points" value={formatPoints(points)} onPress={standings} /> : null}
+      {noCity ? <ListRow title="Set your city" subtitle="Then you take your place in its standings" onPress={settings} /> : null}
+      {workouts != null ? <ListRow title="Season workouts" value={workouts.toLocaleString()} divider={false} onPress={trainingHistory} /> : null}
+    </View>
+  );
+}
+
+export function Recent({ history }: { history: NonNullable<HomeData["history"]> }) {
+  return (
+    <View>
+      <SectionLink title="Your latest workouts" value="See all" onPress={trainingHistory} />
+      <LatestWorkouts workouts={history} />
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  block: { gap: space.sm },
+});

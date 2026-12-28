@@ -2,8 +2,8 @@ import manifest from "./videos.json";
 
 // Exercise videos from wger.de (an open-source exercise database). Every clip in videos.json is by
 // "Goulart", licensed CC BY-SA 4.0, which allows showing and re-hosting it with credit: the video
-// screen names the author, the source and the license. Matched to our library by hand (same exercise,
-// the smallest clear clip).
+// screen names the author, the source and the license. Matched to our library by hand (same exercise with
+// the same equipment, looked at and not only read by name; the smallest clear clip).
 //
 // We host our own copies, re-encoded small for phones (568×320 H.264, silent, about a tenth of the
 // size), in the public `exercise-videos` bucket; scripts/exercise-videos/sync.mjs makes and uploads

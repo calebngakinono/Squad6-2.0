@@ -5,7 +5,7 @@ import type { Activity, EventKind } from "./machine";
 // a crash or a lost response is always safe. Pure: the network is injected, so it is unit-tested.
 
 export type Command =
-  | { type: "start"; id: string; clientSessionId: string; activity: Activity; at: number }
+  | { type: "start"; id: string; clientSessionId: string; activity: Activity; at: number; variant?: "calisthenics" }
   | { type: "transition"; id: string; clientSessionId: string; kind: Exclude<EventKind, "start">; at: number }
   // durationS: seconds for a timed set (then reps is null). Optional: commands saved by older builds lack it.
   | { type: "log_set"; id: string; clientSessionId: string; exercise: string; reps: number | null; durationS?: number | null; weightKg: number | null; at: number }

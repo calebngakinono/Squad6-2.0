@@ -9,7 +9,6 @@ import { TextField } from "@/components/text-field";
 import { requestScan, SCAN_ERROR_TEXT } from "@/features/nutrition/api";
 import { startPlate } from "@/features/nutrition/plate";
 import { itemsFromEstimate } from "@/features/nutrition/scans";
-import { SheetCancel } from "@/features/nutrition/ui";
 import { space } from "@/theme/tokens";
 
 // Describe a meal in a few words ("two eggs, toast with butter, a flat white"). The words get the same
@@ -44,7 +43,7 @@ export default function DescribeMealScreen() {
 
   return (
     <Screen header footer={<Button label="Estimate" busy={busy} disabled={text.trim().length < 2} onPress={() => void estimate()} />}>
-      <Stack.Screen options={{ headerShown: true, title: "Describe it", headerLeft: () => <SheetCancel /> }} />
+      <Stack.Screen options={{ title: "Describe it" }} />
       <T variant="display" accessibilityRole="header" maxFontSizeMultiplier={1.2} style={styles.headline}>
         Say it in a few words
       </T>

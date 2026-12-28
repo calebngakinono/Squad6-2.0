@@ -1,13 +1,27 @@
 import { joinRequestDetailSchema, joinRequestInputSchema } from "@squad-six/shared";
 
 import { supabase } from "@/lib/supabase";
+import type { Invitation, Standing } from "./joining";
 
 // Reads use RLS-filtered tables; every change goes through a database function (the server enforces rules).
 
 /** A teammate: name and city only (never a precise location). */
-export type Member = { userId: string; name: string | null; city: string | null; role: "captain" | "member"; joinedAt: string };
+export type Member = {
+  userId: string;
+  name: string | null;
+  city: string | null;
+  role: "captain" | "member";
+  joinedAt: string;
+  /** The version of the squad's commitments they agreed to last (0: none yet). */
+  agreed: number;
+};
 /** Where the squad competes this season, and a planned change from a later season. */
-export type HomeCity = { city: string | null; cityId: number | null; next: { city: string; cityId: number; fromSeason: number } | null };
+export type HomeCity = {
+  city: string | null;
+  cityId: number | null;
+  /** A planned change: the city, and the first day and name of the season it starts. */
+  next: { city: string; cityId: number; fromDate: string; seasonName: string } | null;
+};
 /** A pending request as the captain sees it. Season figures are the server's records. */
 export type JoinRequest = {
   id: string;
@@ -19,6 +33,8 @@ export type JoinRequest = {
   country: string | null;
   memberSince: string;
   season: number;
+  /** "Winter 2027" (null from servers older than four seasons). */
+  seasonName: string | null;
   seasonWorkouts: number;
   seasonPoints: number;
 };
@@ -34,13 +50,14 @@ export type MySquad = {
   inviteCode: string | null;
   requests: JoinRequest[]; // Only filled for the captain.
 };
-export type MyPendingRequest = { id: string; squadName: string; city: string; createdAt: string };
+export type MyPendingRequest = { id: string; squadId: string; squadName: string; city: string; createdAt: string };
 
 export type SquadHome =
   | { kind: "in-squad"; squad: MySquad }
   | { kind: "no-squad"; pending: MyPendingRequest[] };
 
-async function people(userIds: string[]): Promise<Map<string, { name: string | null; city: string | null }>> {
+/** The names and cities of these athletes, by id. */
+export async function people(userIds: string[]): Promise<Map<string, { name: string | null; city: string | null }>> {
   if (userIds.length === 0) return new Map();
   const { data, error } = await supabase.from("profiles").select("id, display_name, city").in("id", userIds);
   if (error) throw error;
@@ -54,6 +71,13 @@ export async function loadMyCityId(userId: string): Promise<number | null> {
   return data.city_id;
 }
 
+/** What one of my workouts added to the squad's total, from my own ledger entries for it. */
+export async function loadSquadPoints(workoutId: string, squadId: string): Promise<number> {
+  const { data, error } = await supabase.from("points_ledger").select("points").eq("source_type", "workout").eq("source_id", workoutId).eq("squad_id", squadId);
+  if (error) throw error;
+  return data.reduce((sum, entry) => sum + entry.points, 0);
+}
+
 /** My squad's home city this season and any planned change (members only). */
 export async function loadHomeCity(): Promise<HomeCity> {
   const { data, error } = await supabase.rpc("my_squad_home_city");
@@ -63,8 +87,8 @@ export async function loadHomeCity(): Promise<HomeCity> {
     city: row?.city ?? null,
     cityId: row?.city_id ?? null,
     next:
-      row?.next_city && row.next_city_id != null && row.next_from_season != null
-        ? { city: row.next_city, cityId: row.next_city_id, fromSeason: row.next_from_season }
+      row?.next_city && row.next_city_id != null && row.next_from_date != null
+        ? { city: row.next_city, cityId: row.next_city_id, fromDate: row.next_from_date, seasonName: row.next_season_name ?? "next season" }
         : null,
   };
 }
@@ -81,7 +105,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
   if (!membership) {
     const { data: reqs, error: reqErr } = await supabase
       .from("squad_join_requests")
-      .select("id, created_at, squads(name, city)")
+      .select("id, squad_id, created_at, squads(name, city)")
       .eq("user_id", userId)
       .eq("status", "pending")
       .order("created_at", { ascending: false });
@@ -90,6 +114,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
       kind: "no-squad",
       pending: reqs.map((r) => ({
         id: r.id,
+        squadId: r.squad_id,
         createdAt: r.created_at,
         squadName: r.squads?.name ?? "Squad",
         city: r.squads?.city ?? "",
@@ -103,7 +128,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
     supabase.from("squads").select("id, name, city, description").eq("id", squadId).single(),
     supabase
       .from("squad_members")
-      .select("user_id, role, joined_at")
+      .select("user_id, role, joined_at, commitments_version")
       .eq("squad_id", squadId)
       .is("left_at", null)
       .order("joined_at"),
@@ -135,6 +160,7 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
         city: peopleMap.get(m.user_id)?.city ?? null,
         role: m.role === "captain" ? "captain" : "member",
         joinedAt: m.joined_at,
+        agreed: m.commitments_version,
       })),
       requests: requestRows.map((r) => ({
         id: r.request_id,
@@ -146,11 +172,34 @@ export async function loadSquadHome(userId: string): Promise<SquadHome> {
         country: r.country,
         memberSince: r.member_since,
         season: r.season,
+        seasonName: r.season_name ?? null,
         seasonWorkouts: r.season_workouts,
         seasonPoints: r.season_points,
       })),
     },
   };
+}
+
+/** The squad behind an invite code, and where this person stands with it. Null: no squad has that code. */
+export async function loadInvitation(userId: string, code: string): Promise<Invitation | null> {
+  const squad = await squadApi.preview(code);
+  if (!squad) return null;
+  const [about, standing] = await Promise.all([
+    supabase.from("squads").select("description").eq("id", squad.squad_id).single(),
+    loadStanding(userId, squad.squad_id),
+  ]);
+  if (about.error) throw about.error;
+  return { squad: { id: squad.squad_id, name: squad.name, city: squad.city, members: squad.member_count }, about: about.data.description, ...standing };
+}
+
+/** The squad this person is in, and whether they have asked to join this one. */
+export async function loadStanding(userId: string, squadId: string): Promise<Standing> {
+  const [mine, request] = await Promise.all([
+    supabase.from("squad_members").select("squads(id, name)").eq("user_id", userId).is("left_at", null).maybeSingle(),
+    supabase.from("squad_join_requests").select("id").eq("squad_id", squadId).eq("user_id", userId).eq("status", "pending").maybeSingle(),
+  ]);
+  if (mine.error ?? request.error) throw mine.error ?? request.error;
+  return { mine: mine.data?.squads ?? null, request: request.data?.id ?? null };
 }
 
 async function call<T>(promise: PromiseLike<{ data: T; error: { message: string } | null }>): Promise<T> {

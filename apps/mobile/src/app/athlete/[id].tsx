@@ -17,6 +17,7 @@ import { reportProfilePhoto } from "@/features/photos/api";
 import { compactNumber, formatPoints } from "@/features/standings/view";
 import { SeasonFigure, SocialCounts } from "@/features/social/profile-stats";
 import { blockUser, loadProfile, socialErrorMessage, unblockUser } from "@/features/social/api";
+import { compose } from "@/features/social/compose";
 import { FeedList } from "@/features/social/feed-list";
 import { FollowButton } from "@/features/social/follow-button";
 import { MessageButton } from "@/features/messages/message-button";
@@ -25,6 +26,7 @@ import { patchFeeds, refreshFeeds, useFeed } from "@/features/social/use-feed";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, space } from "@/theme/tokens";
 import { AthleteTitle } from "@/components/athlete-title";
+import { TrophyCabinet, useCabinet } from "@/features/achievements/cabinet";
 
 // Someone's public profile: picture, name, city, their squad (only if they appear in the rankings),
 // posts, followers and following, Follow, and their posts. From here: block, unblock, report the picture.
@@ -39,7 +41,7 @@ export default function AthleteScreen() {
       setProfile(await loadProfile(id));
       setError(null);
     } catch (e) {
-      if (socialErrorMessage(e) && (e as Error).message === "profile_not_found") setProfile(null);
+      if ((e as Error).message === "profile_not_found") setProfile(null);
       else setError(loadErrorMessage("this profile", e));
     }
   }, [id]);
@@ -101,7 +103,7 @@ export default function AthleteScreen() {
             <EmptyState
               title={profile?.is_me ? "You haven't posted yet" : `${name} hasn't posted yet`}
               message={profile?.is_me ? "Share a workout or a photo from the Social tab." : undefined}
-              action={profile?.is_me ? { label: "Write a post", onPress: () => router.push("/social-new") } : undefined}
+              action={profile?.is_me ? { label: "Write a post", onPress: () => compose() } : undefined}
             />
           }
         />
@@ -138,7 +140,7 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
       ) : null}
       {/* Only when they appear in the rankings (or it's me): the server sends null otherwise. */}
       {profile.season_points != null ? (
-        <SeasonFigure points={formatPoints(profile.season_points)} spoken={formatPoints(profile.season_points)} label={`points this ${new Date().getFullYear()} season`} />
+        <SeasonFigure points={formatPoints(profile.season_points)} spoken={formatPoints(profile.season_points)} label="points this season" />
       ) : null}
       <SocialCounts
         items={[
@@ -163,8 +165,15 @@ function ProfileHead({ profile, name, onChange }: { profile: SocialProfile; name
           <MessageSlot userId={profile.id} following={profile.i_follow} />
         </View>
       )}
+      <AthleteCabinet userId={profile.id} name={name} mine={profile.is_me} />
     </HeadField>
   );
+}
+
+// Someone who hides their achievements shows nothing here, the same as someone with none yet.
+function AthleteCabinet({ userId, name, mine }: { userId: string; name: string; mine: boolean }) {
+  const cabinet = useCabinet({ kind: "athlete", id: userId });
+  return <TrophyCabinet owner={{ kind: "athlete", id: userId }} mine={mine} {...cabinet} emptyText={mine ? "Nothing yet. Your first workout that counts earns your first." : `Nothing to show for ${name}.`} />;
 }
 
 function MessageSlot({ userId, following }: { userId: string; following: boolean }) {
@@ -200,11 +209,11 @@ function MoreButton({ profile, name, onChange }: { profile: SocialProfile; name:
             Alert.alert("Thanks for reporting", "We'll take a look.");
           } else if (choice === "block" && (await confirm(`Block ${name}?`, "You won't see each other's posts, comments or profiles. You can unblock them here or in Settings.", "Block"))) {
             await blockUser(profile.id);
-            patchFeeds({ id: "", removeAuthor: profile.id });
+            patchFeeds({ author: profile.id, remove: true });
             onChange();
           }
         } catch (e) {
-          Alert.alert("Couldn't do that", socialErrorMessage(e) ?? "Check your connection and try again.");
+          Alert.alert("Couldn’t do that", socialErrorMessage(e));
         }
       }}
     >

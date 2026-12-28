@@ -7,6 +7,7 @@ import {
   onboardingFlowSchema,
   pathFor,
   profileUpdates,
+  seasonNameOn,
   seasonWeeksLeft,
   validateAnswer,
   workoutGap,
@@ -86,8 +87,10 @@ describe("workoutGap", () => {
 
 describe("seasonWeeksLeft", () => {
   it("counts the current week, down to 1 on December 31", () => {
-    expect(seasonWeeksLeft(new Date(2026, 0, 1))).toBe(53);
-    expect(seasonWeeksLeft(new Date(2026, 10, 19))).toBe(7);
-    expect(seasonWeeksLeft(new Date(2026, 11, 31))).toBe(1);
+    // Four seasons a year (2026-12-17): weeks to the end of the current season.
+    expect(seasonWeeksLeft(new Date(2026, 11, 1))).toBe(13); // Winter 2027: Dec 1 – Feb 28
+    expect(seasonWeeksLeft(new Date(2026, 10, 19))).toBe(2); // Fall ends Nov 30
+    expect(seasonWeeksLeft(new Date(2027, 1, 28))).toBe(1);
+    expect(seasonNameOn(new Date(2026, 11, 18))).toBe("Winter 2027");
   });
 });

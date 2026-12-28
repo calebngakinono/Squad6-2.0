@@ -1,5 +1,5 @@
-import type { Activity } from "../machine";
-import type { PlatformWorkout, Span } from "../evidence/match";
+import { activityInfo, type Activity } from "../machine";
+import { sameSession, type PlatformWorkout, type Span } from "../evidence/match";
 import { appBundle } from "@/lib/variant";
 
 // Which Apple Health workouts Squad Six offers to add: recorded by another app (Ladder, Apple Fitness, a
@@ -42,29 +42,34 @@ const BY_HK: Record<string, Activity> = {
   stepTraining: "indoor_cardio",
 };
 
+/** Where the server's name (platform_activity_types) isn't Apple's own in words. They match, so a workout keeps its name when it is added. */
 const TITLES: Record<string, string> = {
-  traditionalStrengthTraining: "Strength training",
-  functionalStrengthTraining: "Functional strength training",
+  crossCountrySkiing: "Cross-Country Skiing",
+  danceInspiredTraining: "Dance",
+  equestrianSports: "Equestrian",
   highIntensityIntervalTraining: "HIIT",
-  mixedCardio: "Mixed cardio",
-  mindAndBody: "Mind and body",
+  mixedMetabolicCardioTraining: "Mixed Cardio",
+  preparationAndRecovery: "Recovery",
+  running: "Run",
+  skatingSports: "Skating",
+  surfingSports: "Surfing",
+  swimBikeRun: "Multisport",
+  swimming: "Swim",
+  underwaterDiving: "Diving",
+  walking: "Walk",
+  wheelchairRunPace: "Wheelchair Run",
+  wheelchairWalkPace: "Wheelchair Walk",
 };
 
 /** Apple Health's activity name ("traditionalStrengthTraining") as a Squad Six activity. */
 export const squadActivityFor = (hk: string | null): Activity => (hk && BY_HK[hk]) || "other";
 
-/** "traditionalStrengthTraining" → "Strength training"; unknown names are split into words. */
+/** "stairClimbing" → "Stair Climbing", "running" → "Run". */
 export function activityTitle(hk: string | null): string {
-  if (!hk) return "Workout";
+  if (!hk || hk === "other") return activityInfo("other").label;
   if (TITLES[hk]) return TITLES[hk];
-  const words = hk.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
+  const words = hk.replace(/([a-z])([A-Z])/g, "$1 $2").replace(" And ", " and ");
   return words.charAt(0).toUpperCase() + words.slice(1);
-}
-
-/** At least half of the shorter of the two: the same rule the server uses. */
-export function sameSession(a: Span, b: Span): boolean {
-  const shared = Math.min(a.end, b.end) - Math.max(a.start, b.start);
-  return shared > 0 && shared >= 0.5 * Math.min(a.end - a.start, b.end - b.start);
 }
 
 export function findCandidates(
@@ -87,5 +92,5 @@ export function findCandidates(
     .sort((a, b) => b.end - a.end);
 }
 
-/** "Ladder", "Apple Watch", else "Apple Health". */
-export const sourceLabel = (c: Pick<PlatformWorkout, "sourceName" | "deviceName">) => c.sourceName || c.deviceName || "Apple Health";
+/** The app or watch that recorded it: "Ladder", "Maya's Apple Watch". */
+export const recordedBy = (c: Pick<PlatformWorkout, "sourceName" | "deviceName">) => c.sourceName || c.deviceName || "another app";

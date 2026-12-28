@@ -72,7 +72,7 @@ export default function PrivacyPage() {
           to other signed-in users.
         </li>
         <li>
-          <strong>Home time zone.</strong> Used to decide which day and which season a workout belongs to.
+          <strong>Home time zone.</strong> Used to decide which day, month and season a workout belongs to.
           Private to you.
         </li>
         <li>
@@ -98,18 +98,41 @@ export default function PrivacyPage() {
           reasons for them.
         </li>
         <li>
-          <strong>Precise location (GPS).</strong> During an outdoor workout (run, walk, hike or ride), and only
-          with your permission, the app records GPS points: position, time, accuracy, altitude and speed. Location
-          is collected only while a workout you started is running, including when your screen is locked. It is
-          never collected outside a workout.
+          <strong>Squad commitments.</strong> A squad&apos;s weekly expectation, training days, rules and voluntary
+          consequence, written by its captain, are visible to anyone signed in so people can read them before joining.
+          Your squadmates can see whether you&apos;ve agreed to the latest version. Commitments never affect points, and
+          Squad Six never charges, fines or tracks debts for them.
         </li>
         <li>
-          <strong>Step counts.</strong> Steps per minute from your phone&rsquo;s motion sensors during a workout,
-          with your permission.
+          <strong>Achievements.</strong> Badges and awards Squad Six gives for workouts that counted (for example
+          &ldquo;10 workouts&rdquo;), with the date and the numbers behind each one, and the badge you choose to
+          show next to your name. Other athletes can see them unless you turn off &ldquo;Show my
+          achievements&rdquo; in Settings. Monthly awards (such as Athlete of the Month) and season championships also
+          record the month or season and the city or country they were won in, never anything more precise;
+          champions are listed in the Hall of Fame of that city or country unless you hide your achievements. They
+          are deleted with your account. A closed season&rsquo;s final standings are kept as they were, so if you
+          delete your account your place stays counted, without your name.
         </li>
         <li>
-          <strong>Measurements we calculate.</strong> From the GPS points and steps, our server calculates values
-          such as distance, how much of the workout had good GPS coverage, and total steps.
+          <strong>Training program settings.</strong> Your answers to the program setup (experience, goal, training
+          days, session length, priorities, and any joints you asked us to go easy on), exercises you swapped for
+          others, and exercises you told us hurt, with the date. They are used only to build your program, are
+          visible only to you, are not medical records, and are deleted with your account.
+        </li>
+        <li>
+          <strong>No location tracking or motion data.</strong> Since December 18, 2026 the app does not record GPS
+          routes or steps. Runs, rides and other sports come in from Apple Health instead (see below). Workouts
+          recorded with earlier versions of the app may include GPS points and step counts, with the distance and
+          steps our server calculated from them. They stay visible to you only and are deleted with your account.
+        </li>
+        <li>
+          <strong>Where you train (optional).</strong> Your training environment (gym, home, outdoors or a mix), up to
+          five places you save (a name and a kind, such as &ldquo;Garage gym&rdquo;), and which of them a workout was
+          at. Only you can see these. If you turn on the gym check for a place, the app asks for your location
+          (only while you use it), saves that place&rsquo;s spot <strong>on your phone only</strong>, and when a
+          workout starts takes one reading and compares it there. We receive only whether the check passed, never
+          your coordinates. The check doesn&rsquo;t change points. Turn it off or remove the place at any time; the
+          rest is deleted with your account.
         </li>
       </ul>
 
@@ -124,6 +147,24 @@ export default function PrivacyPage() {
           record a decision and reason, which you can see.
         </li>
       </ul>
+
+      <h3>Nutrition (only if you use it)</h3>
+      <ul>
+        <li>
+          <strong>Food diary.</strong> The meals and foods you log, their amounts and nutrients, saved meals, your
+          daily targets and the answers you give to set them (such as age, height, weight and activity level), and,
+          if you switch them on, water and body-weight entries.
+        </li>
+        <li>
+          <strong>Meal photos.</strong> Photos you take of a meal or a nutrition label, stored privately so only you
+          can see them.
+        </li>
+        <li>
+          <strong>Estimates.</strong> When you ask for a photo or description estimate, a record that you made the
+          request (used for the daily limit) for 30 days.
+        </li>
+      </ul>
+      <p>Your food diary is private: nobody else can see it, and it never affects points or rankings.</p>
 
       <h2 id="visible">Who can see what</h2>
       <ul>
@@ -152,8 +193,8 @@ export default function PrivacyPage() {
 
       <h2 id="health">Apple Health</h2>
       <p>
-        Connecting Apple Health is optional. Squad Six asks for permission only when you choose to connect it on
-        the screen after a workout.
+        Connecting Apple Health is optional. Squad Six asks for permission only when you choose to connect it,
+        during setup or later in the app.
       </p>
       <ul>
         <li>
@@ -161,12 +202,13 @@ export default function PrivacyPage() {
           Apple Health.
         </li>
         <li>
-          <strong>Why:</strong> only to check a workout you recorded in Squad Six. After you finish, the app looks
-          for an Apple Health workout recorded at the same time (for example by an Apple Watch) and attaches it as
-          evidence.
+          <strong>Why:</strong> to add workouts your watch or another fitness app recorded, and to check workouts
+          you record in Squad Six. The app shows the workouts it finds and adds only the ones you choose; after a
+          workout you record in the app, it attaches an Apple Health workout from the same time (for example from
+          an Apple Watch) as evidence.
         </li>
         <li>
-          <strong>What we store:</strong> a summary of the matched workout: its start and end time, the app and
+          <strong>What we store:</strong> a summary of each workout you add or that is matched: its start and end time, the app and
           device that recorded it, and, when available, distance, active energy and a heart-rate summary (such as
           average and maximum). We do not store raw heart-rate samples or Apple Health routes.
         </li>
@@ -185,7 +227,7 @@ export default function PrivacyPage() {
         <li>To create your account and sign you in.</li>
         <li>To run squads: invites, join requests, membership and roles.</li>
         <li>To record workouts and calculate points on our server from the evidence each workout has.</li>
-        <li>To show squad standings for your city, your country and the world.</li>
+        <li>To show standings for your squad, your city and your country.</li>
         <li>To detect and review unusual workouts and keep standings fair.</li>
         <li>To answer your support requests and keep the service secure.</li>
       </ul>
@@ -214,8 +256,18 @@ export default function PrivacyPage() {
           or crash reports through TestFlight, Apple shares them with us under its own terms.
         </li>
         <li>
-          <strong>RevenueCat</strong>: would process purchases if paid subscriptions launch. Subscriptions are not
-          available yet, so no data goes to RevenueCat today. We will update this policy before that changes.
+          <strong>Anthropic</strong>: when you ask for a food estimate, the meal photo, label photo or description
+          you chose is sent to Anthropic&rsquo;s Claude model to recognise the foods. Your name and account details
+          are not sent with it.
+        </li>
+        <li>
+          <strong>Open Food Facts</strong>: when you scan a barcode, the app looks the barcode number up in this
+          public food database. Nothing else is sent.
+        </li>
+        <li>
+          <strong>RevenueCat</strong>: will process purchases of the optional Squad Six Nutrition subscription when
+          it launches. It is not on sale yet, so no data goes to RevenueCat today. We will update this policy
+          before that changes.
         </li>
       </ul>
       <p>
@@ -237,7 +289,10 @@ export default function PrivacyPage() {
         Delete account. Deleting your account:
       </p>
       <ul>
-        <li>removes your sign-in, profile, private settings, workouts, GPS points, step data and Apple Health summaries;</li>
+        <li>
+          removes your sign-in, profile, private settings, workouts, GPS points, step data, Apple Health summaries
+          and your food diary, nutrition targets and meal photos;
+        </li>
         <li>
           keeps the points already counted for squads, because they are part of other people&rsquo;s standings,
           but removes your name from them so they no longer point to you.
@@ -251,7 +306,7 @@ export default function PrivacyPage() {
 
       <h2 id="rights">Your choices and rights</h2>
       <ul>
-        <li>Location, motion and Apple Health permissions can be turned off in your iPhone settings at any time.</li>
+        <li>Apple Health and notification permissions can be turned off in your iPhone settings at any time.</li>
         <li>You can correct your display name and city in the app&rsquo;s settings or by emailing us.</li>
         <li>
           You can ask us for a copy of your data, to correct it, or to delete it by emailing{" "}

@@ -1,13 +1,10 @@
-import { SEP, workoutOutcome } from "@squad-six/shared";
-import type { MyWorkout, Progress } from "@squad-six/shared";
+import { nextAchievement, type AchievementProgress, type MyWorkout, type Progress } from "@squad-six/shared";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";
 import { EmptyState } from "@/components/empty-state";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
-import { ShowMoreRow } from "@/components/show-more-row";
-import { needsToggle, previewRows } from "@/lib/preview";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
@@ -19,51 +16,52 @@ import { PressScale } from "@/components/press-scale";
 import { choosePhoto, photoErrorMessage, removeMyAvatar, setMyAvatar } from "@/features/photos/api";
 import { rememberAvatar, useAvatarPaths } from "@/features/photos/avatars";
 import { loadMyWorkouts } from "@/features/history/api";
+import { LATEST, LatestWorkouts } from "@/features/history/latest-workouts";
 import { loadMyProgress } from "@/features/progress/api";
 import { SeasonCard } from "@/features/progress/season-card";
 import { loadSettings } from "@/features/settings/api";
-import { seasonYears } from "@/features/standings/view";
+import { currentSeason } from "@/lib/today";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/theme/theme";
-import { activityLabel, dayLabel, outcomeWord } from "@/features/history/view";
-import { fetchScoringStart } from "@/features/workout/transport";
-import { formatDuration } from "@/features/workout/machine";
 import { layout, minTouch, radius, space, state } from "@/theme/tokens";
 import { causeMessage, loadErrorMessage } from "@/lib/errors";
 import { AthleteTitle } from "@/components/athlete-title";
+import { loadAchievementProgress, loadMyFeatured } from "@/features/achievements/api";
+import { TrophyCabinet, useCabinet } from "@/features/achievements/cabinet";
 
 // My profile, opened from my avatar on Home (it was the Me tab until Social took its place): profile
 // picture (tap to change), name and city, my season as tiles (points, workouts, goal streak, next
-// milestone, the last 12 weeks), my Social profile, then my workouts newest first (tap one for its
-// breakdown). Settings is in the header.
-/** How many of my workouts Activities shows before "Show all". */
-const ACTIVITY_PREVIEW = 5;
-
+// milestone, the last 12 weeks), my Social profile, then my last few workouts and the way to all of them.
+// Settings is in the header.
 export default function ProfileScreen() {
   const { session } = useSession();
   const userId = session!.user.id;
-  const season = seasonYears(new Date())[0];
+  const season = currentSeason().name;
   const [profile, setProfile] = useState<{ name: string; city: string | null } | null>(null);
   const [progress, setProgress] = useState<Progress | null>(null);
   const [workouts, setWorkouts] = useState<MyWorkout[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
-  // Activities shows the latest few; the rest is one tap away.
-  const [allWorkouts, setAllWorkouts] = useState(false);
-  // When points started being awarded here; undefined until read (labels wait for it).
-  const [scoringFrom, setScoringFrom] = useState<string | null | undefined>(undefined);
+  const cabinet = useCabinet({ kind: "athlete", id: userId });
+  const [toward, setToward] = useState<AchievementProgress | null>(null);
+  const [featuredId, setFeaturedId] = useState<string | null>(null);
+  const next =
+    cabinet.cabinet && toward
+      ? { achievement: nextAchievement([...cabinet.cabinet.defs.values()], new Set(cabinet.cabinet.earned.map((e) => e.definition_key)), toward), progress: toward }
+      : undefined;
 
   const load = useCallback(async () => {
     try {
-      fetchScoringStart().then(setScoringFrom, () => setScoringFrom(null));
       loadSettings(userId).then((s) => setProfile({ name: s.displayName, city: s.city }), () => {});
-      loadMyProgress(season).then(setProgress, () => {});
-      setWorkouts(await loadMyWorkouts());
+      loadMyProgress().then(setProgress, () => {});
+      loadAchievementProgress().then(setToward, () => {});
+      loadMyFeatured(userId).then(setFeaturedId, () => {});
+      setWorkouts(await loadMyWorkouts(LATEST));
       setError(null);
     } catch (e) {
       setError(loadErrorMessage("your workouts", e));
     }
-  }, [userId, season]);
+  }, [userId]);
 
   useFocusEffect(
     useCallback(() => {
@@ -71,7 +69,6 @@ export default function ProfileScreen() {
     }, [load]),
   );
 
-  const today = new Date();
   const hasWorkouts = !!workouts && workouts.length > 0;
 
   return (
@@ -90,65 +87,34 @@ export default function ProfileScreen() {
     >
       <Stack.Screen options={{ headerShown: true, title: "Profile", headerRight: () => <SettingsButton /> }} />
       <ProfileHeader userId={userId} name={profile?.name ?? ""} city={profile?.city ?? null} />
-      {progress && <SeasonCard progress={progress} season={season} />}
+      {progress && <SeasonCard progress={progress} season={progress.period_name || season} next={next} />}
+      <TrophyCabinet
+        owner={{ kind: "athlete", id: userId }}
+        mine
+        {...cabinet}
+        title="Your trophy cabinet"
+        featuredId={featuredId}
+        emptyText="Nothing yet. Your first workout that counts for points earns your first achievement."
+      />
       <ListGroup>
+        <ListRow title="Season recap" subtitle="Your season in numbers, to share" onPress={() => router.push("/recap")} />
         <ListRow
           title="Your Social profile"
           subtitle="Your posts, followers and who you follow"
           onPress={() => router.push({ pathname: "/athlete/[id]", params: { id: userId } })}
         />
       </ListGroup>
-      {hasWorkouts && <SectionHeader title="Activities" />}
+      {hasWorkouts && <SectionHeader title="Latest workouts" action={{ label: "See all", accessibilityLabel: "See all your workouts", onPress: () => router.push("/history") }} />}
       {error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
       {workouts === null && !error && <Loading label="Loading workouts" />}
       {workouts?.length === 0 && (
         <EmptyState
           title="No workouts yet"
           message="Your finished workouts and the points they earned will show up here."
-          action={{ label: "Start a workout", onPress: () => router.push("/start-workout") }}
+          action={{ label: "Open your training program", onPress: () => router.push("/strength") }}
         />
       )}
-      {workouts && hasWorkouts && (
-        <ListGroup>
-          {previewRows(workouts, ACTIVITY_PREVIEW, allWorkouts).map((w) => (
-            <ListRow
-              key={w.id}
-              title={activityLabel(w.activity)}
-              subtitle={`${dayLabel(w.local_date, today)}${SEP}${formatDuration(w.active_seconds ?? 0)}${w.origin === "imported" ? `${SEP}Imported` : ""}`}
-              value={
-                scoringFrom === undefined
-                  ? undefined
-                  : (() => {
-                      const o = workoutOutcome({
-                        state: w.state,
-                        startedAt: w.started_at,
-                        endedAt: w.ended_at,
-                        score: w.workout_scores,
-                        scoringFrom,
-                        now: today,
-                      });
-                      return outcomeWord(o.kind, o.points);
-                    })()
-              }
-              chevron
-              onPress={() => router.push({ pathname: "/past-workout/[id]", params: { id: w.id } })}
-            />
-          ))}
-          {needsToggle(workouts, ACTIVITY_PREVIEW) ? (
-            <ShowMoreRow expanded={allWorkouts} total={workouts.length} noun="workouts" onToggle={() => setAllWorkouts((v) => !v)} />
-          ) : null}
-        </ListGroup>
-      )}
-      {__DEV__ && (
-        <ListGroup>
-          <ListRow title="Device check" subtitle="Development builds only" onPress={() => router.push("/device-check")} />
-        </ListGroup>
-      )}
-      {workouts && workouts.length >= 100 && allWorkouts && (
-        <T variant="small" tone="textMuted" align="center">
-          Showing your latest 100 workouts.
-        </T>
-      )}
+      {hasWorkouts && <LatestWorkouts workouts={workouts} />}
     </Screen>
   );
 }

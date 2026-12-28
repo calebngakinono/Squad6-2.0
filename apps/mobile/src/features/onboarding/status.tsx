@@ -2,51 +2,35 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { useSession } from "@/lib/session";
 import { supabase } from "@/lib/supabase";
 
-type Status = "loading" | "needed" | "done" | "error";
-type Ctx = { status: Status; refresh: () => Promise<void> };
+export type OnboardingStatus = "loading" | "needed" | "done" | "error";
+type Ctx = { status: OnboardingStatus; refresh: () => Promise<void> };
 
 const OnboardingStatusContext = createContext<Ctx>({ status: "loading", refresh: async () => {} });
+
+async function readStatus(userId: string): Promise<OnboardingStatus> {
+  const { data, error } = await supabase.from("profile_private").select("onboarding_completed_at").eq("user_id", userId).single();
+  if (error) return "error";
+  return data.onboarding_completed_at ? "done" : "needed";
+}
 
 // Whether the signed-in athlete still has to go through onboarding. The root navigator uses it to
 // decide which screens exist.
 export function OnboardingStatusProvider({ children }: { children: ReactNode }) {
   const { session } = useSession();
   const userId = session?.user.id;
-  // Remount per account, so a new sign-in never sees the previous account's status.
-  return (
-    <StatusForUser key={userId ?? "signed-out"} userId={userId}>
-      {children}
-    </StatusForUser>
-  );
-}
-
-function StatusForUser({ userId, children }: { userId: string | undefined; children: ReactNode }) {
-  const [status, setStatus] = useState<Status>("loading");
+  // Kept with the account it belongs to, so a new sign-in never sees the previous account's status. (A `key` per
+  // account did that too, but it also threw away every screen at the moment of signing in.)
+  const [known, setKnown] = useState<{ userId: string; status: OnboardingStatus } | null>(null);
+  const status = known && known.userId === userId ? known.status : "loading";
 
   const refresh = useCallback(async () => {
-    if (!userId) return;
-    const { data, error } = await supabase
-      .from("profile_private")
-      .select("onboarding_completed_at")
-      .eq("user_id", userId)
-      .single();
-    if (error) setStatus("error");
-    else setStatus(data.onboarding_completed_at ? "done" : "needed");
+    if (userId) setKnown({ userId, status: await readStatus(userId) });
   }, [userId]);
 
   useEffect(() => {
     let active = true;
     if (!userId) return;
-    supabase
-      .from("profile_private")
-      .select("onboarding_completed_at")
-      .eq("user_id", userId)
-      .single()
-      .then(({ data, error }) => {
-        if (!active) return;
-        if (error) setStatus("error");
-        else setStatus(data.onboarding_completed_at ? "done" : "needed");
-      });
+    readStatus(userId).then((found) => active && setKnown({ userId, status: found }));
     return () => {
       active = false;
     };

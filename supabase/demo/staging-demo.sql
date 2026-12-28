@@ -52,9 +52,16 @@ end;
 $$;
 
 -- 2. Scoring on (staging only), early enough for 8 weeks of demo workouts ----------------------------
+-- Rule versions normally can't be moved back in time, and closed seasons aren't scored (20261223010000). Demo history
+-- needs both, so the guard is off for this one line and closed periods are open until the end of step 6.
+alter table public.scoring_rule_versions disable trigger scoring_rule_versions_guard;
 select public.set_scoring_active('v1', least(
   coalesce((select active_from from public.scoring_rule_versions where version = 'v1'), 'infinity'::timestamptz),
   date_trunc('day', now()) - interval '63 days'));
+alter table public.scoring_rule_versions enable trigger scoring_rule_versions_guard;
+create temp table demo_closed on commit drop as
+select id, finalized_at from public.competition_periods where finalized_at is not null;
+update public.competition_periods set finalized_at = null where id in (select id from demo_closed);
 
 -- 3. Squads and athletes ----------------------------------------------------------------------------
 -- A stable pseudo-random number 0-999 from a text seed, so every run produces the same data.
@@ -294,6 +301,7 @@ $$;
 select count(public.score_day(user_id, local_date)) as days_scored
 from (select distinct w.user_id, w.local_date from public.workout_sessions w
       where w.device_id = 'demo-seed' and w.local_date >= current_date - 60) x;
+update public.competition_periods p set finalized_at = c.finalized_at from demo_closed c where c.id = p.id;
 
 -- 7. Squad chat: a few messages, shared workouts (copied from the server's own score) and reactions ----
 create temp table demo_lines (k int primary key, body text) on commit drop;

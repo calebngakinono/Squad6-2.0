@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { chatMessageSchema, groupReactions, mergeMessages, type ChatMessage } from "./chat";
+import { chatMessageSchema, groupReactions, mergeMessages, workoutShareSchema, type ChatMessage } from "./chat";
 
 const msg = (id: string, at: string, over: Partial<ChatMessage> = {}): ChatMessage => ({
   id, squad_id: "s", user_id: "u1", kind: "text", body: "hi", workout: null,
@@ -53,5 +53,13 @@ describe("chatMessageSchema", () => {
     });
     expect(share.workout?.points).toBe(214);
     expect(chatMessageSchema.parse({ ...msg("w", "2026-11-22T10:00:00Z"), kind: "workout", workout: {} }).workout).toBeNull();
+  });
+});
+
+describe("workoutShareSchema", () => {
+  const share = { activity: "other", active_minutes: 52, local_date: "2026-12-18", outcome: "counted", points: 170 };
+  it("keeps an imported workout's name, and parses older shares without one", () => {
+    expect(workoutShareSchema.parse({ ...share, name: "Pickleball" }).name).toBe("Pickleball");
+    expect(workoutShareSchema.parse(share).name).toBeUndefined();
   });
 });

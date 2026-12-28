@@ -2,9 +2,9 @@ import type { FoodRow, MealItem, SavedMealRow } from "@squad-six/shared";
 import * as ImagePicker from "expo-image-picker";
 import { router, Stack, useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { Alert, Pressable, StyleSheet, View } from "react-native";
+import { Alert, StyleSheet, View } from "react-native";
 import { Button } from "@/components/button";
-import { Icon, type SFSymbol } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Loading } from "@/components/loading";
@@ -20,7 +20,7 @@ import { displayName, itemFromFood, kcalText, portionLabel } from "@/features/nu
 import { addToPlate, newKey, replaceItem, startPlate, type PlateItem } from "@/features/nutrition/plate";
 import { startPhotoScan } from "@/features/nutrition/scans";
 import { useTheme } from "@/theme/theme";
-import { layout, space } from "@/theme/tokens";
+import { layout } from "@/theme/tokens";
 
 // Log food: every way in, on one sheet. Search is at the top (USDA reference foods, offline-free), then
 // the other ways (photo, barcode, a few words, the numbers off a label), then saved meals and foods
@@ -28,7 +28,7 @@ import { layout, space } from "@/theme/tokens";
 // Opened from a meal being checked (?add=1, or ?replace=<food> to fix one food), choosing a food adds it
 // to that meal and comes back.
 
-type Method = { key: string; title: string; detail: string; symbol: SFSymbol; onPress: () => void };
+type Method = { key: string; title: string; detail: string; symbol: IconName; onPress: () => void };
 
 export default function LogFoodScreen() {
   const t = useTheme();
@@ -143,20 +143,7 @@ export default function LogFoodScreen() {
         ) : undefined
       }
     >
-      <Stack.Screen
-        options={{
-          headerShown: true,
-          title: params.replace ? "Find the food" : intoMeal ? "Add a food" : "Log food",
-          presentation: "modal",
-          headerLeft: () => (
-            <Pressable accessibilityRole="button" onPress={() => router.back()} hitSlop={space.sm} style={styles.headerButton}>
-              <T variant="label" tone="text">
-                Cancel
-              </T>
-            </Pressable>
-          ),
-        }}
-      />
+      <Stack.Screen options={{ title: params.replace ? "Find the food" : intoMeal ? "Add a food" : "Log food" }} />
       <TextField
         label="Search foods"
         value={query}
@@ -262,6 +249,5 @@ export default function LogFoodScreen() {
 }
 
 const styles = StyleSheet.create({
-  headerButton: { minHeight: 44, justifyContent: "center" },
   section: { gap: layout.headingGap },
 });

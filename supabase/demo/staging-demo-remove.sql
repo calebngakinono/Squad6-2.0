@@ -24,10 +24,13 @@ create temp table demo_sessions on commit drop as
 select id from public.workout_sessions where device_id = 'demo-seed';
 
 -- Points: the ledger keeps a row when a person is deleted, so take the demo rows out first.
+-- The ledger is append-only (20261223010000); this staging-only script is the one exception.
+alter table public.points_ledger disable trigger points_ledger_guard;
 delete from public.points_ledger
 where (source_type = 'workout' and source_id in (select id from demo_sessions))
    or user_id in (select id from demo_users)
    or squad_id in (select id from demo_squad_ids);
+alter table public.points_ledger enable trigger points_ledger_guard;
 
 -- Challenge entries in demo squads, or by demo athletes (the presenter's demo-week entries included).
 delete from public.challenge_participants

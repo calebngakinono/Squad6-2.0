@@ -117,7 +117,7 @@ That's why I don't recommend it.
 
 The Nutrition tab shows a Fuel card: five marks for the week, the season's XP, a hint for today, and an
 info button that explains the rules. pgTAP tests are in `supabase/tests/fuel.test.sql`. A week that spans
-New Year is split between the two seasons.
+a season boundary is split between the two seasons.
 
 ## 4. Privacy (built in)
 

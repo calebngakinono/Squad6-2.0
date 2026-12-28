@@ -1,6 +1,9 @@
 begin;
 select plan(44);
 
+-- The hourly job may already have closed the seasons used here. Reopened inside this test only (rolled back).
+update public.competition_periods set finalized_at = null;
+
 -- Scenario fixtures from docs/scoring-proposal.md §2 and §3. Workouts are built directly (as the
 -- database owner) so each one has exactly the measurements the scenario describes; the engine must
 -- reproduce the published numbers.
@@ -61,7 +64,10 @@ insert into w values ('off', pg_temp.workout(20, 'run', 30));
 select pg_temp.gps((select id from w where k = 'off'), 5);
 select pg_temp.score(20);
 select is((select count(*)::int from public.workout_scores), 0, 'nothing is scored while scoring is switched off');
+-- Backdated over the workout above, which the guard refuses outside a test (scoring_versions.test.sql).
+alter table public.scoring_rule_versions disable trigger user;
 select public.set_scoring_active('v1', '2026-01-01');
+alter table public.scoring_rule_versions enable trigger user;
 
 -- §2 scenarios -------------------------------------------------------------------------------------
 insert into w values ('1', pg_temp.workout(1, 'run', 30));

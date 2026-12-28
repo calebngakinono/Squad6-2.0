@@ -24,3 +24,28 @@ export const workoutScoreSchema = z.object({
     .loose(),
 });
 export type WorkoutScore = z.infer<typeof workoutScoreSchema>;
+
+// The part of the rules that the app speaks about before a workout has been scored. The server keeps and applies them
+// (scoring_rule_versions). A version that is written another way has null here, and then the app promises nothing.
+export const scoringVersionSchema = z.object({
+  /** From when on it applies; null while it is off. */
+  active_from: z.string().nullable(),
+  config: z
+    .object({
+      /** The shortest workout that earns points, by activity. */
+      min_active_min: z.object({ default: z.number() }).catchall(z.number()),
+      /** The share of a workout from another app that has to have heart rate. */
+      categories: z.object({ heart_rate: z.object({ min_coverage: z.number() }) }),
+    })
+    .nullable()
+    .catch(null),
+});
+export type ScoringVersion = z.infer<typeof scoringVersionSchema>;
+export type ScoringRules = NonNullable<ScoringVersion["config"]>;
+
+/** The rules for a workout that started then, or null when points weren't awarded yet. */
+export function rulesAt(versions: readonly ScoringVersion[], started: Date): ScoringRules | null {
+  const from = (v: ScoringVersion) => (v.active_from ? Date.parse(v.active_from) : Infinity);
+  const on = versions.filter((v) => from(v) <= started.getTime()).sort((a, b) => from(b) - from(a));
+  return on[0]?.config ?? null;
+}

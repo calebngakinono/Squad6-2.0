@@ -27,8 +27,10 @@ export const joinRequestDetailSchema = z.object({
   city: z.string().nullable(),
   country: z.string().nullable(),
   member_since: z.string(),
+  /** The season's year (legacy); season_name says which season ("Winter 2027"). */
   season: z.number().int(),
   season_workouts: z.number().int(),
   season_points: z.number(),
+  season_name: z.string().nullable().optional(),
 });
 export type JoinRequestDetail = z.infer<typeof joinRequestDetailSchema>;

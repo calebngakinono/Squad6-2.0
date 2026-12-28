@@ -6,11 +6,11 @@ import { radius, space, type ColorRole } from "@/theme/tokens";
 
 export type NoticeTone = "danger" | "success" | "warning" | "info" | "accent";
 
-const tones: Record<NoticeTone, { bg: ColorRole; fg: "danger" | "success" | "warning" | "text" }> = {
+const tones: Record<NoticeTone, { bg: ColorRole; fg: "danger" | "success" | "warning" | "info" | "text" }> = {
   danger: { bg: "dangerSoft", fg: "danger" },
   success: { bg: "successSoft", fg: "success" },
   warning: { bg: "warningSoft", fg: "warning" },
-  info: { bg: "surfaceSunken", fg: "text" },
+  info: { bg: "infoSoft", fg: "info" },
   accent: { bg: "accentSoft", fg: "text" },
 };
 

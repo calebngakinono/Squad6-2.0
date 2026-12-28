@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countLabel, FEED_START, mergePage, nextCursor, nextTimeCursor, socialPostSchema, timeAgo } from "./social";
+import { addPage, countLabel, FEED_START, mergePage, nextCursor, patchFeed, nextTimeCursor, socialPostSchema, socialWorkoutCardSchema, timeAgo } from "./social";
 
 const row = (id: string, at: string) => ({ id, created_at: at });
 
@@ -27,6 +27,40 @@ describe("For you feed paging", () => {
   });
 });
 
+describe("a feed with trending posts", () => {
+  const post = (id: string, author_id = id) => ({ id, author_id, likes: 0 });
+  const start = { rows: [], trendingFrom: null };
+
+  it("knows where the trending ones begin, and keeps it on the pages after", () => {
+    const following = addPage(start, [post("a"), post("b")], false);
+    expect(following.trendingFrom).toBeNull();
+    const trending = addPage(following, [post("b"), post("x")], true);
+    expect(trending.rows.map((r) => r.id)).toEqual(["a", "b", "x"]);
+    expect(trending.trendingFrom).toBe(2);
+    expect(addPage(trending, [post("y")], true).trendingFrom).toBe(2);
+  });
+
+  it("has none when no trending post is new", () => {
+    expect(addPage(addPage(start, [post("a")], false), [post("a")], true).trendingFrom).toBeNull();
+  });
+
+  const feed = { rows: [post("a", "ana"), post("b", "ben"), post("c", "ana"), post("x", "xia"), post("y", "ana")], trendingFrom: 3 };
+
+  it("keeps the heading at the same post when one before it is gone", () => {
+    const deleted = patchFeed(feed, { id: "b", remove: true });
+    expect(deleted.rows[deleted.trendingFrom!].id).toBe("x");
+    const blocked = patchFeed(feed, { author: "ana", remove: true });
+    expect(blocked.rows.map((r) => r.id)).toEqual(["b", "x"]);
+    expect(blocked.rows[blocked.trendingFrom!].id).toBe("x");
+  });
+
+  it("changes one post, or all by an author", () => {
+    expect(patchFeed(feed, { id: "a", post: { likes: 1 } }).rows.map((r) => r.likes)).toEqual([1, 0, 0, 0, 0]);
+    expect(patchFeed(feed, { author: "ana", post: { likes: 1 } }).rows.map((r) => r.likes)).toEqual([1, 0, 1, 0, 1]);
+    expect(patchFeed(feed, { id: "a", post: { likes: 1 } }).trendingFrom).toBe(3);
+  });
+});
+
 describe("posts", () => {
   const base = {
     id: "p", author_id: "u", author_name: "Ana", author_avatar: null, author_city: "Denver", body: null,
@@ -41,8 +75,24 @@ describe("posts", () => {
     expect(p.workout?.distance_m).toBeUndefined();
   });
 
+  it("tells an achievement from a challenge level", () => {
+    const read = (card: object) => socialPostSchema.parse({ ...base, kind: "achievement", card });
+    const title = read({ achievement: "a", name: "City Champion", artwork: "trophy:city-1", earned_at: "2026-12-15T07:00:00+00:00", period_id: "2026-fall", place: "Denver" });
+    expect([title.achievement?.name, title.achievement?.squad, title.level]).toEqual(["City Champion", undefined, null]);
+    const gold = read({ challenge: "Weekly tiers", tier: "gold", points: 120, week_start: "2026-12-21" });
+    expect([gold.achievement, gold.level?.tier]).toEqual([null, "gold"]);
+  });
+
+  it("knows a season by its weeks, with nothing that wasn't chosen", () => {
+    const read = (card: object) => socialPostSchema.parse({ ...base, kind: "achievement", card });
+    const season = read({ season: "2026-fall", heights: [0, 33, 100], points: 2884, activity: { key: "strength", name: "Gym" } });
+    expect(season).toMatchObject({ achievement: null, level: null, season: { season: "2026-fall", heights: [0, 33, 100], points: 2884 } });
+    expect([season.season?.workouts, season.season?.titles, season.season?.city]).toEqual([undefined, undefined, undefined]);
+    expect(read({ season: "2026-10", heights: [] }).season).toBeNull();
+  });
+
   it("treats a broken card as missing rather than failing the feed", () => {
-    expect(socialPostSchema.parse({ ...base, kind: "achievement", card: { nope: 1 } }).achievement).toBeNull();
+    expect(socialPostSchema.parse({ ...base, kind: "achievement", card: { nope: 1 } })).toMatchObject({ achievement: null, level: null, season: null });
   });
 
   it("reads a video's length sent as text", () => {
@@ -61,5 +111,20 @@ describe("labels", () => {
   it("counts", () => {
     expect(countLabel(1, "like", "likes")).toBe("1 like");
     expect(countLabel(1234, "like", "likes")).toBe("1.2k likes");
+  });
+});
+
+describe("workout cards", () => {
+  const card = { activity: "strength", active_minutes: 45, local_date: "2026-12-18", outcome: "counted", points: 170 };
+  it("carry the workout's own name when it has one", () => {
+    expect(socialWorkoutCardSchema.parse({ ...card, name: "Calisthenics" }).name).toBe("Calisthenics");
+  });
+  it("still parse without one (Gym workouts, cards posted before names)", () => {
+    expect(socialWorkoutCardSchema.parse(card).name).toBeUndefined();
+  });
+  it("carry the sets of each exercise, and lose only those when they make no sense", () => {
+    expect(socialWorkoutCardSchema.parse({ ...card, sets: [4, 3, 3] }).sets).toEqual([4, 3, 3]);
+    expect(socialWorkoutCardSchema.parse({ ...card, sets: [4, 0, "x"] })).toEqual({ ...card, sets: undefined });
+    expect(socialWorkoutCardSchema.parse(card).sets).toBeUndefined();
   });
 });

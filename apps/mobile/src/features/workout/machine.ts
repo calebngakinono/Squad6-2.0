@@ -13,7 +13,7 @@ export const ACTIVITIES = [
   { value: "hiit", label: "HIIT", gps: false, sets: false, steps: true },
   { value: "yoga", label: "Yoga", gps: false, sets: false, steps: false },
   { value: "indoor_cardio", label: "Indoor cardio", gps: false, sets: false, steps: true },
-  { value: "other", label: "Other", gps: false, sets: false, steps: true },
+  { value: "other", label: "Workout", gps: false, sets: false, steps: true },
 ] as const;
 
 export type Activity = (typeof ACTIVITIES)[number]["value"];

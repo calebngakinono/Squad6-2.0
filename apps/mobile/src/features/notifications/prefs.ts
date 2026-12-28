@@ -14,9 +14,15 @@ export type NotificationPrefs = {
   goal_progress: boolean;
   squad_activity: boolean;
   squad_messages: boolean;
+  /** Somebody would like to join my squad, or I am let into one. */
+  join_requests: boolean;
   direct_messages: boolean;
   challenges: boolean;
   reminders: boolean;
+  /** Squad commitment reminders and change notices (when the squad turned reminders on). */
+  commitments: boolean;
+  /** Monthly awards won by me or my squad. */
+  awards: boolean;
   quiet_start: string;
   quiet_end: string;
 };
@@ -28,9 +34,12 @@ export const DEFAULT_PREFS: NotificationPrefs = {
   goal_progress: true,
   squad_activity: true,
   squad_messages: true,
+  join_requests: true,
   direct_messages: true,
   challenges: true,
   reminders: false,
+  commitments: true,
+  awards: true,
   quiet_start: "21:30",
   quiet_end: "07:30",
 };

@@ -59,3 +59,35 @@ export function deviceTimeZone(): string | null {
     return null;
   }
 }
+
+/**
+ * Progress kept on the account once signed in (save_onboarding_progress), so onboarding carries on on another
+ * phone or after a reinstall. Saving is debounced and best-effort: the phone's own copy is what this phone uses.
+ */
+let pendingSave: ReturnType<typeof setTimeout> | undefined;
+export function saveServerProgress(flowVersion: number, stepId: string, answers: Answers, delayMs = 800): void {
+  clearTimeout(pendingSave);
+  pendingSave = setTimeout(() => {
+    void supabase.rpc("save_onboarding_progress", { flow_version: flowVersion, current_step: stepId, answers }).then(
+      () => undefined,
+      () => undefined,
+    );
+  }, delayMs);
+}
+
+/** The account's saved progress for this flow version, or null (none, finished, another version, or offline). */
+export async function loadServerProgress(userId: string, flowVersion: number): Promise<{ stepId: string; answers: Answers } | null> {
+  try {
+    const { data, error } = await supabase
+      .from("profile_private")
+      .select("onboarding_flow_version, onboarding_step, onboarding_answers, onboarding_completed_at")
+      .eq("user_id", userId)
+      .single();
+    if (error || !data || data.onboarding_completed_at || data.onboarding_flow_version !== flowVersion || !data.onboarding_step) return null;
+    const answers = data.onboarding_answers;
+    if (!answers || typeof answers !== "object" || Array.isArray(answers)) return null;
+    return { stepId: data.onboarding_step, answers: answers as Answers };
+  } catch {
+    return null;
+  }
+}

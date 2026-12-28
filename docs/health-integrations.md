@@ -8,13 +8,12 @@ anything depends on them.
 | Data | Live during the Squad Six session? | How |
 |---|---|---|
 | Elapsed / active time | ✅ | Our server state machine |
-| Phone GPS, pace, distance | ✅ | `expo-location` in the app |
-| Phone steps, cadence, motion | ✅ (near-live) | Core Motion / Android sensors |
+| Phone GPS, steps | — | Removed 2026-12-18: runs and other sports are imported from the watch or app that recorded them |
 | Bluetooth heart-rate strap | ✅ | Standard BLE Heart Rate profile |
 | Apple Watch HR, energy, distance | ❌ not reliably on the phone **during** the workout without our own watch app | Arrives in HealthKit after the watch syncs |
 | Wear OS / Garmin / Fitbit / Samsung data | ❌ | Arrives in Health Connect when the source app writes it (minutes to hours) |
 
-So the live screen shows timer, GPS and motion metrics (plus BLE heart rate if connected). Wearable data is
+So the live screen shows the timer and logged sets (plus BLE heart rate if connected). Wearable data is
 attached **after** the workout as evidence and shown in the summary, labeled "synced from Apple Health" or
 "synced from Health Connect". It is never shown as if it were live.
 
@@ -48,6 +47,8 @@ how often, so the 24-hour evidence window also re-checks whenever the app opens.
   personal health data must not be stored in iCloud. Our database keeps only derived summaries, with consent.
 
 ## Android Health Connect
+
+**On hold (Caleb, 2026-12-19):** not built until the Android app is. The plan below stays for then.
 
 **Setup:** an Expo development build and a Health Connect library with a config plugin (candidates:
 `react-native-health-connect` + `expo-health-connect` **(verify)**). Health Connect is built into Android 14+.
@@ -95,16 +96,17 @@ Apple Health matching, phone side in `apps/mobile/src/features/workout/evidence/
 - **Opt-in.** The finished-workout screen offers "Connect Apple Health". Apple's permission sheet is shown only
   then, and only for workouts and heart rate (read-only; nothing is written to Apple Health).
 - **Matching.** After the finish the app reads Apple Health workouts around the session, drops hand-typed ones and
-  Squad Six's own, picks the one that overlaps most, summarizes heart rate for the shared time, and calls
+  Squad Six's own and those sharing less than half of the shorter one, picks the one that overlaps most, summarizes heart rate for the shared time, and calls
   `attach_workout_evidence`. The server re-checks everything it can and computes the overlap itself.
-- **Late syncs.** Each time the app opens it re-checks workouts finished in the last 24 hours that have no Apple
-  Health evidence. Background delivery (`HKObserverQuery`) is not built.
+- **Late syncs.** Each time the app opens it re-checks workouts finished in the last 7 days that have no Apple
+  Health evidence (24 hours until 2026-12-23). Background delivery (`HKObserverQuery`) is not built.
+- **Active time.** The record's own time without pauses is stored (`workout_evidence.active_seconds`) for scoring v2.
+  v1 doesn't use it. Null from app versions that don't send it.
 - **Honest labels.** The screen says "Synced from Apple Health after the workout" and, when nothing is found, "No
   matching Apple Health workout found yet" (never "denied": iOS does not tell us).
 - **Known limit.** The phone reports what Apple Health says; the server cannot verify HealthKit itself. A modified
   app could send a made-up summary, which is why evidence is a small bonus with plausibility checks, not proof.
-- **Not verified on a real iPhone yet** (needs the Apple Developer membership and a development build with the
-  HealthKit entitlement): see the checklist in [`device-spike.md`](device-spike.md).
+- Verify on a real iPhone with a development build that has the HealthKit entitlement.
 - Health Connect (Android) is not built; it will be a second provider behind the same interface.
 
 ## Future Apple Watch app (not started)
@@ -139,13 +141,16 @@ People can train with Ladder, Apple Fitness or a watch and still have the workou
 - **What's offered** (`features/workout/import/candidates.ts`): auto-recorded by another app, ≥ 5 minutes,
   ended in the last 7 days, not already added or dismissed, and not the same session as a Squad Six workout
   (half of the shorter one overlaps). A notification ("Workout detected") opens `import-workout`, which
-  also shows whether a watch recorded heart rate, so the person knows before adding whether it can earn
-  points. Home lists waiting ones. An optional setting adds them without asking.
+  says before adding whether it can earn points. It uses the heart rate that came with the workout and the
+  scoring rules of the day it was done (`import/counts.ts`, rules from `scoring_rule_versions`), and says only
+  what it knows. Home lists waiting ones. An optional setting adds them without asking.
 - **Adding** (`import_health_workout`): creates a finished workout with `origin = 'imported'`, the record's
-  times and duration, the person's current squad, and the record attached as evidence (overlap 1). The
-  normal scorer runs; see the scoring decision of 2026-12-01 for the extra heart-rate condition.
+  times and duration, **the squad the person was in when it started** (or none), and the record attached as evidence (overlap 1). The
+  normal scorer runs; see the scoring decision of 2026-12-01 for the extra heart-rate condition. The same screen
+  then becomes the page every workout ends with ([review](v2-review/import-workout.md)).
 - **Duplicates.** A record id backs one workout ever (`workout_evidence` unique); an overlapping workout is
-  returned instead of creating one; a live workout still picks the watch record up as evidence at its finish.
+  returned instead of creating one, and takes the record as its evidence if it has none. Heart rate from outside the
+  workout doesn't count.
 - **Deletions.** The anchored query reports deleted records; `health_records_removed` withdraws imports made
   from them (state `abandoned`, points reversed in the ledger) and removes them as evidence from live
   workouts (rescored), within 7 days.
@@ -163,7 +168,7 @@ rate** and scored 0. iOS reports refused access as "no data", so nothing told hi
   `20261213120000_heart_rate_recheck`, and the import now stores no coverage without readings.
 - **Warning.** If a record came from a watch (device or source name contains "Watch") and no heart rate is
   readable, the app says Squad Six can't see heart rate and where to turn it on
-  (`features/workout/heart-rate-access.tsx`), on "Workout detected", after adding, and on the workout.
+  (`features/workout/heart-rate-access.tsx`), before adding, after adding, and on the workout.
   `import-workout` reads again when the person comes back from Settings.
 - **Check heart rate again.** On a past workout whose watch record has no heart rate (within 7 days), the
   app re-reads Apple Health for that record's time and calls `recheck_workout_heart_rate`. The server
@@ -172,3 +177,7 @@ rate** and scored 0. iOS reports refused access as "no data", so nothing told hi
 - **Onboarding v5** asks "Do you wear an Apple Watch?" after the account step. For a yes, a screen says to
   tap *Turn On All* and opens Apple's sheet ("Allow Apple Health"). It uses the existing `how_it_works`
   layout so older builds still load the flow.
+- **iOS 27's sheet (seen on 27.2, 2026-12-25)** has no *Turn On All*. It lists Workouts and Heart Rate with one button
+  for both, then asks how much to share: the past 30 days or everything, plus what comes after. Imports look back 7
+  days, so 30 is enough. Settings then shows "Limited Access" for both, which is fine. Onboarding v9 names the two
+  switches instead of the button.

@@ -16,13 +16,13 @@ Secondary: squad captains, who create a squad, share the invite code, and approv
 
 ## Product Purpose
 
-Squad Six is a social fitness accountability app. People join squads of up to six, record live workout sessions on their phone, earn server-calculated points, and compete as a squad through an annual season (January 1 – December 31). Success is a person still working out with their squad weeks and months after they joined.
+Squad Six is a social fitness accountability app. People join squads of up to six, log gym workouts live or bring in runs, rides and sports from Apple Health, earn server-calculated points, and compete as a squad through four seasons a year (Winter, Spring, Summer, Fall) and monthly standings. Success is a person still working out with their squad weeks and months after they joined.
 
-The core app is free. Squad Six Pro (planned: progress analytics, captain tools, achievement history) is sold through RevenueCat; none of the Pro features is built yet.
+Everything competitive is free (2026-12-17). The only paid product is the optional Squad Six Nutrition subscription (AI food recognition), sold through RevenueCat when it launches; it never changes points or rankings. There is no Squad Six Pro.
 
 ## Positioning
 
-Accountability comes from a small, fixed team, not from an algorithm, a coach or willpower. Points are trusted because they are computed on the server from live sessions and checked with GPS and Apple Health, so a squad's rank reflects real work. Squads, not individuals, are ranked, by city, country and world.
+Accountability comes from a small, fixed team, not from an algorithm, a coach or willpower. Points are trusted because they are computed on the server from live set logs and Apple Health workouts with heart rate, so a squad's rank reflects real work. Squads and athletes are ranked in their city and their country, every month and every season.
 
 ## Operating Context
 
@@ -30,18 +30,18 @@ Accountability comes from a small, fixed team, not from an algorithm, a coach or
 - Main loop: open app → start a live workout → pause/resume → finish → see the points breakdown → see the squad's standing.
 - Weekly rhythm: weekly goal, weekly challenges (Bronze/Silver/Gold, 250-point weekly cap), squad activity over the last 7 days.
 - Seasons and daily limits use the person's home time zone.
-- Onboarding is a 15-screen flow that sells before it asks, with sign-up on screen 14 and the paywall on screen 15 (script: the Squad Six design handoff doc).
+- Onboarding is a server-configured, resumable flow that explains before it asks (v8, 2026-12-19): the gap and the plan, privacy and commitments, the account, then any watch or tracker, an optional Nutrition intro and "Free to compete. Always." There is no paywall.
 - A Fiverr/Figma designer may replace the visual design later; all styling stays in central tokens and shared components.
 
 ## Capabilities and Constraints
 
-- Built: email, Apple and Google sign-in; onboarding engine (server-configured flows); squads (create, invite code, join request with note, captain approval, max six, roles); live workouts (GPS, set logging, pause/resume, offline queue, app-restart recovery); Apple Health evidence; scoring (Base + Verification + Performance, daily limits); squad standings; weekly challenges; workout history; squad activity; settings and account deletion.
-- Not built: Health Connect (Android), squad chat, Pro features, live purchases.
+- Built: email, Apple and Google sign-in; onboarding engine (server-configured flows); squads (create, invite code, join request with note, captain approval, max six, roles); live workouts (set logging, pause/resume, offline queue, app-restart recovery); Apple Health imports and evidence; training places with an opt-in gym check; scoring (Base + Verification + Performance, daily limits); squad standings; weekly challenges; workout history; squad activity; settings and account deletion.
+- On hold: Android and Health Connect (until Caleb is ready), sponsored prizes. Not live: Nutrition purchases (built, switched off).
 - Points are server-authoritative: the client never calculates awarded points.
 - Precise location is never shown to other users; teammates see city at most.
 - A squad needs 4 members to be ranked; squad score is the plain total of members' points.
-- Terms: squad, captain, member, season, live workout, points, standings, challenge, Squad Six Pro.
-- Undecided: Pro prices and trial; which Pro features exist at launch.
+- Terms: squad, captain, member, season, live workout, points, standings, challenge, Squad Six Nutrition.
+- Nutrition prices (proposed for testing): $5.99 a month, $49.99 a year; configurable, not on sale yet.
 
 ## Brand Commitments
 
@@ -61,7 +61,7 @@ Accountability comes from a small, fixed team, not from an algorithm, a coach or
 2. **The squad is the product.** Every screen should make the five other people feel present.
 3. **Fair beats flashy.** Points and ranks must feel trustworthy and explainable; show the breakdown.
 4. **Encourage, never shame.** Missed days are met with a way back, not a penalty message.
-5. **Free core, honest upsell.** The free app is complete; Pro is always skippable ("Continue free" visible).
+5. **Free to compete, honest upsell.** The free app is complete; Nutrition is always skippable ("Continue for free" visible) and never changes competition.
 
 ## Accessibility & Inclusion
 

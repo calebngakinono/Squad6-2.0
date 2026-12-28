@@ -1,5 +1,5 @@
 begin;
-select plan(43);
+select plan(59);
 
 -- Squad 1: captain A and member B. Squad 2: D. C is in no squad. A, B and C live in the same city.
 insert into auth.users (id, email) values
@@ -87,6 +87,21 @@ select pg_temp.as_user('a');
 select is((select can_delete from public.social_comments_for(pg_temp.id('a_public')) where id = pg_temp.id('c_comment')), true,
   'the post''s author can remove comments on it');
 
+-- My own squad ---------------------------------------------------------------------------------------
+select pg_temp.as_user('b');
+select ok(pg_temp.seen('b', 'following', 'a_squad'), 'what is posted to my squad reaches me without following anybody');
+select ok(pg_temp.seen('b', 'following', 'a_public'), 'and so do my squad mates'' posts for everyone');
+select ok(not pg_temp.seen('b', 'trending', 'a_public'), 'but not a second time under trending');
+select is((select following_author from public.social_list('following') where id = pg_temp.id('a_public')), false,
+  'being in one squad doesn''t mean that I follow them');
+reset role;
+update public.squad_members set left_at = now(), left_reason = 'left' where user_id = '00000000-0000-0000-0000-0000000005b1';
+set local role authenticated;
+select ok(not pg_temp.seen('b', 'following', 'a_public'), 'once I have left the squad, only people I follow do');
+reset role;
+update public.squad_members set left_at = null, left_reason = null where user_id = '00000000-0000-0000-0000-0000000005b1';
+set local role authenticated;
+
 -- Following and the For you feed ---------------------------------------------------------------------
 select pg_temp.as_user('d');
 select throws_ok($$select public.follow_user('00000000-0000-0000-0000-0000000005d1')$$, 'P0001', 'cannot_follow_self',
@@ -148,6 +163,50 @@ select throws_ok(format($$select public.share_workout_to_social(%L)$$, pg_temp.i
 select pg_temp.as_user('b');
 select throws_ok(format($$select public.share_workout_to_social(%L)$$, pg_temp.id('w')), 'P0001', 'workout_not_found',
   'nobody can share someone else''s workout');
+
+-- Sharing an achievement -------------------------------------------------------------------------------
+reset role;
+insert into public.athlete_achievements (id, user_id, definition_key, criteria_version, award_key, earned_at, period_id, scope, stats) values
+  ('5a000000-0000-4000-8000-000000000001', '00000000-0000-0000-0000-0000000005a1', 'city_champion', 1, 'test:social:title', '2026-12-15', '2026-fall', 'city', '{"place": "Denver", "points": 2486}'),
+  ('5a000000-0000-4000-8000-000000000002', '00000000-0000-0000-0000-0000000005a1', 'workouts_25', 1, 'test:social:milestone', '2026-12-04', null, null, '{"accepted_workouts": 25}');
+insert into public.squad_achievements (id, squad_id, definition_key, criteria_version, award_key, earned_at, period_id, scope, stats) values
+  ('5a000000-0000-4000-8000-000000000003', '5f000000-0000-0000-0000-000000000001', 'squad_of_the_month', 1, 'test:social:month', '2026-11-08', '2026-10', 'city', '{"place": "Denver"}');
+set local role authenticated;
+
+select pg_temp.as_user('a');
+insert into ids select 'a_title', public.share_achievement_to_social('5a000000-0000-4000-8000-000000000001', ' All fall. ');
+select is((select kind || ': ' || body from public.social_list('post', pg_temp.id('a_title'))), 'achievement: All fall.',
+  'an achievement can be shared with a few words');
+select is((select card - 'earned_at' from public.social_list('post', pg_temp.id('a_title'))),
+  '{"achievement": "5a000000-0000-4000-8000-000000000001", "name": "City Champion", "artwork": "trophy:city-1", "period_id": "2026-fall", "place": "Denver"}'::jsonb,
+  'its card says what it is, where and for which season, and none of the numbers behind it');
+insert into ids select 'a_milestone', public.share_achievement_to_social('5a000000-0000-4000-8000-000000000002', null, 'squad');
+select is((select (card ->> 'earned_at')::timestamptz from public.social_list('post', pg_temp.id('a_milestone'))), '2026-12-04'::timestamptz,
+  'a milestone says when it was earned');
+select throws_ok($$select public.share_achievement_to_social('5a000000-0000-4000-8000-000000000001')$$, 'P0001', 'already_shared',
+  'an achievement is shared once');
+
+select pg_temp.as_user('b');
+select throws_ok($$select public.share_achievement_to_social('5a000000-0000-4000-8000-000000000001')$$, 'P0001', 'achievement_not_found',
+  'nobody can share someone else''s achievement');
+insert into ids select 'b_squad', public.share_achievement_to_social('5a000000-0000-4000-8000-000000000003');
+select is((select card -> 'squad' from public.social_list('post', pg_temp.id('b_squad'))),
+  '{"id": "5f000000-0000-0000-0000-000000000001", "name": "Social Test"}'::jsonb, 'a member can share what the squad won');
+select pg_temp.as_user('a');
+select lives_ok($$select public.share_achievement_to_social('5a000000-0000-4000-8000-000000000003')$$, 'and so can everybody else in it');
+select pg_temp.as_user('d');
+select throws_ok($$select public.share_achievement_to_social('5a000000-0000-4000-8000-000000000003')$$, 'P0001', 'achievement_not_found',
+  'somebody from another squad can''t');
+
+reset role;
+update public.athlete_achievements set revoked_at = now(), revoked_reason = 'test' where id = '5a000000-0000-4000-8000-000000000001';
+set local role authenticated;
+select pg_temp.as_user('b');
+select is((select count(*)::int from public.social_list('post', pg_temp.id('a_title'))), 0, 'an achievement that is taken back takes its post with it');
+select is((select count(*)::int from public.social_list('post', pg_temp.id('a_milestone'))), 1, 'and leaves the others alone');
+select pg_temp.as_user('a');
+select throws_ok($$select public.share_achievement_to_social('5a000000-0000-4000-8000-000000000001')$$, 'P0001', 'achievement_not_found',
+  'and it can''t be shared again');
 
 set local role anon;
 select throws_ok($$select public.create_social_post('text', 'hi')$$, '42501', null, 'visitors cannot post');

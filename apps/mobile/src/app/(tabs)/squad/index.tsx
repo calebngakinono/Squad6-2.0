@@ -1,238 +1,168 @@
-import { SEP } from "@squad-six/shared";
-import type { SquadActivityRow, WeekGoalRow } from "@squad-six/shared";
-import { router, Stack, useFocusEffect, useLocalSearchParams } from "expo-router";
-import { useCallback, useState } from "react";
-import { Alert, Pressable, RefreshControl, StyleSheet, View } from "react-native";
+import { router } from "expo-router";
+import { useEffect, useState, type ReactNode } from "react";
+import { RefreshControl, StyleSheet, View } from "react-native";
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from "react-native-reanimated";
 import { Button } from "@/components/button";
-import { EmptyState } from "@/components/empty-state";
-import { HERO_PHOTOS } from "@/theme/photos";
-import { Icon } from "@/components/icon";
-import { ListGroup } from "@/components/list-group";
-import { ShowMoreRow } from "@/components/show-more-row";
-import { needsToggle, previewRows } from "@/lib/preview";
+import { IconButton } from "@/components/icon-button";
 import { Loading } from "@/components/loading";
 import { Notice } from "@/components/notice";
+import { PictureHeader, usePictureHeader } from "@/components/picture-header";
 import { Screen } from "@/components/screen";
-import { T } from "@/components/screen-text";
-import { SectionHeader } from "@/components/section-header";
 import { Segmented } from "@/components/segmented";
-import { useChallenges } from "@/features/challenges/challenges-panel";
-import { loadSquadActivity } from "@/features/history/api";
-import { activityLabel, dayLabel, outcomeLabel } from "@/features/history/view";
-import { FeedRow } from "@/features/history/feed-row";
-import { loadWeekGoals } from "@/features/goals/api";
-import { loadSquadHome, squadApi, type SquadHome } from "@/features/squads/api";
-import { squadErrorMessage } from "@/features/squads/errors";
-import { SquadLanes } from "@/features/squads/squad-lanes";
-import { inviteFirst, RequestsRow, SquadPanel } from "@/features/squads/squad-panel";
-import { useUnread } from "@/features/chat/unread";
+import { joinChallenges } from "@/features/challenges/api";
+import { Climb } from "@/features/challenges/climb";
+import { joinErrorMessage, joining, joinLabel, levelsOf, weekWords } from "@/features/challenges/view";
+import { WeekChallenges } from "@/features/challenges/week";
+import { ChatButton } from "@/features/chat/chat-button";
+import { trainingState } from "@/features/home/presentation";
 import { useAvatarPaths } from "@/features/photos/avatars";
+import { useUnitSystem } from "@/features/settings/units";
+import { seekingWords } from "@/features/squads/joining";
+import { NoSquad } from "@/features/squads/no-squad";
+import { SquadOverview } from "@/features/squads/overview";
+import { SquadTop } from "@/features/squads/squad-top";
+import { lampsOf, rosterToday, squadTodayLine } from "@/features/squads/today";
+import { useSquad, useSquadAction } from "@/features/squads/use-squad";
+import { useGymToday } from "@/features/strength/today";
+import { stateOf } from "@/features/workout/machine";
+import { useWorkout } from "@/features/workout/use-workout";
+import { haptic } from "@/lib/haptics";
 import { useSession } from "@/lib/session";
-import { useTheme } from "@/theme/theme";
-import { layout, minTouch, radius, space, state } from "@/theme/tokens";
-import { loadErrorMessage } from "@/lib/errors";
-
-// The Squad tab, in segments under the title (2026-12-08, when Challenges left the tab bar for
-// Nutrition): Activity (who trained this week, recent workouts), Challenges (this week's challenges)
-// and Members (the squad itself: members, invite code, leave). The chat is the header button, with its
-// unread count, so it's one tap from any segment. Without a squad: Challenges (the weekly Bronze,
-// Silver and Gold tiers need no squad) and Find a squad. Summaries only: no routes, distances or health
-// data are ever shown to teammates. `?view=challenges` opens a segment directly.
-type View_ = "activity" | "challenges" | "members" | "find";
-/** How many of the squad's recent workouts show before "Show all". */
-const FEED_PREVIEW = 4;
+import { useTabChoice } from "@/lib/tab-link";
+import { Field } from "@/theme/theme";
+import { layout, motion, palette } from "@/theme/tokens";
 
 export default function SquadScreen() {
   const { session } = useSession();
-  const userId = session!.user.id;
-  const [home, setHome] = useState<SquadHome | null>(null);
-  const [rows, setRows] = useState<SquadActivityRow[] | null>(null);
-  const [goals, setGoals] = useState<WeekGoalRow[] | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
-  const [busy, setBusy] = useState(false);
-  // The feed shows the latest few; the rest of the two weeks is one tap away.
-  const [allWorkouts, setAllWorkouts] = useState(false);
-  const unread = useUnread();
-  const avatars = useAvatarPaths([...(goals ?? []).map((g) => g.user_id), ...(rows ?? []).map((r) => r.user_id)]);
-  const challenges = useChallenges();
-  const { view: asked } = useLocalSearchParams<{ view?: string }>();
-  const [picked, setPicked] = useState<View_ | null>(null);
-  // A link that names a section (Home's "Review" opens Athletes) wins over the last one picked here.
-  const [seenAsk, setSeenAsk] = useState(asked);
-  if (seenAsk !== asked) {
-    setSeenAsk(asked);
-    setPicked(null);
-  }
+  return session ? <Squad key={session.user.id} userId={session.user.id} /> : null;
+}
 
-  const load = useCallback(async () => {
-    try {
-      const [h, r, g] = await Promise.all([loadSquadHome(userId), loadSquadActivity(14), loadWeekGoals()]);
-      setHome(h);
-      setRows(r);
-      setGoals(g);
-      setError(null);
-    } catch (e) {
-      setError(loadErrorMessage("your squad's activity", e));
-    }
-  }, [userId]);
+// The Squad tab: the squad itself under its lanterns, and this week's challenges, which need no squad. A link can name one of the
+// two (`?view=challenges`).
+function Squad({ userId }: { userId: string }) {
+  const { top, closed, named, onWords, onScroll } = usePictureHeader();
+  const gym = useGymToday(userId);
+  const { ready, workout } = useWorkout();
+  const { data, today, refresh, refreshing } = useSquad(userId);
+  const { busy, act } = useSquadAction(() => refresh(false));
+  const { busy: signing, act: sign } = useSquadAction(() => refresh(false), joinErrorMessage);
+  const miles = useUnitSystem() === "us";
+  const [asked, choose] = useTabChoice((link) => link.view);
+  const week = asked === "challenges";
+  // The week's picture is there from the first time somebody looks at it. Going back and forth doesn't start it over.
+  const [climb, setClimb] = useState<"at once" | "later" | null>(week ? "at once" : null);
+  if (week && !climb) setClimb("later");
 
-  useFocusEffect(
-    useCallback(() => {
-      load();
-    }, [load]),
-  );
-
-  // Runs a squad action, shows a friendly error if the server refuses, then reloads.
-  function act(fn: () => Promise<unknown>) {
-    setBusy(true);
-    fn()
-      .catch((e) => Alert.alert("Couldn't do that", squadErrorMessage(e)))
-      .finally(async () => {
-        await load();
-        setBusy(false);
-      });
-  }
-
-  const panelActions = {
-    decide: squadApi.decide,
-    remove: squadApi.remove,
-    makeCaptain: squadApi.makeCaptain,
-    newInviteCode: squadApi.newInviteCode,
-    setHomeCity: squadApi.setHomeCity,
-    leave: squadApi.leave,
-  };
-
-  const now = new Date();
+  const home = data?.home;
   const squad = home?.kind === "in-squad" ? home.squad : null;
-  const week = squad ? goals : null;
-  const trained = week?.filter((m) => m.days_this_week > 0).length ?? 0;
-  const views: { value: View_; label: string }[] = squad
-    ? [
-        { value: "activity", label: "Activity" },
-        { value: "challenges", label: "Challenges" },
-        { value: "members", label: "Athletes" },
-      ]
-    : [
-        { value: "challenges", label: "Challenges" },
-        { value: "find", label: "Find a squad" },
-      ];
-  const wanted = picked ?? (asked as View_ | undefined) ?? (squad ? "activity" : "challenges");
-  const view = views.some((v) => v.value === wanted) ? wanted : views[0].value;
-  const squadLoading = (home === null || rows === null || goals === null) && !error;
+  const activity = data?.activity ?? null;
+  const avatars = useAvatarPaths([userId, ...(squad?.members ?? []).map((m) => m.userId), ...(activity ?? []).map((r) => r.user_id)]);
+  const state = trainingState(ready, workout ? stateOf(workout.events) : null, gym?.day.kind);
+  const { roster, trained } = rosterToday(squad?.members ?? [{ userId, name: null }], { userId, avatars, activity, today, state });
+  const seeking = home?.kind === "no-squad" ? seekingWords(home.pending) : null;
+  const title = squad?.name ?? seeking?.title ?? (data ? "Your squad" : null);
+  const line = squad ? (activity ? (squadTodayLine(trained, roster.length) ?? "You’re the first one here") : squad.city) : (seeking?.line ?? null);
+  const retry = () => void refresh();
+
+  const challenges = data?.challenges ?? null;
+  const tiered = challenges?.find((c) => c.kind === "individual_tiered");
+  const words = challenges ? weekWords(challenges, miles, new Date()) : { title: null, line: null };
+  const { in: mine, open } = joining(challenges ?? []);
+  const join = () =>
+    open
+      ? void sign(async () => {
+          await joinChallenges(
+            open.challenges.map((c) => c.challenge_id),
+            open.week,
+          );
+          haptic.success();
+        })
+      : undefined;
 
   return (
     <Screen
-      header
+      header="picture"
       aboveTabBar
-      footer={view === "challenges" ? challenges.footer : undefined}
-      refreshControl={
-        <RefreshControl
-          refreshing={refreshing}
-          onRefresh={async () => {
-            setRefreshing(true);
-            await Promise.all([load(), challenges.load()]);
-            setRefreshing(false);
-          }}
-        />
+      onScroll={onScroll}
+      footer={
+        // One button for the page: this week while it is open. The next one only leads for somebody who isn't in this one.
+        week && open && (open.week === "current" || !mine) ? (
+          <Button label={joinLabel(open.challenges.map((c) => c.title), open.week)} variant="primary" busy={signing} onPress={join} />
+        ) : undefined
       }
+      refreshControl={<RefreshControl refreshing={refreshing} onRefresh={retry} tintColor={palette.field.accent} progressViewOffset={top} />}
     >
-      <Stack.Screen options={{ headerShown: true, title: squad?.name ?? "Squad", headerRight: squad ? () => <ChatButton unread={unread} /> : undefined }} />
-      {home !== null && <Segmented label="Squad sections" options={views} value={view} onChange={setPicked} />}
-
-      {view === "challenges" && challenges.content}
-
-      {view !== "challenges" && error && <Notice message={error} action={{ label: "Try again", onPress: () => void load() }} />}
-      {view !== "challenges" && squadLoading && <Loading label="Loading your squad" />}
-
-      {view === "find" && home?.kind === "no-squad" && (
-        <View style={styles.section}>
-          <EmptyState
-            title="Not in a squad yet"
-            image={HERO_PHOTOS.squad}
-            message="Train with up to five athletes counting on you. Your weekly challenges carry on either way."
-            action={{ label: "Join with an invite code", onPress: () => router.push("/join") }}
-          />
-          <Button label="Start a squad" variant="ghost" onPress={() => router.push("/create-squad")} />
+      <PictureHeader
+        closed={closed}
+        title={named ? (week ? "Challenges" : (title ?? "Squad")) : ""}
+        headerRight={
+          squad
+            ? () => (
+                <Field on={!closed}>
+                  <View style={styles.buttons}>
+                    <ChatButton />
+                    <IconButton icon="ellipsis" label="Squad settings" onPress={() => router.push("/squad-settings")} />
+                  </View>
+                </Field>
+              )
+            : undefined
+        }
+      />
+      <View>
+        <View style={styles.tops}>
+          <View style={styles.top} accessibilityElementsHidden={week} importantForAccessibility={week ? "no-hide-descendants" : "auto"}>
+            <SquadTop title={title} squad={squad} lamps={home ? lampsOf(roster) : null} dawn={trained > 1 && trained === roster.length} line={line} today={today} header={top} onWords={onWords} />
+          </View>
+          {climb ? (
+            <Over shown={week} atOnce={climb === "at once"}>
+              <Climb today={today} levels={tiered ? levelsOf(tiered, miles) : null} {...words} header={top} />
+            </Over>
+          ) : null}
         </View>
-      )}
-
-      {/* Join requests wait on the captain: one row here, decided in Athletes. */}
-      {view === "activity" && squad && <RequestsRow squad={squad} onPress={() => setPicked("members")} />}
-
-      {/* Too few members to be ranked: getting people in comes before everything else here. */}
-      {view === "activity" && squad && inviteFirst(squad) && (
-        <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="invite" actions={panelActions} />
-      )}
-
-      {view === "activity" && week && (
-        <View style={styles.section}>
-          <SectionHeader title="This week" subtitle={`${trained} of ${week.length} have trained${SEP}weeks start Monday`} />
-          <SquadLanes week={week} avatars={avatars} />
-        </View>
-      )}
-
-      {view === "activity" && squad && rows && (
-        <View style={styles.section}>
-          <SectionHeader title="Recent workouts" subtitle="The last two weeks" />
-          {rows.length === 0 ? (
-            <T tone="textMuted">No workouts in the last two weeks. Be the first to get one in.</T>
-          ) : (
-            <ListGroup>
-              {previewRows(rows, FEED_PREVIEW, allWorkouts).map((r) => (
-                <FeedRow
-                  key={r.session_id}
-                  name={r.is_me ? "You" : (r.display_name ?? "Athlete")}
-                  nameForInitials={r.display_name}
-                  mine={r.is_me}
-                  activity={activityLabel(r.activity)}
-                  when={dayLabel(r.local_date, now)}
-                  minutes={r.active_minutes}
-                  outcome={outcomeLabel(r.status, r.points)}
-                  earned={r.status === "accepted"}
-                  avatarPath={avatars[r.user_id] ?? null}
-                />
-              ))}
-              {needsToggle(rows, FEED_PREVIEW) ? (
-                <ShowMoreRow expanded={allWorkouts} total={rows.length} noun="workouts" onToggle={() => setAllWorkouts((v) => !v)} />
-              ) : null}
-            </ListGroup>
-          )}
-        </View>
-      )}
-
-      {view === "members" && squad && (
-        <SquadPanel squad={squad} myUserId={userId} busy={busy} act={act} part="manage" actions={panelActions} />
+        <Segmented
+          label="Squad sections"
+          options={[
+            { value: "squad", label: "Squad" },
+            { value: "challenges", label: "Challenges" },
+          ]}
+          value={week ? "challenges" : "squad"}
+          onChange={choose}
+        />
+      </View>
+      {data?.error ? <Notice message={data.error} tone={data.offline ? "info" : "danger"} action={{ label: "Try again", onPress: retry }} /> : null}
+      {data ? null : <Loading label={week ? "Loading this week’s challenges" : "Loading your squad"} />}
+      {week ? (
+        challenges ? <WeekChallenges challenges={challenges} today={today} miles={miles} busy={signing} onJoin={join} onSquad={() => choose("squad")} /> : null
+      ) : (
+        <>
+          {squad && data ? <SquadOverview squad={squad} data={data} roster={roster} avatars={avatars} userId={userId} today={today} busy={busy} act={act} /> : null}
+          {home?.kind === "no-squad" ? <NoSquad asked={home.pending} today={today} busy={busy} act={act} /> : null}
+        </>
       )}
     </Screen>
   );
 }
 
-/** The squad chat, as the header button: the unread count rides on the bubble. */
-function ChatButton({ unread }: { unread: number }) {
-  const t = useTheme();
+/** What covers the squad's picture while it is shown. */
+function Over({ shown, atOnce, children }: { shown: boolean; atOnce: boolean; children: ReactNode }) {
+  const calm = useReducedMotion();
+  const there = useSharedValue(atOnce ? 1 : 0);
+  useEffect(() => {
+    const to = shown ? 1 : 0;
+    there.set(calm ? to : withTiming(to, { duration: motion.duration.base }));
+  }, [shown, calm, there]);
+  const cover = useAnimatedStyle(() => ({ opacity: there.get() }));
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={unread > 0 ? `Squad chat, ${unread} new ${unread === 1 ? "message" : "messages"}` : "Squad chat"}
-      onPress={() => router.push("/chat")}
-      hitSlop={space.sm}
-      style={({ pressed }) => [styles.headerButton, pressed && { opacity: state.pressedOpacity }]}
-    >
-      <Icon name={unread > 0 ? "bubble.left.and.bubble.right.fill" : "bubble.left.and.bubble.right"} size={22} color={t.color.text} />
-      {unread > 0 ? (
-        <View style={[styles.unread, { backgroundColor: t.color.accent, borderColor: t.color.background }]}>
-          <T variant="caption" tone="onAccent" numeric>
-            {unread > 99 ? "99+" : String(unread)}
-          </T>
-        </View>
-      ) : null}
-    </Pressable>
+    <Animated.View style={[styles.over, cover]} pointerEvents={shown ? "auto" : "none"} accessibilityElementsHidden={!shown} importantForAccessibility={shown ? "auto" : "no-hide-descendants"}>
+      {children}
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  section: { gap: layout.headingGap },
-  headerButton: { minHeight: minTouch, minWidth: minTouch, alignItems: "center", justifyContent: "center" },
-  unread: { position: "absolute", top: 2, right: -6, minWidth: 20, height: 20, borderRadius: radius.pill, borderWidth: 2, alignItems: "center", justifyContent: "center", paddingHorizontal: 4 },
+  buttons: { flexDirection: "row" },
+  // Both in the same place and as tall as the taller one, so that what is below doesn't move from one to the other.
+  tops: { flexDirection: "row", marginHorizontal: -layout.gutter, backgroundColor: palette.field.background },
+  top: { width: "100%", paddingHorizontal: layout.gutter },
+  over: { width: "100%", marginLeft: "-100%" },
 });

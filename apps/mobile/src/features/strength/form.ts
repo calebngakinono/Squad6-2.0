@@ -159,7 +159,146 @@ const OWN: Record<string, FormGuide> = {
     steps: ["Stand side-on to the cable, handle at the chest.", "Press straight out and resist the pull.", "Bring it back slowly."],
     mistakes: ["Letting the cable twist you.", "Standing too close to feel any pull."],
   },
+  assisted_squat: {
+    steps: ["Hold a door frame or chair back lightly, feet shoulder-width.", "Sit down between your hips as low as is comfortable, chest up.", "Stand up, using your hands only as much as you need."],
+    mistakes: ["Pulling hard with the arms instead of using the legs.", "Knees caving in."],
+  },
+  bw_bulgarian_split_squat: {
+    steps: ["Back foot laces-down on a chair, front foot a long stride ahead.", "Lower straight down until the back knee nearly touches the floor.", "Drive up through the front heel; finish all reps, then switch legs."],
+    mistakes: ["Front foot too close, so the heel lifts.", "Pushing off the back foot."],
+  },
+  shrimp_squat: {
+    steps: ["Stand on one leg, hold the other foot behind you.", "Lower until the back knee touches the floor, chest forward for balance.", "Stand up on the working leg without letting go."],
+    mistakes: ["Dropping into the bottom.", "Front knee caving in."],
+  },
+  pistol_squat: {
+    steps: ["Stand on one leg, the other straight out in front, arms forward.", "Sit all the way down on the standing leg, heel flat.", "Stand up without the free foot touching the floor."],
+    mistakes: ["Heel lifting off the floor.", "Rounding over to get down: use a box until the range is there."],
+  },
+  incline_push_up: {
+    steps: ["Hands on a bench, table or wall, just wider than your shoulders.", "Body in one straight line, lower your chest to the edge.", "Push back up as one piece."],
+    mistakes: ["Hips sagging or piking.", "Elbows flared straight out."],
+  },
+  knee_push_up: {
+    steps: ["Knees on the floor, hands just wider than your shoulders.", "Straight line from knees to head; lower your chest to just above the floor.", "Push back up."],
+    mistakes: ["Hips bent so the bottom sticks up.", "Only lowering halfway."],
+  },
+  ring_push_up: {
+    steps: ["Rings low, hands on them, body straight.", "Lower until your chest is level with the rings, keeping them close to your sides.", "Press up and turn the rings out a little at the top."],
+    mistakes: ["Letting the rings drift wide.", "Hips sagging."],
+  },
+  archer_push_up: {
+    steps: ["Hands very wide, fingers turned out.", "Bend one arm and lower towards that hand, keeping the other arm straight.", "Push back to the middle; alternate sides or do one side, then the other."],
+    mistakes: ["Bending both arms (that is a wide push-up).", "Twisting the hips."],
+  },
+  pseudo_planche_push_up: {
+    steps: ["Hands beside your waist, fingers turned out, shoulders ahead of your hands.", "Keep that lean and lower your chest towards the floor.", "Press up while keeping the shoulders forward."],
+    mistakes: ["Losing the forward lean as you push.", "Hips sagging."],
+  },
+  negative_dip: {
+    steps: ["Jump or step to the top with arms straight, shoulders down.", "Lower slowly over 3–5 seconds until the upper arms are about level with the floor.", "Step back to the top and repeat."],
+    mistakes: ["Dropping quickly through the bottom.", "Going so deep it hurts the front of the shoulder."],
+  },
+  ring_dip: {
+    steps: ["Support on the rings, arms straight, rings by your hips and turned out.", "Lower until the upper arms are about level with the floor, rings close to the body.", "Press back up and turn the rings out at the top."],
+    mistakes: ["Rings drifting away from the body.", "Shrugging the shoulders up."],
+  },
+  weighted_dip: {
+    steps: ["Vest on, support on the bars with arms straight.", "Lower until the upper arms are about level with the floor, leaning slightly forward.", "Press back up."],
+    mistakes: ["Adding weight before 3 sets of 10 clean dips.", "Going too deep."],
+  },
+  wall_handstand_hold: {
+    steps: ["Hands a hand-length from the wall, walk your feet up it until your chest faces the wall.", "Arms straight, push the floor away, body in a straight line.", "Hold, then walk back down with control."],
+    mistakes: ["Arching the lower back.", "Bending the arms."],
+  },
+  wall_handstand_push_up: {
+    steps: ["Handstand with your back to the wall, hands just wider than the shoulders.", "Lower your head to the floor in a triangle with your hands.", "Press back up to straight arms."],
+    mistakes: ["Elbows flaring straight out.", "Dropping onto the head: lower under control."],
+  },
+  band_pull_apart: {
+    steps: ["Hold a band at shoulder height, arms straight, hands shoulder-width.", "Pull the band apart until it touches your chest, squeezing the shoulder blades.", "Return slowly."],
+    mistakes: ["Shrugging the shoulders up.", "Bending the elbows to cheat the range."],
+  },
+  scapular_pull_up: {
+    steps: ["Hang with straight arms.", "Pull your shoulders down and back so your body rises a few centimetres, arms still straight.", "Lower back to a full hang."],
+    mistakes: ["Bending the arms.", "Swinging."],
+  },
+  negative_pull_up: {
+    steps: ["Jump or step up until your chin is over the bar.", "Lower slowly over 3–5 seconds to straight arms.", "Step back up and repeat."],
+    mistakes: ["Dropping the last part of the way.", "Kicking to get to the top."],
+  },
+  band_assisted_pull_up: {
+    steps: ["Loop the band over the bar and put a knee or foot in it.", "Pull your chest towards the bar, elbows to your ribs.", "Lower all the way to straight arms."],
+    mistakes: ["Bouncing out of the bottom on the band.", "Half reps."],
+  },
+  archer_pull_up: {
+    steps: ["Wide grip, pull towards one hand while the other arm straightens along the bar.", "Chin over the working hand.", "Lower under control, then switch sides."],
+    mistakes: ["Both arms bending equally.", "Kipping."],
+  },
+  weighted_pull_up: {
+    steps: ["Vest on, hang with arms straight and shoulders down.", "Pull your chest towards the bar.", "Lower all the way."],
+    mistakes: ["Adding weight before 3 sets of 8 clean pull-ups.", "Shortening the range as it gets heavy."],
+  },
+  ring_row: {
+    steps: ["Rings at waist height, lean back holding them, body straight.", "Pull your chest to the rings, elbows close.", "Lower to straight arms. Walk your feet forward to make it harder."],
+    mistakes: ["Hips sagging.", "Shrugging up."],
+  },
+  inverted_row: {
+    steps: ["Lie under a sturdy table or low bar, grip just wider than shoulders.", "Body straight, pull your chest to the edge.", "Lower to straight arms."],
+    mistakes: ["Hips sagging.", "Leading with the chin."],
+  },
+  feet_elevated_inverted_row: {
+    steps: ["Under a sturdy table, heels on a chair so your body is level.", "Pull your chest to the edge, body straight.", "Lower to straight arms."],
+    mistakes: ["Hips dropping.", "Half reps."],
+  },
+  hollow_rock: {
+    steps: ["Get into a hollow hold: lower back pressed down, arms and legs long.", "Rock back and forth from shoulders to hips, keeping the shape.", "Keep it slow and small."],
+    mistakes: ["Lower back lifting.", "Bending at the hips to rock."],
+  },
+  hollow_hold: {
+    steps: ["On your back, press the lower back into the floor.", "Lift shoulders and legs a little off the floor, arms long by your ears.", "Bend the knees or bring the arms in to make it easier."],
+    mistakes: ["Lower back arching off the floor.", "Holding your breath."],
+  },
+  hanging_knee_raise: {
+    steps: ["Hang from the bar, shoulders pulled down.", "Bring your knees up towards your chest, curling the hips.", "Lower slowly without swinging."],
+    mistakes: ["Swinging for momentum.", "Only lifting the knees to hip height."],
+  },
+  hanging_leg_raise: {
+    steps: ["Hang from the bar, shoulders pulled down.", "Lift straight legs to hip height or higher, curling the hips.", "Lower slowly without swinging."],
+    mistakes: ["Swinging for momentum.", "Bending the knees to finish."],
+  },
+  toes_to_bar: {
+    steps: ["Hang from the bar, shoulders pulled down.", "Lift your legs, curling the hips, until your toes touch the bar.", "Lower with control."],
+    mistakes: ["Big swings to get there.", "Missing the bar and calling it a rep."],
+  },
+  v_up: {
+    steps: ["Lie flat, arms overhead, legs long.", "Lift arms and legs together to meet over your hips.", "Lower slowly back to flat."],
+    mistakes: ["Throwing the arms to get up.", "Bending the knees a lot."],
+  },
+  tuck_l_sit: {
+    steps: ["Hands on the parallettes, press down until your hips lift.", "Bring the knees to the chest and hold, arms straight.", "Breathe and hold."],
+    mistakes: ["Shrugging the shoulders up.", "Bending the arms."],
+  },
+  l_sit: {
+    steps: ["Hands on the parallettes, press down and lift your hips.", "Straighten your legs in front, level with the floor.", "Hold with arms locked."],
+    mistakes: ["Legs dropping below level.", "Rounding forward and shrugging."],
+  },
+  pike_push_up: {
+    steps: ["Hips high so your body makes an upside-down V, hands shoulder-width.", "Lower the top of your head towards the floor in front of your hands.", "Press back up."],
+    mistakes: ["Turning it into a push-up by dropping the hips.", "Elbows flaring straight out."],
+  },
+  elevated_pike_push_up: {
+    steps: ["Feet on a chair or bench, hands on the floor, hips high.", "Lower your head towards the floor in front of your hands.", "Press back up."],
+    mistakes: ["Hips drifting backwards.", "Dropping onto the head."],
+  },
+  bench_dip: {
+    steps: ["Hands on the edge of a sturdy bench or chair, fingers forward.", "Lower until your elbows are about 90°, back close to the bench.", "Press back up."],
+    mistakes: ["Going so deep it hurts the front of the shoulder.", "Elbows flaring out."],
+  },
 };
+
+/** True when the exercise has its own guide rather than its movement pattern's shared one. */
+export const hasOwnGuide = (e: Pick<Exercise, "id">) => e.id in OWN;
 
 export function formGuide(e: Pick<Exercise, "id" | "pattern">): FormGuide {
   return OWN[e.id] ?? PATTERN[e.pattern];

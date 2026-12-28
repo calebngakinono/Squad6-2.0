@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useCountUp } from "@/components/count-up";
-import { Icon, type SFSymbol } from "@/components/icon";
+import { Icon, type IconName } from "@/components/icon";
 import { PressScale } from "@/components/press-scale";
 import { T } from "@/components/screen-text";
 import { haptic } from "@/lib/haptics";
@@ -12,7 +12,7 @@ type Props = {
   /** What it is ("Points", "Workouts"), in accent at the top. */
   title: string;
   /** An SF Symbol beside the title. */
-  icon?: SFSymbol;
+  icon?: IconName;
   /** The period or scope under the title ("This season"). */
   caption?: string;
   /** The number, already formatted ("1,280"). Plain numbers count up. */

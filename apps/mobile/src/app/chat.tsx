@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { ActionSheetIOS, Alert, FlatList, Image, Modal, Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { Avatar } from "@/components/avatar";
+import { NameMarks } from "@/components/name-marks";
 import { Icon } from "@/components/icon";
 import { choosePhoto, deleteMyChatPhoto, photoErrorMessage, sendChatPhoto } from "@/features/photos/api";
 import { useAvatarPaths, usePhotoUrl } from "@/features/photos/avatars";
@@ -325,7 +326,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
         who,
         time(m.created_at),
         share &&
-          `shared a ${activityLabel(share.activity)} workout, ${share.active_minutes} minutes, ${
+          `shared a workout, ${activityLabel(share.activity, share.name)}, ${share.active_minutes} minutes, ${
             share.outcome === "counted" ? `${formatPoints(share.points)} points` : share.outcome === "unverified" ? "unverified" : "not scored"
           }`,
         photo && "sent a photo",
@@ -343,6 +344,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
           <T variant="heading" tone={mine ? "accent" : "textMuted"} style={styles.senderName} numberOfLines={1}>
             {mine ? "You" : name}
           </T>
+          <NameMarks userId={m.user_id} size={13} />
         </View>
       ) : null}
       <Pressable
@@ -366,7 +368,7 @@ function MessageView({ message: m, mine, name, avatarPath, onOpenPhoto, showName
           <>
             {share && (
               <View style={[styles.share, m.body ? { borderBottomColor: t.color.border, borderBottomWidth: StyleSheet.hairlineWidth } : null]}>
-                <T variant="label">{`${activityLabel(share.activity)} ∙ ${share.active_minutes} min`}</T>
+                <T variant="label">{`${activityLabel(share.activity, share.name)} ∙ ${share.active_minutes} min`}</T>
                 {share.outcome === "counted" ? (
                   <View style={styles.points}>
                     <T variant="headline" tone="text" numeric>{`${formatPoints(share.points)} pts`}</T>

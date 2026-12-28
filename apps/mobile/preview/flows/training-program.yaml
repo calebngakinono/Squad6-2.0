@@ -1,0 +1,55 @@
+# The training program: another day, an exercise's sets, a change that stays with its session, and starting exactly that.
+# Needs S6 Dev on Home, signed in as someone with a full gym program and no workout open, on a LOCAL backend
+# (docs/mobile-setup.md). It starts a workout and discards it.
+#   maestro test apps/mobile/preview/flows/training-program.yaml
+# Look at the captures too. An element counts as visible here even when it is behind the Start button.
+appId: com.squadsix.app.dev
+---
+- tapOn: "View and change.*"
+- extendedWaitUntil: { visible: "Training program", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 01-next-session
+- copyTextFrom: { text: "Start .*" }
+- evalScript: ${output.start = maestro.copiedText}
+# Another day of the week shows its session in the same place, and starting it says "today".
+- tapOn: { text: "(Mon|Tue|Wed|Thu|Fri|Sat|Sun) \\d+, (?!rest).*", index: 0 }
+- extendedWaitUntil: { visible: "Planned for .*", timeout: 5000 }
+- assertVisible: "Start .* today"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 02-another-day
+- tapOn: "Back"
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "View and change.*"
+- extendedWaitUntil: { visible: "${output.start}", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+# An exercise opens in place, scrolls clear of the button, and can be changed there.
+- tapOn: { text: ".+, \\d+ × .*", index: 0 }
+- extendedWaitUntil: { visible: "More for .*", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 03-its-sets
+- copyTextFrom: { text: "More for .*" }
+- evalScript: ${output.gone = maestro.copiedText.replace("More for ", "")}
+- tapOn: "More for .*"
+- extendedWaitUntil: { visible: "Remove exercise", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1000 }
+- tapOn: "Remove exercise"
+- waitForAnimationToEnd: { timeout: 1500 }
+- assertNotVisible: "${output.gone}, .*"
+- assertVisible: "Changed by you, for this time only."
+- takeScreenshot: 04-changed
+# The change stays with the session: Home starts it without that exercise.
+- tapOn: "Back"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 05-home
+- tapOn: "Start workout.*"
+- extendedWaitUntil: { visible: "Pause.*", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- assertNotVisible: "${output.gone}"
+- takeScreenshot: 06-started
+- scrollUntilVisible: { element: "Discard workout", direction: DOWN, timeout: 30000, speed: 80 }
+- swipe: { start: "50%,60%", end: "50%,15%", duration: 400 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Discard workout"
+- tapOn: "Discard"
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 07-discarded

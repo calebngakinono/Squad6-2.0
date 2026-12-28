@@ -2,7 +2,7 @@ import { Stack, useFocusEffect } from "expo-router";
 import { Children, useCallback, useState, type ReactNode } from "react";
 import { Alert, Linking, StyleSheet, Switch, View } from "react-native";
 import { Button } from "@/components/button";
-import { Choice } from "@/components/choice";
+import { Choice, ChoiceGroup } from "@/components/choice";
 import { Notice } from "@/components/notice";
 import { Screen } from "@/components/screen";
 import { T } from "@/components/screen-text";
@@ -15,7 +15,7 @@ import { appleHealthOn, syncImports } from "@/features/workout/import/store";
 import { connectAppleHealth } from "@/features/workout/store";
 import { useWorkout } from "@/features/workout/use-workout";
 import { useTheme } from "@/theme/theme";
-import { minTouch, radius, space } from "@/theme/tokens";
+import { radius, size, space } from "@/theme/tokens";
 
 const QUIET: readonly { label: string; start: string; end: string }[] = [
   { label: "9:30 PM to 7:30 AM", start: "21:30", end: "07:30" },
@@ -109,23 +109,33 @@ export default function NotificationSettingsScreen() {
         <Toggle label="Squad messages" detail="Grouped, at most every 10 minutes." value={prefs.squad_messages} onChange={(v) => change({ squad_messages: v })} />
         <Toggle label="Direct messages" detail="From people you follow who follow you back. Grouped, at most every 10 minutes." value={prefs.direct_messages} onChange={(v) => change({ direct_messages: v })} />
         <Toggle label="Squad activity" detail="When a teammate's workout counts." value={prefs.squad_activity} onChange={(v) => change({ squad_activity: v })} />
+        <Toggle label="Requests to join" detail="When someone asks to join your squad, and when a squad lets you in." value={prefs.join_requests} onChange={(v) => change({ join_requests: v })} />
         <Toggle label="Challenges" detail="When you reach a tier." value={prefs.challenges} onChange={(v) => change({ challenges: v })} />
+        <Toggle label="Monthly awards" detail="When you or your squad win one, once the month is final." value={prefs.awards} onChange={(v) => change({ awards: v })} />
         <Toggle label="Weekly goal" detail="When one more workout hits your goal." value={prefs.goal_progress} onChange={(v) => change({ goal_progress: v })} />
         <Toggle label="Reminders" detail="After three quiet days." value={prefs.reminders} onChange={(v) => change({ reminders: v })} />
+        <Toggle
+          label="Squad commitments"
+          detail="When your squad's commitments change, and its reminders if your captain turned them on."
+          value={prefs.commitments}
+          onChange={(v) => change({ commitments: v })}
+        />
         </Lanes>
       </View>
 
       <View style={styles.section}>
         <SectionHeader title="Quiet hours" />
-        {QUIET.map((q) => (
-          <Choice
-            key={q.label}
-            radio
-            label={q.label}
-            selected={prefs.quiet_start === q.start && prefs.quiet_end === q.end}
-            onPress={() => change({ quiet_start: q.start, quiet_end: q.end })}
-          />
-        ))}
+        <ChoiceGroup>
+          {QUIET.map((q) => (
+            <Choice
+              key={q.label}
+              radio
+              label={q.label}
+              selected={prefs.quiet_start === q.start && prefs.quiet_end === q.end}
+              onPress={() => change({ quiet_start: q.start, quiet_end: q.end })}
+            />
+          ))}
+        </ChoiceGroup>
       </View>
     </Screen>
   );
@@ -163,7 +173,7 @@ function Toggle({ label, detail, value, onChange }: { label: string; detail: str
 const styles = StyleSheet.create({
   section: { gap: space.sm },
   block: { gap: space.sm },
-  toggle: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: minTouch + 8, paddingVertical: space.xs },
+  toggle: { flexDirection: "row", alignItems: "center", gap: space.md, minHeight: size.row, paddingVertical: space.sm + space.xs },
   card: { borderRadius: radius.card, borderCurve: "continuous", paddingHorizontal: space.md },
   toggleText: { flex: 1, gap: 2 },
 });

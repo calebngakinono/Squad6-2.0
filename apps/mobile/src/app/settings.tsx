@@ -15,7 +15,6 @@ import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { TextField } from "@/components/text-field";
 import { deviceTimeZone } from "@/features/onboarding/api";
-import { ChangePassword } from "@/features/auth/change-password";
 import { loadSettings, settingsApi, settingsErrorMessage, type AccountSettings } from "@/features/settings/api";
 import { loadAppearance, setAppearance } from "@/features/settings/appearance";
 import { refreshUnitCountry, setUnitChoice, UNIT_LABEL, useUnitChoice, useUnitSystem, type UnitChoice } from "@/features/settings/units";
@@ -32,7 +31,7 @@ import { layout, minTouch, radius, space } from "@/theme/tokens";
 
 const GOAL_DAYS = [1, 2, 3, 4, 5, 6, 7];
 
-type SaveKey = "name" | "city" | "goal" | "tz" | "rankings";
+type SaveKey = "name" | "city" | "goal" | "tz" | "rankings" | "achievements";
 
 export default function SettingsScreen() {
   const { session } = useSession();
@@ -177,11 +176,17 @@ export default function SettingsScreen() {
               ))}
             </View>
             {feedback("goal")}
-            <ListGroup card>
+            <ListGroup>
               <ListRow
                 title="Home time zone"
                 subtitle="Decides which day a workout counts for. It can change once a week."
                 value={settings.homeTimezone ?? "Not set"}
+              />
+              <ListRow
+                title="Where you train"
+                subtitle="Your gym, home gym and other places, and the gym check"
+                chevron
+                onPress={() => router.push("/training-places")}
               />
               <ListRow
                 title="Units"
@@ -217,7 +222,7 @@ export default function SettingsScreen() {
           )}
 
           <View style={styles.section}>
-            <SectionHeader title="Rankings" />
+            <SectionHeader title="Rankings and achievements" />
             <View style={[styles.switchRow, styles.card, { backgroundColor: t.color.surface }]}>
               <View style={styles.switchText}>
                 <T variant="label" nativeID="rankings-label">
@@ -241,12 +246,35 @@ export default function SettingsScreen() {
               />
             </View>
             {feedback("rankings")}
+            <View style={[styles.switchRow, styles.card, { backgroundColor: t.color.surface }]}>
+              <View style={styles.switchText}>
+                <T variant="label" nativeID="achievements-label">
+                  Show my achievements
+                </T>
+                <T variant="small" tone="textMuted">
+                  {settings.hideAchievements
+                    ? "Only you see your trophy cabinet, and no badge shows next to your name. You still earn them."
+                    : "Others see your trophy cabinet and the badge you chose next to your name."}
+                </T>
+              </View>
+              <Switch
+                accessibilityLabelledBy="achievements-label"
+                accessibilityLabel="Show my achievements"
+                value={!settings.hideAchievements}
+                disabled={saving === "achievements"}
+                trackColor={{ true: t.color.accent, false: t.color.track }}
+                onValueChange={(show) =>
+                  save("achievements", () => settingsApi.setHideAchievements(userId, !show), show ? "Others can see your achievements again." : "Your achievements are hidden from others.")
+                }
+              />
+            </View>
+            {feedback("achievements")}
           </View>
 
           {/* Two one-row sections became one card (2026-12-10). */}
           <View style={styles.section}>
             <SectionHeader title="Notifications and privacy" />
-            <ListGroup card>
+            <ListGroup>
               <ListRow title="Notifications" chevron onPress={() => router.push("/notification-settings")} />
               <ListRow title="Blocked people" chevron onPress={() => router.push("/blocked-people")} />
             </ListGroup>
@@ -278,11 +306,13 @@ export default function SettingsScreen() {
           nobody should be stuck signed in. */}
       <View style={styles.section}>
         <SectionHeader title="Account" />
-        <ListGroup card>
+        <ListGroup>
           <ListRow title="Email" subtitle={session?.user.email ?? settings?.email ?? "–"} />
+          {/* Only accounts that sign in with email have a password to change. */}
+          {session?.user.identities?.some((i) => i.provider === "email") ? (
+            <ListRow title="Change password" chevron onPress={() => router.push("/change-password")} />
+          ) : null}
         </ListGroup>
-        {/* Only accounts that sign in with email have a password to change. */}
-        {session?.user.identities?.some((i) => i.provider === "email") && <ChangePassword />}
         <Button
           label="Sign out"
           variant="secondary"
@@ -297,7 +327,7 @@ export default function SettingsScreen() {
       <View style={styles.section}>
         <SectionHeader title="About" />
         {website && (
-          <ListGroup card>
+          <ListGroup>
             <ListRow title="Privacy policy" chevron onPress={() => Linking.openURL(`${website}/privacy`)} />
             <ListRow title="Terms of use" chevron onPress={() => Linking.openURL(`${website}/terms`)} />
             <ListRow title="Help and support" chevron onPress={() => Linking.openURL(`${website}/support`)} />

@@ -1,37 +1,45 @@
-import { nextMilestone, weeksReached, type Progress } from "@squad-six/shared";
+import { weeksReached, type AchievementProgress, type NextAchievement, type Progress } from "@squad-six/shared";
 import { router } from "expo-router";
 import { Pressable, StyleSheet, View } from "react-native";
 import { useCountUp } from "@/components/count-up";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
+import { Print } from "@/components/print";
 import { T } from "@/components/screen-text";
 import { SectionHeader } from "@/components/section-header";
 import { WeekBars } from "@/components/week-bars";
+import { soFar } from "@/features/achievements/record";
 import { compactNumber, formatPoints } from "@/features/standings/view";
+import { openTab } from "@/lib/tab-link";
 import { useTheme } from "@/theme/theme";
+import { artworkFor } from "@/theme/prints";
 import { layout, space } from "@/theme/tokens";
 
-type Props = { progress: Progress; season: number };
+type Props = {
+  progress: Progress;
+  season: string;
+  /** The nearest achievement still ahead (null: all earned; undefined: still loading, row hidden). */
+  next?: { achievement: NextAchievement | null; progress: AchievementProgress };
+};
 
 // The person's own season, squad or no squad, as a results sheet: season points as the one big figure,
-// then ruled lanes for workouts, goal streak and the next milestone, then the last 12 weeks as a bar
+// then ruled lanes for workouts, goal streak and the next achievement, then the last 12 weeks as a bar
 // chart. Counts only; nothing here earns points. Every figure says where it came from.
-export function SeasonCard({ progress: p, season }: Props) {
+export function SeasonCard({ progress: p, season, next }: Props) {
   const t = useTheme();
   const reached = weeksReached(p);
-  const next = nextMilestone(p);
   const weeksWord = (n: number) => (n === 1 ? "week" : "weeks");
   const points = useCountUp(compactNumber(p.season_points));
   const daysNow = p.weeks[p.weeks.length - 1]?.days ?? 0;
 
   return (
     <View style={{ gap: layout.headingGap }}>
-      <SectionHeader title={`Your ${season} season`} />
+      <SectionHeader title={`Your ${season}`} />
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={`${formatPoints(p.season_points)} points this season, Squad Six scoring`}
         accessibilityHint="Opens the standings"
-        onPress={() => router.navigate("/standings")}
+        onPress={() => openTab("/standings")}
         style={({ pressed }) => [styles.points, { borderTopColor: t.color.borderStrong }, pressed && { backgroundColor: t.color.surfacePressed }]}
       >
         <T variant="timer" tone="accent" numeric numberOfLines={1} adjustsFontSizeToFit>
@@ -45,7 +53,8 @@ export function SeasonCard({ progress: p, season }: Props) {
         </T>
       </Pressable>
       <ListGroup>
-        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure />
+        <ListRow title="Workouts" subtitle="This season, verified or not" value={String(p.season_workouts)} figure onPress={() => router.push("/history")} accessibilityHint="Opens your training history" />
+        <ListRow title="Lifetime points" subtitle="Every season so far. Never resets" value={formatPoints(p.lifetime_points)} figure />
         {p.weekly_goal !== null ? (
           <ListRow
             title="Goal streak"
@@ -56,12 +65,7 @@ export function SeasonCard({ progress: p, season }: Props) {
         ) : (
           <ListRow title="Goal streak" subtitle="No weekly goal yet. Set one in Settings" onPress={() => router.push("/settings")} />
         )}
-        <ListRow
-          title={next ? next.label : "All milestones reached"}
-          subtitle={p.all_time_workouts === 0 ? "Your first workout starts it" : `${p.all_time_workouts} workouts all time`}
-          value={next ? `${next.remaining} to go` : `${p.all_time_workouts} workouts`}
-          figure
-        />
+        {next ? <NextRow {...next} /> : null}
       </ListGroup>
       <View style={styles.weeks}>
         <T variant="heading">Last 12 weeks</T>
@@ -73,6 +77,22 @@ export function SeasonCard({ progress: p, season }: Props) {
         <WeekBars weeks={p.weeks} goal={p.weekly_goal} />
       </View>
     </View>
+  );
+}
+
+// The next achievement, from the server's own counts (workouts that counted, weeks in a row with two or more).
+function NextRow({ achievement: a, progress: p, ...group }: NonNullable<Props["next"]> & { inset?: boolean; divider?: boolean }) {
+  if (!a) return <ListRow {...group} title="Every achievement so far earned" subtitle={`${p.accepted_workouts} workouts that counted`} />;
+  const { def, toward } = a;
+  const artwork = artworkFor(def.artwork);
+  return (
+    <ListRow
+      {...group}
+      title={`Next: ${def.name}`}
+      subtitle={soFar(toward)}
+      leading={artwork ? <Print artwork={artwork} inked={toward.done / toward.total} /> : undefined}
+      onPress={() => router.push({ pathname: "/achievement/[id]", params: { id: def.key } })}
+    />
   );
 }
 

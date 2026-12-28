@@ -12,6 +12,8 @@ export const squadActivityRowSchema = z.object({
   status: z.string(),
   points: z.number().int(),
   is_me: z.boolean(),
+  /** The platform's name for an imported workout ("Basketball"); null: use the activity's label. */
+  activity_name: z.string().nullable().optional().default(null),
 });
 export type SquadActivityRow = z.infer<typeof squadActivityRowSchema>;
 
@@ -24,6 +26,8 @@ export const myWorkoutSchema = z.object({
   ended_at: z.string().nullable(),
   active_seconds: z.number().int().nullable(),
   local_date: z.string(),
+  /** The platform's name for an imported workout ("Basketball"); null: use the activity's label. */
+  activity_name: z.string().nullable().optional().default(null),
   /** live: recorded in Squad Six. imported: from another app via Apple Health. */
   origin: z.enum(["live", "imported"]).catch("live").default("live"),
   workout_scores: z
@@ -35,6 +39,8 @@ export const myWorkoutSchema = z.object({
       detail: z.object({ reason: z.string().optional() }).loose().nullable().optional(),
     })
     .nullable(),
+  /** How far it went, once for each source that measured it. */
+  workout_metrics: z.array(z.object({ metric: z.string(), value: z.number(), source: z.string() })).default([]),
 });
 export type MyWorkout = z.infer<typeof myWorkoutSchema>;
 

@@ -1,7 +1,7 @@
 # Mobile setup
 
 The app is an Expo **development build**: a version of the app with our native code (keychain, later
-HealthKit and GPS) that loads JavaScript from your Mac while you develop. Expo Go cannot run it.
+HealthKit and location) that loads JavaScript from your Mac while you develop. Expo Go cannot run it.
 
 ## One-time setup
 
@@ -59,10 +59,6 @@ One-time setup:
 **Before App Store submission:** Apple requires apps that offer Sign in with Apple to revoke the user's Apple
 token when they delete their account. That call needs Apple's private key on a server, so it is not built yet
 (planned as a server endpoint on the website).
-
-## Device check
-
-Development builds have a **Device check** screen for the phase-1 spike. See [device-spike.md](device-spike.md).
 
 ## Supabase dashboard setup (staging and production)
 
