@@ -1,0 +1,33 @@
+# A gym workout finished after one set: the question before it, the page after it, why it earned nothing, what was done,
+# the ways to share it, and home. It leaves a finished workout of a few seconds behind, with 0 points.
+# Needs S6 Dev on Home, signed in as someone with a training program and no workout open, on a LOCAL backend
+# (docs/mobile-setup.md).
+#   maestro test apps/mobile/preview/flows/workout-finish.yaml
+appId: com.squadsix.app.dev
+---
+# Home starts today's workout. On a day without one, the program page starts the next one early.
+- tapOn: "Start workout.*|View training program"
+- tapOn: { text: "Start (?!workout).*", optional: true }
+- extendedWaitUntil: { visible: "Log set 1", timeout: 15000 }
+- tapOn: "Log set 1"
+- extendedWaitUntil: { visible: "Log set 2", timeout: 5000 }
+- tapOn: "Finish workout"
+- extendedWaitUntil: { visible: "Keep going", timeout: 5000 }
+- tapOn: "Finish workout"
+# The sun first, then the page.
+- extendedWaitUntil: { visible: "Saved. It counts for your week.", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 01-finished
+- scrollUntilVisible: { element: "What was measured", direction: DOWN, timeout: 20000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 02-what-you-did
+- tapOn: "Share"
+- extendedWaitUntil: { visible: "Post on Social", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 03-share
+- tapOn: "Close"
+- extendedWaitUntil: { notVisible: "Post on Social", timeout: 5000 }
+- tapOn: "Done"
+- extendedWaitUntil: { visible: "Your profile, history and settings", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 04-home

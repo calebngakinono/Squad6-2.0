@@ -114,6 +114,8 @@ export function scanSettings(env: Record<string, string | undefined> = process.e
 /** begin_food_scan's refusals, as HTTP answers. */
 export function allowanceError(message: string | undefined): { status: number; error: string } {
   if (message === "scan_limit") return { status: 429, error: "scan_limit" };
+  // Subscriptions live and no free estimates: Squad Six Nutrition only.
+  if (message === "nutrition_required") return { status: 402, error: "nutrition_required" };
   if (message === "not_signed_in" || /jwt|token/i.test(message ?? "")) return { status: 401, error: "not_signed_in" };
   return { status: 502, error: "unavailable" };
 }

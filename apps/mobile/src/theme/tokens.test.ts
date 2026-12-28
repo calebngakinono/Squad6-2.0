@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
 import { contrastRatio } from "./contrast";
-import { fontFaces, minTouch, palette, resolveTextStyle, size, type, type ColorRole } from "./tokens";
+import { fontFaces, medal, minTouch, motion, palette, resolveTextStyle, size, type, type ColorRole } from "./tokens";
 
 // WCAG: 4.5:1 for normal text, 3:1 for large text and for control boundaries / focus indicators.
 const TEXT = 4.5;
@@ -12,6 +12,10 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ...surfaces.flatMap((bg): [ColorRole, ColorRole, number][] => [
     ["text", bg, TEXT],
     ["textMuted", bg, TEXT],
+    ["textSecondary", bg, TEXT],
+    ["disabled", bg, TEXT],
+    ["info", bg, TEXT],
+    ["achievement", bg, TEXT],
     ["accentText", bg, TEXT],
     ["danger", bg, TEXT],
     ["success", bg, TEXT],
@@ -42,6 +46,7 @@ const pairs: [fg: ColorRole, bg: ColorRole, min: number][] = [
   ["text", "accentSoft", TEXT],
   // Highlighted list rows ("your squad") put secondary text on accentSoft.
   ["textMuted", "accentSoft", TEXT],
+  ["info", "infoSoft", TEXT],
   ["success", "successSoft", TEXT],
   ["warning", "warningSoft", TEXT],
   ["danger", "dangerSoft", TEXT],
@@ -52,6 +57,10 @@ describe.each(["light", "dark", "field"] as const)("%s palette contrast", (mode)
     const ratio = contrastRatio(palette[mode][fg], palette[mode][bg]);
     expect(ratio, `${palette[mode][fg]} on ${palette[mode][bg]}`).toBeGreaterThanOrEqual(min);
   });
+});
+
+test.each(["light", "dark", "field"] as const)("%s: the first three places can be read", (mode) => {
+  for (const color of Object.values(medal[mode])) for (const bg of surfaces) expect(contrastRatio(color, palette[mode][bg]), `${color} on ${bg}`).toBeGreaterThanOrEqual(TEXT);
 });
 
 // Too much contrast glares: white on near-black seems to glow at the edges and tires eyes (a tester said the
@@ -100,4 +109,10 @@ test("resolveTextStyle swaps weight for a font face only when fonts loaded", () 
   expect(resolveTextStyle(type.metric, true).fontFamily).toBe("BarlowCondensed_700Bold");
   expect(loaded.fontWeight).toBeUndefined();
   expect(loaded.fontSize).toBe(type.label.fontSize);
+});
+
+// A spring's damping ratio: below 1 it passes its target and comes back, and the lower it is the longer it shakes.
+test("blocks that come in land without a visible bounce", () => {
+  const { damping, stiffness, mass } = motion.spring.enter;
+  expect(damping / (2 * Math.sqrt(stiffness * mass))).toBeGreaterThan(0.8);
 });

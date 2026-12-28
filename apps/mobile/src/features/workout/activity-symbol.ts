@@ -1,16 +1,16 @@
-import type { SFSymbol } from "@/components/icon";
+import type { Sign } from "@/components/icon";
 import type { Activity } from "./machine";
 
-/** A small figure doing the activity (SF Symbols' fitness figures), for the activity picker and cards. */
-export const ACTIVITY_SYMBOL: Record<Activity, SFSymbol> = {
-  run: "figure.run",
-  walk: "figure.walk",
-  hike: "figure.hiking",
-  cycle: "figure.outdoor.cycle",
-  swim: "figure.pool.swim",
-  strength: "figure.strengthtraining.traditional",
-  hiit: "figure.highintensity.intervaltraining",
-  yoga: "figure.yoga",
-  indoor_cardio: "figure.elliptical",
-  other: "figure.mixed.cardio",
+/** An athlete doing the activity, for the activity picker and cards. */
+export const ACTIVITY_SYMBOL: Record<Activity, Sign> = {
+  run: "run",
+  walk: "walk",
+  hike: "hike",
+  cycle: "cycle",
+  swim: "swim",
+  strength: "strength",
+  hiit: "hiit",
+  yoga: "yoga",
+  indoor_cardio: "indoor_cardio",
+  other: "timer",
 };

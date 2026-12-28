@@ -1,12 +1,12 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { AccessibilityInfo, useColorScheme, type TextStyle } from "react-native";
-import { borderWidth, elevation, palette, resolveTextStyle, type, type Elevation, type ElevationLevel, type Palette, type TypeVariant } from "./tokens";
+import { borderWidth, elevation, medal, palette, resolveTextStyle, type, type Elevation, type ElevationLevel, type Palette, type TypeVariant } from "./tokens";
 
 // Set by <Field>: everything inside draws on the floodlit field instead of the everyday ground.
 const FieldContext = createContext(false);
 
 /**
- * The floodlit field, for identity moments (onboarding, Home, a finished workout, the podium). Every themed
+ * The floodlit field, for identity moments (onboarding, Home, a finished workout, the standings). Every themed
  * component inside reads the field palette, so screens opt in by wrapping, not by restyling.
  */
 export function Field({ children, on = true }: { children: ReactNode; on?: boolean }) {
@@ -45,6 +45,8 @@ export type Theme = {
   /** "field" inside <Field>: the floodlit black, the same in light and dark. */
   mode: "light" | "dark" | "field";
   color: Palette;
+  /** The first three places. */
+  medal: Record<1 | 2 | 3, string>;
   elevation: Record<ElevationLevel, Elevation>;
   fontsLoaded: boolean;
   /** A type-scale style that uses the brand font when it loaded. */
@@ -61,6 +63,7 @@ export function useTheme(): Theme {
   return {
     mode,
     color: palette[mode],
+    medal: medal[mode],
     elevation: elevation[mode],
     fontsLoaded,
     text: (variant) => resolveTextStyle(type[variant], fontsLoaded, bold),

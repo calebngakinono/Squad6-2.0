@@ -13,10 +13,10 @@ Revised 2026-11-10 for the Squad Six pivot. Status: **proposed — approved when
   web app → health check. Mobile builds go through EAS (Expo's build service).
 
 ```
-iPhone / Android (Expo app)                    Browser
- ├─ HealthKit / Health Connect (read)           └─ Marketing site
- ├─ GPS, pedometer, BLE heart-rate (optional)            │
- └─ RevenueCat SDK (purchases)                            │
+iPhone (Expo app; Android on hold)             Browser
+ ├─ HealthKit (read)                            └─ Marketing site
+ ├─ Location once at workout start (opt-in gym check)    │
+ └─ RevenueCat SDK (purchases, not added yet)             │
         │ supabase-js: auth, RLS reads, RPC calls          │
         ▼                                                  ▼
  Supabase (Auth, Postgres + RLS, RPC functions)  ◄── Next.js on Railway
@@ -115,35 +115,27 @@ camera), never device brands, so phone-only users can reach most of it. Details 
 | Source | Live? | MVP |
 |---|---|---|
 | Timer (server start/finish) | yes | ✅ always recorded; weakest evidence |
-| Phone GPS (run, walk, cycle, hike) | yes | ✅ with permission; Android needs a foreground-service notification |
-| Pedometer (steps) | near-live | ✅ steps only; rep counting from motion is not reliable |
+| Phone GPS / pedometer | — | removed 2026-12-18 (see below); kept only for workouts recorded by older builds |
 | Strength set/rep logging | manual | ✅ labeled manual |
 | HealthKit (iPhone) | **no**, after sync | ✅ after finish, look for an overlapping workout recorded by Apple Watch, Garmin, Strava etc. and attach it as evidence |
-| Health Connect (Android) | **no**, after sync | ✅ same matching approach |
+| Health Connect (Android) | **no**, after sync | on hold until the Android app is built (Caleb, 2026-12-19) |
 | Bluetooth heart-rate strap | yes | stretch: standard BLE heart-rate profile (cheap path to the HR evidence category) |
 | Apple Watch / Wear OS live data | yes | ❌ later: needs a native watch app |
 | Garmin / Fitbit / Whoop / Oura / Polar cloud APIs | no | ❌ later: partner approval and webhooks |
 | Live camera verification | — | ❌ deferred: privacy cost, weak reliability |
 
-The exact capabilities are confirmed by a device spike in phase 1 before being relied on.
 
-### Phone GPS and steps (built)
+### Native workouts and imports (2026-12-18)
 
-- **Only while the timer runs.** Location and the step counter start with the workout, stop on pause and at
-  the end. Location is requested as "While Using the App" only; because the athlete starts the workout in the
-  foreground it keeps recording with the screen locked (iOS background location mode, Android foreground-service
-  notification). No "Always" permission is requested.
-- **Buffered on the phone, uploaded in batches.** Readings go into a small on-device SQLite file first, then to
-  `add_route_points` / `add_motion_samples` every 30 s and at the finish. No signal means they wait; re-sending is
-  harmless. The buffer is deleted when the workout is closed on the phone.
-- **The server does the maths.** The phone uploads raw fixes and steps per minute, never a distance. The server
-  computes `workout_metrics` (distance, coverage, steps) at finish and again when late readings arrive. The live
-  screen shows the phone's own running number, labeled as live, and switches to the server's once it is in.
-- **Steps:** iPhone reads finished minutes from the phone's step history (covers a locked screen). Android only
-  reports steps while the app is running, which is the case for GPS workouts (foreground service) but not
-  guaranteed for indoor ones. Motion intensity from the accelerometer (yoga, strength) is not built yet.
-- **Not verified on a real device yet**: see [`device-spike.md`](device-spike.md). Accuracy and jitter thresholds
-  are provisional until those results are in.
+Squad Six records two kinds of workout itself, both strength workouts: **Gym** and **Calisthenics** (a bodyweight
+program; `start_workout(variant => 'calisthenics')` names it). Their evidence is the live set log, plus a watch
+record from Apple Health when there is one. Runs, rides, swims and other sports are not started in the app: they
+are recorded by a watch or another app and imported from Apple Health (Health Connect later).
+
+Live phone GPS and step tracking, guided run/ride/yoga plans and their screens were removed, with the location,
+motion and background-task packages and permissions. The server keeps `add_route_points` /
+`add_motion_samples` and the GPS/pedometer metrics so installed older builds keep working and old workouts keep
+their measurements; remove them once no supported build sends them.
 
 ## Scoring engine
 
@@ -152,28 +144,60 @@ The exact capabilities are confirmed by a device spike in phase 1 before being r
   means a new version. Approved values are in [`scoring-proposal.md`](scoring-proposal.md); §9 there lists what the
   engine covers today. Scoring is off until `set_scoring_active()` is run for an environment.
 - `points_ledger`: append-only. Every row references a session (or other source) and a rule version, and a
-  unique key `(source_type, source_id, rule_version, kind, revision)` makes double-awarding impossible (one
-  `award` per source and version; each correction is a numbered `adjustment` row, never an edit).
+  unique key `(source_type, source_id, revision)` makes double-awarding impossible, also across versions (one
+  `award` per source; each correction is a numbered `adjustment` row, never an edit).
 - Athlete, squad and city totals are derived from the ledger, never stored as an editable number on a profile.
-  Today squad standings are computed on request by `squad_standings()` (squads only: city, country, world) and an
-  athlete's own total by `my_season_points()`; materialize per season when volume requires it.
-- Seasons run January 1 – December 31 **in the user's home timezone, locked at the moment a session starts**.
+  Boards are computed on request by `leaderboard(board, scope, period)` for squads and athletes, by city and
+  country, per month or season; a closed season reads its frozen `season_standings`.
+- Months and the four seasons (Winter Dec–Feb, Spring, Summer, Fall; `competition_periods`) follow the user's
+  **home timezone, locked at the moment a session starts**.
   Daily caps use the same rule.
 - Approved formula (rule v1, 2026-11-10, see scoring-proposal.md): `Base 170 (eligible only) + Verification 0–30 + Performance 0–50`, maximum
   250. Weekly-goal points were dropped on 2026-11-10. Switching on production competitive scoring still needs
   Caleb's sign-off at release.
 - **Challenges** (`challenges`, `challenge_participants`, `challenge_awards`): official, versioned, locked once
-  started, open to Free and Pro equally. Awards are ledger rows with a unique key per challenge, participant and
-  tier. Pro custom challenges never award competitive points.
+  started, open to everyone equally. Awards are ledger rows with a unique key per challenge, participant and
+  tier. Squad custom rules and commitments never award competitive points.
 - **Season archive:** standings and champions are frozen per season after a review period.
 - **Watch-ready:** session events carry `device_id`, so a future watchOS app uses the same RPCs (see
   `health-integrations.md`).
 
-## Subscriptions (Squad Six Pro)
+## Subscriptions (Squad Six Nutrition only)
+
+Since 2026-12-17 the whole competitive and accountability core is free. The only paid product is the optional
+**Squad Six Nutrition** subscription, which pays for AI food recognition. There is no Squad Six Pro.
 
 RevenueCat handles store purchases and restoration. Its webhook hits a Next.js Route Handler that verifies the
-request and writes `entitlements` with the server key. Pro features check entitlements **in the database**,
-not on the phone. Live purchases stay off until App Store / Play products and sandbox testing are set up.
+request and writes `entitlements` with the server key. Nutrition features check entitlements **in the database**,
+not on the phone. Nothing competitive ever reads an entitlement: scoring, standings, challenges, awards and
+reward eligibility are the same for everyone. Live purchases stay off until App Store / Play products and
+sandbox testing are set up.
+
+What is built (2026-12-19, `20261219100000_nutrition_subscription.sql`), all switched **off**:
+- **`POST /api/revenuecat`** (`apps/web/src/app/api/revenuecat/route.ts`):
+  - checks the Authorization header in constant time against `REVENUECAT_WEBHOOK_AUTH`;
+  - validates the event with Zod;
+  - calls `apply_revenuecat_event` with `SUPABASE_SECRET_KEY` (server-only);
+  - answers 503 until both are set.
+- **`apply_revenuecat_event`** (server key only) is idempotent by event id and ignores events older than the
+  last one applied. Its outcomes:
+  - purchase, renewal and similar events: on until the expiry date;
+  - cancellation or billing problem: on until expiry, but won't renew;
+  - expiration: off;
+  - transfer: access moves to the new account;
+  - an id that isn't a Squad Six user: ignored.
+
+  Each event is also stored once in `revenuecat_events`, which clients can't read.
+- **`nutrition_settings`** (one row, operator-only):
+  - `subscriptions_live` (off);
+  - `free_daily_scans` and `member_daily_scans` (40 and 40);
+  - `price_label` (the text the app shows);
+  - `accept_sandbox`: off in production, on for staging tests.
+- **`begin_food_scan`** takes its daily allowance from these settings. While off, everyone keeps 40 a day,
+  exactly as before.
+- **The app** shows status and today's estimates in Nutrition goals (`nutrition_access()`) and never offers a
+  purchase. Purchases in the app (RevenueCat SDK, paywall) come once store products exist; the app must
+  identify people to RevenueCat by their Squad Six user id.
 
 ## Food estimates (Nutrition)
 

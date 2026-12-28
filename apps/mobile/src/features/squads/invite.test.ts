@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { inviteMessage, inviteReason } from "./invite";
+import { inTwo, inviteMessage, inviteReason, placesOpen, spelledOut } from "./invite";
 
 describe("inviteReason", () => {
   it("counts down to being ranked below four members", () => {
@@ -15,6 +15,20 @@ describe("inviteReason", () => {
 
 describe("inviteMessage", () => {
   it("carries the name, the code and the link", () => {
-    expect(inviteMessage("Sharks", "FE4FDC5L")).toBe('Join my squad "Sharks" on Squad Six. Code: FE4FDC5L\nsquadsix-dev://join?code=FE4FDC5L');
+    expect(inviteMessage("Sharks", "FE4FDC5L")).toBe("There’s a place for you in Sharks on Squad Six. Code: FE4F DC5L\nsquadsix-dev://join?code=FE4FDC5L");
+  });
+});
+
+describe("an invite code", () => {
+  it("is written in two halves and read out letter by letter", () => {
+    expect(inTwo("FE4FDC5L")).toBe("FE4F DC5L");
+    expect(spelledOut("FE4FDC5L")).toBe("F E 4 F, D C 5 L");
+  });
+});
+
+describe("placesOpen", () => {
+  it("counts what is left of six", () => {
+    expect(placesOpen(1)).toBe("5 places open");
+    expect(placesOpen(5)).toBe("1 place open");
   });
 });

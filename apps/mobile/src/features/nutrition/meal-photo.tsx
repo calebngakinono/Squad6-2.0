@@ -19,7 +19,7 @@ export function useMealPhoto(path: string | null): string | null {
   return path && url?.path === path ? url.url : null;
 }
 
-/** A meal's thumbnail in lists: its photo, or a plate icon on a soft tile. */
+/** A meal's thumbnail in lists: its photo, or a bowl on a soft tile. */
 export function MealThumb({ path, uri, size = 44 }: { path: string | null; uri?: string | null; size?: number }) {
   const t = useTheme();
   const remote = useMealPhoto(uri ? null : path);
@@ -28,7 +28,7 @@ export function MealThumb({ path, uri, size = 44 }: { path: string | null; uri?:
   if (source) return <Image source={{ uri: source }} style={[styles.image, box]} resizeMode="cover" accessibilityIgnoresInvertColors />;
   return (
     <View style={[styles.empty, box, { backgroundColor: t.color.surfaceSunken }]}>
-      <Icon name="fork.knife" size={size * 0.42} color={t.color.textMuted} />
+      <Icon name="nutrition" size={size * 0.5} color={t.color.textMuted} />
     </View>
   );
 }

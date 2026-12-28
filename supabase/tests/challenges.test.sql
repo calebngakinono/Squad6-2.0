@@ -1,5 +1,8 @@
 begin;
-select plan(66);
+select plan(67);
+
+-- The hourly job may already have closed the seasons used here. Reopened inside this test only (rolled back).
+update public.competition_periods set finalized_at = null;
 
 -- Official challenges (supabase/migrations/*_challenges.sql, docs/scoring-proposal.md §5).
 -- Week under test: Monday 2026-06-01 to Sunday 2026-06-07, athletes in UTC unless stated.
@@ -69,7 +72,10 @@ select public.challenge_evaluate(pg_temp.uid(20), '2026-06-03');
 select is(pg_temp.cpoints(20), 0, 'scoring off: three accepted workouts award no challenge points');
 select is(pg_temp.tier(20), 'none', 'scoring off: no tier is recorded');
 
+-- Backdated over the workout above, which the guard refuses outside a test (scoring_versions.test.sql).
+alter table public.scoring_rule_versions disable trigger user;
 select public.set_scoring_active('v1', '2026-01-01');
+alter table public.scoring_rule_versions enable trigger user;
 
 -- Weekly tiers -------------------------------------------------------------------------------------------
 select pg_temp.join(1, 'weekly-tiers-v1');
@@ -78,6 +84,8 @@ select is(pg_temp.cpoints(1), 0, 'two accepted workouts: no tier yet');
 select pg_temp.workout(1, 2);
 select is(pg_temp.tier(1), 'bronze', 'three accepted workouts: bronze');
 select is(pg_temp.cpoints(1), 40, 'bronze pays 40');
+select is((select url from public.notification_outbox where user_id = pg_temp.uid(1) and kind = 'challenges'), '/squad?view=challenges',
+  'the bronze notification opens the squad''s challenges');
 -- Athlete 1 is in no squad: weekly tiers are open to everyone (Caleb, 2026-11-22). Squad week is not.
 select is((select squad_id from public.challenge_participants where user_id = pg_temp.uid(1) and challenge_id = 'weekly-tiers-v1'), null,
   'weekly tiers work without a squad');

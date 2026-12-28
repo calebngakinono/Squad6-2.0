@@ -1,6 +1,9 @@
 begin;
 select plan(21);
 
+-- The hourly job may already have closed the seasons used here. Reopened inside this test only (rolled back).
+update public.competition_periods set finalized_at = null;
+
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-00000000000a', 'a@example.com'),
   ('00000000-0000-0000-0000-00000000000b', 'b@example.com');

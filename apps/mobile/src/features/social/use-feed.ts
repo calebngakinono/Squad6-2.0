@@ -1,23 +1,48 @@
-import { FEED_START, mergePage, nextCursor, nextTimeCursor, type FeedCursor, type SocialPost } from "@squad-six/shared";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { loadErrorMessage } from "@/lib/errors";
+import { addPage, FEED_START, nextCursor, nextTimeCursor, patchFeed, type Feed, type FeedCursor, type FeedPatch, type SocialPost } from "@squad-six/shared";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import { loadFeedPage, PAGE, toggleLike, type FeedScope } from "./api";
 
-// A paged feed. For you loads people and squads I follow first, then trending; `trendingFrom` is the
+// A paged feed. For you loads my squad and the people and squads I follow first, then trending; `trendingFrom` is the
 // index of the first trending post, so the list can put a heading there. Likes update at once and are
 // put back if the server refuses.
 
-// Changes made anywhere (a like on the post screen, a deleted post, a block) reach every open feed.
-type Patch = { id: string; post?: Partial<SocialPost>; remove?: boolean; removeAuthor?: string };
-const patches = new Set<(p: Patch) => void>();
-export const patchFeeds = (p: Patch) => patches.forEach((fn) => fn(p));
+// Changes made anywhere (a like, a deleted post, a block) reach every open feed, and the page of the post itself.
+const patches = new Set<(p: FeedPatch<SocialPost>) => void>();
+export const patchFeeds = (p: FeedPatch<SocialPost>) => patches.forEach((fn) => fn(p));
+export function useFeedPatches(onPatch: (p: FeedPatch<SocialPost>) => void) {
+  const changed = useEffectEvent(onPatch);
+  useEffect(() => {
+    const fn = (p: FeedPatch<SocialPost>) => changed(p);
+    patches.add(fn);
+    return () => {
+      patches.delete(fn);
+    };
+  }, []);
+}
 
-/** Bumped after posting, so feeds reload to show the new post. */
+/** Bumped when other posts belong into the feeds than before, so they are read again. */
 let version = 0;
 const versionListeners = new Set<() => void>();
 export function refreshFeeds() {
   version++;
   versionListeners.forEach((fn) => fn());
+}
+/** What the open lists do once I have posted something. */
+const lists = new Set<() => void>();
+/** My new post is at the top of the feeds: they are read again, and a list that is open goes there. */
+export function showNewPost() {
+  refreshFeeds();
+  lists.forEach((toTop) => toTop());
+}
+export function useNewPost(toTop: () => void) {
+  const go = useEffectEvent(toTop);
+  useEffect(() => {
+    const fn = () => go();
+    lists.add(fn);
+    return () => {
+      lists.delete(fn);
+    };
+  }, []);
 }
 const useFeedVersion = () =>
   useSyncExternalStore(
@@ -28,58 +53,73 @@ const useFeedVersion = () =>
     () => version,
   );
 
+/** Somebody who comes back to a feed after this long finds it read again. */
+const OLD = 5 * 60_000;
+
 /** A paged feed. `enabled` false holds off loading (a tab not opened yet). */
 export function useFeed(scope: FeedScope, enabled = true) {
   const key = scope.kind === "author" || scope.kind === "squad" ? `${scope.kind}:${scope.id}` : scope.kind;
-  const [rows, setRows] = useState<SocialPost[] | null>(null);
-  const [trendingFrom, setTrendingFrom] = useState<number | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [feed, setFeed] = useState<Feed<SocialPost> | null>(null);
+  /** What went wrong, and whether it was while reading further: that is said where the posts end, and not above them. */
+  const [failed, setFailed] = useState<{ error: unknown; further: boolean } | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
-  const [done, setDone] = useState(false);
   const cursor = useRef<FeedCursor>(FEED_START);
-  const rowsRef = useRef<SocialPost[] | null>(null);
-  const trendingRef = useRef<number | null>(null);
+  const shown = useRef<Feed<SocialPost> | null>(null);
+  /** Counts the times it was read from the top. What an earlier one still brings is of no use any more. */
+  const reading = useRef(0);
   const busy = useRef(false);
+  const readAt = useRef(0);
   const feedVersion = useFeedVersion();
+  const show = useCallback((next: Feed<SocialPost>) => {
+    shown.current = next;
+    setFeed(next);
+  }, []);
 
   const loadMore = useCallback(
     async (reset = false) => {
-      if (busy.current && !reset) return;
-      if (!reset && cursor.current.phase === "done") return;
+      if (!reset && (busy.current || cursor.current.phase === "done")) return;
+      const mine = reset ? ++reading.current : reading.current;
       busy.current = true;
       if (reset) cursor.current = FEED_START;
-      if (!reset) setLoadingMore(true);
+      else {
+        setLoadingMore(true);
+        setFailed(null);
+      }
+      let next: Feed<SocialPost> = (!reset && shown.current) || { rows: [], trendingFrom: null };
+      const enough = next.rows.length + PAGE;
+      let further = !reset;
       try {
-        let got: SocialPost[] = [];
-        let firstTrending: number | null = null;
         // One call usually; For you may need a second to move from following into trending.
-        for (let i = 0; i < 2 && cursor.current.phase !== "done" && got.length < PAGE; i++) {
+        for (let i = 0; i < 2 && cursor.current.phase !== "done" && next.rows.length < enough; i++) {
           const at = cursor.current;
           const page = await loadFeedPage(scope, at);
-          if (at.phase === "trending" && firstTrending === null && page.length > 0) firstTrending = got.length;
-          got = [...got, ...page];
+          if (mine !== reading.current) return;
+          next = addPage(next, page, at.phase === "trending");
           cursor.current = scope.kind === "foryou" ? nextCursor(at, page, PAGE) : nextTimeCursor(at, page, PAGE);
+          // What is here can be read while the trending ones are still on their way.
+          if (next.rows.length > 0) {
+            further = true;
+            show(next);
+            setFailed(null);
+            setLoadingMore(cursor.current.phase === "trending" && at.phase === "following");
+          }
           if (scope.kind !== "foryou") break;
         }
-        const base = reset || !rowsRef.current ? [] : rowsRef.current;
-        const merged = mergePage(base, got);
-        rowsRef.current = merged;
-        setRows(merged);
-        if (reset) trendingRef.current = null;
-        if (firstTrending !== null && trendingRef.current === null) trendingRef.current = base.length + firstTrending;
-        setTrendingFrom(trendingRef.current);
-        setDone(cursor.current.phase === "done");
-        setError(null);
-      } catch (e) {
-        setError(loadErrorMessage("posts", e));
+        show(next);
+        setFailed(null);
+        if (reset) readAt.current = Date.now();
+      } catch (error) {
+        if (mine === reading.current) setFailed({ error, further });
       } finally {
-        busy.current = false;
-        setLoadingMore(false);
+        if (mine === reading.current) {
+          busy.current = false;
+          setLoadingMore(false);
+        }
       }
     },
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [key],
+    [key, show],
   );
 
   useEffect(() => {
@@ -93,21 +133,9 @@ export function useFeed(scope: FeedScope, enabled = true) {
     };
   }, [loadMore, feedVersion, enabled]);
 
-  useEffect(() => {
-    const fn = (p: Patch) => {
-      const old = rowsRef.current;
-      if (!old) return;
-      const next = old.flatMap((r) =>
-        (p.remove && r.id === p.id) || (p.removeAuthor && r.author_id === p.removeAuthor) ? [] : r.id === p.id ? [{ ...r, ...p.post }] : [r],
-      );
-      rowsRef.current = next;
-      setRows(next);
-    };
-    patches.add(fn);
-    return () => {
-      patches.delete(fn);
-    };
-  }, []);
+  useFeedPatches((p) => {
+    if (shown.current) show(patchFeed(shown.current, p));
+  });
 
   const refresh = useCallback(async () => {
     setRefreshing(true);
@@ -115,7 +143,12 @@ export function useFeed(scope: FeedScope, enabled = true) {
     setRefreshing(false);
   }, [loadMore]);
 
-  return { rows, trendingFrom, error, loadingMore, refreshing, refresh, loadMore: () => void loadMore(false), done };
+  /** For whoever comes back to the top of it. Further down, new posts would push away what is being read. */
+  const freshen = useCallback(() => {
+    if (shown.current && Date.now() - readAt.current > OLD) void loadMore(true);
+  }, [loadMore]);
+
+  return { rows: feed?.rows ?? null, trendingFrom: feed?.trendingFrom ?? null, failed, loadingMore, refreshing, refresh, freshen, loadMore: () => void loadMore(false) };
 }
 
 /** Likes or unlikes at once; puts it back if the server refuses. */

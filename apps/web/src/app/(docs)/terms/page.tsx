@@ -60,7 +60,7 @@ export default function TermsPage() {
       <h2 id="fair-play">Fair play</h2>
       <p>Standings only mean something if every workout is real. So:</p>
       <ul>
-        <li>Record only workouts you actually did, while you do them.</li>
+        <li>Record or add only workouts you actually did. Record gym workouts in the app while you do them.</li>
         <li>
           Do not fake evidence: no mock-location apps, borrowed devices, workouts recorded by someone else,
           hand-entered health records presented as recorded ones, or modified versions of the app.
@@ -99,8 +99,11 @@ export default function TermsPage() {
           squads.
         </li>
         <li>
-          Squads are ranked by the plain total of their points in their city, their country and the world, once
-          they have {site.rankedFromMembers} members. A season runs from January 1 to December 31.
+          Squads are ranked by the plain total of their points in their city and their country, once they have{" "}
+          {site.rankedFromMembers} members. There are four seasons a year: Winter (December 1 to the end of February),
+          Spring (March to May), Summer (June to August) and Fall (September to November). Each month is also a
+          competition. A workout counts in the month and season of the day it started, in your home time zone.
+          Season and monthly points start from zero; lifetime points never reset.
         </li>
         <li>
           <strong>Points have no cash value.</strong> They cannot be bought, sold, transferred or exchanged for
@@ -112,8 +115,10 @@ export default function TermsPage() {
           this website promises one.
         </li>
         <li>
-          Paid subscriptions are not available yet. If they launch, they will never change points, eligibility or
-          rankings.
+          <strong>Competing is free.</strong> Squads, workouts, points, standings, challenges and achievements are
+          free for everyone, and everyone competes under the same rules. The only paid product planned is the
+          optional Squad Six Nutrition subscription (food tracking with AI food recognition). It is not on sale yet,
+          and it never changes points, eligibility, rankings or awards.
         </li>
       </ul>
 
@@ -132,8 +137,7 @@ export default function TermsPage() {
           development, and features may change, be added or be removed.
         </li>
         <li>
-          Measurements depend on your phone, its sensors and its settings. GPS, step counts and Apple Health data
-          can be missing or inaccurate, and a workout may earn fewer points than you expect as a result.
+          Measurements depend on your devices and their settings. Apple Health data can be missing or inaccurate, and a workout may earn fewer points than you expect as a result.
         </li>
         <li>We may pause or stop the service, in whole or in part, and will give notice in the app where we can.</li>
         <li>

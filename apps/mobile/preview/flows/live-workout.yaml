@@ -1,0 +1,68 @@
+# A gym workout from the first set to the finish: change the numbers, log, rest, correct a set, take one back, pause, a
+# timed set, leave and come back. It ends by discarding the workout, so it can run again.
+# Needs S6 Dev on Home, signed in as someone with a training program that has a plank and no workout open, on a LOCAL
+# backend (docs/mobile-setup.md).
+#   maestro test apps/mobile/preview/flows/live-workout.yaml
+appId: com.squadsix.app.dev
+---
+# Home starts today's workout. On a day without one, the program page starts the next one early.
+- tapOn: "Start workout.*|View training program"
+- tapOn: { text: "Start (?!workout).*", optional: true }
+- extendedWaitUntil: { visible: "Log set 1", timeout: 15000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 01-exercise
+- tapOn: "Weight in .*, more"
+- tapOn: "Reps, more"
+- tapOn: "Log set 1"
+- extendedWaitUntil: { visible: "Skip rest", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 2000 }
+- takeScreenshot: 02-rest
+- tapOn: "Rest 15 seconds more"
+# A logged set opens again. Its numbers are saved once, and the next set is back on the screen.
+- tapOn: "Set 1, .*logged.*"
+- extendedWaitUntil: { visible: "Save set 1", timeout: 5000 }
+- tapOn: "Reps, less"
+- takeScreenshot: 03-correct
+- tapOn: "Save set 1"
+- extendedWaitUntil: { visible: "Log set 2", timeout: 5000 }
+- tapOn: "Skip rest"
+- extendedWaitUntil: { notVisible: "Skip rest", timeout: 5000 }
+# Two taps are one set.
+- doubleTapOn: "Log set 2"
+- extendedWaitUntil: { visible: "Log set 3", timeout: 5000 }
+- tapOn: "Set 2, .*logged.*"
+- tapOn: "Undo set 2"
+- extendedWaitUntil: { visible: "Log set 2", timeout: 5000 }
+- tapOn: "Active time .*"
+- extendedWaitUntil: { visible: "Resume", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 04-paused
+- tapOn: "Resume"
+- extendedWaitUntil: { visible: "Log set 2", timeout: 5000 }
+# A timed set: five seconds to get ready, then it counts up.
+- scrollUntilVisible: { element: "Plank.*", direction: DOWN, timeout: 20000 }
+- tapOn: "Plank.*"
+- extendedWaitUntil: { visible: "Start set 1", timeout: 5000 }
+- tapOn: "Start set 1"
+- extendedWaitUntil: { visible: "Stop set 1", timeout: 9000 }
+- waitForAnimationToEnd: { timeout: 3000 }
+- takeScreenshot: 05-timed-set
+- tapOn: "Stop set 1"
+- extendedWaitUntil: { visible: "Start set 2", timeout: 5000 }
+# Home knows about it, and the way back is one tap.
+- tapOn: "Back"
+- extendedWaitUntil: { visible: "Resume workout.*", timeout: 8000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 06-from-home
+- tapOn: "Resume workout.*"
+- extendedWaitUntil: { visible: "Start set 2", timeout: 8000 }
+- tapOn: "Finish workout"
+- extendedWaitUntil: { visible: "Keep going", timeout: 5000 }
+- waitForAnimationToEnd: { timeout: 1500 }
+- takeScreenshot: 07-finish
+- tapOn: "Keep going"
+- waitForAnimationToEnd: { timeout: 1500 }
+- tapOn: "Finish workout"
+- tapOn: "Discard workout"
+- tapOn: "Discard"
+- extendedWaitUntil: { visible: "Start workout.*|View training program", timeout: 8000 }

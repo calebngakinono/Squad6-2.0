@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { PastWorkout } from "./history";
 import type { PlanItem } from "./plan";
-import { bestsFrom, e1rm, progressSeries, recordKind, sessionRecords, sessionsOf, topSet } from "./records";
+import { bestsFrom, e1rm, gainLine, latelyDone, personalBests, plot, progressSeries, recordKind, recordsBySession, sessionRecords, sessionsOf, topSet } from "./records";
 
 const w = (sessionId: string, at: number, exercises: PastWorkout["exercises"]): PastWorkout => ({ sessionId, at, exercises });
 const set = (reps: number | null, weightKg: number | null, seconds: number | null = null) => ({ reps, weightKg, seconds });
@@ -61,6 +61,44 @@ describe("personal bests", () => {
   });
 });
 
+describe("the best of every exercise", () => {
+  const day = (d: number) => new Date(2026, 6, d, 12).getTime();
+  const history = [
+    w("d", day(20), [{ name: "Bench press", sets: [set(12, 60)] }]),
+    w("c", day(12), [{ name: "bench press", sets: [set(8, 70), set(6, 70)] }, { name: "Plank", sets: [set(null, null, 60)] }]),
+    w("b", day(8), [{ name: "Bench press", sets: [set(5, 70)] }, { name: "Push-up", sets: [set(14, null)] }, { name: "Plank", sets: [set(null, null, 45)] }]),
+    w("a", day(1), [{ name: "Bench press", sets: [set(10, 60)] }, { name: "Push-up", sets: [set(20, null)] }]),
+  ];
+  const best = (name: string) => personalBests(history).find((b) => b.name === name)!;
+
+  it("is the heaviest set, then the most reps with it, on the day it was first done", () => {
+    expect(best("Bench press")).toMatchObject({ set: { weightKg: 70, reps: 8 }, at: day(12), sessionId: "c", sessions: 4, first: { at: day(1), set: { weightKg: 60, reps: 10 } } });
+    expect(best("Plank")).toMatchObject({ set: { seconds: 60 }, at: day(12), beaten: true });
+  });
+
+  it("lists the newest bests first, and tells a beaten one from a first try", () => {
+    expect(personalBests(history).map((b) => [b.name, b.beaten])).toEqual([["Bench press", true], ["Plank", true], ["Push-up", false]]);
+  });
+
+  it("says how far it has come", () => {
+    expect(gainLine(best("Bench press"), "kg")).toBe("Up 10 kg since July");
+    expect(gainLine(best("Bench press"), "lb")).toBe("Up 22 lb since July");
+    expect(gainLine(best("Plank"), "kg")).toBe("Up 15s since July");
+    expect(gainLine(best("Push-up"), "kg")).toBeNull();
+    const reps = personalBests([w("2", day(9), [{ name: "Dip", sets: [set(9, null)] }]), w("1", day(2), [{ name: "Dip", sets: [set(8, null)] }])]);
+    expect(gainLine(reps[0], "kg")).toBe("Up 1 rep since July");
+  });
+
+  it("knows which workouts set a new best at the time, whatever came later", () => {
+    const records = recordsBySession(history);
+    expect(records.get("a")).toBeUndefined();
+    expect([...records.get("b")!]).toEqual([["bench press", "weight"]]);
+    expect([...records.get("c")!]).toEqual([["bench press", "e1rm"], ["plank", "time"]]);
+    // 60 kg for 12 is less than 70 kg for 8.
+    expect(records.has("d")).toBe(false);
+  });
+});
+
 describe("one exercise's history", () => {
   const history = [
     w("b", 2000, [{ name: "Bench press", sets: [set(8, 60), set(6, 65)] }]),
@@ -77,6 +115,47 @@ describe("one exercise's history", () => {
     expect(topSet(sessionsOf(history, "Bench press")[0].sets)).toEqual(set(6, 65));
     expect(topSet(sessionsOf(history, "Plank")[0].sets)?.seconds).toBe(40);
     expect(topSet([])).toBeNull();
+  });
+});
+
+describe("exercises done lately", () => {
+  const history = [
+    w("b", 2000, [{ name: "Bench press", sets: [set(8, 60)] }, { name: "Plank", sets: [set(null, null, 45)] }]),
+    w("a", 1000, [{ name: "bench press", sets: [set(5, 70)] }, { name: "Push-up", sets: [set(20, null)] }]),
+  ];
+
+  it("are listed once each, latest first, with the sets of the last time", () => {
+    expect(latelyDone(history, 5)).toEqual([
+      { name: "Bench press", at: 2000, sets: [set(8, 60)] },
+      { name: "Plank", at: 2000, sets: [set(null, null, 45)] },
+      { name: "Push-up", at: 1000, sets: [set(20, null)] },
+    ]);
+  });
+
+  it("stop at the limit and skip what the list shows already", () => {
+    expect(latelyDone(history, 2).map((e) => e.name)).toEqual(["Bench press", "Plank"]);
+    expect(latelyDone(history, 5, new Set(["BENCH PRESS"])).map((e) => e.name)).toEqual(["Plank", "Push-up"]);
+    expect(latelyDone([], 5)).toEqual([]);
+  });
+});
+
+describe("where the chart's points go", () => {
+  it("across by date, so a long break looks like one", () => {
+    const at = plot([{ at: 0, value: 50 }, { at: 25, value: 60 }, { at: 100, value: 70 }], 200, 100);
+    expect(at.map((p) => p.x)).toEqual([0, 50, 200]);
+    // The lowest sits on the floor, the highest at the top.
+    expect(at[0].y).toBeCloseTo(100);
+    expect(at[2].y).toBeCloseTo(0);
+  });
+
+  it("evenly when everything happened at the same moment", () => {
+    expect(plot([{ at: 5, value: 50 }, { at: 5, value: 50 }, { at: 5, value: 50 }], 200, 100).map((p) => p.x)).toEqual([0, 100, 200]);
+  });
+
+  it("keeps a small change small and a flat line in the middle", () => {
+    const [from, to] = plot([{ at: 0, value: 100 }, { at: 10, value: 101 }], 200, 100);
+    expect(from.y - to.y).toBeLessThan(15);
+    for (const p of plot([{ at: 0, value: 40 }, { at: 10, value: 40 }], 200, 100)) expect(p.y).toBeCloseTo(50);
   });
 });
 

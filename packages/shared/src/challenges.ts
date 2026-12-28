@@ -74,6 +74,3 @@ export const myChallengeSchema = z.discriminatedUnion("kind", [
   z.object({ ...baseRow, kind: z.literal("squad_participation"), config: squadChallengeConfigSchema }),
 ]);
 export type MyChallenge = z.infer<typeof myChallengeSchema>;
-
-/** Challenge points are capped at this many per athlete per week (enforced by the server). */
-export const WEEKLY_CHALLENGE_CAP = 250;

@@ -14,9 +14,10 @@ const faq: { q: string; a: ReactNode }[] = [
     q: "Do I need Apple Health or a watch?",
     a: (
       <p>
-        No. Squad Six works with your iPhone alone: GPS on outdoor workouts and your phone&rsquo;s step count give
-        a workout its evidence. Connecting Apple Health is optional. If you do, the app reads workouts and heart
-        rate (for example from an Apple Watch) to add evidence after you finish. It never writes to Apple Health.
+        For Gym and Calisthenics, no: your program and the sets you log in the app are the workout. Runs, rides,
+        swims and other sports are recorded by your watch or another fitness app and come in through Apple
+        Health, so connect it for those. Squad Six reads workouts and heart rate only and never writes to Apple
+        Health.
       </p>
     ),
   },
@@ -32,7 +33,8 @@ const faq: { q: string; a: ReactNode }[] = [
           </li>
           <li>
             <strong>No evidence.</strong> A running timer on its own is recorded in your history but earns no
-            points. Allow location for outdoor workouts and motion access for steps, or connect Apple Health.
+            points. Log your sets as you go in a Gym or Calisthenics workout, or wear a watch and connect Apple
+            Health.
           </li>
           <li>
             <strong>In review.</strong> A workout that looks unusual earns nothing until it has been reviewed.
@@ -54,8 +56,9 @@ const faq: { q: string; a: ReactNode }[] = [
     q: "How are squads ranked?",
     a: (
       <p>
-        By the plain total of every point their members earned while in the squad, in your city, your country and
-        the world. Nothing is averaged. A squad is ranked once it has {site.rankedFromMembers} members; smaller
+        By the plain total of every point their members earned while in the squad, in your city and your country,
+        this month, this season or of all time. There are four seasons a year (Winter, Spring, Summer, Fall).
+        Nothing is averaged. A squad is ranked once it has {site.rankedFromMembers} members; smaller
         squads are listed with their points but no rank. Points stay with the squad where they were earned. People
         are ranked too, on the Athletes tab, by their own season points. You can hide yourself from the rankings in
         Settings.
@@ -66,7 +69,7 @@ const faq: { q: string; a: ReactNode }[] = [
     q: "Who can see where I worked out?",
     a: (
       <p>
-        Only you. Your GPS route is never shown to teammates or in standings; others see your city at most. See the{" "}
+        Only you. Teammates and standings show your city at most, and the optional gym check keeps your gym&rsquo;s location on your phone. See the{" "}
         <Link href="/privacy#visible">privacy policy</Link> for everything that is visible.
       </p>
     ),
@@ -112,7 +115,8 @@ export default function SupportPage() {
         <li>Tap Delete account and confirm.</li>
       </ol>
       <p>
-        This removes your sign-in, profile, workouts, GPS points, step data and Apple Health summaries. Points
+        This removes your sign-in, profile, workouts (with any GPS points and steps recorded by older versions), Apple
+        Health summaries, training places and food diary. Points
         already counted for your squad stay with the squad, with your name removed. Deletion cannot be undone.
       </p>
       <p>

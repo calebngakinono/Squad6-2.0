@@ -16,6 +16,8 @@ export type PlatformWorkout = {
   userEntered: boolean;
   distanceM: number | null;
   energyKcal: number | null;
+  /** Active time without pauses, in seconds. Missing on records found by an older app version. */
+  activeS?: number | null;
 };
 
 export type Span = { start: number; end: number };
@@ -29,15 +31,22 @@ export function overlapFraction(session: Span, workout: Span): number {
   return Math.max(0, Math.min(1, covered / length));
 }
 
+/** At least half of the shorter of the two: the same rule the server uses. */
+export function sameSession(a: Span, b: Span): boolean {
+  const shared = Math.min(a.end, b.end) - Math.max(a.start, b.start);
+  return shared > 0 && shared >= 0.5 * Math.min(a.end - a.start, b.end - b.start);
+}
+
 /**
  * The best candidate: recorded automatically by another app or device, overlapping the workout the most.
- * Hand-typed entries and Squad Six's own records never count, however well they overlap.
+ * Hand-typed entries and Squad Six's own records never count, however well they overlap. A record that shares less than
+ * half is a different workout: attaching it here would keep it from being added as one.
  */
 export function pickEvidence(session: Span, candidates: readonly PlatformWorkout[]): PlatformWorkout | null {
   let best: PlatformWorkout | null = null;
   let bestOverlap = 0;
   for (const w of candidates) {
-    if (w.userEntered || w.bundleId.toLowerCase() === OWN_BUNDLE_ID || w.end <= w.start) continue;
+    if (w.userEntered || w.bundleId.toLowerCase() === OWN_BUNDLE_ID || w.end <= w.start || !sameSession(session, w)) continue;
     const overlap = overlapFraction(session, w);
     if (overlap > bestOverlap) {
       best = w;
@@ -98,6 +107,7 @@ export function toEvidence(workout: PlatformWorkout, heartRate: HeartRateSummary
     start: new Date(workout.start).toISOString(),
     end: new Date(workout.end).toISOString(),
     user_entered: workout.userEntered,
+    active_s: workout.activeS && workout.activeS >= 1 ? Math.min(Math.round(workout.activeS), Math.floor((workout.end - workout.start) / 1000)) || null : null,
     distance_m: workout.distanceM === null ? null : Math.round(workout.distanceM * 10) / 10,
     energy_kcal: workout.energyKcal === null ? null : Math.round(workout.energyKcal * 10) / 10,
     hr_samples: heartRate?.samples ?? null,

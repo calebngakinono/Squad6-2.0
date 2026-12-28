@@ -1,15 +1,13 @@
-import type { WeekGoalRow } from "@squad-six/shared";
+import { daysBetween, seasonOf, type WeekGoalRow } from "@squad-six/shared";
 
 // What Home's track says, worked out from real data only: the season's week and the squad's lanes. Pure, so it is unit-tested.
 
-/** Weeks in a season as Home counts them (the last days of December belong to week 52). */
-export const SEASON_WEEKS = 52;
+/** Weeks in a season as Home counts them (four three-month seasons; the last days belong to week 13). */
+export const SEASON_WEEKS = 13;
 
-/** The season week (1–52) a date falls in: day of the year, seven days a week. */
-export function seasonWeek(date: Date): number {
-  const start = new Date(date.getFullYear(), 0, 1);
-  const day = Math.floor((new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime() - start.getTime()) / 86_400_000);
-  return Math.min(SEASON_WEEKS, Math.floor(day / 7) + 1);
+/** The week of the competition season (1–13) a calendar date ("YYYY-MM-DD") falls in, seven days a week. */
+export function seasonWeek(date: string): number {
+  return Math.min(SEASON_WEEKS, Math.floor(daysBetween(seasonOf(date).startsOn, date) / 7) + 1);
 }
 
 export type Lane =

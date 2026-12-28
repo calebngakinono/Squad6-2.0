@@ -171,6 +171,8 @@ Optional, not recommended at launch: a weekly cap (e.g. 10 scored workouts). Opt
 | Unusual patterns | Outliers against the user's own history go to `needs_review`; teammates can flag workouts; corrections are reversing ledger rows |
 | Modified clients (later) | App Attest (iOS) and Play Integrity (Android) on scoring RPCs |
 
+Each threat is checked against the code in [`scoring-integrity.md`](scoring-integrity.md) (audit, 2026-12-19).
+
 No anti-cheat is perfect with phone-only evidence. The design goal is that cheating takes about as much effort
 as working out, and that review plus reversals stay possible.
 
@@ -180,8 +182,8 @@ the verification bonus once (a separate ledger row). The summary shows "Waiting 
 
 ## 5. Challenges and events
 
-All official challenges that affect rankings are published by Squad Six, open to Free and Pro equally, and
-locked (versioned) once they start. Pro "custom squad challenges" are for fun and never award competitive points.
+All official challenges that affect rankings are published by Squad Six, open to everyone equally (the core
+is free; 2026-12-17), and locked (versioned) once they start. Squad custom rules never award competitive points.
 
 | Type | Example | Award (proposed) |
 |---|---|---|
@@ -214,8 +216,8 @@ matter more, raise the tier values; the simulation script is the place to test i
 Squad score = every point its members earned while in the squad (plain total)
 ```
 
-- **Only squads are ranked**, on three boards: their city, their country, and the world. There is no ranking of
-  individual athletes; each athlete sees their own season total.
+- **Squads and athletes are ranked** on city and country boards, per month and per season (athletes added
+  2026-11-22; the world board dropped 2026-12-17; see §11).
 - **Everyone counts.** Every workout by every member adds to the squad. Nothing is averaged, weighted or added
   for empty seats, so a squad of four has to earn more per person to match a full squad of six.
 - **Ranked from 4 members.** A smaller squad earns points normally and is listed without a rank; when its
@@ -226,16 +228,18 @@ Squad score = every point its members earned while in the squad (plain total)
 
 ## 6. Rewards
 
-**A. Season prizes (top 3 squads per participating city).** These are planned, not promised. A city
-participates only when it has enough squads (e.g. 10). There is a 14-day review period after December 31 before
-champions are final. Squads with unresolved fraud flags are not eligible. Champions are archived per season.
+**A. Season titles.** Physical prizes are on hold (Caleb, 2026-12-19). There is a 14-day review period after each season ends
+before champions are final. Squads with unresolved fraud flags are not eligible. Champions are archived per season.
+Built 2026-12-19 (`season_archive.sql`):
+- Titles (1st to 3rd) go to squads and athletes, per city and nationally.
+- No minimum number of competitors for titles (Caleb, 2026-12-19). Prizes start only once there are many
+  users.
+- A squad or athlete with a workout still in review that season is skipped. Physical prizes still need a
+  sponsor (workstream 10).
 
-**B. Monthly drawings (proposal):** one entry per accepted-workout day, up to 12 per month. There is a free
-mail-in entry method worth the same maximum. Pro gets no extra entries. Entrants must be 18+ and in an eligible
-jurisdiction, and official rules are published. **Requires legal review before launch.** US sweepstakes law
-treats "consideration" differently by state, and requiring workouts may count as effort-based consideration,
-which is why the free entry method matters. Some states require registration and bonding above certain prize
-values. Nothing is advertised until a campaign is funded.
+**B. Monthly drawings: dropped (2026-12-17).** There are no drawings or cash prizes. Monthly competitions give
+digital recognition (monthly awards). Physical rewards exist only when a confirmed sponsor funds them, with
+published official rules; see [v2-roadmap.md](v2-roadmap.md), workstream 10.
 
 ## 7. Implementation notes
 
@@ -311,7 +315,7 @@ days in §3 exactly.
 **Mechanics:**
 
 - Scoring runs when a workout is finished and again whenever its measurements or evidence change (late uploads,
-  Apple Health sync, both limited to 24 hours). A change produces an `adjustment` ledger row for the difference.
+  Apple Health sync, limited to 24 hours and, since 2026-12-23, 7 days for Apple Health). A change produces an `adjustment` ledger row for the difference.
 - A workout's lifecycle state stays `submitted`; the scoring outcome (`accepted`, `recorded`, `needs_review`,
   `merged`) and the breakdown live in `workout_scores`.
 - **Scoring is off until switched on per environment:** `select public.set_scoring_active('v1', now());` (database
@@ -323,14 +327,15 @@ days in §3 exactly.
 the caller's squad's city (or their own city if they have no squad). `my_season_points(season)` gives an athlete
 their own total. Cities come from the fixed list (`public.cities`), so a city or country board is exact.
 
-Not built: the season archive and champions (14-day review after December 31), and paging beyond the top 50
+Built since: the season archive and champions (14-day review after each season, `season_archive.sql`). Not built:
+paging beyond the top 50
 (a squad always sees its own row). For past seasons, "ranked" uses the squad's size today, not its size when
 that season ended.
 
 ## 10. Challenges: what is built (2026-11-18)
 
 Built in `supabase/migrations/20261118010000_challenges.sql`; tests in `supabase/tests/challenges.test.sql`;
-app screen `apps/mobile/src/app/(tabs)/challenges/index.tsx`. Values are exactly the approved ones in §5 and §8.
+shown in the Squad tab (`apps/mobile/src/features/challenges/`). Values are exactly the approved ones in §5 and §8.
 
 | Challenge | Rule | Award |
 |---|---|---|
@@ -371,7 +376,7 @@ walking and hiking; the two goals are separate (15 km running plus 24 km walking
   the new squad); what was already completed stays.
 - A squad challenge needs a roster of at least 2 (`min_roster` in the config); a one-person squad can't earn it.
 
-**Deferred:** activity-specific challenges, squad collective km, seasonal/monthly events, ranked city events, Pro
+**Deferred:** activity-specific challenges, squad collective km, seasonal/monthly events, ranked city events,
 custom challenges, leaving a challenge, a past-weeks challenge history screen, notifications.
 
 **Decision of 2026-12-01 (Caleb): imported workouts.** A workout another app saved to Apple Health can be
@@ -383,3 +388,51 @@ streaks) with 0 points, and the app says why. Hand-entered records and Squad Six
 backs one workout ever, and a record overlapping a workout the athlete already has is answered with that
 workout. Deleting the record in Apple Health within 7 days withdraws the import and reverses its points.
 Production scoring still needs Caleb's sign-off at release (decision 10).
+
+## 11. Four seasons a year (Caleb, 2026-12-17)
+
+The January–December season is replaced by four seasons. **Winter** runs December 1 to the end of February
+and is named by the year it ends (Winter 2027 = 2026-12-01 → 2027-02-28); **Spring** March–May, **Summer**
+June–August, **Fall** September–November. Months are competitions too (This Month / Last Month boards and
+monthly awards). Lifetime (All Time) totals never reset.
+
+**Timezone policy.** A point belongs to the month and season that contain its ledger row's `local_date`. For a
+workout that is the athlete's home-time-zone date when the workout *started*, locked at start (the same rule
+as the daily schedule). So:
+
+- a workout that starts at 23:30 on November 30 and ends after midnight counts in Fall;
+- a watch workout that syncs days later still counts in the period it was done in;
+- daylight-saving changes and travel never move a workout (the home time zone can change at most once a week);
+- athletes in different time zones each see "today" in their own home time zone.
+
+**When results are final.** A period is over everywhere once its last day has ended in the latest time zone
+(UTC−12). Late data can still arrive (imports up to 7 days, evidence rescoring for 7 days, reviews), so
+results are **provisional** until: month end + 8 days, season end + 14 days (`period_final_at`). Then the
+standings are frozen and awards are given once.
+
+**Built (`20261217020000_four_seasons.sql`, mirrored in `packages/shared/src/seasons.ts`):** calendar functions
+(`season_id_of`, `season_start_of`, `season_end_of`, `month_id_of`, `period_bounds`, `period_name`,
+`period_final_at`), the `competition_periods` table (created ahead daily by `ensure_competition_periods()`, so
+a new season starts on its own), `competition_now()` (my current season and month with days left, progress and
+status), and `points_ledger.month_id` / `season_id`, derived from `local_date` and indexed. The legacy
+`points_ledger.season` (calendar year) is kept for history and installed app builds.
+
+**Boards and the switch-over (`20261217030000_four_seasons_boards.sql`):**
+
+- `leaderboard(board, scope, period, page, page_size)`: `athletes` or `squads`; `squad` (athletes in my squad),
+  `city` or `country` (no world or state boards); `this_month`, `last_month`, `this_season`, `all_time` or any
+  month / season id. Ranks are shared on equal points; within a tie, whoever reached the total first is listed
+  first. Each answer has the requested page, my own row and the two rows either side of me, my rank at the end
+  of yesterday (`previous_rank`, for movement), `points_to_next` on my row and `total_ranked` for paging.
+  Hidden athletes are left out for others and never shift a rank; squads rank from 4 members.
+- Home cities are kept per season start (`from_date`): a squad's new home city starts next season; an athlete's
+  new city counts this season until they have points this season, then from next season. Planned changes made
+  for "January 1" moved to the start of the season after the one in which they were made.
+- `my_progress_in(period)` (period points, workouts and lifetime points), `my_fuel_in(period)`; profile and squad
+  pages, and captains' view of join requests, show the current competition season.
+- Kept unchanged for installed app builds: `squad_standings`, `athlete_standings`, `my_progress`, `my_fuel`,
+  `squad_city_for`, `athlete_city_for` (calendar-year boards).
+
+**Calisthenics (2026-12-18):** not a scoring activity of its own. A calisthenics workout is a `strength` workout
+(same base, effort and set-count intensity rules) started with `start_workout(..., variant => 'calisthenics')`,
+which only sets `workout_sessions.activity_name = 'Calisthenics'` for display. Scoring rules are unchanged.

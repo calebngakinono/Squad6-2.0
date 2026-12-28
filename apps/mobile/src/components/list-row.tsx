@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { Pressable, StyleSheet, View } from "react-native";
 import { T } from "@/components/screen-text";
 import { useTheme } from "@/theme/theme";
-import { borderWidth, radius, size, space, state } from "@/theme/tokens";
+import { borderWidth, size, space, state } from "@/theme/tokens";
 
 type Props = {
   title: string;
@@ -24,8 +24,8 @@ type Props = {
   /** Draws a hairline under the row. Turn off for the last row of a group. Default true. */
   divider?: boolean;
   /**
-   * Set by ListGroup: the row pads itself to the group's edges so its pressed state fills the whole
-   * width, and the divider starts at the text like an iOS grouped list.
+   * Set by ListGroup: the row pads itself, as far from the card's edge as the answers in a ChoiceGroup, so its
+   * pressed state fills the whole width and the divider starts at the text.
    */
   inset?: boolean;
   /** Small mark right after the title, such as the certified badge. */
@@ -151,11 +151,11 @@ const styles = StyleSheet.create({
     minHeight: size.row,
     paddingVertical: space.sm + space.xs,
   },
-  inset: { paddingHorizontal: space.sm, borderRadius: radius.field, borderCurve: "continuous" },
+  inset: { paddingHorizontal: space.md },
   insetDivider: {
     position: "absolute",
-    left: space.sm,
-    right: space.sm,
+    left: space.md,
+    right: space.md,
     bottom: 0,
     height: StyleSheet.hairlineWidth,
   },

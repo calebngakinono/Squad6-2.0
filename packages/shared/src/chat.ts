@@ -15,11 +15,15 @@ export const CHAT_MAX_LENGTH = 2000;
 
 export const workoutShareSchema = z.object({
   activity: z.string(),
+  /** The workout's own name when it has one ("Calisthenics", an import's "Pickleball"); else the activity's. */
+  name: z.string().optional(),
   active_minutes: z.number(),
   local_date: z.string(),
   /** counted: points from the scorer. unverified: timer only. other: in review, not scored, … */
   outcome: z.enum(["counted", "unverified", "other"]),
   points: z.number().int(),
+  /** How many sets each exercise of a Gym workout has, in their order. */
+  sets: z.array(z.number().int().positive()).optional().catch(undefined),
 });
 export type WorkoutShare = z.infer<typeof workoutShareSchema>;
 

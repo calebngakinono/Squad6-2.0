@@ -56,3 +56,11 @@ export function dmPreview(row: Pick<DmInboxRow, "last_body" | "last_from_me">): 
   const text = row.last_body?.replace(/\s+/g, " ").trim() || "Message deleted";
   return row.last_from_me ? `You: ${text}` : text;
 }
+
+/** When a message came, as short as a list has room for: "3:05 PM" today, "Tue" this week, "Nov 27" before that. */
+export function messageTime(iso: string, now: Date): string {
+  const at = new Date(iso);
+  if (at.toDateString() === now.toDateString()) return at.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+  if (now.getTime() - at.getTime() < 6 * 86_400_000) return at.toLocaleDateString("en-US", { weekday: "short" });
+  return at.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+}

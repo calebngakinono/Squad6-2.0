@@ -1,5 +1,5 @@
 begin;
-select plan(22);
+select plan(47);
 
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000007a1', 'ia@example.com'),
@@ -86,6 +86,109 @@ select is(public.health_records_removed(array['HK-1']), 1, 'a record deleted fro
 select is((select state from public.workout_sessions where id = pg_temp.id('w1')), 'abandoned', 'its imported workout is withdrawn');
 select is((select coalesce(sum(points), 0)::int from public.points_ledger where source_id = pg_temp.id('w1')), 0,
   'and its points are taken back');
+
+-- Which squad a workout counts for: the one at the time of the workout, not of the sync -------------------
+reset role;
+insert into auth.users (id, email) select ('00000000-0000-0000-0000-0000000007' || c || '1')::uuid, 'i' || c || '@example.com' from unnest(array['c', 'd', 'e', 'f']) c;
+update public.profile_private set home_timezone = 'UTC' where user_id::text like '00000000-0000-0000-0000-0000000007%';
+insert into public.squads (id, name, city, city_id) values
+  ('0d000000-0000-0000-0000-000000000d01', 'Import Old', 'x', 5419384),
+  ('0d000000-0000-0000-0000-000000000d02', 'Import New', 'x', 5419384);
+-- c moved from Old to New 24 hours ago. d joined New 24 hours ago. e left Old 24 hours ago.
+insert into public.squad_members (squad_id, user_id, role, joined_at, left_at, left_reason) values
+  ('0d000000-0000-0000-0000-000000000d01', '00000000-0000-0000-0000-0000000007c1', 'member', now() - interval '20 days', now() - interval '24 hours', 'left'),
+  ('0d000000-0000-0000-0000-000000000d02', '00000000-0000-0000-0000-0000000007c1', 'member', now() - interval '24 hours', null, null),
+  ('0d000000-0000-0000-0000-000000000d02', '00000000-0000-0000-0000-0000000007d1', 'member', now() - interval '24 hours', null, null),
+  ('0d000000-0000-0000-0000-000000000d01', '00000000-0000-0000-0000-0000000007e1', 'member', now() - interval '20 days', now() - interval '24 hours', 'left');
+create function pg_temp.squad_of(w uuid) returns text language sql as $$
+  select coalesce((select q.name from public.squads q where q.id = s.squad_id), 'none') || '/' ||
+         coalesce((select string_agg(distinct coalesce((select q.name from public.squads q where q.id = l.squad_id), 'none'), ',')
+                   from public.points_ledger l where l.source_id = s.id), 'no points')
+  from public.workout_sessions s where s.id = w $$;
+-- What the server stored, read past the owner-only rules.
+create function pg_temp.stored(w uuid) returns text language sql security definer as $$
+  select coalesce(string_agg(external_record_id || ' ' || coalesce(active_seconds::text, '-'), ','), 'nothing') from public.workout_evidence where session_id = w $$;
+grant execute on all functions in schema pg_temp to authenticated;
+set local role authenticated;
+
+select pg_temp.as_user('c');
+insert into ids select 'c-old', session_id from public.import_health_workout(pg_temp.rec('HK-C1', 60 * 48, 45), 'strength');
+insert into ids select 'c-new', session_id from public.import_health_workout(pg_temp.rec('HK-C2', 60 * 3, 45), 'strength');
+insert into ids select 'c-across', session_id from public.import_health_workout(pg_temp.rec('HK-C3', 60 * 24 + 20, 45), 'strength');
+select pg_temp.as_user('d');
+insert into ids select 'd-before', session_id from public.import_health_workout(pg_temp.rec('HK-D1', 60 * 48, 45), 'strength');
+select pg_temp.as_user('e');
+insert into ids select 'e-member', session_id from public.import_health_workout(pg_temp.rec('HK-E1', 60 * 48, 45), 'strength');
+insert into ids select 'e-after', session_id from public.import_health_workout(pg_temp.rec('HK-E2', 60 * 3, 45), 'strength');
+reset role;
+select is(pg_temp.squad_of(pg_temp.id('c-old')), 'Import Old/Import Old', 'moved squads, then synced: an old workout counts for the squad of that day');
+select is(pg_temp.squad_of(pg_temp.id('c-new')), 'Import New/Import New', 'a workout since the move counts for the new squad');
+select is(pg_temp.squad_of(pg_temp.id('c-across')), 'Import Old/Import Old', 'a workout belongs to the squad it was started in');
+select is(pg_temp.squad_of(pg_temp.id('d-before')), 'none/none', 'a workout from before joining gives the squad nothing');
+select is(pg_temp.squad_of(pg_temp.id('e-member')), 'Import Old/Import Old', 'left, then synced: the squad keeps what was trained for it');
+select is(pg_temp.squad_of(pg_temp.id('e-after')), 'none/none', 'and gets nothing from later workouts');
+
+-- The same for a workout started offline and synced after moving.
+update public.squad_members set left_at = now() - interval '1 hour' where user_id = '00000000-0000-0000-0000-0000000007c1' and left_at is not null;
+update public.squad_members set joined_at = now() - interval '1 hour' where user_id = '00000000-0000-0000-0000-0000000007c1' and left_at is null;
+set local role authenticated;
+select pg_temp.as_user('c');
+insert into ids select 'c-offline', (public.start_workout(gen_random_uuid(), 'strength', now() - interval '2 hours')).id;
+reset role;
+select is(pg_temp.squad_of(pg_temp.id('c-offline')), 'Import Old/no points', 'an offline start counts for the squad at the start');
+delete from public.workout_sessions where id = pg_temp.id('c-offline');
+set local role authenticated;
+insert into ids select 'c-live', (public.start_workout(gen_random_uuid(), 'strength')).id;
+reset role;
+select is(pg_temp.squad_of(pg_temp.id('c-live')), 'Import New/no points', 'a normal start counts for the current one');
+-- Joined a moment ago, with a phone whose clock runs half a minute slow.
+delete from public.workout_sessions where id = pg_temp.id('c-live');
+update public.squad_members set left_at = now() where user_id = '00000000-0000-0000-0000-0000000007c1' and left_at is not null;
+update public.squad_members set joined_at = now() where user_id = '00000000-0000-0000-0000-0000000007c1' and left_at is null;
+set local role authenticated;
+insert into ids select 'c-slow', (public.start_workout(gen_random_uuid(), 'strength', now() - interval '30 seconds')).id;
+reset role;
+select is(pg_temp.squad_of(pg_temp.id('c-slow')), 'Import New/no points', 'a slow phone clock doesn''t cost a new member their squad');
+
+-- The record's own active time (without pauses) ----------------------------------------------------------
+set local role authenticated;
+select pg_temp.as_user('f');
+insert into ids select 'f-paused', session_id from public.import_health_workout(pg_temp.rec('HK-F1', 60 * 30, 60) || '{"active_s": 2400}', 'run');
+insert into ids select 'f-plain', session_id from public.import_health_workout(pg_temp.rec('HK-F2', 60 * 35, 60), 'run');
+insert into ids select 'f-long', session_id from public.import_health_workout(pg_temp.rec('HK-F3', 60 * 40, 60) || '{"active_s": 9999}', 'run');
+select is(pg_temp.stored(pg_temp.id('f-paused')), 'HK-F1 2400', 'the record''s active time is stored');
+select is((select active_seconds from public.workout_sessions where id = pg_temp.id('f-paused')), 3600, 'v1 keeps its own time rule');
+select is(pg_temp.stored(pg_temp.id('f-plain')), 'HK-F2 -', 'an app version that doesn''t send it still works');
+select is(pg_temp.stored(pg_temp.id('f-long')), 'HK-F3 3600', 'it is never longer than the record');
+select throws_ok($$select * from public.import_health_workout(pg_temp.rec('HK-F4', 60 * 45, 60) || '{"active_s": 0}', 'run')$$, 'P0001', 'invalid_evidence', 'no active time at all is refused');
+select throws_ok($$select * from public.import_health_workout(pg_temp.rec('HK-F5', 60 * 45, 60) || '{"active_s": "long"}', 'run')$$, 'P0001', 'invalid_evidence', 'nonsense is refused');
+
+-- Records that arrive late ----------------------------------------------------------------------------------
+reset role;
+-- f's own workouts, recorded live with the timer only: 3 days ago (an hour) and 8 days ago.
+insert into public.workout_sessions (id, user_id, client_session_id, activity, state, started_at, ended_at, active_seconds, home_timezone, local_date)
+select ('0f000000-0000-0000-0000-00000000000' || n)::uuid, '00000000-0000-0000-0000-0000000007f1', gen_random_uuid(), 'strength', 'submitted',
+       now() - d * interval '1 day', now() - d * interval '1 day' + interval '1 hour', 3600, 'UTC', ((now() - d * interval '1 day') at time zone 'UTC')::date
+from (values (1, 3), (2, 8), (3, 4), (4, 5), (5, 6)) x (n, d);
+set local role authenticated;
+select is(pg_temp.score_of('0f000000-0000-0000-0000-000000000001'), null, 'nothing is confirmed yet');
+select is((public.attach_workout_evidence('0f000000-0000-0000-0000-000000000001', pg_temp.rec('HK-L1', 60 * 72, 60) || '{"active_s": 3000}')).active_seconds, 3000,
+  'a record that syncs three days later is attached, with its active time');
+select ok(pg_temp.score_of('0f000000-0000-0000-0000-000000000001') like 'accepted %heart_rate%', 'and the workout is scored with it');
+select throws_ok($$select public.attach_workout_evidence('0f000000-0000-0000-0000-000000000002', pg_temp.rec('HK-L2', 60 * 24 * 8, 60))$$, 'P0001', 'evidence_window_closed',
+  'after seven days it is too late');
+select is((select status || ' ' || session_id from public.import_health_workout(pg_temp.rec('HK-L3', 60 * 96, 60), 'strength')),
+  'already_recorded 0f000000-0000-0000-0000-000000000003', 'importing a record of a workout I already have answers with that one');
+select is(pg_temp.stored('0f000000-0000-0000-0000-000000000003'), 'HK-L3 -', 'and attaches the record to it');
+select is((select status from public.import_health_workout(pg_temp.rec('HK-L4', 60 * 96, 60), 'strength')) || ' ' || pg_temp.stored('0f000000-0000-0000-0000-000000000003'),
+  'already_recorded HK-L3 -', 'a second app''s record of it changes nothing');
+-- A record of two hours, of which half an hour is inside the hour's workout: heart rate from outside doesn't count.
+select is((select status from public.import_health_workout(pg_temp.rec('HK-L5', 60 * 24 * 5 + 90, 120), 'strength')), 'already_recorded', 'half of the shorter one is the same workout');
+select is((select value from public.workout_metrics where session_id = '0f000000-0000-0000-0000-000000000004' and metric = 'hr_coverage'), 0.5,
+  'heart rate outside the workout confirms nothing');
+select is((select status from public.import_health_workout(pg_temp.rec('HK-L6', 60 * 24 * 6 + 40, 60), 'strength')) || ' ' || pg_temp.stored('0f000000-0000-0000-0000-000000000005'),
+  'imported nothing', 'less overlap than half stays a workout of its own');
+select pg_temp.as_user('a');
 
 -- Notification preferences ---------------------------------------------------------------------------------
 insert into public.notification_preferences (user_id, squad_messages) values ('00000000-0000-0000-0000-0000000007a1', false);

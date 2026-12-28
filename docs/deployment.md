@@ -67,14 +67,88 @@ Deploying the scoring migration does **not** start scoring. Each environment's r
 select public.set_scoring_active('v1', now());
 ```
 
-Workouts that start after that moment are scored; earlier ones never are. To pause scoring again, set the time
-far in the future. Staging can be switched on for testing at any time. **Production needs Caleb's explicit
+Workouts that start after that moment are scored; earlier ones never are. The database refuses a date in the past when
+workouts exist since then, and refuses to move a version that has judged workouts. To switch scoring off:
+`select public.set_scoring_active('v1', null);`. Nothing is scored or re-scored while it is off, and workouts started in
+that time are never paid afterwards. Switch on again with `now()`. With a second version in force, switching one off is
+refused, because the older rules would silently take over. Staging can be switched on for testing at any time. **Production needs Caleb's explicit
 sign-off** (hard rule 10 in `CLAUDE.md`).
+
+## Competition switches
+
+Scoring points, official competition, titles and prizes are separate decisions (`20261223020000_competition_switches.sql`).
+All start **off**. An operator changes them in that environment's SQL editor, always with a reason and a name; every change
+is kept in `competition_settings_log`.
+
+| Switch | Off means | On |
+|---|---|---|
+| Points | Workouts are saved, nothing is scored | `set_scoring_active('v1', now())`, see above |
+| Pause points | | `select public.set_competition_switch('points_paused', 'true', '<why>', '<who>');` |
+| Ranked play | Boards and closed seasons are practice | `select public.set_competition_switch('ranked_from', '2027-03-01', '<why>', '<who>');` |
+| Titles | Months and seasons close without awards | `select public.set_competition_switch('titles_from', '2027-03-01', '<why>', '<who>');` |
+| Points for minutes 60 to 120 | No rule version may pay them | `second_tier_enabled`, plus a new rule version |
+| Sponsored rewards | They don't exist | Not possible without a new, reviewed migration |
+
+- **Order:** titles need ranked play, ranked play needs scoring. Turning one on never turns on the next.
+- **Dates must be ahead.** A period that has started keeps what it started with, so a practice season never becomes
+  official. `null` instead of a date switches off for the periods still to come.
+- **When this was first deployed,** months and seasons already under way with points in them stayed ranked with titles.
+  Look before relying on it: `select id, ranked, titles from public.competition_periods order by starts_on;`
+- **Hold titles back** before a period closes: `select public.set_period_titles('2027-spring', false, '<why>', '<who>');`.
+  A season's championships can be given after review with `true`, from its frozen standings. A month's awards can't.
+
+### If points look wrong: pause, don't switch off
+
+1. `set_competition_switch('points_paused', 'true', …)`. Nothing is scored or re-scored, under any version. Points already
+   given stay. Workouts are saved as always, and their days wait in `scoring_waiting_days`. A period with waiting days
+   doesn't close. Only two things still change points: an athlete deleting an Apple Health record (it takes its points
+   back at once) and `correct_workout_points()`.
+2. Fix the problem with a migration.
+3. `set_competition_switch('points_paused', 'false', …)`. New days are scored again. **The waiting days are not paid yet.**
+4. Decide about them. `select public.release_waiting_days(true, '<why>', '<who>');` pays them as if there had been no
+   pause, under the version they belong to. With `false` they stay unpaid for good. It works in batches of 1,000: repeat
+   until it returns 0. Do this soon after step 3, because an athlete's current day may be among them.
+
+## Moderation
+
+Reports, flagged workouts, certified badges, suspensions and the word filter are handled on the website's
+moderation page: **`/admin`** (for example `https://<staging site>/admin`). It is plain on purpose and never
+indexed. Sign in with your normal Squad Six account (password, or a code emailed to you). The badge at the top
+right says which database you're on: **PRODUCTION** (red) or **Staging** (yellow).
+
+**Make someone a moderator** (once per environment, in that project's Supabase SQL editor):
+
+```sql
+insert into public.moderators (user_id)
+select id from auth.users where email = '<their sign-in email>';
+-- Remove: delete from public.moderators where user_id = (select id from auth.users where email = '<email>');
+```
+
+What it does (supabase/migrations/20261215010000_moderation.sql):
+
+| Tab | What you can do |
+|---|---|
+| Reports | Every open report (Social posts and comments, squad chat, direct messages, profile and squad pictures), most reported first, with the reasons and the picture. **Keep it** closes the reports (and shows a post hidden by three reports again). **Remove for everyone** deletes it for good, its author included, and deletes its files. **Suspend author**. |
+| Workouts | Workouts scoring flagged. Accept or reject with a reason; the athlete's day is re-scored. |
+| Accounts | Search by name, email or id. **Certify** / **Remove badge** (the ✔ next to a name in the app), **Suspend** / **Lift suspension**, **Rename** an offensive display name. |
+| Word filter | Words and phrases refused everywhere people write (posts, comments, chat, DMs, squad names and descriptions, display names). Whole words only, capitals and swaps like `0`→`o`, `@`→`a` don't get around it. Starts with a list of slurs and "kill yourself" taunts. |
+| Log | Every decision: who, when, a note and a copy of what was removed. |
+
+A **suspended** account can still sign in and read, but can't post, comment, like, send chat or direct messages,
+create a squad or ask to join one; the app tells them they're suspended and to contact support. Suspension
+doesn't remove anything they already wrote; use Reports or ask in the SQL editor for that.
+
+**Alerts:** every moderator gets a push notification ("New report") the first time an item is reported, as long
+as they have the Squad Six app signed in with notifications allowed (always on for moderators; there's no
+switch for it in the app). App
+Store review expects reports to be acted on within about 24 hours, so keep at least one moderator on push.
+
+The SQL below still works and is the fallback if the website is down.
 
 ## Reviewing flagged workouts
 
 A workout the automatic checks flag (for example a "run" at car speed) earns 0 points and waits for a person. It
-is never accepted automatically. Until there is an admin screen, review is done in the environment's SQL editor:
+is never accepted automatically. Review it on the moderation page (above), or in the environment's SQL editor:
 
 ```sql
 -- 1. What is waiting (summaries only, no routes):
@@ -87,13 +161,13 @@ select public.review_workout('<session_id>', 'rejected', 'This was recorded in a
 
 The athlete's day is re-scored immediately and the points change through new ledger rows. A decision can be
 reversed by deciding again (the latest one wins). `review_workout` also works on a workout that was accepted
-automatically, for example after a report from a squad. Nothing notifies you when a workout is flagged yet, so
-check the list regularly once scoring is on.
+automatically, for example after a report from a squad. Nothing notifies you when a workout is flagged, so
+check the Workouts tab regularly once scoring is on.
 
 ## Reviewing reported chat messages
 
-Members can report a squad-chat message (once each). Nothing notifies you yet, so check the queue regularly.
-In the environment's SQL editor:
+Members can report a squad-chat message (once each). Moderators get a push; review it on the moderation page,
+or in the environment's SQL editor:
 
 ```sql
 -- 1. What is waiting:
@@ -145,8 +219,8 @@ update public.social_comments set hidden_at = null where id = '<comment_id>';
 update public.social_reports set reviewed_at = now() where post_id = '<post_id>' or comment_id = '<comment_id>';
 ```
 
-To remove a post for good, leave it hidden (it stays invisible to everyone but its author) or ask the author to
-delete it; hidden posts never appear in feeds.
+To remove a post for good (for its author too, with its photo or video), use **Remove for everyone** on the
+moderation page.
 
 ## Push notifications
 
@@ -220,8 +294,11 @@ The clip should play. Storage → `exercise-videos` in the dashboard should list
 
 **5. Delete the temporary key** if you made one (API Keys → the key's menu → Delete).
 
-When the clip list or the encoding changes, bump `VIDEO_VERSION` in `apps/mobile/src/features/strength/videos.ts`,
-run `--encode`, commit `videos.json`, and upload to both projects again.
+When the encoding changes, or an exercise gets a different clip, bump `VIDEO_VERSION` in
+`apps/mobile/src/features/strength/videos.ts`, run `--encode`, commit `videos.json`, and upload to both projects
+again. A clip that is added, or moved to another exercise, has a new file name: encode and upload again, no bump
+(until then the app plays that one from wger.de). The last such change was on 2026-12-25: the Romanian deadlift clip
+shows dumbbells, so it moved to `db_romanian_deadlift`.
 
 ## TestFlight builds
 

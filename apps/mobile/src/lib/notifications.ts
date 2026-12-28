@@ -6,16 +6,26 @@ import { AppState, Platform } from "react-native";
 // defensively, like haptics, so a development build without the native module simply has none.
 //
 // While the app is open, banners are not shown on top of it: the screen itself (and an in-app card)
-// says what happened.
+// says what happened. The clocks of a gym workout are the exception: their end makes its sound either way, for a phone
+// that lies on a bench, and shows its banner to someone who is on another screen.
 
 let N: typeof NotificationsModule | null = null;
+let watching = 0;
+/** For what shows the workout's countdown while it is in sight, so the end of that needs no banner. Returns what to call when it no longer is. */
+export const watchWorkout = () => {
+  watching++;
+  return () => void watching--;
+};
+/** What marks the end of a rest or of a timed set among the notifications. */
+export const WORKOUT_CUE = "workout";
 try {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   N = require("expo-notifications");
   N?.setNotificationHandler({
-    handleNotification: async () => {
+    handleNotification: async ({ request }) => {
       const open = AppState.currentState === "active";
-      return { shouldShowBanner: !open, shouldShowList: !open, shouldPlaySound: !open, shouldSetBadge: false };
+      const clock = request.content.data?.cue === WORKOUT_CUE;
+      return { shouldShowBanner: !open || (clock && !watching), shouldShowList: !open, shouldPlaySound: !open || clock, shouldSetBadge: false };
     },
   });
 } catch {
@@ -26,7 +36,9 @@ export const notificationsModule = () => N;
 
 /** Android channels: one per kind, so people can tune them in system settings. */
 export const CHANNELS = {
-  steps: { id: "workout-steps", name: "Workout steps" },
+  // The gym rest timer's "rest's up" cue. Same id as before (it once also carried guided-run cues), so
+  // Android keeps the sound settings people chose for it.
+  steps: { id: "workout-steps", name: "Rest timer" },
   workouts: { id: "workouts", name: "Workouts and points" },
 } as const;
 

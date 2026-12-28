@@ -14,12 +14,13 @@ export type AccountSettings = {
   weeklyCommitment: number | null;
   /** Off the People rankings for everyone else (points still count). */
   hideFromRankings: boolean;
+  hideAchievements: boolean;
 };
 
 export async function loadSettings(userId: string): Promise<AccountSettings> {
   const [profile, priv, user] = await Promise.all([
     supabase.from("profiles").select("display_name, city_id, city").eq("id", userId).single(),
-    supabase.from("profile_private").select("home_timezone, weekly_commitment, hide_from_rankings").eq("user_id", userId).single(),
+    supabase.from("profile_private").select("home_timezone, weekly_commitment, hide_from_rankings, hide_achievements").eq("user_id", userId).single(),
     supabase.auth.getUser(),
   ]);
   if (profile.error) throw profile.error;
@@ -32,6 +33,7 @@ export async function loadSettings(userId: string): Promise<AccountSettings> {
     homeTimezone: priv.data.home_timezone,
     weeklyCommitment: priv.data.weekly_commitment,
     hideFromRankings: priv.data.hide_from_rankings,
+    hideAchievements: priv.data.hide_achievements,
   };
 }
 
@@ -47,6 +49,8 @@ export const settingsApi = {
     check(supabase.from("profile_private").update({ weekly_commitment: days }).eq("user_id", userId)),
   setHideFromRankings: (userId: string, hide: boolean) =>
     check(supabase.from("profile_private").update({ hide_from_rankings: hide }).eq("user_id", userId)),
+  setHideAchievements: (userId: string, hide: boolean) =>
+    check(supabase.from("profile_private").update({ hide_achievements: hide }).eq("user_id", userId)),
   setHomeTimezone: (tz: string) => check(supabase.rpc("set_home_timezone", { tz })),
   /** Deletes my photos, then the account and everything personal on the server, then signs out on this phone. */
   deleteAccount: async (userId: string) => {

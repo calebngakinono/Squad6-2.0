@@ -2,6 +2,7 @@ import { Stack } from "expo-router";
 import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 import Animated, { FadeInUp } from "react-native-reanimated";
+import { landing } from "@/components/enter";
 import { ListGroup } from "@/components/list-group";
 import { ListRow } from "@/components/list-row";
 import { Screen } from "@/components/screen";
@@ -58,7 +59,7 @@ export default function NutritionWeekScreen() {
               <View key={d.day} style={styles.barSlot}>
                 {d.logged ? (
                   <Animated.View
-                    entering={FadeInUp.delay(i * motion.stagger).springify().damping(motion.spring.settle.damping + 4)}
+                    entering={landing(FadeInUp).delay(i * motion.stagger)}
                     style={[styles.bar, { width: barW, height: Math.max(4, CHART - yOf(d.kcal)), backgroundColor: d.day === today ? t.color.accent : t.color.accentSoft }]}
                   />
                 ) : (

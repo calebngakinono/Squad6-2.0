@@ -6,38 +6,39 @@ import { parseNumber, trim } from "./units";
 
 type Props = {
   value: number | null;
-  /** Saves the typed number (null when cleared). Return false to put the old value back (invalid). */
-  onCommit: (value: number | null) => boolean;
+  /** Editing starts. */
+  onStart?: () => void;
+  /** The typed number, null when it was cleared. While typing, so a button tapped with the keypad still open uses the number on screen. */
+  onChange: (value: number | null) => void;
   accessibilityLabel: string;
   placeholder?: string;
   decimal?: boolean;
-  editable?: boolean;
+  /** To read from a step away: the set someone is doing. */
+  large?: boolean;
 };
 
-// A compact number for a set's weight, reps or seconds, set as a figure on a ruled line (no box): big
-// enough to hit mid-workout, saved when you leave it (the return key, tapping elsewhere). The line
-// shows where to type and turns to the focus colour while editing; a read-only figure has no line.
-// Shows the saved value whenever it isn't being edited.
-export function NumberField({ value, onCommit, accessibilityLabel, placeholder, decimal = false, editable = true }: Props) {
+// A compact number for a set's weight, reps or seconds, set as a figure on a ruled line (no box), which turns to the focus
+// colour while editing. Shows the saved value whenever it isn't being edited.
+export function NumberField({ value, onStart, onChange, accessibilityLabel, placeholder, decimal = false, large = false }: Props) {
   const t = useTheme();
   const [text, setText] = useState<string | null>(null); // null: not editing
-  const shown = text ?? (value == null ? "" : trim(value));
-  const commit = () => {
-    if (text === null) return;
-    const n = parseNumber(text);
-    setText(null);
-    if (Number.isNaN(n) || (n !== null && !decimal && !Number.isInteger(n))) return;
-    if (n === value) return;
-    onCommit(n);
+  const saved = value == null ? "" : trim(value);
+  const type = (typed: string) => {
+    setText(typed);
+    const n = parseNumber(typed);
+    if (Number.isNaN(n) || (n !== null && !decimal && !Number.isInteger(n)) || n === value) return;
+    onChange(n);
   };
   return (
     <TextInput
-      value={shown}
-      onFocus={() => setText(value == null ? "" : trim(value))}
-      onChangeText={setText}
-      onEndEditing={commit}
-      onBlur={commit}
-      editable={editable}
+      value={text ?? saved}
+      onFocus={() => {
+        onStart?.();
+        setText(saved);
+      }}
+      onChangeText={type}
+      onEndEditing={() => setText(null)}
+      onBlur={() => setText(null)}
       keyboardType={decimal ? "decimal-pad" : "number-pad"}
       returnKeyType="done"
       selectTextOnFocus
@@ -46,18 +47,15 @@ export function NumberField({ value, onCommit, accessibilityLabel, placeholder, 
       placeholderTextColor={t.color.textMuted}
       selectionColor={t.color.accent}
       cursorColor={t.color.accent}
-      maxFontSizeMultiplier={1.5}
+      maxFontSizeMultiplier={large ? 1.1 : 1.5}
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled: !editable }}
       style={[
-        t.text("metric"),
+        t.text(large ? "timer" : "metric"),
         // No fixed line height: a text input clips tall digits otherwise.
         { lineHeight: undefined },
         styles.box,
-        {
-          color: t.color.text,
-          borderBottomColor: text !== null ? t.color.focus : editable ? t.color.borderStrong : "transparent",
-        },
+        large && styles.large,
+        { color: t.color.text, borderBottomColor: text !== null ? t.color.focus : t.color.borderStrong },
       ]}
     />
   );
@@ -70,4 +68,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: space.xs,
     textAlign: "center",
   },
+  large: { fontSize: 72, minHeight: 82, paddingHorizontal: 0, paddingVertical: 0 },
 });

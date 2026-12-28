@@ -39,6 +39,7 @@ describe("settings and errors", () => {
   });
   it("maps allowance refusals", () => {
     expect(allowanceError("scan_limit").status).toBe(429);
+    expect(allowanceError("nutrition_required")).toEqual({ status: 402, error: "nutrition_required" });
     expect(allowanceError("JWT expired").status).toBe(401);
     expect(allowanceError("boom").status).toBe(502);
   });

@@ -84,8 +84,6 @@ export function useUnitChoice(): UnitChoice {
   return useSyncExternalStore(subscribe, unitChoice);
 }
 
-/** Distances in miles (US) or kilometres. */
-export const prefersMiles = () => unitSystem() === "us";
 /** Body and gym weight in pounds (US) or kilograms. */
 export const weightUnitFor = (s: UnitSystem): "kg" | "lb" => (s === "us" ? "lb" : "kg");
 

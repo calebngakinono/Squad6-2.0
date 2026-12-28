@@ -219,13 +219,6 @@ export function kcalText(kcal: number, estimated: boolean): string {
 
 // Fuel (personal XP for logging consistently; the server's my_fuel is the record) -------------------
 
-/** Monday of the week a day falls in (YYYY-MM-DD), matching the server's weeks. */
-export function weekStart(key: string): string {
-  const [y, m, d] = key.split("-").map(Number);
-  const back = (new Date(y, m - 1, d).getDay() + 6) % 7;
-  return addDays(key, -back);
-}
-
 /**
  * Where today stands for Fuel, from the meals on the phone: it counts with 2 meals at least 2 hours apart.
  * Only a hint for the person; the XP comes from the server. Amounts never matter.

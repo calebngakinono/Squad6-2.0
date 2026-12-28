@@ -37,12 +37,14 @@ type PillProps = {
   selected: boolean;
   onPress: () => void;
   disabled?: boolean;
+  /** For a single letter or digit: as wide as it is high. */
+  round?: boolean;
   accessibilityLabel?: string;
 };
 
 // A selectable chip, for picking one or several options from a short set (activity type, goal).
 // Use Segmented instead for 2–4 options that switch a whole view.
-export function Pill({ label, selected, onPress, disabled = false, accessibilityLabel }: PillProps) {
+export function Pill({ label, selected, onPress, disabled = false, round = false, accessibilityLabel }: PillProps) {
   const t = useTheme();
   return (
     <Pressable
@@ -61,10 +63,11 @@ export function Pill({ label, selected, onPress, disabled = false, accessibility
         selected
           ? { backgroundColor: pressed ? t.color.accentPressed : t.color.accent, borderColor: "transparent" }
           : { backgroundColor: pressed ? t.color.surfacePressed : t.color.surface, borderColor: t.color.borderStrong },
+        round && styles.round,
         disabled && { opacity: state.disabledOpacity },
       ]}
     >
-      <Text style={[t.text("label"), { color: selected ? t.color.onAccent : t.color.text }]} numberOfLines={1}>
+      <Text style={[t.text("label"), { color: selected ? t.color.onAccent : t.color.text }]} numberOfLines={1} maxFontSizeMultiplier={round ? 1.6 : undefined}>
         {label}
       </Text>
     </Pressable>
@@ -87,4 +90,5 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
+  round: { width: size.controlCompact, paddingHorizontal: 0 },
 });

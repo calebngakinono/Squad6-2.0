@@ -1,68 +1,74 @@
-// Single source of visual tokens for the app ("The Track": a night ground, a floodlit black field for identity
-// moments, chalk lane lines and actions, condensed caps, brand teal only for "you"; dark by default, with a
-// matching light look in Settings).
-// Screens and components read these instead of one-off colors and sizes, so a designer can replace the
-// look by editing this file. See apps/mobile/DESIGN.md for what each token is for.
-//
-// This file must stay free of React Native runtime imports: the unit tests (Node) import it to check
-// contrast. `import type` is fine.
+// Concept D. Keep this module free of runtime native imports for the contrast and face checks.
 import type { TextStyle } from "react-native";
 
-// ---------------------------------------------------------------------------------------------------
-// Color: "The Track", floodlit (2026-12-09; the tartan red was dropped the same day, Caleb found it cheap).
-// Three palettes with the same roles:
-// - dark (default) and light, for everyday screens: a neutral night ground (graphite near-black) or warm
-//   paper, chalk-white actions, flat surfaces separated by lane lines.
-// - field: a floodlit stadium at night, deeper black with chalk lines, for identity moments (onboarding, Home, a finished workout, the podium). A
-//   screen opts in with <Field> (theme.tsx); everything inside reads these roles and adapts.
-// The brand teal (#2EE6C5, Caleb 2026-12-09, replacing volt) is reserved for "you" (your points, your lane,
-// your marks, your rows): `accentText` and `accentSoft`. The action fill (`accent`) is chalk on dark and on the
-// field, ink on paper. Success is a plain green, never teal.
-// Contrast is enforced by src/theme/tokens.test.ts (body text 4.5:1, large text and controls 3:1) and capped
-// (reading text at or under 16:1, after a tester said the writing hurt her eyes on 2026-12-08).
-// ---------------------------------------------------------------------------------------------------
+// The field keeps identity moments dark in either appearance. Use the same navy throughout.
+const night = {
+  background: "#071421",
+  surface: "#112236",
+  surfaceRaised: "#192F45",
+  surfaceSunken: "#05101D",
+  surfacePressed: "#22384E",
+  text: "#E8EFF5",
+  textSecondary: "#CAD7E3",
+  textMuted: "#AFC1D1",
+  border: "#293C4E",
+  borderStrong: "#708AA0",
+  accent: "#3BE9C9",
+  accentPressed: "#27C7AD",
+  onAccent: "#042620",
+  accentText: "#42ECCB",
+  accentSoft: "#103335",
+  accentSoftPressed: "#13443E",
+  glow: "rgba(0, 0, 0, 0.5)",
+  board: "#11243A",
+  boardPressed: "#20364D",
+  onBoard: "#E8EFF5",
+  onBoardMuted: "#B0C2D3",
+  boardTrack: "#30455C",
+  boardFill: "#3BE9C9",
+  track: "#293C4E",
+  success: "#88E5AA",
+  successSoft: "#0F3026",
+  warning: "#FFC477",
+  warningSoft: "#332514",
+  danger: "#FF978A",
+  dangerPressed: "#FFB1A5",
+  onDanger: "#2C0808",
+  dangerSoft: "#351B21",
+  info: "#9ADFFA",
+  infoSoft: "#102E46",
+  disabled: "#93AABD",
+  achievement: "#F5CD77",
+  focus: "#42ECCB",
+  scrim: "rgba(3, 10, 20, 0.68)",
+} as const;
+
 export const palette = {
+  dark: night,
+  field: night,
   light: {
-    /** Screen background: warm paper. */
     background: "#F3F0EB",
-    /** Inputs, sheets, the occasional contained block. */
     surface: "#FFFFFF",
-    /** Things that sit above a surface: sheets, a raised tile inside a block. */
     surfaceRaised: "#FFFFFF",
-    /** Recessed wells: notes, sources. */
     surfaceSunken: "#E8E3DC",
-    /** Pressed state for rows and quiet buttons. */
     surfacePressed: "#EAE5DE",
-    /** Body text: soft ink, not black (about 15:1, not 18:1). */
     text: "#28241F",
-    /** Secondary text, captions, placeholders. */
     textMuted: "#4A443E",
-    /** Lane lines between rows (decorative). */
     border: "#DDD6CD",
-    /** Control boundaries and the strong lane lines that open and close a list (3:1). */
     borderStrong: "#7C7269",
-    /** The one action fill: brand teal with ink lettering (2026-12-10, Caleb: one colour per screen, on the action). */
-    accent: "#2EE6C5",
+    accent: "#3BE9C9",
     accentPressed: "#25CCAF",
-    /** Text on the action fill. */
-    onAccent: "#0B1A17",
-    /** "You": your name, your rows, your numbers. Deep teal, the brand teal's dark side, readable on paper. */
+    onAccent: "#042620",
     accentText: "#00715E",
-    /** Background for "you" rows; put `accentText` or `text` on it. */
     accentSoft: "#DDF5EF",
     accentSoftPressed: "#CBEEE6",
-    /** Soft shadow-light under raised things. */
     glow: "rgba(36, 32, 29, 0.18)",
-    /** The board (week board, workout summary): a floodlit black block in both appearances. */
-    board: "#121214",
-    boardPressed: "#1E1E21",
+    board: "#11243A",
+    boardPressed: "#20364D",
     onBoard: "#ECEAE6",
-    onBoardMuted: "#B3B0AB",
-    /** Unfilled marks on the board. */
-    boardTrack: "#3A3A3F",
-    /** My own filled marks on the board: brand teal. */
+    onBoardMuted: "#B0C2D3",
+    boardTrack: "#30455C",
     boardFill: "#2EE6C5",
-    /** Unfilled part of a progress track. */
     track: "#DDD6CD",
     success: "#1E7A3C",
     successSoft: "#E0F3EC",
@@ -74,90 +80,11 @@ export const palette = {
     dangerSoft: "#FBE6E3",
     focus: "#00715E",
     scrim: "rgba(20, 14, 12, 0.45)",
-  },
-  dark: {
-    /** Night ground: graphite near-black, a step lighter than the floodlit field so the big moments sit deeper. */
-    background: "#111112",
-    surface: "#1A1A1C",
-    surfaceRaised: "#222225",
-    surfaceSunken: "#0A0A0B",
-    surfacePressed: "#28282B",
-    /** Chalk, not white: about 15:1 on the ground. */
-    text: "#ECEAE6",
-    textMuted: "#C2BFB9",
-    border: "#2A2A2E",
-    borderStrong: "#7A7880",
-    /** The action fill: brand teal with ink lettering (was chalk white until 2026-12-10). */
-    accent: "#2EE6C5",
-    accentPressed: "#25CCAF",
-    /** Ink lettering on the teal. */
-    onAccent: "#07140F",
-    /** "You": the brand teal. */
-    accentText: "#2EE6C5",
-    accentSoft: "#0F2420",
-    accentSoftPressed: "#14302A",
-    glow: "rgba(0, 0, 0, 0.5)",
-    board: "#1E1E21",
-    boardPressed: "#26262A",
-    onBoard: "#ECEAE6",
-    onBoardMuted: "#B3B0AB",
-    boardTrack: "#3A3A3F",
-    boardFill: "#2EE6C5",
-    track: "#2A2A2E",
-    success: "#6BD88A",
-    successSoft: "#0E2620",
-    warning: "#F5B94A",
-    warningSoft: "#2E2412",
-    danger: "#FF7A6E",
-    dangerPressed: "#FF968C",
-    onDanger: "#1A0606",
-    dangerSoft: "#2E1513",
-    focus: "#2EE6C5",
-    scrim: "rgba(0, 0, 0, 0.6)",
-  },
-  field: {
-    /** The floodlit field: deeper than the everyday dark ground. */
-    background: "#08080A",
-    /** A recessed well on the field (inputs, choices). */
-    surface: "#141417",
-    surfaceRaised: "#1C1C20",
-    surfaceSunken: "#040405",
-    surfacePressed: "#202024",
-    /** Chalk. */
-    text: "#E6E4E0",
-    /** Secondary chalk, warm and light enough not to read as grey. */
-    textMuted: "#C0BDB7",
-    /** Lane lines. */
-    border: "#2B2B30",
-    borderStrong: "#8C8A92",
-    /** The action bar: brand teal under the floodlights. */
-    accent: "#2EE6C5",
-    accentPressed: "#25CCAF",
-    onAccent: "#07140F",
-    /** You: the brand teal under the floodlights. */
-    accentText: "#2EE6C5",
-    accentSoft: "#0A1E1A",
-    accentSoftPressed: "#0F2A25",
-    glow: "rgba(0, 0, 0, 0.5)",
-    /** The infield: a raised black inside the oval. */
-    board: "#141417",
-    boardPressed: "#1C1C20",
-    onBoard: "#E6E4E0",
-    onBoardMuted: "#A7A5A0",
-    boardTrack: "#2B2B30",
-    boardFill: "#2EE6C5",
-    track: "#2B2B30",
-    success: "#8FE3A3",
-    successSoft: "#0E1A15",
-    warning: "#F5C96A",
-    warningSoft: "#1C170A",
-    /** Errors: a light coral that reads on black, always with words. */
-    danger: "#FF8A7A",
-    dangerPressed: "#FFA092",
-    onDanger: "#08080A",
-    dangerSoft: "#24110E",
-    focus: "#2EE6C5",
-    scrim: "rgba(0, 0, 0, 0.6)",
+    textSecondary: "#383F49",
+    info: "#10567D",
+    infoSoft: "#E2F1FF",
+    disabled: "#626970",
+    achievement: "#805900",
   },
 } as const;
 
@@ -192,6 +119,7 @@ export type Palette = { [K in ColorRole]: string };
 
 /** Runtime font names registered by useFonts, per family and weight. */
 export const fontFaces = {
+  athletic: { "800": "BarlowCondensed_800ExtraBold_Italic" },
   display: { "600": "BarlowCondensed_600SemiBold", "700": "BarlowCondensed_700Bold", "800": "BarlowCondensed_800ExtraBold" },
   text: { "400": "Figtree_400Regular", "500": "Figtree_500Medium", "600": "Figtree_600SemiBold", "700": "Figtree_700Bold" },
 } as const;
@@ -203,6 +131,15 @@ type TypeToken = TextStyle & { fontSize: number; lineHeight: number; fontWeight:
 
 // All sizes scale with the phone's text-size setting (Dynamic Type).
 export const type = {
+  brand: { family: "athletic", fontSize: 24, lineHeight: 30, fontWeight: "800", letterSpacing: 0.4, textTransform: "uppercase" },
+  workoutTitle: { family: "athletic", fontSize: 46, lineHeight: 52, fontWeight: "800", letterSpacing: -0.6, textTransform: "uppercase" },
+  workoutCompact: { family: "athletic", fontSize: 36, lineHeight: 42, fontWeight: "800", letterSpacing: -0.3, textTransform: "uppercase" },
+  rank: { family: "athletic", fontSize: 36, lineHeight: 42, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  meta: { family: "text", fontSize: 14, lineHeight: 20, fontWeight: "600" },
+  eyebrow: { family: "text", fontSize: 13, lineHeight: 18, fontWeight: "700", letterSpacing: 1.1, textTransform: "uppercase" },
+  instruction: { family: "text", fontSize: 18, lineHeight: 26, fontWeight: "500" },
+  /** A few words somebody posts on their own, without a picture. */
+  statement: { family: "text", fontSize: 21, lineHeight: 28, fontWeight: "500", letterSpacing: -0.2 },
   /** The live workout timer only: readable at arm's length, mid-run. */
   timer: { family: "display", fontSize: 80, lineHeight: 84, fontWeight: "700", letterSpacing: -0.5, fontVariant: ["tabular-nums"] },
   /** Hero numbers: a season total, a finished workout's points. */
@@ -211,10 +148,8 @@ export const type = {
   sign: { family: "display", fontSize: 34, lineHeight: 36, fontWeight: "800", letterSpacing: 0, textTransform: "uppercase" },
   /** Screen title. One per screen. ExtraBold condensed, sentence case so questions stay readable. */
   title: { family: "display", fontSize: 32, lineHeight: 34, fontWeight: "800", letterSpacing: -0.2 },
-  /** Section headings: condensed, sentence case (2026-12-10; was spaced caps like a heat sheet). */
-  heading: { family: "display", fontSize: 22, lineHeight: 26, fontWeight: "800", letterSpacing: -0.1 },
-  /** Text in action bars (primary and secondary buttons): condensed caps. */
-  action: { family: "display", fontSize: 20, lineHeight: 24, fontWeight: "800", letterSpacing: 0.4, textTransform: "uppercase" },
+  heading: { family: "text", fontSize: 20, lineHeight: 26, fontWeight: "700", letterSpacing: -0.45 },
+  action: { family: "text", fontSize: 18, lineHeight: 24, fontWeight: "700", letterSpacing: -0.2 },
   /** Section heading inside a screen. */
   headline: { family: "text", fontSize: 17, lineHeight: 22, fontWeight: "700", letterSpacing: -0.2 },
   /** A number in a row of stats: distance, pace, points, rank. */
@@ -232,9 +167,6 @@ export const type = {
 } satisfies Record<string, TypeToken>;
 
 export type TypeVariant = keyof typeof type;
-
-/** Monospace face for raw diagnostic output only (the dev device-check report), never for UI text. */
-export const monoFamily = { ios: "Menlo", default: "monospace" } as const;
 
 /** One step heavier, for iOS's Bold Text setting: regular reads as semibold, the rest one cut up. */
 const BOLDER: Record<FontWeightToken, FontWeightToken> = { "400": "600", "500": "600", "600": "700", "700": "800", "800": "800" };
@@ -259,11 +191,18 @@ export function resolveTextStyle(token: TypeToken, fontsLoaded: boolean, bold = 
 // ---------------------------------------------------------------------------------------------------
 
 /** 4-point spacing scale. Tight inside a group, generous between groups. */
-export const space = { xxs: 2, xs: 4, sm: 8, md: 16, lg: 24, xl: 32, xxl: 48, xxxl: 64 } as const;
+export const space = { xxs: 2, xs: 4, sm: 8, inset: 12, md: 16, lg: 24, xl: 32, xxl: 48, xxxl: 64 } as const;
 
 export const layout = {
   /** Left and right padding of every screen. */
   gutter: 20,
+  maxWidth: 640,
+  modalWidth: 480,
+  safeGap: space.sm,
+  tabGap: space.md,
+  tabClearance: space.xxxl + space.lg,
+  compactWidth: 375,
+  largeText: 1.25,
   /** Gap between blocks on a screen. */
   sectionGap: space.lg,
   /** Inner padding of a card. */
@@ -278,26 +217,21 @@ export const layout = {
  * Firm, not soft: containers have modest continuous corners (blocks 16, tiles 14, fields and action bars
  * 12), so the lane lines and type carry the shape. Pills only for small chips and avatars.
  */
-export const radius = { none: 0, field: 12, bar: 12, tile: 14, card: 16, sheet: 28, pill: 999 } as const;
+export const radius = { none: 0, field: 12, bar: 14, tile: 14, card: 16, sheet: 28, pill: 999 } as const;
 
 export const borderWidth = { thin: 1, thick: 2 } as const;
 
-/**
- * The podium's metals: brushed gold, silver and bronze for 1st, 2nd and 3rd. Each is a vertical
- * gradient (`top` → `mid` → `deep`) with a light top edge (`edge`), a dark ink for the rank number on the
- * metal, and a soft glow in the metal's own colour. Muted rather than saturated, so they sit with the
- * teal and carbon instead of shouting over them; gold leans warm so it never reads as the brand teal. The same in light and dark mode.
- */
-export const medal = {
-  1: { name: "Gold", top: "#F7E7B0", mid: "#D9B458", deep: "#9E7A2B", edge: "rgba(255, 249, 225, 0.85)", ink: "#3A2A08", glow: "0px 10px 26px rgba(217, 180, 88, 0.34)" },
-  2: { name: "Silver", top: "#F1F4F7", mid: "#C2CAD3", deep: "#808A96", edge: "rgba(255, 255, 255, 0.9)", ink: "#252B33", glow: "0px 8px 22px rgba(194, 202, 211, 0.26)" },
-  3: { name: "Bronze", top: "#F2CDAE", mid: "#C68A5E", deep: "#86532F", edge: "rgba(255, 236, 220, 0.8)", ink: "#331A08", glow: "0px 8px 22px rgba(198, 138, 94, 0.28)" },
-} as const;
+/** The number of a first, second and third place: gold, silver and bronze, darker on a light page. The number itself says which one it is. */
+const metal = { 1: "#F5CD77", 2: "#D5DEE8", 3: "#E9A97F" };
+export const medal = { light: { 1: "#805900", 2: "#55616D", 3: "#8A4B22" }, dark: metal, field: metal };
 
 /** Minimum size of anything tappable, in points (above Apple's 44 and Android's 48 dp). */
 export const minTouch = 48;
 
 export const size = {
+  icon: { detail: 16, action: 20, navigation: 24 },
+  avatar: { small: 36, member: 48, profile: 80, portrait: 84 },
+  artwork: { minHeight: 206, maxHeight: 248 },
   /** Height of a standard button or text field. Grows with larger text, never clips. */
   control: 56,
   /** Height of a compact control (pill, badge row); pad with hitSlop to reach minTouch. */
@@ -355,7 +289,7 @@ export const state = {
   /** Opacity of a disabled control. Busy controls stay at full opacity and show a spinner. */
   disabledOpacity: 0.4,
   /** Press-in on buttons, tiles and cards: a springy squeeze. */
-  pressedScale: 0.96,
+  pressedScale: 0.975,
   /** A bare text label pressed (header items inside the system's own glass button). */
   pressedOpacity: 0.55,
 } as const;
@@ -366,13 +300,16 @@ export const state = {
  * final values shown at once). Durations in ms.
  */
 export const motion = {
-  duration: { instant: 90, fast: 150, base: 240, slow: 360, count: 900 },
+  duration: { instant: 90, fast: 150, base: 210, slow: 300, count: 650, reveal: 420 },
   /** Delay between blocks that enter one after another. */
-  stagger: 60,
+  stagger: 45,
+  easeOut: [0.2, 0.8, 0.2, 1],
   spring: {
     /** Press in and out: snappy, no wobble. */
     press: { damping: 22, stiffness: 420, mass: 0.6 },
     /** Things that land (marks filling, a card arriving): one small overshoot. */
     settle: { damping: 15, stiffness: 170, mass: 0.8 },
+    /** Blocks and questions coming in: land once, no wobble. Apply it with `landing` (components/enter). */
+    enter: { damping: 19, stiffness: 170, mass: 0.8 },
   },
 } as const;
