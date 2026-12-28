@@ -28,7 +28,7 @@ function ShareAchievement({ card, name, posted, userId }: SharedAchievement & { 
             label="Post on Social"
             variant="secondary"
             accessibilityHint="Add a caption and choose who sees it before posting"
-            onPress={() => compose({ kind: "achievement", card }, "replace")}
+            onPress={() => compose({ kind: "achievement", card }, { fixed: true })}
           />
         )
       }

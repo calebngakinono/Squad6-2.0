@@ -20,6 +20,8 @@ export const useReveal = () => useContext(InSightContext).part;
 export const FADE = layout.gutter;
 /** As long as a scroll takes (ms). */
 const SCROLL = 350;
+/** So often it looks at most, should a page not get there. */
+const LOOKS = 8;
 /** By then (ms) the keyboard and the footer have the room they take, and the page has come to rest. */
 const SETTLED = 1500;
 
@@ -36,35 +38,43 @@ type Options = {
 export function useInSight(scroller: RefObject<ComponentRef<typeof ScrollView> | null>, { footer, fields }: Options) {
   const typingIn = useRef<Part | null>(null);
   const wanted = useRef<Wanted | null>(null);
+  const look = useRef<ReturnType<typeof setTimeout>>(undefined);
   const again = useRef<ReturnType<typeof setTimeout>>(undefined);
   const settled = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(
     () => () => {
+      clearTimeout(look.current);
       clearTimeout(again.current);
       clearTimeout(settled.current);
     },
     [],
   );
 
-  // On iOS the keyboard lifts the footer. UIKit can still consider a field behind that footer visible. Measure the actual scroll
-  // viewport after it resizes and when focus moves between fields with the keyboard already up.
-  const keepField = () => {
+  // On iOS the keyboard lifts the footer. UIKit doesn't know of that: it scrolls to a field by itself, only as far as the line
+  // that is written, and possibly after this did. So this measures the page as it is, and looks again after each move.
+  const keepField = (looks = LOOKS) => {
     if (!fields) return;
+    clearTimeout(look.current);
     requestAnimationFrame(() => {
-      const view = scroller.current?.getNativeScrollRef();
-      const input = TextInput.State.currentlyFocusedInput();
-      if (!view || !input || !view.contains(input)) return;
-      const bounds = view.getBoundingClientRect();
-      const fits = (box: DOMRect | undefined) => box && box.height + space.sm + FADE <= bounds.height;
-      // The whole field if there is room, so an error under the input is not left behind the footer.
-      const whole = typingIn.current?.contains(input) ? typingIn.current.getBoundingClientRect() : undefined;
-      const field = whole && fits(whole) ? whole : input.getBoundingClientRect();
-      if (!fits(field)) return;
-      const below = field.bottom + FADE - bounds.bottom;
-      const above = field.top - space.sm - bounds.top;
-      const delta = Math.max(0, below) + Math.min(0, above);
-      if (Math.abs(delta) >= 1) scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
+      if (toField() && looks > 1) look.current = setTimeout(() => keepField(looks - 1), SCROLL);
     });
+  };
+  const toField = () => {
+    const view = scroller.current?.getNativeScrollRef();
+    const input = TextInput.State.currentlyFocusedInput();
+    if (!view || !input || !view.contains(input)) return false;
+    const bounds = view.getBoundingClientRect();
+    const fits = (box: DOMRect) => box.height + space.sm + FADE <= bounds.height;
+    // The whole field if there is room, so an error under the input is not left behind the footer.
+    const whole = typingIn.current?.contains(input) ? typingIn.current.getBoundingClientRect() : undefined;
+    const field = whole && fits(whole) ? whole : input.getBoundingClientRect();
+    const below = field.bottom + FADE - bounds.bottom;
+    const above = field.top - space.sm - bounds.top;
+    // A text can be longer than the page. Whoever writes at its end sees that end; elsewhere in it UIKit follows the line.
+    const delta = fits(field) ? Math.max(0, below) + Math.min(0, above) : below < bounds.height / 3 ? Math.max(0, below) : 0;
+    if (Math.abs(delta) < 1) return false;
+    scroller.current?.scrollTo({ y: Math.max(0, view.scrollTop + delta), animated: false });
+    return true;
   };
 
   /** Scrolls to it if it has to, and says whether it did. */
@@ -115,6 +125,7 @@ export function useInSight(scroller: RefObject<ComponentRef<typeof ScrollView> |
       },
       onScrollBeginDrag: () => {
         wanted.current = null;
+        clearTimeout(look.current);
       },
     },
   };

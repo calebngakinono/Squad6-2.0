@@ -224,6 +224,16 @@ The second half of the [Squad tab](src/app/(tabs)/squad/index.tsx) is about this
 - A change to a post reaches every place that shows it (`patchFeeds`), at once, and is taken back if the server refuses it.
 - A post opens at its comments for whoever tapped on them. While somebody writes, the last comment stays right above the field.
 
+Writing one ([social-new](src/app/social-new.tsx)) is the post itself, not a form about it:
+
+- The page has the post's order and draws with its parts. Shape and size come from [look](src/features/social/look.ts), for both. What the composer shows is what the others get.
+- One thing goes into a post. What can go in stands in the bar at the thumb, and Post is always there. Something shared from its own page stays what the post is about, without the bar.
+- Who can see it stands under the name, where the post says it later. What stays with the athlete is said in one line under the words.
+- With only words the keyboard is up at once. With a picture the whole post is to be seen first.
+- Nothing is lost by accident: leaving asks once, sending can be stopped, and after an error everything is still there.
+- Right after a workout Social asks for that one, by name, for 12 hours. Otherwise it asks what somebody trained.
+- The camera and the library stay the phone's own. Somebody who has just refused one isn't told about it until they try again.
+
 ## The pictures people share
 
 [Poster](src/components/poster.tsx) is the frame of every picture that leaves the app: art above, a name on dark ground, facts, and the app's mark. They are made for people who don't know it. Keep these:

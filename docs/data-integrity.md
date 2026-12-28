@@ -92,9 +92,10 @@ about their fitness. Squad Six only works if people trust the standings and trus
   a reading accurate to 100 m, and never a simulated location. The server stores only `location_checked`, can
   accept it only within 2 hours of the start, and treats it as a claim. It earns **no points and no verification
   category**, and nothing about it is shown to anyone but the owner.
-- Photos (profile pictures, chat photos) are re-encoded on the phone and have their metadata (EXIF GPS,
+- Photos (profile pictures, chat photos, posts) are re-encoded on the phone and have their metadata (EXIF GPS,
   XMP, camera details) stripped before upload (`apps/mobile/src/lib/jpeg.ts`, unit-tested); the upload is
-  refused if any location block remains.
+  refused if any location block remains. Videos in posts get the same treatment in a copy on the phone
+  (`apps/mobile/src/lib/mp4.ts` and `features/social/media.ts`, unit-tested), and so does their still picture.
 
 ## 4. Health data
 

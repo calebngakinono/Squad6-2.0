@@ -1,7 +1,7 @@
 import * as Crypto from "expo-crypto";
 import { ImageManipulator, SaveFormat } from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
-import { ActionSheetIOS, Alert, Platform } from "react-native";
+import { ActionSheetIOS, Alert, Linking, Platform } from "react-native";
 import { base64ToBytes, hasLocationMetadata, stripJpegMetadata } from "@/lib/jpeg";
 import { supabase } from "@/lib/supabase";
 
@@ -16,7 +16,7 @@ export type PreparedPhoto = { bytes: Uint8Array; width: number; height: number }
 // Meal photos: 1,024 px is enough for a food estimate and keeps uploads and model costs small.
 const MAX_SIDE: Record<Bucket, number> = { avatars: 512, "squad-avatars": 512, "squad-photos": 1600, "social-media": 1600, "meal-photos": 1024 };
 
-type Source = "camera" | "library";
+export type Source = "camera" | "library";
 
 /**
  * Asks where the photo comes from (camera or library, plus Remove when offered), opens the picker, and
@@ -46,17 +46,39 @@ export async function choosePhoto(opts: { title: string; square?: boolean; canRe
       ]);
     }
   });
-  if (choice === null || choice === "remove") return choice;
+  return choice === null || choice === "remove" ? choice : pickPhoto(choice, opts.square);
+}
 
-  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], allowsEditing: !!opts.square, aspect: [1, 1], quality: 1, exif: false };
-  if (choice === "camera") {
-    const permission = await ImagePicker.requestCameraPermissionsAsync();
-    if (!permission.granted) {
-      Alert.alert("Camera is off for Squad Six", "Turn it on in the Settings app to take a photo here.");
+const cameraIsOff = () =>
+  new Promise<void>((answered) =>
+    Alert.alert("Camera is off for Squad Six", "Turn it on in the Settings app to take a photo here.", [
+      { text: "Not now", style: "cancel", onPress: () => answered() },
+      {
+        text: "Open Settings",
+        onPress: () => {
+          void Linking.openSettings();
+          answered();
+        },
+      },
+    ]),
+  );
+
+/**
+ * Opens the camera or the library for one photo and returns its local URI, or null when none was chosen or the camera is off for
+ * the app. It comes back whole. iOS can only cut a square out of it, which is right for a profile picture.
+ */
+export async function pickPhoto(source: Source, square = false): Promise<string | null> {
+  const options: ImagePicker.ImagePickerOptions = { mediaTypes: ["images"], allowsEditing: square, aspect: [1, 1], quality: 1, exif: false };
+  if (source === "camera") {
+    const before = await ImagePicker.getCameraPermissionsAsync();
+    const { granted } = before.granted ? before : await ImagePicker.requestCameraPermissionsAsync();
+    if (!granted) {
+      // Somebody who has just said no knows it. It needs saying the next time, when the phone no longer asks.
+      if (!before.canAskAgain) await cameraIsOff();
       return null;
     }
   }
-  const result = choice === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
+  const result = source === "camera" ? await ImagePicker.launchCameraAsync(options) : await ImagePicker.launchImageLibraryAsync(options);
   return result.canceled ? null : (result.assets[0]?.uri ?? null);
 }
 

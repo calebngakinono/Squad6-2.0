@@ -17,12 +17,14 @@ import { usePhotoUrl } from "@/features/photos/avatars";
 import { useTheme } from "@/theme/theme";
 import { layout, minTouch, motion, radius, size, space, state } from "@/theme/tokens";
 import { blockUser, deletePost, followUser, reportPost, socialErrorMessage, unfollowUser } from "./api";
+import { isStatement, shapeOf } from "./look";
 import { like, patchFeeds } from "./use-feed";
 import { NameMarks, useNameMarkLabels } from "@/components/name-marks";
 import { PostedAchievement } from "./posted-achievement";
 import { PostedLevel } from "./posted-level";
 import { PostedSeason } from "./posted-season";
 import { PostedWorkout } from "./posted-workout";
+import { VideoMark } from "./video-mark";
 
 type Props = {
   post: SocialPost;
@@ -33,8 +35,6 @@ type Props = {
   onDeleted?: () => void;
 };
 
-const MIN_RATIO = 4 / 5; // tallest a photo or video is shown (portrait)
-const MAX_RATIO = 16 / 9; // widest
 /** Two taps within this time (ms) are a double tap. */
 const DOUBLE = 300;
 /** Longer than a photo takes to open full screen. */
@@ -181,8 +181,6 @@ function Follow({ post, below }: { post: SocialPost; /** Under the name, which n
 
 /** How many lines of long words a feed shows, under a picture and on their own. They are long when that saves a few, not for one. */
 const CLIP = { picture: { lines: 3, long: 220 }, alone: { lines: 6, long: 400 } };
-/** Up to here words that stand on their own are said a little louder. */
-const SHORT = 100;
 
 /** What somebody wrote. Long words wait for a tap, any others open the post. */
 function Words({ body, alone, full, onOpen }: { body: string; alone: boolean; full: boolean; onOpen: () => void }) {
@@ -190,10 +188,9 @@ function Words({ body, alone, full, onOpen }: { body: string; alone: boolean; fu
   const { lines, long } = alone ? CLIP.alone : CLIP.picture;
   const rows = body.split("\n").length;
   const clipped = !expanded && (body.length > long || rows > lines + 2);
-  const short = alone && body.length <= SHORT && rows <= 3;
   return (
     <Pressable style={styles.inset} disabled={full} onPress={clipped ? () => setExpanded(true) : onOpen} accessibilityRole={full ? "text" : "button"} accessibilityHint={full ? undefined : clipped ? "Shows all of it" : "Opens this post"}>
-      <T variant={short ? "statement" : "body"} numberOfLines={clipped ? lines : undefined}>
+      <T variant={alone && isStatement(body) ? "statement" : "body"} numberOfLines={clipped ? lines : undefined}>
         {body}
       </T>
       {clipped ? (
@@ -261,7 +258,6 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
   const url = usePhotoUrl("social-media", isVideo ? post.poster_path : post.media_path);
   // A picture that can't load is left out rather than shown as a big empty box.
   const [failed, setFailed] = useState(false);
-  const ratio = Math.min(MAX_RATIO, Math.max(MIN_RATIO, (post.media_width ?? 4) / (post.media_height ?? 3)));
   const lastTap = useRef(0);
   const openedAt = useRef(0);
   const opening = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -297,29 +293,16 @@ function Media({ post, onLike }: { post: SocialPost; onLike: () => void }) {
       accessibilityRole="imagebutton"
       accessibilityLabel={isVideo ? `Video, ${Math.round(post.media_seconds ?? 0)} seconds. Plays full screen` : "Photo. Opens full screen. Double-tap to like"}
       onPress={onPress}
-      style={[styles.media, { aspectRatio: ratio, backgroundColor: t.color.surfaceSunken }]}
+      style={[styles.media, { aspectRatio: shapeOf(post.media_width, post.media_height), backgroundColor: t.color.surfaceSunken }]}
     >
       {url ? <Image source={{ uri: url }} style={StyleSheet.absoluteFill} resizeMode="cover" accessibilityIgnoresInvertColors onError={() => setFailed(true)} /> : null}
-      {isVideo && (
-        <>
-          <View style={styles.play}>
-            <Icon name="play.fill" size={22} color="#FFFFFF" />
-          </View>
-          <View style={styles.duration}>
-            <T variant="caption" style={styles.onScrim} numeric>
-              {clock(post.media_seconds ?? 0)}
-            </T>
-          </View>
-        </>
-      )}
+      {isVideo ? <VideoMark seconds={post.media_seconds ?? 0} /> : null}
       <Animated.View pointerEvents="none" style={[styles.bigHeart, heartStyle]}>
         <Icon name="heart.fill" size={84} color="#FFFFFF" />
       </Animated.View>
     </Pressable>
   );
 }
-
-const clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
 
 function Actions({ post, onComments, share }: { post: SocialPost; /** Not on the post's own page, where they are right below. */ onComments?: () => void; share?: { label: string; onPress: () => void } }) {
   const t = useTheme();
@@ -385,9 +368,6 @@ const styles = StyleSheet.create({
   below: { alignSelf: "flex-start", marginLeft: layout.gutter + size.avatar.small + space.inset, paddingHorizontal: 0 },
   menu: { width: 40, height: 40, borderRadius: radius.pill, alignItems: "center", justifyContent: "center", marginRight: -space.sm },
   media: { overflow: "hidden", alignItems: "center", justifyContent: "center" },
-  play: { width: 56, height: 56, borderRadius: 28, backgroundColor: "rgba(0,0,0,0.45)", alignItems: "center", justifyContent: "center", paddingLeft: 3 },
-  duration: { position: "absolute", right: space.sm, bottom: space.sm, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: "rgba(0,0,0,0.55)" },
-  onScrim: { color: "#FFFFFF" },
   bigHeart: { position: "absolute" },
   // Their signs begin and end where the page's margins are.
   actions: { flexDirection: "row", gap: space.sm, marginHorizontal: layout.gutter - space.xs, marginTop: -space.sm },
